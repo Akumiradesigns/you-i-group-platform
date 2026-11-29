@@ -22,16 +22,16 @@ export default async function DashboardPage(){
   if(!business) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Portal configuration required</h1><p>Set PORTAL_BUSINESS_SLUG to management, sweep-feet, autos or structural.</p></main>;
   let stats=zero; let databaseError="";
   try { if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing."); const sql=neon(process.env.DATABASE_URL);
-    const found=await sql\`SELECT "id" FROM public."Business" WHERE "slug" = ${slug} AND "isActive" = true LIMIT 1\`;
+    const found=await sql`SELECT "id" FROM public."Business" WHERE "slug" = ${slug} AND "isActive" = true LIMIT 1`;
     if(!found.length) throw new Error("Business is not provisioned."); const id=String(found[0].id);
-    const rows=await sql\`SELECT
+    const rows=await sql`SELECT
       (SELECT COUNT(*)::int FROM public."ServiceRequest" WHERE "businessId"=${id}) AS service_requests,
       (SELECT COUNT(*)::int FROM public."Order" WHERE "businessId"=${id}) AS orders,
       (SELECT COUNT(DISTINCT c."id")::int FROM public."Customer" c WHERE EXISTS (SELECT 1 FROM public."Order" o WHERE o."customerId"=c."id" AND o."businessId"=${id}) OR EXISTS (SELECT 1 FROM public."ServiceRequest" s WHERE s."customerId"=c."id" AND s."businessId"=${id})) AS customers,
       (SELECT COUNT(*)::int FROM public."Conversation" WHERE "businessId"=${id}) AS conversations,
       (SELECT COUNT(*)::int FROM public."Product" WHERE "businessId"=${id} AND "isActive"=true) AS products,
       (SELECT COUNT(*)::int FROM public."Vehicle" WHERE "businessId"=${id} AND "isActive"=true) AS vehicles,
-      (SELECT COUNT(*)::int FROM public."ProjectUpdate" pu JOIN public."ServiceRequest" sr ON sr."id"=pu."serviceRequestId" WHERE sr."businessId"=${id}) AS project_updates\`;
+      (SELECT COUNT(*)::int FROM public."ProjectUpdate" pu JOIN public."ServiceRequest" sr ON sr."id"=pu."serviceRequestId" WHERE sr."businessId"=${id}) AS project_updates`;
     if(rows[0]) stats=Object.fromEntries(Object.entries(rows[0]).map(([k,v])=>[k,Number(v||0)])) as Stats;
   } catch(error){console.error("Business portal dashboard query failed",error);databaseError="Business activity could not be loaded. Confirm the database connection and that this business is provisioned."}
   return <main style={{maxWidth:1120,margin:"0 auto",padding:"36px 18px 60px"}}>
