@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StaffRole {
+  GROUP_ADMIN
+  BUSINESS_ADMIN
+  STAFF
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCESSFUL
+  FAILED
+  REFUNDED
+}
+
+enum ServiceRequestStatus {
+  ENQUIRY
+  INSPECTION_SCHEDULED
+  INSPECTED
+  QUOTED
+  AWAITING_APPROVAL
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ConversationStatus {
+  OPEN
+  ASSIGNED
+  WAITING_FOR_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum MessageSenderType {
+  CUSTOMER
+  STAFF
+  SYSTEM
+}
+
+model Business {
+  id              String               @id @default(cuid())
+  slug            String               @unique
+  name            String
+  whatsappNumber  String?
+  isActive        Boolean              @default(true)
+  memberships     BusinessMembership[]
+  categories      Category[]
+  products        Product[]
+  orders          Order[]
+  serviceRequests ServiceRequest[]
+  conversations   Conversation[]
+  auditLogs       AuditLog[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+model User {
+  id              String               @id @default(cuid())
+  name            String
+  email           String               @unique
+  passwordHash    String
+  isActive        Boolean              @default(true)
+  memberships     BusinessMembership[]
+  createdOrders   Order[]              @relation("OrderCreatedBy")
+  assignedChats   Conversation[]       @relation("ChatAssignee")
+  sentMessages    ChatMessage[]        @relation("StaffMessages")
+  auditLogs       AuditLog[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
+model BusinessMembership {
+  id         String    @id @default(cuid())
+  userId     String
+  businessId String
+  role       StaffRole
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+
+  @@unique([userId, businessId])
+  @@index([businessId, role])
+}
+
+model Customer {
+  id              String          @id @default(cuid())
+  name            String
+  email           String?
+  phone           String
+  orders          Order[]
+  serviceRequests ServiceRequest[]
+  conversations   Conversation[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([phone])
+  @@index([email])
+}
+
+model Category {
+  id         String     @id @default(cuid())
+  businessId String
+  name       String
+  slug       String
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  products   Product[]
+  createdAt  DateTime   @default(now())
+
+  @@unique([businessId, slug])
+  @@index([businessId])
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  businessId  String
+  categoryId  String?
+  sku         String
+  name        String
+  description String         @db.Text
+  priceKobo   BigInt
+  stock       Int            @default(0)
+  isActive    Boolean        @default(true)
+  business    Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images      ProductImage[]
+  orderItems  OrderItem[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([businessId, sku])
+  @@index([businessId, isActive])
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  altText   String?
+  sortOrder Int      @default(0)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id              String       @id @default(cuid())
+  businessId      String
+  customerId      String?
+  createdByUserId String?
+  reference       String
+  customerName    String
+  customerEmail   String?
+  customerPhone   String
+  deliveryAddress String?      @db.Text
+  status          OrderStatus  @default(PENDING_PAYMENT)
+  currency        String       @default("NGN")
+  subtotalKobo    BigInt
+  deliveryKobo    BigInt       @default(0)
+  totalKobo       BigInt
+  business        Business     @relation(fields: [businessId], references: [id])
+  customer        Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdBy       User?        @relation("OrderCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  payments        Payment[]
+  conversations   Conversation[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([businessId, reference])
+  @@index([businessId, status, createdAt])
+  @@index([customerPhone, reference])
+}
+
+model OrderItem {
+  id            String   @id @default(cuid())
+  orderId       String
+  productId     String?
+  productName   String
+  sku           String?
+  quantity      Int
+  unitPriceKobo BigInt
+  lineTotalKobo BigInt
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model ServiceRequest {
+  id              String               @id @default(cuid())
+  businessId      String
+  customerId      String?
+  reference       String
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  serviceName     String
+  description     String               @db.Text
+  status          ServiceRequestStatus @default(ENQUIRY)
+  inspectionAt    DateTime?
+  quotationKobo   BigInt?
+  quotationNotes  String?              @db.Text
+  business        Business             @relation(fields: [businessId], references: [id])
+  customer        Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  payments        Payment[]
+  projectUpdates  ProjectUpdate[]
+  conversations   Conversation[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@unique([businessId, reference])
+  @@index([businessId, status, createdAt])
+  @@index([customerPhone, reference])
+}
+
+model ProjectUpdate {
+  id               String         @id @default(cuid())
+  serviceRequestId String
+  title            String
+  details          String         @db.Text
+  visibleToCustomer Boolean       @default(true)
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+
+  @@index([serviceRequestId, createdAt])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String?
+  serviceRequestId  String?
+  provider          String
+  providerReference String        @unique
+  amountKobo        BigInt
+  currency          String        @default("NGN")
+  status            PaymentStatus @default(INITIATED)
+  verifiedAt        DateTime?
+  order             Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  serviceRequest    ServiceRequest? @relation(fields: [serviceRequestId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([orderId, status])
+  @@index([serviceRequestId, status])
+}
+
+model Conversation {
+  id               String             @id @default(cuid())
+  businessId       String
+  customerId       String?
+  orderId          String?
+  serviceRequestId String?
+  assignedToId     String?
+  status           ConversationStatus @default(OPEN)
+  subject          String?
+  business         Business           @relation(fields: [businessId], references: [id])
+  customer         Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  order            Order?             @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  serviceRequest  ServiceRequest?    @relation(fields: [serviceRequestId], references: [id], onDelete: SetNull)
+  assignedTo       User?              @relation("ChatAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages         ChatMessage[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([businessId, status, updatedAt])
+}
+
+model ChatMessage {
+  id             String            @id @default(cuid())
+  conversationId String
+  senderType     MessageSenderType
+  senderUserId   String?
+  body           String            @db.Text
+  attachmentUrl  String?
+  conversation   Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderUser     User?             @relation("StaffMessages", fields: [senderUserId], references: [id], onDelete: SetNull)
+  createdAt      DateTime          @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  businessId String?
+  userId     String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([userId, createdAt])
+}
