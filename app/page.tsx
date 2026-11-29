@@ -49,15 +49,15 @@ export default function HomePage() {
           <h2 className="section-title">OUR COMPANIES</h2>
           <div className="company-grid">
             {companies.map((company) => (
-              <article className="company-card" key={company.name}>
+              <Link className="company-card" key={company.name} href={company.href} aria-label={`Explore ${company.name}`}>
                 <img src={oldAssets + "/" + company.image} alt={company.alt} />
                 <div className="card-copy">
                   <div className="mini-mark">{company.mark}</div>
                   <h3>{company.name}</h3>
                   <p>{company.description}</p>
-                  <Link className="card-link" href={company.href}>Discover More →</Link>
+                  <span className="card-link">Discover More →</span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
