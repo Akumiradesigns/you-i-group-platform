@@ -72,30 +72,75 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   }
 
   return (
-    <main className={`business-site business-theme-${business.slug}`}>
-      <header className="site-header inner-header business-page-header">
-        <Link className="brand" href="/"><span className="brand-mark">Y<span>&</span>I</span><span className="brand-name">YOU & I <b>GROUP</b></span></Link>
-        <Link className="header-cta" href="/">← Back to group</Link>
+    <main className={`business-landing business-landing-${business.slug}`}>
+      <div className="landing-topline">
+        <span>YOU & I GROUP OF COMPANIES</span>
+        <Link href="/">← Back to group</Link>
+      </div>
+      <header className="landing-nav">
+        <Link href={`/business/${business.slug}`} className="landing-brand">
+          <span className="landing-logo-word">YOU <i>&</i> I</span>
+          <strong>{business.name.replace("YOU & I ", "")}</strong>
+        </Link>
+        <nav>
+          <a href="#business-home">Home</a>
+          <a href="#business-services">Services</a>
+          {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
+          {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
+          <a href="#enquiry">Contact</a>
+        </nav>
+        <a className="landing-nav-cta" href="#enquiry">Make an Enquiry</a>
       </header>
-      <section className="business-hero">
-        <div className="business-hero-inner">
-          <p className="eyebrow"><span /> YOU & I GROUP OF COMPANIES / BUSINESS PROFILE</p>
-          <p className="business-accent">{business.accent}</p>
-          <h1>{business.name}</h1>
-          <p className="business-descriptor">{business.descriptor}</p>
-          <p className="business-summary">{business.summary}</p>
-          <a className="gold-button" href="#services">Explore what we do <span>↓</span></a>
+
+      <section className="landing-hero" id="business-home">
+        <div className="landing-hero-copy">
+          <p className="landing-eyebrow">{business.name} <span>/</span> {business.accent}</p>
+          <h1>{business.slug === "creation" ? <>Spaces shaped<br/><em>around you.</em></> : business.slug === "sweep-feet" ? <>A cleaner space.<br/><em>A better standard.</em></> : business.slug === "management" ? <>Ideas with influence.<br/><em>Brands with direction.</em></> : <>Built on purpose.<br/><em>Delivered with care.</em></>}</h1>
+          <p>{business.summary}</p>
+          <div className="landing-hero-actions">
+            <a className="landing-primary" href="#business-services">Explore Services <span>→</span></a>
+            {business.mode === "commerce-and-services" && <a className="landing-secondary" href="#business-products">Explore Products <span>→</span></a>}
+            {business.mode === "vehicles" && <a className="landing-secondary" href="#business-products">Buy a Vehicle <span>→</span></a>}
+          </div>
+        </div>
+        <div className="landing-hero-caption">{business.descriptor}</div>
+      </section>
+
+      <section className="landing-services" id="business-services">
+        <div className="landing-section-head">
+          <div><p className="landing-eyebrow">WHAT WE OFFER</p><h2>Our <em>Services</em></h2></div>
+          <p>Choose the service you need. Send an enquiry or start a conversation with the relevant team.</p>
+        </div>
+        <div className="landing-service-grid">
+          {business.services.map((service, index) => (
+            <a className="landing-service-card" href="#enquiry" key={service}>
+              <span className="landing-service-number">0{index + 1}</span>
+              <span className="landing-service-arrow">↗</span>
+              <h3>{service}</h3>
+              <span className="landing-card-action">Explore & enquire <b>→</b></span>
+            </a>
+          ))}
         </div>
       </section>
-      <section className="detail-section section-wrap" id="services">
-        <div><p className="eyebrow dark"><span /> WHAT WE DO</p><h2>Our expertise.<br /><em>Your next step.</em></h2></div>
-        <div className="service-list">
-          {business.services.map((service, index) => <Link className="service-row" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}><span>0{index + 1}</span><h3>{service}</h3><span className="service-row-arrow">↗</span></Link>)}
-        </div>
+
+      {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
+        <section className="landing-products" id="business-products">
+          <div className="landing-products-heading">
+            <div><p className="landing-eyebrow">{business.mode === "vehicles" ? "VEHICLE MARKETPLACE" : "SHOP THE COLLECTION"}</p><h2>{business.mode === "vehicles" ? <>Buy a <em>Vehicle</em></> : <>Explore our <em>Products</em></>}</h2><p>{business.mode === "vehicles" ? "Browse available vehicles, review their details and make a purchase enquiry." : "Browse products separately from our service offerings. Add your selections to the cart and continue to checkout."}</p></div>
+          </div>
+          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
+        </section>
+      )}
+
+      {business.mode !== "commerce-and-services" && business.mode !== "vehicles" && (
+        <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
+      )}
+
+      <section className="landing-contact">
+        <div><p className="landing-eyebrow">LET’S GET STARTED</p><h2>Tell us what you have in mind.</h2><p>Our team will guide you through the right next step. Where an inspection or assessment is needed, the quotation follows that assessment.</p></div>
+        <a href="#enquiry" className="landing-primary">Contact the Team ↗</a>
       </section>
-      <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
-      <section className="process-band"><div className="section-wrap process-inner"><p className="eyebrow"><span /> HOW TO GET STARTED</p><h2>{business.mode === "commerce-and-services" ? "Shop products or arrange a service assessment." : business.mode === "projects" ? "Discuss your project with our team." : "Start a conversation with our team."}</h2><p>{business.mode === "commerce-and-services" ? "Product ordering is separate from service requests. For services, an inspection or assessment is scheduled before a quotation is prepared." : "Our team will understand your requirements and guide you through the appropriate next steps. Quotes and project terms are confirmed after assessment."}</p><Link className="outline-button" href="/#contact">Contact the group <span>↗</span></Link></div></section>
-      <footer className="simple-footer"><Link href="/">YOU & I GROUP OF COMPANIES</Link><span>© {new Date().getFullYear()}</span></footer>
+      <footer className="landing-footer"><Link href="/">YOU & I GROUP OF COMPANIES</Link><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
 }
