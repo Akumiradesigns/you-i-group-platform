@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import { useCart } from "@/components/cart-provider";
+
+export type CategoryProduct = {
+  id: string; sku: string; name: string; description: string; priceKobo: string; stock: number;
+  images: { url: string; altText: string | null }[];
+  variants: { id: string; sku: string; size: string | null; color: string | null; priceKobo: string; stock: number }[];
+};
+
+export default function CategoryListing({ businessName, businessSlug, products, categoryName }: {
+  businessName: string; businessSlug: string; products: CategoryProduct[]; categoryName: string;
+}) {
+  const { addItem } = useCart();
+  const [active, setActive] = useState<CategoryProduct | null>(null);
+  const [imageIndex, setImageIndex] = useState(0);
+  const [size, setSize] = useState("");
+  const [color, setColor] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const selectedVariant = active?.variants.length === 1 ? active.variants[0] : active?.variants.find((variant) => (variant.size ?? "") === size && (variant.color ?? "") === color);
+  const sizes = Array.from(new Set((active?.variants ?? []).map((variant) => variant.size).filter((value): value is string => Boolean(value))));
+  const colors = Array.from(new Set((active?.variants ?? []).map((variant) => variant.color).filter((value): value is string => Boolean(value))));
+  const price = selectedVariant?.priceKobo ?? active?.priceKobo ?? "0";
+  const stock = selectedVariant?.stock ?? active?.stock ?? 0;
+  const needsChoice = Boolean(active && active.variants.length > 1 && !selectedVariant);
+
+  function openProduct(product: CategoryProduct) {
+    setActive(product); setImageIndex(0); setSize(""); setColor(""); setNotice("");
+  }
+
+  return (
+    <>
+      <section className="creation-category-list" aria-label={categoryName + " products"}>
+        {products.length === 0 ? <p className="creation-category-empty">There are no products in this collection yet. Please check back soon.</p> : products.map((product) => (
+          <button className="creation-category-product" key={product.id} type="button" onClick={() => openProduct(product)}>
+            <span className="creation-category-product-image">
+              {product.images[0] ? <img src={product.images[0].url} alt={product.images[0].altText ?? product.name} /> : <span>Image coming soon</span>}
+            </span>
+            <span className="creation-category-product-copy">
+              <strong>{product.name}</strong>
+              <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
+              <small>{product.stock > 0 ? "Available to order" : "Out of stock"} · View details →</small>
+            </span>
+          </button>
+        ))}
+      </section>
+      {active && (
+        <div className="creation-product-modal-backdrop" role="presentation" onClick={() => setActive(null)}>
+          <section className="creation-product-modal" role="dialog" aria-modal="true" aria-label={active.name} onClick={(event) => event.stopPropagation()}>
+            <button className="creation-product-modal-close" type="button" onClick={() => setActive(null)} aria-label="Close details">×</button>
+            <div className="creation-product-modal-image">
+              {active.images[imageIndex] ? <img src={active.images[imageIndex].url} alt={active.images[imageIndex].altText ?? active.name} /> : <span>Image coming soon</span>}
+              {active.images.length > 1 && <div className="creation-product-modal-thumbs">{active.images.map((image, index) => <button type="button" key={image.url + index} onClick={() => setImageIndex(index)} className={imageIndex === index ? "active" : ""}><img src={image.url} alt={image.altText ?? active.name} /></button>)}</div>}
+            </div>
+            <div className="creation-product-modal-copy">
+              <small>{categoryName}</small><h2>{active.name}</h2><p>{active.description}</p>
+              {sizes.length > 0 && <label>Size<select value={size} onChange={(event) => setSize(event.target.value)}><option value="">Choose size</option>{sizes.map((value) => <option key={value}>{value}</option>)}</select></label>}
+              {colors.length > 0 && <label>Colour<select value={color} onChange={(event) => setColor(event.target.value)}><option value="">Choose colour</option>{colors.map((value) => <option key={value}>{value}</option>)}</select></label>}
+              <strong className="creation-product-modal-price">₦{(Number(price) / 100).toLocaleString("en-NG")}</strong>
+              <small>{stock > 0 ? "Available to order" : "Out of stock"}</small>
+              <button className="creation-product-add" type="button" disabled={stock < 1 || needsChoice} onClick={() => { addItem({ businessSlug, businessName, itemType: "product", itemId: active.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: active.name, priceKobo: price, maxQuantity: stock, imageUrl: active.images[imageIndex]?.url ?? null }); setNotice(active.name + " added to your cart."); setActive(null); }}>Add to Cart</button>
+            </div>
+          </section>
+        </div>
+      )}
+      {notice && <p className="creation-category-notice" role="status">{notice}</p>}
+    </>
+  );
+}
