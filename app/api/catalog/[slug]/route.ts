@@ -41,7 +41,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         variants: product.variants.map((variant) => ({ ...variant, priceKobo: variant.priceKobo.toString() }))
       }))
     }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    // Keep the public response generic, but record the underlying failure in
+    // Cloudflare Worker logs so database/runtime issues can be diagnosed.
+    console.error("[catalog-api] Failed to load catalogue:", error);
     return NextResponse.json({ error: "The catalogue is temporarily unavailable." }, { status: 503 });
   }
 }
