@@ -36,6 +36,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       </section>
       <BusinessExperience
         slug={business.slug}
+        businessName={business.name}
         mode={business.mode}
         services={business.services}
         whatsappNumber={business.whatsappNumber}
