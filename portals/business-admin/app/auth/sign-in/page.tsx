@@ -10,19 +10,68 @@ const button: React.CSSProperties = { padding:14, border:0, borderRadius:8, back
 export default function SignInPage() {
   const router = useRouter();
   const [email,setEmail] = useState(""); const [password,setPassword] = useState("");
+  const [otp,setOtp] = useState(""); const [otpMode,setOtpMode] = useState(false);
   const [resetMode,setResetMode] = useState(false); const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState(""); const [error,setError] = useState("");
-  async function signIn(e:FormEvent<HTMLFormElement>) { e.preventDefault(); setBusy(true); setError(""); setMessage(""); try { const result=await authClient.signIn.email({email:email.trim(),password}); if(result.error) throw new Error("Sign-in failed. Check your details or contact the portal administrator."); router.replace("/dashboard"); router.refresh(); } catch(err) { setError(err instanceof Error ? err.message : "Unable to sign in."); } finally { setBusy(false); } }
-  async function reset(e:FormEvent<HTMLFormElement>) { e.preventDefault(); setBusy(true); setError(""); setMessage(""); try { const result=await authClient.requestPasswordReset({email:email.trim(),redirectTo:`${window.location.origin}/auth/reset-password`}); if(result.error) throw new Error(result.error.message || "Unable to request password reset."); setMessage("If this account is eligible, a secure password-reset email has been sent."); } catch(err) { setError(err instanceof Error ? err.message : "Unable to send reset email."); } finally { setBusy(false); } }
+
+  async function signIn(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    try {
+      const result=await authClient.signIn.email({email:email.trim(),password});
+      if(result.error) {
+        const reason = result.error.message || "";
+        if (/not verified|email.*verif|verify.*email/i.test(reason)) {
+          const otpClient = (authClient as any).emailOtp;
+          const sent = await otpClient.sendVerificationOtp({email:email.trim(),type:"email-verification"});
+          if(sent.error) throw new Error(sent.error.message || "Could not send a verification code.");
+          setOtpMode(true);
+          setMessage("Your email needs verification. Enter the latest 6-digit code sent to your Gmail.");
+          return;
+        }
+        throw new Error(reason || "Sign-in failed. Check your details.");
+      }
+      router.replace("/dashboard"); router.refresh();
+    } catch(err) { setError(err instanceof Error ? err.message : "Unable to sign in."); }
+    finally { setBusy(false); }
+  }
+
+  async function verify(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    try {
+      const otpClient = (authClient as any).emailOtp;
+      const result = await otpClient.verifyEmail({email:email.trim(),otp:otp.trim()});
+      if(result.error) throw new Error(result.error.message || "That verification code could not be accepted.");
+      const session = await authClient.getSession();
+      if(session.error || !session.data?.user) {
+        const retry = await authClient.signIn.email({email:email.trim(),password});
+        if(retry.error) throw new Error(retry.error.message || "Email verified, but sign-in did not complete. Please sign in again.");
+      }
+      router.replace("/dashboard"); router.refresh();
+    } catch(err) { setError(err instanceof Error ? err.message : "Unable to verify email."); }
+    finally { setBusy(false); }
+  }
+
+  async function reset(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    try {
+      const result=await authClient.requestPasswordReset({email:email.trim(),redirectTo:`${window.location.origin}/auth/reset-password`});
+      if(result.error) throw new Error(result.error.message || "Unable to request password reset.");
+      setMessage("If this account is eligible, a secure password-reset email has been sent.");
+    } catch(err) { setError(err instanceof Error ? err.message : "Unable to send reset email."); }
+    finally { setBusy(false); }
+  }
+
+  const submit = otpMode ? verify : resetMode ? reset : signIn;
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:22}}><section style={{width:"100%",maxWidth:430,background:"#fff",padding:30,borderRadius:16,boxShadow:"0 12px 40px rgba(0,0,0,.06)"}}>
     <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Authorised business administrators and staff only. Access is restricted to the business assigned to this portal.</p>
-    <form onSubmit={resetMode?reset:signIn} style={{display:"grid",gap:14,marginTop:24}}>
-      <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Administrator email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field}/></label>
-      {!resetMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} style={field}/></label>}
+    <form onSubmit={submit} style={{display:"grid",gap:14,marginTop:24}}>
+      <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Administrator email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field} readOnly={otpMode}/></label>
+      {!resetMode && !otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} style={field}/></label>}
+      {otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Email verification code<input inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={e=>setOtp(e.target.value)} style={field} placeholder="Enter the 6-digit code"/></label>}
       {message && <p role="status" style={{color:"#18794e",fontSize:14}}>{message}</p>}{error && <p role="alert" style={{color:"#b42318",fontSize:14}}>{error}</p>}
-      <button disabled={busy} style={button}>{busy?(resetMode?"Sending…":"Signing in…"):(resetMode?"Send password-reset email":"Sign in securely")}</button>
+      <button disabled={busy} style={button}>{busy?(otpMode?"Verifying…":resetMode?"Sending…":"Signing in…"):(otpMode?"Verify email":resetMode?"Send password-reset email":"Sign in securely")}</button>
     </form>
-    <button type="button" onClick={()=>{setResetMode(v=>!v);setError("");setMessage("");}} style={{display:"block",margin:"16px auto 0",border:0,background:"transparent",textDecoration:"underline",fontSize:13,color:"#333"}}>{resetMode?"Back to sign in":"Forgot password?"}</button>
+    <button type="button" onClick={()=>{setResetMode(v=>!v);setOtpMode(false);setOtp("");setError("");setMessage("");}} style={{display:"block",margin:"16px auto 0",border:0,background:"transparent",textDecoration:"underline",fontSize:13,color:"#333"}}>{resetMode || otpMode?"Back to sign in":"Forgot password?"}</button>
     <p style={{color:"#777",fontSize:12,lineHeight:1.5,marginTop:20}}>Public registration is disabled. Only provisioned accounts explicitly authorised for this business can access the portal.</p>
   </section></main>;
 }
