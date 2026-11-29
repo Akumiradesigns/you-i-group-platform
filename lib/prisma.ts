@@ -1,5 +1,5 @@
-import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
@@ -7,13 +7,11 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPrismaClient() {
   const connectionString = process.env.DATABASE_URL;
-
   if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured for this Worker.");
+    throw new Error("DATABASE_URL is not configured for this deployment.");
   }
 
   const adapter = new PrismaNeon({ connectionString });
-
   return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"]
