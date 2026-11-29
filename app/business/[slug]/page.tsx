@@ -49,7 +49,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <div className="autos-service-grid">
             {["Vehicle Sourcing", "Vehicle Supply", "Rental"].map((service, index) => (
               <Link className="autos-service-card" href={`/business/autos/services/${serviceSlug(service)}`} key={service}>
-                <img className="service-card-photo" src={serviceImage("autos", service)} alt={`${service} service`} />
+                <img className="service-card-photo" src={serviceImage("autos", service)} alt={`${service} service`} loading="lazy" decoding="async" />
                 <span className="autos-service-number">0{index + 1}</span>
                 <span className="autos-service-icon">{index === 0 ? "⌕" : index === 1 ? "↗" : "▣"}</span>
                 <h3>{service}</h3><p>{index === 0 ? "Tell us the vehicle you are looking for and let our team assist with sourcing." : index === 1 ? "Enquire about vehicle supply for your personal or business requirements." : "Make a rental enquiry and share your intended dates and vehicle needs."}</p>
@@ -115,7 +115,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         <div className="landing-service-grid">
           {business.services.map((service, index) => (
             <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
-              <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} />
+              <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} loading="lazy" decoding="async" />
               <span className="landing-service-number">0{index + 1}</span>
               <h3>{service}</h3>
               <span className="landing-card-action">Explore & enquire <b>→</b></span>
