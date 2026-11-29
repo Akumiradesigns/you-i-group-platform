@@ -120,7 +120,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   }
 
   const whatsappHref = whatsappNumber
-    ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I would like to schedule an inspection or consultation with ${slug === "creation" ? "YOU & I Creation" : "YOU & I Management"}.`)}`
+    ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I would like to make a quick booking/enquiry with ${businessName}.`)}`
     : null;
 
   return (
@@ -186,27 +186,13 @@ export default function BusinessExperience({ slug, businessName, mode, services,
       )}
 
       {addedMessage && <p className="cart-added-notice" role="status">{addedMessage} <Link href="/cart">View cart</Link></p>}
-      <div className="enquiry-block" id="enquiry">
+      <div className="enquiry-block quick-contact-block" id="enquiry">
         <div className="enquiry-intro">
-          <p className="eyebrow dark"><span /> LET’S DISCUSS YOUR REQUIREMENTS</p>
-          <h2>{mode === "vehicles" ? "Enquire about a vehicle." : mode === "projects" ? "Tell us about your project." : "Request a service consultation."}</h2>
-          <p>Choose the service and leave your name and phone number. You can explain the details directly to the team. Any required inspection will be arranged before a quotation is prepared.</p>
-          {whatsappHref && <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">Continue on WhatsApp ↗</a>}
+          <p className="eyebrow dark"><span /> QUICK BOOKING</p>
+          <h2>Ready to get started?</h2>
+          <p>No lengthy forms. Contact the right business team directly on WhatsApp and tell them what you need.</p>
+          {whatsappHref ? <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a> : <p className="experience-muted">Contact details for this business will be available shortly.</p>}
         </div>
-        <form className="enquiry-form" onSubmit={submitEnquiry}>
-          <label>Your name<input name="customerName" required maxLength={100} autoComplete="name" /></label>
-          <label>Phone number<input name="customerPhone" required maxLength={25} autoComplete="tel" /></label>
-          <label>What do you need?
-            <select name="serviceName" required defaultValue="">
-              <option value="" disabled>Select a service or enquiry type</option>
-              {services.map((service) => <option value={service} key={service}>{service}</option>)}
-            </select>
-          </label>
-          <label>Additional details (optional)<textarea name="description" maxLength={1000} rows={2} placeholder="Anything else you want us to know?" /></label>
-          <div className="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-          <button className="gold-btn" type="submit" disabled={submitting}>{submitting ? "Sending…" : "Send enquiry"}</button>
-          {notice && <p className={notice.kind === "success" ? "form-success" : "form-error"} role="status">{notice.text}{reference && <><br />Your reference: <strong>{reference}</strong></>}</p>}
-        </form>
       </div>
     </section>
   );
