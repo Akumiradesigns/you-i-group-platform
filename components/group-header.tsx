@@ -10,7 +10,7 @@ const links = [
   ["Our Portfolio", "/#portfolio"],
   ["Our Impact", "/#impact"],
   ["Contact Us", "/#contact"],
-  ["Group Platform", "/#group-platform"],
+  ["Customer Portal", "/customer"],
 ];
 
 export default function GroupHeader() {
@@ -41,7 +41,7 @@ export default function GroupHeader() {
           )}
         </div>
         <nav className="nav-links" aria-label="Main navigation">
-          <a href="/">Home</a><a href="/#companies">Our Companies⌄</a><a href="/#about">About Us</a><a href="/#portfolio">Our Portfolio</a><a href="/#impact">Our Impact</a><a href="/#contact">Contact Us</a><a href="/#group-platform">Group Platform</a>
+          <a href="/">Home</a><a href="/#companies">Our Companies⌄</a><a href="/#about">About Us</a><a href="/#portfolio">Our Portfolio</a><a href="/#impact">Our Impact</a><a href="/#contact">Contact Us</a><a href="/customer">Customer Portal</a>
         </nav>
         <a className="nav-cta" href="/#contact">Get in Touch →</a>
       </div>
