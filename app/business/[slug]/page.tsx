@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MainMenuLink from "@/components/main-menu-link";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
@@ -18,7 +19,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     return (
       <main className="autos-site">
         <div className="autos-topbar">
-          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><a href="/">← Back to Main Menu</a>
+          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><MainMenuLink>← Back to Main Menu</MainMenuLink>
         </div>
         <header className="autos-header">
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
