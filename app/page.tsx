@@ -35,7 +35,7 @@ export default function HomePage() {
           <div className="company-grid">
             {companies.map((company) => (
               <Link className="company-card" key={company.name} href={company.href} aria-label={`Explore ${company.name}`}>
-                <img src={oldAssets + "/" + company.image} alt={company.alt} />
+                <img src={oldAssets + "/" + company.image} alt={company.alt} loading="lazy" decoding="async" />
                 <div className="card-copy">
                   <div className="mini-mark">{company.mark}</div>
                   <h3>{company.name}</h3>
