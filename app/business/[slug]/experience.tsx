@@ -163,6 +163,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                           <span className="creation-category-action">Discover More <b>→</b></span>
                         </span>
                       </Link>
+                      <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>Shop More from {category.name} <b>→</b></Link>
                     ) : (
                       <>
                         <div className="creation-category-heading">
@@ -194,6 +195,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                   </section>
                 );
               })}
+              <Link className="creation-shop-all" href={`/business/${slug}/category/all`}>Shop All Products <span>Explore all seven collections</span><b>→</b></Link>
             </div>
           )}
           {activeProduct && (() => {
