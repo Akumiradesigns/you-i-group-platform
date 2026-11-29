@@ -19,7 +19,8 @@
     "next": "15.5.29",
     "react": "19.1.2",
     "react-dom": "19.1.2",
-    "@prisma/client": "6.19.0"
+    "@prisma/client": "6.19.0",
+    "@prisma/adapter-neon": "6.19.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
