@@ -133,7 +133,7 @@ export default function ProductManager({ products, categories }: { products: Pro
       {products.length === 0 ? <p style={{ color: "#777" }}>No products added yet. Your saved products will appear here.</p> :
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
           {products.map(p => <article key={p.id} style={{ border: "1px solid #eee", borderRadius: 12, overflow: "hidden" }}>
-            {p.images[0] ? <img src={p.images[0]} alt={p.name} style={{ width: "100%", height: 160, objectFit: "cover" }} /> : null}
+            {p.images[0] ? <img src={p.images[0]} alt={p.name} style={{ width: "100%", height: 220, objectFit: "contain", display: "block", background: "#f7f6f2", padding: 12 }} /> : null}
             <div style={{ padding: 13 }}><strong>{p.name}</strong><p style={{ color: "#666", fontSize: 13, margin: "6px 0" }}>SKU: {p.sku}</p><strong>From ₦{(p.price / 100).toLocaleString("en-NG")}</strong><p style={{ color: "#666", fontSize: 13, marginBottom: 10 }}>{p.variants.length} options · {p.images.length} photos · {p.stock} total in stock</p>
               <div style={{ borderTop: "1px solid #eee", paddingTop: 10, display: "grid", gap: 9 }}>
                 <strong style={{ fontSize: 13 }}>Manage stock</strong>
