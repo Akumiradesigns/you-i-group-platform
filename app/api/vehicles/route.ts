@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrismaClient } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
+    const prisma = getPrismaClient();
     const params = request.nextUrl.searchParams;
     const businessSlug = params.get("business") || "autos";
     const make = params.get("make")?.trim();
