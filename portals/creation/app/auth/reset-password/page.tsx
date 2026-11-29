@@ -1,0 +1,14 @@
+import { AuthView } from "@neondatabase/auth/react/ui";
+
+export default function ResetPasswordPage() {
+  return (
+    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
+      <section style={{ width: "100%", maxWidth: 440, background: "#fff", padding: 32, borderRadius: 16, boxShadow: "0 12px 40px rgba(0,0,0,.06)" }}>
+        <p style={{ fontSize: 12, letterSpacing: 2, color: "#777", fontWeight: 700 }}>PRIVATE ADMINISTRATION</p>
+        <h1 style={{ fontSize: 26, marginBottom: 8 }}>Create a new password</h1>
+        <p style={{ color: "#666", lineHeight: 1.5 }}>Use the secure link from your email to set your administrator password.</p>
+        <AuthView pathname="reset-password" />
+      </section>
+    </main>
+  );
+}
