@@ -49,6 +49,7 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
 
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setSubmitting(true);
     setNotice(null);
     const form = new FormData(event.currentTarget);
@@ -71,7 +72,7 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
       if (!response.ok) throw new Error(data.error ?? "Unable to submit your enquiry.");
       setReference(data.request.reference);
       setNotice({ kind: "success", text: data.message });
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (error) {
       setNotice({ kind: "error", text: error instanceof Error ? error.message : "Please try again." });
     } finally {
