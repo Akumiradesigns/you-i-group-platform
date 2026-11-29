@@ -190,21 +190,19 @@ export default function BusinessExperience({ slug, businessName, mode, services,
         <div className="enquiry-intro">
           <p className="eyebrow dark"><span /> LET’S DISCUSS YOUR REQUIREMENTS</p>
           <h2>{mode === "vehicles" ? "Enquire about a vehicle." : mode === "projects" ? "Tell us about your project." : "Request a service consultation."}</h2>
-          <p>Share a few details and the relevant business team will follow up. Service quotations are prepared only after the required inspection or assessment.</p>
-          {whatsappHref && <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">Schedule on WhatsApp ↗</a>}
-          {!whatsappHref && <p className="experience-muted">Direct WhatsApp scheduling will be enabled when this business’s verified contact number is added.</p>}
+          <p>Choose the service and leave your name and phone number. You can explain the details directly to the team. Any required inspection will be arranged before a quotation is prepared.</p>
+          {whatsappHref && <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">Continue on WhatsApp ↗</a>}
         </div>
         <form className="enquiry-form" onSubmit={submitEnquiry}>
           <label>Your name<input name="customerName" required maxLength={100} autoComplete="name" /></label>
           <label>Phone number<input name="customerPhone" required maxLength={25} autoComplete="tel" /></label>
-          <label>Email (optional)<input name="customerEmail" type="email" maxLength={160} autoComplete="email" /></label>
           <label>What do you need?
             <select name="serviceName" required defaultValue="">
               <option value="" disabled>Select a service or enquiry type</option>
               {services.map((service) => <option value={service} key={service}>{service}</option>)}
             </select>
           </label>
-          <label>Tell us more<textarea name="description" required minLength={8} maxLength={3000} rows={4} placeholder="Describe what you need…" /></label>
+          <label>Additional details (optional)<textarea name="description" maxLength={1000} rows={2} placeholder="Anything else you want us to know?" /></label>
           <div className="form-trap" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           <button className="gold-btn" type="submit" disabled={submitting}>{submitting ? "Sending…" : "Send enquiry"}</button>
           {notice && <p className={notice.kind === "success" ? "form-success" : "form-error"} role="status">{notice.text}{reference && <><br />Your reference: <strong>{reference}</strong></>}</p>}
