@@ -338,7 +338,6 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .landing-service-card:before{content:"";position:absolute;inset:auto -20% -65% 45%;height:170%;border:1px solid color-mix(in srgb,var(--landing-accent) 50%,transparent);transform:rotate(35deg)}
 .landing-service-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px #0002}
 .landing-service-number{position:absolute;top:20px;left:22px;color:var(--landing-accent);font-size:12px;letter-spacing:2px}
-.landing-service-arrow{position:absolute;top:16px;right:20px;width:32px;height:32px;border:1px solid var(--landing-accent);border-radius:50%;display:grid;place-items:center;color:var(--landing-accent)}
 .landing-service-card h3{font:600 clamp(17px,2vw,22px)/1.2 Georgia,serif;margin:0 0 13px;max-width:90%}
 .landing-card-action{font-size:11px;color:var(--landing-accent);font-weight:800;letter-spacing:.4px}.landing-card-action b{padding-left:8px}
 .landing-products{padding:54px clamp(17px,4vw,55px);background:#fff}
@@ -360,7 +359,7 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
  .landing-hero{min-height:520px;padding:60px 22px}.landing-hero:before{background:linear-gradient(90deg,color-mix(in srgb,var(--landing-dark) 94%,transparent),color-mix(in srgb,var(--landing-dark) 65%,transparent)),var(--landing-image) 58% center/cover no-repeat}
  .landing-hero h1{font-size:clamp(40px,10vw,58px)}.landing-hero-copy>p:not(.landing-eyebrow){font-size:15px}.landing-hero-caption{left:22px;right:22px;font-size:8px}
  .landing-services{padding:40px 16px 45px}.landing-section-head{display:block}.landing-section-head>p{margin-top:10px}
- .landing-service-grid{grid-template-columns:1fr 1fr;gap:10px}.landing-service-card{min-height:145px;padding:19px 14px}.landing-service-number{top:14px;left:14px}.landing-service-arrow{top:11px;right:12px;width:28px;height:28px}.landing-service-card h3{font-size:16px}
+ .landing-service-grid{grid-template-columns:1fr 1fr;gap:10px}.landing-service-card{min-height:145px;padding:19px 14px}.landing-service-number{top:14px;left:14px}.landing-service-card h3{font-size:16px}
  .landing-products{padding:40px 15px}.landing-contact{display:block;padding:35px 20px}.landing-contact .landing-primary{margin-top:12px}
  .landing-footer{flex-wrap:wrap;font-size:10px}
 }
@@ -392,8 +391,8 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 
 
 /* Relevant photography on every clickable service card */
-.landing-service-card{isolation:isolate;color:#fff}
-.landing-service-card .service-card-photo{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center}
+.landing-service-card{isolation:isolate;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.landing-service-card .service-card-photo{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
 .landing-service-card:before{content:"";position:absolute;inset:0;z-index:-1;height:auto;border:0;transform:none;background:linear-gradient(0deg,rgba(5,8,10,.96) 0%,rgba(5,8,10,.68) 48%,rgba(5,8,10,.12) 100%)}
 .landing-service-card>*:not(.service-card-photo){position:relative;z-index:1}
 .autos-service-card{isolation:isolate;overflow:hidden;color:#fff;background:#151515;border:0;display:flex;flex-direction:column;justify-content:flex-end}
