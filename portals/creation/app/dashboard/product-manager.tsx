@@ -27,7 +27,7 @@ export default function ProductManager({ products, categories }: { products: Pro
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(""); setMessage("");
-    if (!files || files.length < 2 || files.length > 4) { setError("Please select 2 to 4 product pictures."); return; }
+    if (!files || files.length < 1 || files.length > 4) { setError("Please select 1 to 4 product pictures."); return; }
     setBusy(true);
     try {
       const imageUrls: string[] = [];
@@ -59,7 +59,7 @@ export default function ProductManager({ products, categories }: { products: Pro
     <section style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 16, padding: 22 }}>
       <div style={{ marginBottom: 18 }}>
         <h2 style={{ margin: 0, fontSize: 22 }}>Add a product</h2>
-        <p style={{ color: "#686860", marginBottom: 0 }}>Add product details, 2–4 photos, and as many size/colour price options as needed.</p>
+        <p style={{ color: "#686860", marginBottom: 0 }}>Add product details, 1–4 photos (depending on the product), and as many size/colour price options as needed.</p>
       </div>
       <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
         <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Product name<input required value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Luxury accent chair" style={inputStyle} /></label>
@@ -68,7 +68,7 @@ export default function ProductManager({ products, categories }: { products: Pro
           <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>SKU / product code<input required value={sku} onChange={e => setSku(e.target.value)} placeholder="e.g. CHAIR-001" style={inputStyle} /></label>
           <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Category<input list="creation-categories" value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Furniture" style={inputStyle} /><datalist id="creation-categories">{categories.map(c => <option key={c} value={c} />)}</datalist></label>
         </div>
-        <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Product pictures (2–4 images)<input id="product-images" required type="file" accept="image/*" multiple onChange={e => setFiles(e.target.files)} style={{ ...inputStyle, padding: 9 }} /><span style={{ color: "#777", fontSize: 12, fontWeight: 400 }}>Maximum 8 MB per image. JPG, PNG or WebP recommended. {files ? `${files.length} selected` : ""}</span></label>
+        <label style={{ display: "grid", gap: 7, fontWeight: 600 }}>Product pictures (1–4 images)<input id="product-images" required type="file" accept="image/*" multiple onChange={e => setFiles(e.target.files)} style={{ ...inputStyle, padding: 9 }} /><span style={{ color: "#777", fontSize: 12, fontWeight: 400 }}>Upload 1 to 4 pictures. Maximum 8 MB each. JPG, PNG or WebP recommended. {files ? `${files.length} selected` : ""}</span></label>
         <div style={{ borderTop: "1px solid #eee", paddingTop: 16 }}>
           <h3 style={{ margin: "0 0 6px" }}>Size, colour, price and stock</h3>
           <p style={{ color: "#777", fontSize: 13, marginTop: 0 }}>Each option can have its own price and available quantity. Leave size or colour blank if it does not apply.</p>
