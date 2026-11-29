@@ -137,7 +137,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
             <div className="catalog-grid">
               {products.map((product) => (
                 <article className="catalog-card" key={product.id}>
-                  {product.images[0] && <img src={product.images[0].url} alt={product.images[0].altText ?? product.name} />}
+                  {product.images[0] && <img src={product.images[0].url} alt={product.images[0].altText ?? product.name} loading="lazy" decoding="async" />}
                   <div className="catalog-card-copy">
                     {product.category && <small>{product.category.name}</small>}
                     <h3>{product.name}</h3>
@@ -170,7 +170,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <div className="catalog-grid">
             {filteredVehicles.map((vehicle) => (
               <article className="catalog-card" key={vehicle.id}>
-                {vehicle.images[0] && <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} />}
+                {vehicle.images[0] && <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />}
                 <div className="catalog-card-copy">
                   <small>{vehicle.condition.replaceAll("_", " ")}</small>
                   <h3>{vehicle.year} {vehicle.make} {vehicle.model} {vehicle.trim ?? ""}</h3>
