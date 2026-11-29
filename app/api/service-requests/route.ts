@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getPrismaClient } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,7 @@ function clean(value: unknown, max: number) {
 
 export async function POST(request: NextRequest) {
   try {
+    const prisma = getPrismaClient();
     const body = await request.json();
     // Honeypot field: ordinary customers leave this hidden field empty.
     if (clean(body.website, 200)) return NextResponse.json({ error: "Unable to submit this request." }, { status: 400 });
