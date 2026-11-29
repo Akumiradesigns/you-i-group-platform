@@ -125,7 +125,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
   return (
     <section className="business-experience section-wrap">
-      <div className="cart-shortcut"><Link href="/cart">Shopping cart ({count}) ↗</Link></div>
+      {mode === "commerce-and-services" && <div className="cart-shortcut"><Link href="/cart">Shopping cart ({count}) ↗</Link></div>}
       {mode === "commerce-and-services" && (
         <div className="catalog-block">
           <p className="eyebrow dark"><span /> PRODUCT CATALOGUE</p>
