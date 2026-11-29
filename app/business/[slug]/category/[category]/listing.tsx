@@ -51,8 +51,8 @@ export default function CategoryListing({ businessName, businessSlug, products, 
               {product.images[0] ? <img src={product.images[0].url} alt={product.images[0].altText ?? product.name} /> : <span>Image coming soon</span>}
             </span>
             <span className="creation-category-product-copy">
-              <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
               <strong>{product.name}</strong>
+              <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
               <small>{product.stock > 0 ? "Available to order" : "Out of stock"} · View details →</small>
             </span>
           </button>
