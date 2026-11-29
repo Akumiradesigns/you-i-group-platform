@@ -18,7 +18,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     return (
       <main className="autos-site">
         <div className="autos-topbar">
-          <span>Call: 07047751718</span><span>YOU & I GROUP OF COMPANIES</span><Link href="/">Back to Group ↗</Link>
+          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><Link href="/">Back to Group ↗</Link>
         </div>
         <header className="autos-header">
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
@@ -63,7 +63,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <div><p className="autos-kicker">THE VEHICLE MARKETPLACE</p><h2>Buy a <em>Vehicle</em></h2><p>Browse available vehicles, compare key details and send a purchase enquiry for the car you want.</p></div>
             <div className="autos-buy-stamp"><strong>YOU & I</strong><span>AUTOMOTIVE MARKETPLACE</span></div>
           </div>
-          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} />
+          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
         </section>
 
         <section className="autos-contact-band" id="autos-contact"><div><p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p><h2>Let’s get you on the road.</h2><p>Contact the team to discuss a vehicle purchase, sourcing request, supply or rental.</p></div><a href="#enquiry" className="autos-primary-btn">Make an Enquiry ↗</a></section>
