@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import CategoryListing, { type CategoryProduct } from "./listing";
+
+export const dynamic = "force-dynamic";
+
+export default async function CategoryPage({ params }: { params: Promise<{ slug: string; category: string }> }) {
+  const { slug, category: categorySlug } = await params;
+  const business = await prisma.business.findUnique({ where: { slug, isActive: true }, select: { id: true, name: true, slug: true } });
+  if (!business) notFound();
+  const category = await prisma.category.findFirst({ where: { businessId: business.id, slug: categorySlug }, select: { id: true, name: true, slug: true } });
+  if (!category) notFound();
+
+  const products = await prisma.product.findMany({
+    where: { businessId: business.id, categoryId: category.id, isActive: true },
+    include: {
+      images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true } },
+      variants: { where: { isActive: true }, orderBy: [{ size: "asc" }, { color: "asc" }], select: { id: true, sku: true, size: true, color: true, priceKobo: true, stock: true } }
+    },
+    orderBy: { createdAt: "desc" }
+  });
+
+  const safeProducts: CategoryProduct[] = products.map((product) => ({
+    id: product.id, sku: product.sku, name: product.name, description: product.description,
+    priceKobo: product.priceKobo.toString(), stock: product.stock,
+    images: product.images,
+    variants: product.variants.map((variant) => ({ ...variant, priceKobo: variant.priceKobo.toString() }))
+  }));
+
+  return (
+    <main className="creation-category-page">
+      <header className="creation-category-topbar">
+        <Link href="/business/creation" className="creation-category-brand">YOU & I <span>CREATION</span></Link>
+        <Link href="/business/creation#business-products" className="creation-category-back">← Back to collections</Link>
+      </header>
+      <section className="creation-category-intro">
+        <p>YOU & I CREATION · PRODUCT COLLECTION</p>
+        <h1>{category.name}</h1>
+        <span>Explore the collection and discover pieces selected for considered interiors.</span>
+      </section>
+      <CategoryListing businessName={business.name} businessSlug={business.slug} products={safeProducts} categoryName={category.name} />
+      <footer className="creation-category-footer"><Link href="/business/creation">YOU & I CREATION</Link><Link href="/business/creation#business-products">Explore other collections →</Link></footer>
+    </main>
+  );
+}
