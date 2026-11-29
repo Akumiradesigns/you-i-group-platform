@@ -830,7 +830,7 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 
 /* Always-visible direct route to the You & I Group homepage */
 .group-home-link,.creation-category-home,.service-group-home{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 14px;border:1px solid currentColor;border-radius:3px;font-size:12px;font-weight:800;letter-spacing:.2px;text-decoration:none;white-space:nowrap;}
-.landing-topline .group-home-link,.autos-topbar .group-home-link{color:#08090b;background:#fff;border:1px solid #fff;min-height:38px;padding:9px 18px;font-size:13px;font-weight:900;letter-spacing:.7px;box-shadow:0 2px 8px rgba(0,0,0,.18);}
+.landing-topline .group-home-link,.autos-topbar .group-home-link{position:fixed;top:12px;right:14px;z-index:9999;color:#08090b;background:#fff;border:2px solid #08090b;min-height:44px;padding:10px 20px;font-size:14px;font-weight:900;letter-spacing:.8px;box-shadow:0 3px 12px rgba(0,0,0,.28);border-radius:6px;}
 .business-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 14px;border:1px solid currentColor;border-radius:3px;color:#fff;background:rgba(255,255,255,.13);font-size:12px;font-weight:800;letter-spacing:.2px;text-decoration:none;white-space:nowrap;}
 .business-home-link:hover{background:rgba(255,255,255,.22);}
 .autos-topbar .business-home-link{color:#fff;}
