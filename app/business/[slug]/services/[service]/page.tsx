@@ -53,7 +53,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   return (
     <main className={`service-detail-page service-theme-${business.slug}`}>
       <header className="site-header inner-header service-detail-header">
-        <Link className="brand" href="/"><span className="brand-mark">Y<span>&</span>I</span><span className="brand-name">YOU & I <b>GROUP</b></span></Link>
+        <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
         <Link className="header-cta" href={`/business/${business.slug}`}>← Back to {business.name}</Link>
       </header>
       <section className="service-detail-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
@@ -64,7 +64,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <p className="service-detail-lead">{details.intro}</p>
           <div className="service-detail-actions">
             {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Discuss this service ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
-            <Link className="service-text-link" href={`/business/${business.slug}#services`}>Explore other services ↓</Link>
+            <Link className="service-text-link" href={`/business/${business.slug}#business-services`}>Explore other services ↓</Link>
           </div>
         </div>
         <div className="service-hero-index"><span>{business.name}</span><strong>01</strong><small>YOUR BRIEF. OUR PROFESSIONAL SERVICE.</small></div>
