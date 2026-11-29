@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
+import BusinessExperience from "./experience";
 
 export function generateStaticParams() {
   return businesses.map((business) => ({ slug: business.slug }));
@@ -33,6 +34,12 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           {business.services.map((service, index) => <div className="service-row" key={service}><span>0{index + 1}</span><h3>{service}</h3><span>↗</span></div>)}
         </div>
       </section>
+      <BusinessExperience
+        slug={business.slug}
+        mode={business.mode}
+        services={business.services}
+        whatsappNumber={business.whatsappNumber}
+      />
       <section className="process-band">
         <div className="section-wrap process-inner">
           <p className="eyebrow"><span /> HOW TO GET STARTED</p>
