@@ -13,6 +13,13 @@ type Product = {
   images: { url: string; altText: string | null }[];
 };
 
+type Vehicle = {
+  id: string; make: string; model: string; year: number; trim: string | null;
+  vehicleType: string; mileageKm: number | null; condition: string; priceKobo: string;
+  description: string; transmission: string | null; fuelType: string | null;
+  exteriorColor: string | null; images: { url: string; altText: string | null }[];
+};
+
 type Props = {
   slug: string;
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
@@ -22,6 +29,11 @@ type Props = {
 
 export default function BusinessExperience({ slug, mode, services, whatsappNumber }: Props) {
   const [products, setProducts] = useState<Product[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [makeFilter, setMakeFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
+  const [yearFilter, setYearFilter] = useState("");
+  const [priceFilter, setPriceFilter] = useState("");
   const [catalogState, setCatalogState] = useState<"loading" | "ready" | "empty" | "error">("loading");
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -46,6 +58,28 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
       .catch(() => active && setCatalogState("error"));
     return () => { active = false; };
   }, [slug, mode]);
+
+  useEffect(() => {
+    if (mode !== "vehicles") return;
+    let active = true;
+    fetch("/api/vehicles?business=autos", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Vehicle inventory unavailable");
+        return response.json();
+      })
+      .then((data) => { if (active) setVehicles(data.vehicles ?? []); })
+      .catch(() => active && setCatalogState("error"));
+    return () => { active = false; };
+  }, [mode]);
+
+  const filteredVehicles = vehicles.filter((vehicle) => {
+    const search = makeFilter.trim().toLowerCase();
+    const matchesMake = !search || (vehicle.make + " " + vehicle.model).toLowerCase().includes(search);
+    const matchesType = !typeFilter || vehicle.vehicleType.toLowerCase() === typeFilter.toLowerCase();
+    const matchesYear = !yearFilter || vehicle.year >= Number(yearFilter);
+    const matchesPrice = !priceFilter || Number(vehicle.priceKobo) <= Number(priceFilter) * 100;
+    return matchesMake && matchesType && matchesYear && matchesPrice;
+  });
 
   async function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -117,7 +151,29 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
         <div className="catalog-block">
           <p className="eyebrow dark"><span /> VEHICLE INVENTORY</p>
           <h2>Find your next vehicle.</h2>
-          <p className="experience-muted">Vehicle listings, specifications, prices and availability will appear here when the Autos inventory is loaded by the business administrator.</p>
+          <div className="vehicle-filters">
+            <label>Make or model<input value={makeFilter} onChange={(event) => setMakeFilter(event.target.value)} placeholder="e.g. Toyota, Lexus" /></label>
+            <label>Vehicle type<select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}><option value="">All types</option><option>SUV</option><option>Saloon</option><option>Coupe</option><option>Truck</option><option>Van</option><option>Bus</option></select></label>
+            <label>Year from<input type="number" min="1980" max="2035" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)} placeholder="e.g. 2018" /></label>
+            <label>Maximum price (₦)<input type="number" min="0" value={priceFilter} onChange={(event) => setPriceFilter(event.target.value)} placeholder="Your budget" /></label>
+          </div>
+          {catalogState === "error" && <p className="experience-muted">Vehicle inventory is temporarily unavailable.</p>}
+          {vehicles.length === 0 && catalogState !== "error" && <p className="experience-muted">Vehicle listings will appear here when the Autos inventory is added by the business administrator.</p>}
+          {vehicles.length > 0 && filteredVehicles.length === 0 && <p className="experience-muted">No available vehicles match those filters.</p>}
+          <div className="catalog-grid">
+            {filteredVehicles.map((vehicle) => (
+              <article className="catalog-card" key={vehicle.id}>
+                {vehicle.images[0] && <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} />}
+                <div className="catalog-card-copy">
+                  <small>{vehicle.condition.replaceAll("_", " ")}</small>
+                  <h3>{vehicle.year} {vehicle.make} {vehicle.model} {vehicle.trim ?? ""}</h3>
+                  <p>{vehicle.description}</p>
+                  <strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
+                  <span>{[vehicle.vehicleType, vehicle.mileageKm ? vehicle.mileageKm.toLocaleString() + " km" : "", vehicle.transmission, vehicle.fuelType, vehicle.exteriorColor].filter(Boolean).join(" · ")}</span>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       )}
 
