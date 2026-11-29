@@ -12,7 +12,7 @@ const photos: Record<string, string> = {
   "sweep-feet|deep-cleaning": "https://www.elitehousecleaning.org/hero-kitchen-deep-cleaning.jpg",
   "sweep-feet|post-construction-cleaning": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=90",
   "sweep-feet|chair-and-upholstery-washing": "https://efe-temizlik.com.tr/uploads/1775815905868-be54o9.png",
-  "sweep-feet|fumigation": "https://fumigacionpanama.com/wp-content/uploads/2025/08/fumigaciones-panama-control-de-plagas-panama.jpg",
+  "sweep-feet|fumigation": "https://images.pexels.com/photos/19789841/pexels-photo-19789841.jpeg?cs=srgb&dl=pexels-garda-pest-control-indonesia-895947270-19789841.jpg&fm=jpg",
   "sweep-feet|monthly-scheduled-cleaning": "https://brightstonecleaning.com/images/move-out-cleaning-cleaner.webp",
 
   "management|talent-management-and-representation": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85",
