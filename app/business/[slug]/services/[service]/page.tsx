@@ -43,7 +43,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
-      <footer className="simple-footer"><Link href="/">YOU & I GROUP OF COMPANIES</Link><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
+      <footer className="simple-footer"><a href="/">YOU & I GROUP OF COMPANIES</a><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
 }
