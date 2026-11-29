@@ -16,6 +16,8 @@ type Product = {
   variants: { id: string; sku: string; size: string | null; color: string | null; priceKobo: string; stock: number }[];
 };
 
+type Category = { id: string; name: string; slug: string };
+
 type Vehicle = {
   id: string; make: string; model: string; year: number; trim: string | null;
   vehicleType: string; mileageKm: number | null; condition: string; priceKobo: string;
@@ -35,6 +37,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   const { addItem, count } = useCart();
   const [addedMessage, setAddedMessage] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [productSelections, setProductSelections] = useState<Record<string, { size: string; color: string; imageIndex: number }>>({});
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -61,6 +64,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
       .then((data) => {
         if (!active) return;
         setProducts(data.products ?? []);
+        setCategories(data.categories ?? []);
         setCatalogState(data.products?.length ? "ready" : "empty");
       })
       .catch(() => active && setCatalogState("error"));
@@ -137,24 +141,57 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           {catalogState === "error" && <p className="experience-muted">The product catalogue is temporarily unavailable. Please try again shortly.</p>}
           {catalogState === "empty" && <p className="experience-muted">Products will appear here as they are added to this business catalogue.</p>}
           {catalogState === "ready" && (
-            <div className="catalog-grid">
-              {products.map((product) => {
-                const firstImage = product.images[0];
+            <div className="creation-home-collections">
+              {categories.map((category, index) => {
+                const categoryProducts = products.filter((product) => product.category?.slug === category.slug);
+                const featured = index === 1 || index === 2 || index === 5;
+                const featureFallbacks: Record<string, string> = {
+                  "decor-pieces": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1700570944216-RY4TD9M42TZUH7KI9NIG/LOUNGE_SCHEME%2B2.jpg",
+                  "fluted-walls-panels": "https://sculptform.com/hubfs/Imported_Blog_Media/Upper-House_SB_100_landscape.jpg",
+                  "sculptures": "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1400&q=90"
+                };
+                const featureImage = categoryProducts.find((product) => product.images[0])?.images[0]?.url ?? featureFallbacks[category.slug];
                 return (
-                  <article className="catalog-card" key={product.id}>
-                    <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
-                      <span className="catalog-card-image">
-                        {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
-                        {product.images.length > 1 && <span className="catalog-image-count">{product.images.length} photos</span>}
-                      </span>
-                      <span className="catalog-card-copy">
-                        {product.category && <small>{product.category.name}</small>}
-                        <strong className="catalog-product-name">{product.name}</strong>
-                        <strong className="catalog-product-price">₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</strong>
-                        <span className="catalog-view-details">View product details <b>→</b></span>
-                      </span>
-                    </button>
-                  </article>
+                  <section className={featured ? "creation-category creation-category-featured" : "creation-category"} key={category.id}>
+                    {featured ? (
+                      <Link className="creation-feature-link" href={`/business/${slug}/category/${category.slug}`} aria-label={`Discover more in ${category.name}`}>
+                        {featureImage ? <img className="creation-feature-photo" src={featureImage} alt={category.name} loading="lazy" decoding="async" /> : <span className="creation-feature-photo creation-feature-photo-empty" />}
+                        <span className="creation-feature-shade" />
+                        <span className="creation-feature-copy">
+                          <small>DISCOVER THE COLLECTION</small>
+                          <strong>{category.name}</strong>
+                          <span className="creation-category-action">Discover More <b>→</b></span>
+                        </span>
+                      </Link>
+                    ) : (
+                      <>
+                        <div className="creation-category-heading">
+                          <div><p className="creation-category-kicker">COLLECTION 0{index + 1}</p><h3>{category.name}</h3></div>
+                          <Link className="creation-category-shop-link" href={`/business/${slug}/category/${category.slug}`}>Shop More <b>→</b></Link>
+                        </div>
+                        <div className="creation-product-rail">
+                          {categoryProducts.slice(0, 7).map((product) => {
+                            const firstImage = product.images[0];
+                            return (
+                              <article className="creation-rail-card" key={product.id}>
+                                <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
+                                  <span className="creation-rail-image">
+                                    {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
+                                  </span>
+                                  <span className="creation-rail-copy">
+                                    <strong>{product.name}</strong>
+                                    <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
+                                  </span>
+                                </button>
+                              </article>
+                            );
+                          })}
+                          {categoryProducts.length === 0 && <p className="creation-empty-category">New pieces in this collection will appear here soon.</p>}
+                        </div>
+                        <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>Shop More from {category.name} <b>→</b></Link>
+                      </>
+                    )}
+                  </section>
                 );
               })}
             </div>
