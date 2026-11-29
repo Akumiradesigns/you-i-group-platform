@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
 import SignOutButton from "./sign-out-button";
+import ProductManager from "./product-manager";
 
 export const dynamic = "force-dynamic";
 
@@ -11,27 +13,36 @@ export default async function DashboardPage() {
   const allowedEmails = (process.env.CREATION_ADMIN_EMAILS || "")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const email = session.user.email?.toLowerCase() || "";
-
   if (!allowedEmails.includes(email)) {
-    return (
-      <main style={{ maxWidth: 680, margin: "10vh auto", padding: 24 }}>
-        <h1>Access not authorised</h1>
-        <p>This account is signed in but has not been granted access to the You &amp; I Creation portal.</p>
-      </main>
-    );
+    return <main style={{ maxWidth: 680, margin: "10vh auto", padding: 24 }}><h1>Access not authorised</h1><p>This account is signed in but has not been granted access to the You &amp; I Creation portal.</p></main>;
+  }
+
+  let products: { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: number; stock: number }[] = [];
+  let categories: string[] = [];
+  let databaseError = "";
+  try {
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing.");
+    const sql = neon(process.env.DATABASE_URL);
+    const productRows = await sql`SELECT p."id", p."name", p."sku", p."description", p."priceKobo" AS price, p."stock", COALESCE((SELECT json_agg(i."url" ORDER BY i."sortOrder") FROM public."ProductImage" i WHERE i."productId" = p."id"), '[]'::json) AS images, (SELECT count(*)::int FROM public."ProductVariant" v WHERE v."productId" = p."id" AND v."isActive" = true) AS variants FROM public."Product" p WHERE p."businessId" = 'cuid_creation' AND p."isActive" = true ORDER BY p."createdAt" DESC`;
+    products = productRows.map((p: any) => ({ ...p, price: Number(p.price), stock: Number(p.stock), variants: Number(p.variants), images: Array.isArray(p.images) ? p.images : [] }));
+    const categoryRows = await sql`SELECT "name" FROM public."Category" WHERE "businessId" = 'cuid_creation' ORDER BY "name"`;
+    categories = categoryRows.map((c: any) => String(c.name));
+  } catch (error) {
+    console.error("Creation dashboard database read failed", error);
+    databaseError = "The product database could not be loaded. Check the database connection and refresh.";
   }
 
   return (
-    <main style={{ maxWidth: 900, margin: "8vh auto", padding: 24 }}>
-      <p style={{ color: "#777", letterSpacing: 2, fontSize: 12, fontWeight: 700 }}>PRIVATE ADMINISTRATION</p>
-      <h1>You &amp; I Creation</h1>
-      <p>Signed in as {email}</p>
-      <section style={{ marginTop: 32, padding: 24, background: "#fff", borderRadius: 14 }}>
-        <h2>Product administration</h2>
-        <p>The secure portal foundation is installed. Product creation, image uploads, variant pricing, stock and order tools will be enabled after the private deployment and database access checks are completed.</p>
-        <p style={{ color: "#777", fontSize: 13 }}>No products or sample records have been created.</p>
-      </section>
-      <SignOutButton />
+    <main style={{ maxWidth: 1120, margin: "0 auto", padding: "36px 18px 60px" }}>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 28 }}>
+        <div><p style={{ color: "#777", letterSpacing: 2, fontSize: 12, fontWeight: 700, marginBottom: 8 }}>PRIVATE ADMINISTRATION</p><h1 style={{ margin: 0, fontSize: 32 }}>You &amp; I Creation</h1><p style={{ color: "#666", marginBottom: 0 }}>Signed in as {email}</p></div>
+        <SignOutButton />
+      </header>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginBottom: 22 }}>
+        <div style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 }}><span style={{ color: "#777", fontSize: 13 }}>Products</span><strong style={{ display: "block", fontSize: 25, marginTop: 5 }}>{products.length}</strong></div>
+        <div style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 }}><span style={{ color: "#777", fontSize: 13 }}>Categories</span><strong style={{ display: "block", fontSize: 25, marginTop: 5 }}>{categories.length}</strong></div>
+      </div>
+      {databaseError ? <p role="alert" style={{ color: "#a32121", background: "#fff", padding: 16, borderRadius: 10 }}>{databaseError}</p> : <ProductManager products={products} categories={categories} />}
     </main>
   );
 }
