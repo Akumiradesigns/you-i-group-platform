@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getBusiness, businesses } from "@/lib/businesses";
 import { getServiceContent, serviceSlug } from "@/lib/service-content";
+import { serviceImage } from "@/lib/service-images";
 
 export function generateStaticParams() {
   return businesses.flatMap((business) => business.services.map((service) => ({
@@ -10,32 +11,6 @@ export function generateStaticParams() {
   })));
 }
 
-function serviceImage(businessSlug: string, serviceName: string) {
-  const service = serviceName.toLowerCase();
-  if (businessSlug === "creation") {
-    if (service.includes("3d")) return "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2000&q=85";
-    if (service.includes("space")) return "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=85";
-    if (service.includes("renovation")) return "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85";
-    if (service.includes("decoration")) return "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=2000&q=85";
-    return "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85";
-  }
-  if (businessSlug === "sweep-feet") {
-    if (service.includes("fumigation")) return "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=2000&q=85";
-    if (service.includes("upholstery") || service.includes("chair")) return "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=2000&q=85";
-    if (service.includes("construction")) return "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2000&q=85";
-    return "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=2000&q=85";
-  }
-  if (businessSlug === "management") {
-    if (service.includes("talent") || service.includes("record")) return "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=2000&q=85";
-    if (service.includes("digital")) return "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85";
-    if (service.includes("public")) return "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=2000&q=85";
-    return "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=2000&q=85";
-  }
-  if (businessSlug === "autos") return "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2000&q=85";
-  if (service.includes("building") || service.includes("construction")) return "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2000&q=85";
-  if (service.includes("property")) return "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85";
-  return "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2000&q=85";
-}
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string; service: string }> }) {
   const { slug, service } = await params;
