@@ -36,6 +36,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   const [addedMessage, setAddedMessage] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [productSelections, setProductSelections] = useState<Record<string, { size: string; color: string; imageIndex: number }>>({});
+  const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [makeFilter, setMakeFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -138,48 +139,74 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           {catalogState === "ready" && (
             <div className="catalog-grid">
               {products.map((product) => {
-                const selection = productSelections[product.id] ?? { size: "", color: "", imageIndex: 0 };
-                const sizes = Array.from(new Set(product.variants.map((variant) => variant.size).filter((value): value is string => Boolean(value))));
-                const colors = Array.from(new Set(product.variants.map((variant) => variant.color).filter((value): value is string => Boolean(value))));
-                const selectedVariant = product.variants.length
-                  ? product.variants.find((variant) => (variant.size ?? "") === selection.size && (variant.color ?? "") === selection.color)
-                  : null;
-                const currentPrice = selectedVariant?.priceKobo ?? product.priceKobo;
-                const currentStock = selectedVariant?.stock ?? product.stock;
-                const selectedImage = product.images[selection.imageIndex] ?? product.images[0];
-                const needsChoice = product.variants.length > 0 && !selectedVariant;
+                const firstImage = product.images[0];
                 return (
                   <article className="catalog-card" key={product.id}>
-                    {selectedImage && <img src={selectedImage.url} alt={selectedImage.altText ?? product.name} loading="lazy" decoding="async" />}
-                    {product.images.length > 1 && <div className="product-gallery-thumbs" aria-label={product.name + " photographs"}>
-                      {product.images.slice(0, 4).map((image, index) => <button type="button" key={image.url + index} className={selection.imageIndex === index ? "active" : ""} aria-label={"View product photo " + (index + 1)} onClick={() => setProductSelections((current) => ({ ...current, [product.id]: { ...selection, imageIndex: index } }))}><img src={image.url} alt={image.altText ?? (product.name + " view " + (index + 1))} loading="lazy" /></button>)}
-                    </div>}
-                    <div className="catalog-card-copy">
-                      {product.category && <small>{product.category.name}</small>}
-                      <h3>{product.name}</h3>
-                      <p>{product.description}</p>
-                      {sizes.length > 0 && <label className="product-option">Size
-                        <select value={selection.size} onChange={(event) => setProductSelections((current) => ({ ...current, [product.id]: { ...selection, size: event.target.value } }))}>
-                          <option value="">Choose size</option>
-                          {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
-                        </select>
-                      </label>}
-                      {colors.length > 0 && <label className="product-option">Colour
-                        <select value={selection.color} onChange={(event) => setProductSelections((current) => ({ ...current, [product.id]: { ...selection, color: event.target.value } }))}>
-                          <option value="">Choose colour</option>
-                          {colors.map((color) => <option key={color} value={color}>{color}</option>)}
-                        </select>
-                      </label>}
-                      {product.variants.length > 0 && !needsChoice && <small>Selected option: {[selectedVariant?.size, selectedVariant?.color].filter(Boolean).join(" · ")}</small>}
-                      <strong>₦{(Number(currentPrice) / 100).toLocaleString("en-NG")}</strong>
-                      <span>{currentStock > 0 ? "Available" : "Currently out of stock"}</span>
-                      <button className="cart-add-button" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: product.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: product.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null }); setAddedMessage(product.name + " added to your cart."); }}>Add to Cart</button>
-                    </div>
+                    <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
+                      <span className="catalog-card-image">
+                        {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
+                        {product.images.length > 1 && <span className="catalog-image-count">{product.images.length} photos</span>}
+                      </span>
+                      <span className="catalog-card-copy">
+                        {product.category && <small>{product.category.name}</small>}
+                        <strong className="catalog-product-name">{product.name}</strong>
+                        <span className="catalog-product-preview">{product.description}</span>
+                        <strong className="catalog-product-price">₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</strong>
+                        <span className="catalog-view-details">View product details <b>→</b></span>
+                      </span>
+                    </button>
                   </article>
                 );
               })}
             </div>
           )}
+          {activeProduct && (() => {
+            const selection = productSelections[activeProduct.id] ?? { size: "", color: "", imageIndex: 0 };
+            const sizes = Array.from(new Set(activeProduct.variants.map((variant) => variant.size).filter((value): value is string => Boolean(value))));
+            const colors = Array.from(new Set(activeProduct.variants.map((variant) => variant.color).filter((value): value is string => Boolean(value))));
+            const selectedVariant = activeProduct.variants.length === 1 ? activeProduct.variants[0] : activeProduct.variants.find((variant) => (variant.size ?? "") === selection.size && (variant.color ?? "") === selection.color);
+            const currentPrice = selectedVariant?.priceKobo ?? activeProduct.priceKobo;
+            const currentStock = selectedVariant?.stock ?? activeProduct.stock;
+            const selectedImage = activeProduct.images[selection.imageIndex] ?? activeProduct.images[0];
+            const needsChoice = activeProduct.variants.length > 1 && !selectedVariant;
+            return (
+              <div className="product-detail-backdrop" role="presentation" onClick={() => setActiveProduct(null)}>
+                <section className="product-detail-modal" role="dialog" aria-modal="true" aria-label={activeProduct.name} onClick={(event) => event.stopPropagation()}>
+                  <button className="product-detail-close" type="button" onClick={() => setActiveProduct(null)} aria-label="Close product details">×</button>
+                  <div className="product-detail-layout">
+                    <div className="product-detail-gallery">
+                      <div className="product-detail-main-image">
+                        {selectedImage ? <img src={selectedImage.url} alt={selectedImage.altText ?? activeProduct.name} /> : <span className="catalog-no-image">Image coming soon</span>}
+                      </div>
+                      {activeProduct.images.length > 1 && <div className="product-detail-thumbnails">
+                        {activeProduct.images.map((image, index) => <button type="button" key={image.url + index} className={selection.imageIndex === index ? "active" : ""} onClick={() => setProductSelections((current) => ({ ...current, [activeProduct.id]: { ...selection, imageIndex: index } }))} aria-label={"Show photo " + (index + 1)}><img src={image.url} alt={image.altText ?? (activeProduct.name + " photo " + (index + 1))} /></button>)}
+                      </div>}
+                    </div>
+                    <div className="product-detail-copy">
+                      {activeProduct.category && <small>{activeProduct.category.name}</small>}
+                      <h2>{activeProduct.name}</h2>
+                      <p className="product-full-description">{activeProduct.description}</p>
+                      {sizes.length > 0 && <label className="product-option">Size
+                        <select value={selection.size} onChange={(event) => setProductSelections((current) => ({ ...current, [activeProduct.id]: { ...selection, size: event.target.value } }))}>
+                          <option value="">Choose size</option>
+                          {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+                        </select>
+                      </label>}
+                      {colors.length > 0 && <label className="product-option">Colour
+                        <select value={selection.color} onChange={(event) => setProductSelections((current) => ({ ...current, [activeProduct.id]: { ...selection, color: event.target.value } }))}>
+                          <option value="">Choose colour</option>
+                          {colors.map((color) => <option key={color} value={color}>{color}</option>)}
+                        </select>
+                      </label>}
+                      <strong className="product-detail-price">₦{(Number(currentPrice) / 100).toLocaleString("en-NG")}</strong>
+                      <span className="product-stock-status">{currentStock > 0 ? "Available to order" : "Availability to be confirmed"}</span>
+                      <button className="cart-add-button" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null }); setAddedMessage(activeProduct.name + " added to your cart."); setActiveProduct(null); }}>Add to Cart</button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
           <p className="experience-muted">Online cart and checkout will be enabled after the secure order and payment services are configured.</p>
         </div>
       )}
