@@ -230,3 +230,26 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .autos-buy-section{padding:52px 17px 20px}.autos-buy-stamp{width:94px;height:94px}.autos-buy-stamp strong{font-size:15px}.autos-buy-stamp span{font-size:5px}.autos-buy-intro{align-items:flex-start}.autos-site .business-experience{padding-top:22px}.autos-site .catalog-grid{grid-template-columns:1fr 1fr}.autos-site .catalog-card>img{height:125px}.autos-site .catalog-card-copy{padding:11px}.autos-site .catalog-card-copy h3{font-size:15px}.autos-site .catalog-card-copy p{font-size:11px;min-height:0}
 .autos-contact-band{align-items:flex-start;flex-direction:column;padding:34px 20px}.autos-footer{flex-direction:column;text-align:center;gap:7px}}
 @media(max-width:430px){.autos-site .catalog-grid{grid-template-columns:1fr}.autos-site .catalog-card>img{height:190px}.autos-topbar{gap:10px}.autos-topbar span:first-child{white-space:nowrap}}
+
+/* Brand-specific service-detail visual identities */
+.service-detail-page{--service-accent:#c69a43;--service-bg:#080a0d;--service-panel:#101a2a;--service-text:#fff}
+.service-detail-page .service-detail-hero{background-position:center;background-size:cover;background-repeat:no-repeat}
+.service-detail-page .service-detail-kicker,.service-detail-page .service-text-link,.service-detail-page .service-hero-index{color:var(--service-accent)}
+.service-detail-page .service-detail-includes{background:linear-gradient(135deg,var(--service-panel),var(--service-bg))}
+.service-detail-page .service-detail-cta{background:radial-gradient(ellipse at 80% 20%,color-mix(in srgb,var(--service-accent) 20%,transparent),transparent 50%),var(--service-panel)}
+.service-detail-page .service-detail-hero{border-bottom:4px solid var(--service-accent)}
+.service-theme-creation{--service-accent:#c39a50;--service-panel:#21180f;--service-bg:#100d09}
+.service-theme-management{--service-accent:#d5b45e;--service-panel:#18140c;--service-bg:#090909}
+.service-theme-sweep-feet{--service-accent:#5ebd92;--service-panel:#0d2b35;--service-bg:#071a20}
+.service-theme-autos{--service-accent:#ed1724;--service-panel:#270b10;--service-bg:#09090b}
+.service-theme-structural{--service-accent:#d44a3f;--service-panel:#211214;--service-bg:#0b0c10}
+.service-theme-creation .service-detail-hero{background-color:#17110b}
+.service-theme-management .service-detail-hero{background-color:#0b0b0b}
+.service-theme-sweep-feet .service-detail-hero{background-color:#09262d}
+.service-theme-autos .service-detail-hero{background-color:#08090b}
+.service-theme-structural .service-detail-hero{background-color:#171012}
+.service-theme-creation .service-detail-cta .gold-button,.service-theme-management .service-detail-cta .gold-button{background:var(--service-accent);color:#17120a}
+.service-theme-sweep-feet .service-detail-cta .gold-button,.service-theme-autos .service-detail-cta .gold-button,.service-theme-structural .service-detail-cta .gold-button{background:var(--service-accent);color:#fff}
+.service-detail-page .service-includes-grid article{border-color:color-mix(in srgb,var(--service-accent) 42%,transparent)}
+.service-detail-page .service-includes-grid article span,.service-detail-page .service-process-steps article span{color:var(--service-accent)}
+@media(max-width:720px){.service-detail-header{padding-top:12px;padding-bottom:12px}}
