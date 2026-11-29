@@ -5,13 +5,14 @@ const photos: Record<string, string> = {
   "creation|renovation": "/services/creation-renovation.webp",
   "creation|3d-visualization": "/services/creation-3d-visualization.webp",
 
+  // Keep the existing in-app photographs for Residential and Post-Construction Cleaning.
   "sweep-feet|residential-cleaning": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=85",
-  "sweep-feet|commercial-cleaning": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85",
-  "sweep-feet|deep-cleaning": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=1000&q=85",
+  "sweep-feet|commercial-cleaning": "/services/sweep-commercial-cleaning.webp",
+  "sweep-feet|deep-cleaning": "/services/sweep-deep-cleaning.webp",
   "sweep-feet|post-construction-cleaning": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85",
-  "sweep-feet|chair-and-upholstery-washing": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=85",
-  "sweep-feet|fumigation": "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=1000&q=85",
-  "sweep-feet|monthly-scheduled-cleaning": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=85",
+  "sweep-feet|chair-and-upholstery-washing": "/services/sweep-upholstery-washing.webp",
+  "sweep-feet|fumigation": "/services/sweep-fumigation.webp",
+  "sweep-feet|monthly-scheduled-cleaning": "/services/sweep-monthly-cleaning.webp",
 
   "management|talent-management-and-representation": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85",
   "management|brand-management": "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1000&q=85",
