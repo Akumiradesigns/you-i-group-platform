@@ -23,7 +23,7 @@ const photos: Record<string, string> = {
   "management|campaign-strategy": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=85",
   "management|record-label": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
 
-  "autos|vehicle-sourcing": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1000&q=85",
+  "autos|vehicle-sourcing": "https://www.ukcarsource.com/images/arrivals-page-hero.webp",
   "autos|vehicle-supply": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=85",
   "autos|rental": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=85",
 
