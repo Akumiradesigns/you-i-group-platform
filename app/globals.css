@@ -902,3 +902,161 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .creation-category-product-image{height:clamp(280px,88vw,420px);}
   .creation-category-product-copy{padding:14px 2px 7px;gap:8px;}
 }
+
+/* Final Creation storefront layout: standard responsive e-commerce product cards. */
+.creation-category-list{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr)) !important;
+  align-items:stretch;
+  gap:20px !important;
+  max-width:1240px;
+  padding:0 clamp(16px,3vw,36px) 56px;
+}
+.creation-category-product{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  justify-content:flex-start;
+  width:100%;
+  min-width:0;
+  gap:0 !important;
+  padding:10px !important;
+  border:1px solid #e8e1d6 !important;
+  border-radius:12px !important;
+  background:#fff !important;
+  color:#211b12 !important;
+  text-align:left;
+  box-shadow:0 3px 12px rgba(33,27,18,.06);
+  overflow:hidden;
+}
+.creation-category-product:hover{
+  transform:translateY(-3px) !important;
+  box-shadow:0 10px 24px rgba(33,27,18,.12) !important;
+}
+.creation-category-product-image{
+  display:grid !important;
+  place-items:center;
+  width:100% !important;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  flex:0 0 auto !important;
+  margin:0;
+  overflow:hidden;
+  border-radius:8px !important;
+  background:#f7f5f1 !important;
+}
+.creation-category-product-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain !important;
+  object-position:center;
+}
+.creation-category-product-copy{
+  position:static !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  gap:7px !important;
+  width:100%;
+  min-width:0;
+  padding:13px 3px 5px !important;
+  text-align:left !important;
+}
+.creation-category-product-copy strong{
+  position:static !important;
+  display:block;
+  width:100%;
+  color:#211b12;
+  font:600 16px/1.35 var(--serif) !important;
+  overflow-wrap:anywhere;
+}
+.creation-category-product-copy b{
+  position:static !important;
+  display:block;
+  color:#795719;
+  font:700 15px/1.3 var(--sans) !important;
+}
+.creation-category-product-copy small{
+  position:static !important;
+  display:block;
+  color:#85796a;
+  font:500 11px/1.4 var(--sans);
+}
+.creation-catalog-block .creation-product-rail{
+  gap:16px;
+}
+.creation-catalog-block .creation-rail-card{
+  flex:0 0 clamp(190px,22vw,250px);
+  border:1px solid #e8e1d6;
+  border-radius:12px;
+  background:#fff;
+  overflow:hidden;
+}
+.creation-catalog-block .creation-rail-card .catalog-card-open{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  width:100%;
+  height:100%;
+  padding:10px;
+  background:#fff;
+}
+.creation-catalog-block .creation-rail-image{
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  padding:0;
+  overflow:hidden;
+  border-radius:8px;
+  background:#f7f5f1;
+}
+.creation-catalog-block .creation-rail-image img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+}
+.creation-catalog-block .creation-rail-copy{
+  position:static !important;
+  display:flex !important;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  width:100%;
+  min-height:0;
+  margin:0;
+  padding:12px 3px 4px;
+  text-align:left;
+}
+.creation-catalog-block .creation-rail-copy strong{
+  display:block;
+  position:static !important;
+  color:#211b12;
+  font:600 15px/1.35 var(--serif);
+}
+.creation-catalog-block .creation-rail-copy b{
+  display:block;
+  position:static !important;
+  color:#795719;
+  font:700 14px/1.3 var(--sans);
+}
+@media(max-width:720px){
+  .creation-category-list{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+    padding:0 14px 38px;
+  }
+  .creation-category-product{padding:8px !important;}
+  .creation-category-product-copy{padding:10px 2px 4px !important;gap:6px !important;}
+  .creation-category-product-copy strong{font-size:14px !important;}
+  .creation-category-product-copy b{font-size:14px !important;}
+  .creation-category-product-copy small{font-size:10px;}
+  .creation-catalog-block .creation-rail-card{
+    flex-basis:72vw;
+    max-width:270px;
+  }
+}
+
