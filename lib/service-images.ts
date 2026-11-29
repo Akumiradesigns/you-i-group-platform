@@ -1,10 +1,10 @@
 const photos: Record<string, string> = {
-  // YOU & I CREATION — high-resolution editorial images, correctly separated by service.
-  "creation|interior-design": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=90",
-  "creation|interior-decoration": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=90",
-  "creation|space-planning": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1800&q=90",
-  "creation|renovation": "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1800&q=90",
-  "creation|3d-visualization": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1800&q=90",
+  // YOU & I CREATION — selected premium service visuals.
+  "creation|interior-design": "https://sculptform.com/hubfs/Imported_Blog_Media/Upper-House_SB_100_landscape.jpg",
+  "creation|interior-decoration": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1700570944216-RY4TD9M42TZUH7KI9NIG/LOUNGE_SCHEME%2B2.jpg",
+  "creation|space-planning": "https://media.leaseleads.co/image/9d54dc81-0ba8-423b-a870-cdb01edc88d1/642ab399-fe4f-4987-9b51-900b610d8538.jpg",
+  "creation|renovation": "https://images.squarespace-cdn.com/content/v1/64ed43ec29391a727fe6be52/9fa91c5f-b92d-403b-856a-9005a98a0c6f/before%2Band%2Bafter%2Bsplit%2Bscreen%2Bof%2Ba%2Bliving%2Broom%2Brenovation%2Bin%2Bclassic%2Bstyle%2C%2Bwhy%2Bdesign%2Bcomes%2Bbefore%2Bbuild%2C%2Bplush%2Bdesign%2Binteriors%2C%2Badelaide.jpeg",
+  "creation|3d-visualization": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1718197148870-HO7AT44CK9R0CF3BQNUX/RECEPTION_A%2BTIME%2BGONE%2BBY%2BOPTION%2B1.jpg",
 
   // SWEEP FEET — retain the approved service-to-photo assignments; replace compressed thumbnails.
   "sweep-feet|residential-cleaning": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1400&q=90",
