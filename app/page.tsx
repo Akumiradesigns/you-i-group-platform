@@ -65,20 +65,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="group-platform" id="group-platform">
-        <div className="container">
-          <div className="platform-intro">
-            <div className="eyebrow">ONE GROUP · CONNECTED BUSINESSES</div>
-            <h2>The YOU &amp; I Business Platform</h2>
-            <p>A central digital space being developed to connect our customers, teams and business operations across YOU &amp; I GROUP OF COMPANIES.</p>
-          </div>
-          <div className="platform-access">
-            <article><h3>Customer Portal</h3><p>Access the customer experience for enquiries, orders, service requests and bookings as the platform is brought online.</p><Link href="/customer">Enter Customer Portal →</Link></article>
-            <article><h3>Management Workspace</h3><p>A dedicated workspace for authorised management and team members to coordinate group operations.</p><Link href="/admin">Management Access →</Link></article>
-          </div>
-          <p className="platform-note">The platform interface is being prepared. Live accounts, connected records, payments and operational workflows will be enabled after secure hosting and configuration.</p>
-        </div>
-      </section>
 
       <section className="partner" id="portfolio">
         <div className="partner-photo" role="img" aria-label="Modern architectural workspace" />
