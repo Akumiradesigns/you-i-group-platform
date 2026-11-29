@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import MainMenuLink from "@/components/main-menu-link";
 import { getBusiness, businesses } from "@/lib/businesses";
 import { getServiceContent, serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
@@ -43,7 +44,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
-      <footer className="simple-footer"><a href="/">YOU & I GROUP OF COMPANIES</a><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
+      <footer className="simple-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
 }
