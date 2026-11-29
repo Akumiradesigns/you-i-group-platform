@@ -1,6 +1,6 @@
 const photos: Record<string, string> = {
-  "creation|interior-design": "/services/creation-interior-design.webp",
-  "creation|interior-decoration": "/services/creation-interior-decoration.webp",
+  "creation|interior-design": "/services/creation-interior-decoration.webp",
+  "creation|interior-decoration": "/services/creation-interior-design.webp",
   "creation|space-planning": "/services/creation-space-planning.webp",
   "creation|renovation": "/services/creation-renovation.webp",
   "creation|3d-visualization": "/services/creation-3d-visualization.webp",
