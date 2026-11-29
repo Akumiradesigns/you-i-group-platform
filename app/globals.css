@@ -811,3 +811,18 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .autos-buy-section{padding:36px 17px 20px;}
   .autos-contact-band{padding:28px 20px;}
 }
+
+
+/* Keep short service-detail pages filling the viewport so the group footer sits at the bottom, not above a blank tail. */
+.service-detail-page{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100svh;
+}
+.service-detail-page .service-detail-hero{
+  flex:1 0 auto;
+}
+.service-detail-page > .simple-footer{
+  margin-top:auto;
+}
