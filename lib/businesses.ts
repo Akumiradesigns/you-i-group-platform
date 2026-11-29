@@ -28,7 +28,7 @@ export const businesses: Business[] = [
     services: ["Talent Management and Representation", "Brand Management", "Public Relations", "Marketing and Promotions", "Digital Media", "Campaign Strategy", "Record Label"],
     mode: "services",
     accent: "Ideas with influence",
-    whatsappNumber: "2347042711494"
+    whatsappNumber: "2349162534308"
   },
   {
     slug: "sweep-feet",
@@ -37,7 +37,8 @@ export const businesses: Business[] = [
     summary: "Professional cleaning and care services for residential and commercial environments, alongside a separate cleaning-products shop.",
     services: ["Residential Cleaning", "Commercial Cleaning", "Deep Cleaning", "Post-Construction Cleaning", "Chair and Upholstery Washing", "Fumigation", "Monthly Scheduled Cleaning"],
     mode: "commerce-and-services",
-    accent: "A cleaner standard"
+    accent: "A cleaner standard",
+    whatsappNumber: "2349139062893"
   },
   {
     slug: "autos",
@@ -46,7 +47,8 @@ export const businesses: Business[] = [
     summary: "Automotive services for customers who need a vehicle sourced, supplied or rented, plus a separate marketplace for customers ready to buy.",
     services: ["Vehicle Sourcing", "Vehicle Supply", "Rental"],
     mode: "vehicles",
-    accent: "The right vehicle, properly sourced"
+    accent: "The right vehicle, properly sourced",
+    whatsappNumber: "2349162534308"
   },
   {
     slug: "structural",
@@ -55,7 +57,8 @@ export const businesses: Business[] = [
     summary: "Engineering and construction services grounded in planning, assessment and disciplined project delivery.",
     services: ["Civil Engineering", "Building and Construction", "Project Management", "Property Development", "Site Assessment and Consultation"],
     mode: "projects",
-    accent: "Built on sound foundations"
+    accent: "Built on sound foundations",
+    whatsappNumber: "2349162534308"
   }
 ];
 
