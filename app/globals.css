@@ -81,3 +81,25 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .mobile-menu[open] .mobile-links{display:flex;position:absolute;top:48px;right:0;min-width:220px;flex-direction:column;gap:18px;padding:22px;background:#080b11;border:1px solid #d7ad4a55;z-index:10}
 .mobile-links a{font-size:13px;color:#f3f3f3}
 @media(max-width:720px){.mobile-menu{display:block}.nav-links{display:none!important}}
+
+
+.business-experience{padding-top:58px;padding-bottom:64px;color:#17130c}
+.catalog-block{margin-bottom:56px}.catalog-block h2,.enquiry-intro h2{font:600 clamp(28px,3.5vw,42px)/1.15 var(--serif);color:#17130c;margin:10px 0 14px}
+.experience-muted{font-size:14px;line-height:1.7;color:#6c6255;max-width:720px}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:24px 0}
+.catalog-card{overflow:hidden;border:1px solid #d6c5a7;border-radius:12px;background:#fffaf2;color:#211b12}
+.catalog-card>img{width:100%;height:190px;object-fit:cover;display:block}
+.catalog-card-copy{padding:17px}.catalog-card-copy small{color:#96702c;text-transform:uppercase;letter-spacing:1px}
+.catalog-card-copy h3{font:600 20px var(--serif);margin:8px 0}.catalog-card-copy p{font-size:13px;line-height:1.55;color:#62594d;min-height:42px}
+.catalog-card-copy strong{display:block;color:#6e4b0b;margin:12px 0 5px}.catalog-card-copy span{font-size:12px;color:#62594d}
+.enquiry-block{display:grid;grid-template-columns:1fr 1fr;gap:42px;padding:36px;border:1px solid #d2b77f;border-radius:16px;background:#f7efdf}
+.enquiry-intro>p:not(.eyebrow){font-size:14px;line-height:1.7;color:#5f5548;max-width:500px}
+.enquiry-intro .gold-btn{margin-top:15px}.enquiry-form{display:grid;gap:13px}
+.enquiry-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#514532}
+.enquiry-form input,.enquiry-form select,.enquiry-form textarea{width:100%;border:1px solid #cbbd9f;border-radius:7px;padding:12px;background:#fffdf8;color:#211b12;font:14px var(--sans);outline-color:#b48a37}
+.enquiry-form textarea{resize:vertical}.enquiry-form button:disabled{opacity:.65;cursor:wait}
+.form-success,.form-error{font-size:13px;line-height:1.5;padding:12px;border-radius:8px}
+.form-success{background:#e5f3e7;color:#1c5a2a}.form-error{background:#f9e5e2;color:#8c241a}
+.form-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:760px){.enquiry-block{grid-template-columns:1fr;padding:22px;gap:22px}.business-experience{padding-top:40px;padding-bottom:42px}.catalog-grid{grid-template-columns:1fr 1fr;gap:10px}.catalog-card>img{height:135px}.catalog-card-copy{padding:12px}.catalog-card-copy h3{font-size:17px}}
+@media(max-width:420px){.catalog-grid{grid-template-columns:1fr}}
