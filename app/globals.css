@@ -405,3 +405,14 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .autos-service-card p{color:#f1f1f1;min-height:0;margin:0}
 .autos-service-card .autos-card-link{color:#fff;border-color:#ffffff70}
 @media(max-width:760px){.autos-service-grid{grid-template-columns:1fr 1fr;gap:12px}.autos-service-card{min-height:220px;padding:18px 15px}.autos-service-card h3{font-size:18px}.autos-service-card p{font-size:12px}}
+
+
+/* Mobile interaction reliability: avoid long animated anchor scrolls and sticky hover states on touch browsers. */
+@media (hover: none) and (pointer: coarse) {
+  html { scroll-behavior: auto !important; }
+  a, button, summary, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .company-card:hover, .company-card:hover > img, .landing-service-card:hover, .autos-service-card:hover {
+    transform: none;
+    box-shadow: inherit;
+  }
+}
