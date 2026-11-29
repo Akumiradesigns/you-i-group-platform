@@ -13,6 +13,9 @@ export type CartItem = {
   quantity: number;
   maxQuantity: number;
   imageUrl: string | null;
+  variantId?: string | null;
+  sizeLabel?: string | null;
+  colorLabel?: string | null;
 };
 
 type CartContextValue = {
@@ -47,7 +50,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, hydrated]);
 
   const addItem = useCallback((item: Omit<CartItem, "key" | "quantity">) => {
-    const key = `${item.businessSlug}:${item.itemType}:${item.itemId}`;
+    const key = `${item.businessSlug}:${item.itemType}:${item.itemId}:${item.variantId ?? "base"}`;
     setItems((current) => {
       const existing = current.find((entry) => entry.key === key);
       if (existing) return current.map((entry) => entry.key === key
