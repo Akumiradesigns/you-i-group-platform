@@ -44,6 +44,7 @@ export default function SignInForm() {
       <button disabled={busy} style={{ padding: 14, border: 0, borderRadius: 8, background: "#171717", color: "#fff", fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>
         {busy ? "Signing in…" : "Sign in securely"}
       </button>
+      <a href="/auth/forgot-password" style={{ color: "#333", fontSize: 13, textDecoration: "underline", textAlign: "center" }}>Forgot password? Set your administrator password</a>
       <p style={{ color: "#777", fontSize: 12, lineHeight: 1.5 }}>Account registration is disabled. Only accounts provisioned by an administrator can sign in.</p>
     </form>
   );
