@@ -103,3 +103,10 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .form-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:760px){.enquiry-block{grid-template-columns:1fr;padding:22px;gap:22px}.business-experience{padding-top:40px;padding-bottom:42px}.catalog-grid{grid-template-columns:1fr 1fr;gap:10px}.catalog-card>img{height:135px}.catalog-card-copy{padding:12px}.catalog-card-copy h3{font-size:17px}}
 @media(max-width:420px){.catalog-grid{grid-template-columns:1fr}}
+
+
+.vehicle-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.vehicle-filters label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#514532}
+.vehicle-filters input,.vehicle-filters select{width:100%;min-width:0;border:1px solid #cbbd9f;border-radius:7px;padding:11px;background:#fffdf8;color:#211b12;font:13px var(--sans)}
+@media(max-width:760px){.vehicle-filters{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.vehicle-filters{grid-template-columns:1fr}}
