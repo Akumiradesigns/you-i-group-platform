@@ -11,7 +11,7 @@ const photos: Record<string, string> = {
   "sweep-feet|commercial-cleaning": "https://cdn.shopify.com/s/files/1/0680/4606/1707/files/professional_office_cleaning_and_workplace_success.webp?v=1778822729",
   "sweep-feet|deep-cleaning": "https://www.elitehousecleaning.org/hero-kitchen-deep-cleaning.jpg",
   "sweep-feet|post-construction-cleaning": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=90",
-  "sweep-feet|chair-and-upholstery-washing": "https://hogfurniture.co/cdn/shop/articles/hog-furniture-Design_Week_Lagos_2025_Designing_Identities_Scaling_dreams.-News_Events.png?v=1777285213&width=1024",
+  "sweep-feet|chair-and-upholstery-washing": "https://dolunayyikama.com/assets/service_koltuk.png",
   "sweep-feet|fumigation": "https://images.pexels.com/photos/19789841/pexels-photo-19789841.jpeg?cs=srgb&dl=pexels-garda-pest-control-indonesia-895947270-19789841.jpg&fm=jpg",
   "sweep-feet|monthly-scheduled-cleaning": "https://brightstonecleaning.com/images/move-out-cleaning-cleaner.webp",
 
