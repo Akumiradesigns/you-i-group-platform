@@ -113,12 +113,12 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </div>
         <div className="landing-service-grid">
           {business.services.map((service, index) => (
-            <a className="landing-service-card" href="#enquiry" key={service}>
+            <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
               <span className="landing-service-number">0{index + 1}</span>
               <span className="landing-service-arrow">↗</span>
               <h3>{service}</h3>
               <span className="landing-card-action">Explore & enquire <b>→</b></span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
