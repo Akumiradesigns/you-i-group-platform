@@ -1,0 +1,82 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+export type CartItem = {
+  key: string;
+  businessSlug: string;
+  businessName: string;
+  itemType: "product" | "vehicle";
+  itemId: string;
+  name: string;
+  priceKobo: string;
+  quantity: number;
+  maxQuantity: number;
+  imageUrl: string | null;
+};
+
+type CartContextValue = {
+  items: CartItem[];
+  count: number;
+  addItem: (item: Omit<CartItem, "key" | "quantity">) => void;
+  setQuantity: (key: string, quantity: number) => void;
+  removeItem: (key: string) => void;
+  clearCart: () => void;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+const STORAGE_KEY = "you-i-group-cart-v1";
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored) setItems(JSON.parse(stored) as CartItem[]);
+    } catch {
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items]);
+
+  const addItem = useCallback((item: Omit<CartItem, "key" | "quantity">) => {
+    const key = `${item.businessSlug}:${item.itemType}:${item.itemId}`;
+    setItems((current) => {
+      const existing = current.find((entry) => entry.key === key);
+      if (existing) return current.map((entry) => entry.key === key
+        ? { ...entry, quantity: Math.min(entry.quantity + 1, item.maxQuantity) }
+        : entry);
+      return [...current, { ...item, key, quantity: 1 }];
+    });
+  }, []);
+
+  const setQuantity = useCallback((key: string, quantity: number) => {
+    if (quantity <= 0) {
+      setItems((current) => current.filter((item) => item.key !== key));
+      return;
+    }
+    setItems((current) => current.map((item) => item.key === key
+      ? { ...item, quantity: Math.min(Math.floor(quantity), item.maxQuantity) }
+      : item));
+  }, []);
+
+  const removeItem = useCallback((key: string) => {
+    setItems((current) => current.filter((item) => item.key !== key));
+  }, []);
+
+  const clearCart = useCallback(() => setItems([]), []);
+  const count = useMemo(() => items.reduce((total, item) => total + item.quantity, 0), [items]);
+  const value = useMemo(() => ({ items, count, addItem, setQuantity, removeItem, clearCart }), [items, count, addItem, setQuantity, removeItem, clearCart]);
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) throw new Error("useCart must be used within CartProvider");
+  return context;
+}
