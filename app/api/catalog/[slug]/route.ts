@@ -1,0 +1,45 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  try {
+    const { slug } = await params;
+    const business = await prisma.business.findUnique({
+      where: { slug, isActive: true },
+      select: { id: true, slug: true, name: true }
+    });
+    if (!business) return NextResponse.json({ error: "Business not found." }, { status: 404 });
+
+    const category = request.nextUrl.searchParams.get("category");
+    const products = await prisma.product.findMany({
+      where: {
+        businessId: business.id,
+        isActive: true,
+        ...(category ? { category: { slug: category } } : {})
+      },
+      include: {
+        category: { select: { name: true, slug: true } },
+        images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true } }
+      },
+      orderBy: { createdAt: "desc" }
+    });
+
+    return NextResponse.json({
+      business,
+      products: products.map((product) => ({
+        id: product.id,
+        sku: product.sku,
+        name: product.name,
+        description: product.description,
+        priceKobo: product.priceKobo.toString(),
+        stock: product.stock,
+        category: product.category,
+        images: product.images
+      }))
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "The catalogue is temporarily unavailable." }, { status: 503 });
+  }
+}
