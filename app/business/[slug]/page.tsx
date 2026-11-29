@@ -78,7 +78,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     <main className={`business-landing business-landing-${business.slug}`}>
       <div className="landing-topline">
         <span>YOU & I GROUP OF COMPANIES</span>
-        <a href="/">← Back to Main Menu</a>
+        <MainMenuLink>← Back to Main Menu</MainMenuLink>
       </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
