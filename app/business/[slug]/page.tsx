@@ -21,7 +21,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </div>
         <header className="autos-header">
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
-            <span className="autos-wordmark-main">YOU & I</span><strong>AUTOS</strong>
+            <img src="/logos/autos.svg" alt="YOU & I Autos logo" />
           </Link>
           <nav aria-label="Autos navigation">
             <a href="#autos-home">Home</a><a href="#autos-services">Services</a><a href="#buy-vehicle">Buy a Vehicle</a><a href="#autos-contact">Contact</a>
@@ -79,8 +79,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
-          <span className="landing-logo-word">YOU <i>&</i> I</span>
-          <strong>{business.name.replace("YOU & I ", "")}</strong>
+          <img className="landing-business-logo" src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} />
         </Link>
         <nav>
           <a href="#business-home">Home</a>
