@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MainMenuLink from "@/components/main-menu-link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import CategoryListing, { type CategoryProduct } from "./listing";
@@ -34,7 +35,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   return (
     <main className="creation-category-page">
       <header className="creation-category-topbar">
-        <Link href="/business/creation" className="creation-category-brand">YOU & I <span>CREATION</span></Link>
+        <MainMenuLink className="creation-category-brand">YOU & I <span>CREATION</span></MainMenuLink>
         <Link href="/business/creation#business-products" className="creation-category-back">← Back to collections</Link>
       </header>
       <section className="creation-category-intro">
@@ -43,7 +44,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         <span>Explore the collection and discover pieces selected for considered interiors.</span>
       </section>
       <CategoryListing businessName={business.name} businessSlug={business.slug} products={safeProducts} categoryName={category.name} />
-      <footer className="creation-category-footer"><Link href="/business/creation">YOU & I CREATION</Link><Link href="/business/creation#business-products">Explore other collections →</Link></footer>
+      <footer className="creation-category-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><Link href="/business/creation#business-products">Explore other collections →</Link></footer>
     </main>
   );
 }
