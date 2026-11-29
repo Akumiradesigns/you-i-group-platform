@@ -6,6 +6,7 @@ export type Business = {
   services: string[];
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
   accent: string;
+  whatsappNumber?: string;
 };
 
 export const businesses: Business[] = [
@@ -16,7 +17,8 @@ export const businesses: Business[] = [
     summary: "Thoughtful spaces, considered details and interior products that bring a vision to life.",
     services: ["Interior design", "Interior decoration", "Renovation", "Interior furnishings and products"],
     mode: "commerce-and-services",
-    accent: "Spaces shaped around you"
+    accent: "Spaces shaped around you",
+    whatsappNumber: "2347047751718"
   },
   {
     slug: "management",
@@ -25,7 +27,8 @@ export const businesses: Business[] = [
     summary: "Strategic representation and creative communication that helps people and businesses grow.",
     services: ["Talent management and representation", "Public relations", "Brand management", "Marketing and promotions", "Digital media"],
     mode: "services",
-    accent: "Ideas with influence"
+    accent: "Ideas with influence",
+    whatsappNumber: "2347042711494"
   },
   {
     slug: "sweep-feet",
