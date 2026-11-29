@@ -3,6 +3,35 @@ import { getPrismaClient } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+function describeError(error: unknown) {
+  if (error instanceof Error) {
+    const cause = error.cause;
+    return {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+      ...(cause instanceof Error
+        ? { cause: { name: cause.name, message: cause.message, stack: cause.stack } }
+        : cause !== undefined
+          ? { cause: String(cause) }
+          : {})
+    };
+  }
+
+  if (typeof error === "object" && error !== null) {
+    const value = error as Record<string, unknown>;
+    return {
+      name: typeof value.name === "string" ? value.name : "UnknownError",
+      message: typeof value.message === "string" ? value.message : JSON.stringify(value),
+      ...(typeof value.code === "string" ? { code: value.code } : {}),
+      ...(value.meta !== undefined ? { meta: value.meta } : {}),
+      ...(value.stack !== undefined ? { stack: String(value.stack) } : {})
+    };
+  }
+
+  return { name: "UnknownError", message: String(error) };
+}
+
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const prisma = getPrismaClient();
@@ -43,9 +72,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       }))
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Keep the public response generic, but record the underlying failure in
-    // Cloudflare Worker logs so database/runtime issues can be diagnosed.
-    console.error("[catalog-api] Failed to load catalogue:", error);
+    // Emit a single JSON string: Cloudflare logs can otherwise retain only
+    // the stack trace and omit the exception's name/message.
+    console.error("[catalog-api] exception " + JSON.stringify(describeError(error)));
     return NextResponse.json({ error: "The catalogue is temporarily unavailable." }, { status: 503 });
   }
 }
