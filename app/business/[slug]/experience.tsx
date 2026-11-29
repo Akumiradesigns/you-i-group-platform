@@ -144,7 +144,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                     <p>{product.description}</p>
                     <strong>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</strong>
                     <span>{product.stock > 0 ? "Available" : "Currently out of stock"}</span>
-                    <button className="cart-add-button" type="button" disabled={product.stock < 1} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: product.id, name: product.name, priceKobo: product.priceKobo, maxQuantity: product.stock, imageUrl: product.images[0]?.url ?? null }); setAddedMessage(product.name + " added to your cart."); }}>Add to cart</button>
+                    <button className="cart-add-button" type="button" disabled={product.stock < 1} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: product.id, name: product.name, priceKobo: product.priceKobo, maxQuantity: product.stock, imageUrl: product.images[0]?.url ?? null }); setAddedMessage(product.name + " added to your cart."); }}>Add to Cart</button>
                   </div>
                 </article>
               ))}
@@ -156,8 +156,8 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
       {mode === "vehicles" && (
         <div className="catalog-block">
-          <p className="eyebrow dark"><span /> VEHICLE INVENTORY</p>
-          <h2>Find your next vehicle.</h2>
+          <p className="eyebrow dark"><span /> BUY A VEHICLE · AVAILABLE INVENTORY</p>
+          <h2>Browse vehicles available for purchase.</h2>
           <div className="vehicle-filters">
             <label>Make or model<input value={makeFilter} onChange={(event) => setMakeFilter(event.target.value)} placeholder="e.g. Toyota, Lexus" /></label>
             <label>Vehicle type<select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}><option value="">All types</option><option>SUV</option><option>Saloon</option><option>Coupe</option><option>Truck</option><option>Van</option><option>Bus</option></select></label>
