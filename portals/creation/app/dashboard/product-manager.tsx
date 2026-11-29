@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Variant = { size: string; color: string; price: string; stock: string };
-type Product = { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: number; stock: number };
+type SavedVariant = { id: string; size: string | null; color: string | null; stock: number };
+type Product = { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: SavedVariant[]; stock: number };
 
 const inputStyle: React.CSSProperties = { width: "100%", padding: "12px 13px", border: "1px solid #d8d8d3", borderRadius: 9, fontSize: 15, boxSizing: "border-box", background: "#fff" };
 
@@ -19,9 +20,48 @@ export default function ProductManager({ products, categories }: { products: Pro
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [stockDrafts, setStockDrafts] = useState<Record<string, Record<string, string>>>({});
+  const [savingStock, setSavingStock] = useState<string | null>(null);
+  const [stockMessage, setStockMessage] = useState<Record<string, string>>({});
 
   function updateVariant(index: number, key: keyof Variant, value: string) {
     setVariants(current => current.map((v, i) => i === index ? { ...v, [key]: value } : v));
+  }
+
+  function stockValue(product: Product, variant: SavedVariant) {
+    return stockDrafts[product.id]?.[variant.id] ?? String(variant.stock);
+  }
+
+  async function saveStock(product: Product) {
+    setSavingStock(product.id);
+    setStockMessage(current => ({ ...current, [product.id]: "" }));
+    try {
+      const variantStocks = product.variants.map(variant => ({
+        id: variant.id,
+        stock: Number(stockValue(product, variant))
+      }));
+      if (variantStocks.some(v => !Number.isSafeInteger(v.stock) || v.stock < 0)) {
+        throw new Error("Enter a whole number of zero or more for every stock quantity.");
+      }
+      const response = await fetch(`/api/products/${product.id}/stock`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantStocks })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Stock could not be updated.");
+      setStockMessage(current => ({ ...current, [product.id]: "Stock updated successfully." }));
+      setStockDrafts(current => {
+        const next = { ...current };
+        delete next[product.id];
+        return next;
+      });
+      router.refresh();
+    } catch (e) {
+      setStockMessage(current => ({ ...current, [product.id]: e instanceof Error ? e.message : "Stock update failed." }));
+    } finally {
+      setSavingStock(null);
+    }
   }
 
   async function submit(event: React.FormEvent) {
@@ -94,7 +134,16 @@ export default function ProductManager({ products, categories }: { products: Pro
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
           {products.map(p => <article key={p.id} style={{ border: "1px solid #eee", borderRadius: 12, overflow: "hidden" }}>
             {p.images[0] ? <img src={p.images[0]} alt={p.name} style={{ width: "100%", height: 160, objectFit: "cover" }} /> : null}
-            <div style={{ padding: 13 }}><strong>{p.name}</strong><p style={{ color: "#666", fontSize: 13, margin: "6px 0" }}>SKU: {p.sku}</p><strong>From ₦{(p.price / 100).toLocaleString("en-NG")}</strong><p style={{ color: "#666", fontSize: 13, marginBottom: 0 }}>{p.variants} options · {p.images.length} photos · {p.stock} in stock</p></div>
+            <div style={{ padding: 13 }}><strong>{p.name}</strong><p style={{ color: "#666", fontSize: 13, margin: "6px 0" }}>SKU: {p.sku}</p><strong>From ₦{(p.price / 100).toLocaleString("en-NG")}</strong><p style={{ color: "#666", fontSize: 13, marginBottom: 10 }}>{p.variants.length} options · {p.images.length} photos · {p.stock} total in stock</p>
+              <div style={{ borderTop: "1px solid #eee", paddingTop: 10, display: "grid", gap: 9 }}>
+                <strong style={{ fontSize: 13 }}>Manage stock</strong>
+                {p.variants.map(variant => <label key={variant.id} style={{ display: "grid", gridTemplateColumns: "1fr 92px", alignItems: "center", gap: 8, fontSize: 12, color: "#555" }}>
+                  <span>{[variant.size, variant.color].filter(Boolean).join(" · ") || "Standard option"}</span>
+                  <input aria-label={"Stock for " + p.name + " " + (variant.size ?? "") + " " + (variant.color ?? "")} type="number" min="0" step="1" value={stockValue(p, variant)} onChange={e => setStockDrafts(current => ({ ...current, [p.id]: { ...current[p.id], [variant.id]: e.target.value } }))} style={{ ...inputStyle, padding: "8px 9px", fontSize: 13 }} />
+                </label>)}
+                <button type="button" disabled={savingStock === p.id || p.variants.length === 0} onClick={() => saveStock(p)} style={{ background: "#171717", color: "#fff", border: 0, borderRadius: 8, padding: "10px 12px", fontWeight: 700, cursor: "pointer" }}>{savingStock === p.id ? "Saving stock…" : "Save stock changes"}</button>
+                {stockMessage[p.id] && <p role="status" style={{ margin: 0, color: stockMessage[p.id].includes("successfully") ? "#176b3a" : "#a32121", fontSize: 12 }}>{stockMessage[p.id]}</p>}
+              </div></div>
           </article>)}
         </div>}
     </section>
