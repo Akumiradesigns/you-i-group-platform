@@ -150,7 +150,6 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       <span className="catalog-card-copy">
                         {product.category && <small>{product.category.name}</small>}
                         <strong className="catalog-product-name">{product.name}</strong>
-                        <span className="catalog-product-preview">{product.description}</span>
                         <strong className="catalog-product-price">₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</strong>
                         <span className="catalog-view-details">View product details <b>→</b></span>
                       </span>
@@ -199,7 +198,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                         </select>
                       </label>}
                       <strong className="product-detail-price">₦{(Number(currentPrice) / 100).toLocaleString("en-NG")}</strong>
-                      <span className="product-stock-status">{currentStock > 0 ? "Available to order" : "Availability to be confirmed"}</span>
+                      <span className="product-stock-status">{currentStock > 0 ? "Available to order" : "Out of stock"}</span>
                       <button className="cart-add-button" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null }); setAddedMessage(activeProduct.name + " added to your cart."); setActiveProduct(null); }}>Add to Cart</button>
                     </div>
                   </div>
