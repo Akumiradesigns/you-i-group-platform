@@ -253,3 +253,53 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .service-detail-page .service-includes-grid article{border-color:color-mix(in srgb,var(--service-accent) 42%,transparent)}
 .service-detail-page .service-includes-grid article span,.service-detail-page .service-process-steps article span{color:var(--service-accent)}
 @media(max-width:720px){.service-detail-header{padding-top:12px;padding-bottom:12px}}
+
+
+/* Dedicated business environments — visual landing pages and fully clickable service cards */
+.business-site{--biz-accent:#c39a50;--biz-panel:#21180f;--biz-photo:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85');background:#090a0d;color:#fff;min-height:100vh}
+.business-theme-creation{--biz-accent:#c39a50;--biz-panel:#21180f;--biz-photo:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85')}
+.business-theme-management{--biz-accent:#d6b65f;--biz-panel:#17130b;--biz-photo:url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85')}
+.business-theme-sweep-feet{--biz-accent:#61c49b;--biz-panel:#0b2a32;--biz-photo:url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=2000&q=85')}
+.business-theme-structural{--biz-accent:#d94c42;--biz-panel:#211214;--biz-photo:url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2000&q=85')}
+.business-page-header{position:relative!important;inset:auto!important;height:auto!important;min-height:78px;padding:13px clamp(18px,5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:18px;background:#080a0df5!important;border-bottom:1px solid color-mix(in srgb,var(--biz-accent) 45%,transparent);z-index:4}
+.business-page-header .brand{display:flex;align-items:center;gap:12px}.business-page-header .brand-mark{font:800 29px var(--serif);color:var(--biz-accent)}.business-page-header .brand-mark span{color:#fff}
+.business-page-header .brand-name{font-size:13px;letter-spacing:2px}.business-page-header .header-cta{display:inline-flex;align-items:center;border:1px solid var(--biz-accent);border-radius:28px;padding:10px 17px;color:#fff;font-size:12px}
+.business-hero{min-height:480px;padding:78px clamp(22px,7vw,100px);display:flex;align-items:center;position:relative;isolation:isolate;background:#090a0d;overflow:hidden;border-bottom:1px solid color-mix(in srgb,var(--biz-accent) 65%,transparent)}
+.business-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#07090df2 0%,#07090dd9 42%,#07090d36 100%),var(--biz-photo) center/cover no-repeat}
+.business-hero:after{content:"";position:absolute;right:-10%;top:-40%;width:42%;height:170%;z-index:-1;background:linear-gradient(125deg,color-mix(in srgb,var(--biz-accent) 26%,transparent),transparent 65%);transform:skewX(-20deg)}
+.business-hero-inner{max-width:780px}.business-site .eyebrow{color:var(--biz-accent)}.business-site .eyebrow span{background:var(--biz-accent)}
+.business-accent{font:italic 500 clamp(19px,2.6vw,29px) var(--serif);color:var(--biz-accent);margin:16px 0}
+.business-hero h1{font:600 clamp(42px,7vw,76px)/1.02 var(--serif);letter-spacing:-1.5px;margin:0 0 16px}
+.business-descriptor{font-size:clamp(14px,1.6vw,18px);font-weight:700;line-height:1.6;color:#f4e9d6;max-width:760px}
+.business-summary{font:400 17px/1.7 var(--serif);color:#e7e0d5;max-width:650px;margin:13px 0 24px}
+.business-site .gold-button{display:inline-flex;align-items:center;gap:14px;background:var(--biz-accent);color:#17120a;border-radius:30px;padding:15px 24px;font-size:12px;font-weight:800}
+.business-site .detail-section{padding:72px clamp(18px,5vw,72px) 78px;display:grid;grid-template-columns:.72fr 1.28fr;gap:48px;background:linear-gradient(135deg,#0a0b0e,var(--biz-panel))}
+.business-site .detail-section>div:first-child h2{font:500 clamp(32px,4vw,48px)/1.12 var(--serif);margin:14px 0}
+.business-site .service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.business-site .service-row{position:relative;isolation:isolate;min-height:145px;display:grid;grid-template-columns:34px 1fr 36px;align-items:center;gap:12px;padding:22px 18px;border:1px solid color-mix(in srgb,var(--biz-accent) 45%,#ffffff12);border-radius:12px;background:linear-gradient(145deg,#ffffff0b,#ffffff03);transition:transform .2s,border-color .2s,background .2s;cursor:pointer;overflow:hidden}
+.business-site .service-row:after{content:"";position:absolute;inset:0;z-index:2;cursor:pointer}
+.business-site .service-row:hover{padding-left:18px;transform:translateY(-4px);border-color:var(--biz-accent);background:color-mix(in srgb,var(--biz-accent) 10%,#101114)}
+.business-site .service-row>span:first-child{font:600 12px var(--sans);color:var(--biz-accent);letter-spacing:2px}
+.business-site .service-row h3{font:600 clamp(16px,1.7vw,21px)/1.25 var(--serif);margin:0}
+.business-site .service-row .service-row-arrow{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--biz-accent);border-radius:50%;color:var(--biz-accent);font-size:17px}
+.business-site .service-row:hover .service-row-arrow{background:var(--biz-accent);color:#111}
+.business-site .business-experience{padding-top:48px;padding-bottom:70px}
+.business-site .cart-shortcut{display:flex;justify-content:flex-end;margin-bottom:22px}
+.business-site .cart-shortcut a{display:inline-flex;padding:10px 16px;border:1px solid var(--biz-accent);border-radius:25px;color:var(--biz-accent);font-size:12px}
+.business-site .catalog-block{padding:34px;background:#f6f3ed;color:#171717;border-radius:16px}
+.business-site .catalog-block .eyebrow{color:var(--biz-panel)}
+.business-site .catalog-block h2{font:600 clamp(27px,4vw,40px) var(--serif);color:#171717}
+.business-site .process-band{background:var(--biz-panel);border-top:1px solid color-mix(in srgb,var(--biz-accent) 50%,transparent)}
+.business-site .simple-footer{border-top:1px solid color-mix(in srgb,var(--biz-accent) 35%,transparent)}
+@media(max-width:760px){
+ .business-page-header{min-height:68px;padding:12px 17px}.business-page-header .brand{gap:8px}.business-page-header .brand-mark{font-size:24px}.business-page-header .brand-name{font-size:10px;letter-spacing:1px}.business-page-header .header-cta{font-size:10px;padding:9px 12px;white-space:nowrap}
+ .business-hero{min-height:540px;padding:65px 22px 58px}.business-hero:before{background:linear-gradient(90deg,#07090df2 0%,#07090ddc 60%,#07090d75 100%),var(--biz-photo) 58% center/cover no-repeat}
+ .business-hero h1{font-size:clamp(39px,11vw,58px)}.business-summary{font-size:16px}
+ .business-site .detail-section{grid-template-columns:1fr;gap:20px;padding:55px 18px 60px}
+ .business-site .detail-section>div:first-child h2{font-size:35px}
+ .business-site .service-list{grid-template-columns:1fr;gap:11px}
+ .business-site .service-row{min-height:105px;padding:18px 15px;grid-template-columns:30px 1fr 34px}
+ .business-site .service-row h3{font-size:18px}
+ .business-site .business-experience{padding:28px 17px 50px}
+ .business-site .catalog-block{padding:20px 15px}
+}
