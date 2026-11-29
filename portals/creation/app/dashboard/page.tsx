@@ -17,14 +17,14 @@ export default async function DashboardPage() {
     return <main style={{ maxWidth: 680, margin: "10vh auto", padding: 24 }}><h1>Access not authorised</h1><p>This account is signed in but has not been granted access to the You &amp; I Creation portal.</p></main>;
   }
 
-  let products: { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: number; stock: number }[] = [];
+  let products: { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: { id: string; size: string | null; color: string | null; stock: number }[]; stock: number }[] = [];
   let categories: string[] = [];
   let databaseError = "";
   try {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing.");
     const sql = neon(process.env.DATABASE_URL);
-    const productRows = await sql`SELECT p."id", p."name", p."sku", p."description", p."priceKobo" AS price, p."stock", COALESCE((SELECT json_agg(i."url" ORDER BY i."sortOrder") FROM public."ProductImage" i WHERE i."productId" = p."id"), '[]'::json) AS images, (SELECT count(*)::int FROM public."ProductVariant" v WHERE v."productId" = p."id" AND v."isActive" = true) AS variants FROM public."Product" p WHERE p."businessId" = 'cuid_creation' AND p."isActive" = true ORDER BY p."createdAt" DESC`;
-    products = productRows.map((p: any) => ({ ...p, price: Number(p.price), stock: Number(p.stock), variants: Number(p.variants), images: Array.isArray(p.images) ? p.images : [] }));
+    const productRows = await sql`SELECT p."id", p."name", p."sku", p."description", p."priceKobo" AS price, p."stock", COALESCE((SELECT json_agg(i."url" ORDER BY i."sortOrder") FROM public."ProductImage" i WHERE i."productId" = p."id"), '[]'::json) AS images, COALESCE((SELECT json_agg(json_build_object('id', v."id", 'size', v."size", 'color', v."color", 'stock', v."stock") ORDER BY v."createdAt") FROM public."ProductVariant" v WHERE v."productId" = p."id" AND v."isActive" = true), '[]'::json) AS variants FROM public."Product" p WHERE p."businessId" = 'cuid_creation' AND p."isActive" = true ORDER BY p."createdAt" DESC`;
+    products = productRows.map((p: any) => ({ ...p, price: Number(p.price), stock: Number(p.stock), variants: Array.isArray(p.variants) ? p.variants.map((v: any) => ({ ...v, stock: Number(v.stock) })) : [], images: Array.isArray(p.images) ? p.images : [] }));
     const categoryRows = await sql`SELECT "name" FROM public."Category" WHERE "businessId" = 'cuid_creation' ORDER BY "name"`;
     categories = categoryRows.map((c: any) => String(c.name));
   } catch (error) {
