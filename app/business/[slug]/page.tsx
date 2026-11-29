@@ -1,5 +1,4 @@
 import Link from "next/link";
-import MainMenuLink from "@/components/main-menu-link";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
@@ -19,7 +18,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     return (
       <main className="autos-site">
         <div className="autos-topbar">
-          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><Link href={`/business/${business.slug}#autos-home`} className="business-home-link">⌂ Business Home</Link><MainMenuLink className="group-home-link">⌂ Group Home</MainMenuLink>
+          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><Link href="/" className="group-home-link">⌂ HOME</Link>
         </div>
         <header className="autos-header">
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
@@ -78,8 +77,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     <main className={`business-landing business-landing-${business.slug}`}>
       <div className="landing-topline">
         <span>YOU & I GROUP OF COMPANIES</span>
-        <Link href={`/business/${business.slug}#business-home`} className="business-home-link">⌂ Business Home</Link>
-        <MainMenuLink className="group-home-link">⌂ Group Home</MainMenuLink>
+        <Link href="/" className="group-home-link">⌂ HOME</Link>
       </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
