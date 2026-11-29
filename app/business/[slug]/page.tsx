@@ -72,8 +72,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   }
 
   return (
-    <main>
-      <header className="site-header inner-header">
+    <main className={`business-site business-theme-${business.slug}`}>
+      <header className="site-header inner-header business-page-header">
         <Link className="brand" href="/"><span className="brand-mark">Y<span>&</span>I</span><span className="brand-name">YOU & I <b>GROUP</b></span></Link>
         <Link className="header-cta" href="/">← Back to group</Link>
       </header>
