@@ -18,7 +18,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     return (
       <main className="autos-site">
         <div className="autos-topbar">
-          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><Link href="/">Back to Group ↗</Link>
+          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><a href="/">← Back to Main Menu</a>
         </div>
         <header className="autos-header">
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
@@ -77,7 +77,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     <main className={`business-landing business-landing-${business.slug}`}>
       <div className="landing-topline">
         <span>YOU & I GROUP OF COMPANIES</span>
-        <Link href="/">← Back to group</Link>
+        <a href="/">← Back to Main Menu</a>
       </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
@@ -141,7 +141,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         <div><p className="landing-eyebrow">LET’S GET STARTED</p><h2>Tell us what you have in mind.</h2><p>Our team will guide you through the right next step. Where an inspection or assessment is needed, the quotation follows that assessment.</p></div>
         <a href="#enquiry" className="landing-primary">Contact the Team ↗</a>
       </section>
-      <footer className="landing-footer"><Link href="/">YOU & I GROUP OF COMPANIES</Link><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
+      <footer className="landing-footer"><a href="/">YOU & I GROUP OF COMPANIES</a><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
 }
