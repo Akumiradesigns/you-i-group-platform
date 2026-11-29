@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
 
 export type CategoryProduct = {
@@ -8,6 +9,8 @@ export type CategoryProduct = {
   images: { url: string; altText: string | null }[];
   variants: { id: string; sku: string; size: string | null; color: string | null; priceKobo: string; stock: number }[];
 };
+
+type SavedProduct = { key: string; businessSlug: string; businessName: string; productId: string; name: string; priceKobo: string; imageUrl: string | null };
 
 export default function CategoryListing({ businessName, businessSlug, products, categoryName }: {
   businessName: string; businessSlug: string; products: CategoryProduct[]; categoryName: string;
@@ -28,6 +31,15 @@ export default function CategoryListing({ businessName, businessSlug, products, 
 
   function openProduct(product: CategoryProduct) {
     setActive(product); setImageIndex(0); setSize(""); setColor(""); setNotice("");
+  }
+  function saveToWishlist(product: CategoryProduct) {
+    const key = businessSlug + ":" + product.id;
+    const saved: SavedProduct = { key, businessSlug, businessName, productId: product.id, name: product.name, priceKobo: product.priceKobo, imageUrl: product.images[0]?.url ?? null };
+    try {
+      const current = JSON.parse(localStorage.getItem("you-i-group-wishlist-v1") || "[]") as SavedProduct[];
+      if (!current.some(item => item.key === key)) localStorage.setItem("you-i-group-wishlist-v1", JSON.stringify([...current, saved]));
+      setNotice(product.name + " saved to your wishlist.");
+    } catch { setNotice("We couldn't save this item. Please try again."); }
   }
 
   return (
@@ -60,6 +72,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
               {colors.length > 0 && <label>Colour<select value={color} onChange={(event) => setColor(event.target.value)}><option value="">Choose colour</option>{colors.map((value) => <option key={value}>{value}</option>)}</select></label>}
               <strong className="creation-product-modal-price">₦{(Number(price) / 100).toLocaleString("en-NG")}</strong>
               <small>{stock > 0 ? "Available to order" : "Out of stock"}</small>
+              <button className="creation-product-add" type="button" onClick={() => saveToWishlist(active)}>♡ Save to Wishlist</button>
               <button className="creation-product-add" type="button" disabled={stock < 1 || needsChoice} onClick={() => { addItem({ businessSlug, businessName, itemType: "product", itemId: active.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: active.name, priceKobo: price, maxQuantity: stock, imageUrl: active.images[imageIndex]?.url ?? null }); setNotice(active.name + " added to your cart."); setActive(null); }}>Add to Cart</button>
             </div>
           </section>
