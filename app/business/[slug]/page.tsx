@@ -18,7 +18,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     return (
       <main className="autos-site">
         <div className="autos-topbar">
-          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><Link href="/" className="group-home-link">{business.slug === "creation" ? "Group Home" : "⌂ HOME"}</Link>
+          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><Link href="/" className="group-home-link">Group Home</Link>
         </div>
         <header className="autos-header">
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
@@ -77,7 +77,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     <main className={`business-landing business-landing-${business.slug}`}>
       <div className="landing-topline">
         <span>YOU & I GROUP OF COMPANIES</span>
-        <Link href="/" className="group-home-link">{business.slug === "creation" ? "Group Home" : "⌂ HOME"}</Link>
+        <Link href="/" className="group-home-link">Group Home</Link>
       </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
