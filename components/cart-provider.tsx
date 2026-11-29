@@ -29,6 +29,7 @@ const STORAGE_KEY = "you-i-group-cart-v1";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -36,12 +37,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (stored) setItems(JSON.parse(stored) as CartItem[]);
     } catch {
       window.localStorage.removeItem(STORAGE_KEY);
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+    if (hydrated) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items, hydrated]);
 
   const addItem = useCallback((item: Omit<CartItem, "key" | "quantity">) => {
     const key = `${item.businessSlug}:${item.itemType}:${item.itemId}`;
