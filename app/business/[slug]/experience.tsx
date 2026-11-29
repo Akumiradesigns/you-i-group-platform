@@ -182,8 +182,8 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                                     {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
                                   </span>
                                   <span className="creation-rail-copy">
-                                    <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
                                     <strong>{product.name}</strong>
+                                    <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
                                   </span>
                                 </button>
                               </article>
