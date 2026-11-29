@@ -42,6 +42,7 @@ export default function CartPage() {
                     <div className="cart-line-info">
                       <small>{item.itemType === "vehicle" ? "Vehicle" : "Product"}</small>
                       <h3>{item.name}</h3>
+                      {(item.sizeLabel || item.colorLabel) && <p className="cart-variant-label">{[item.sizeLabel, item.colorLabel].filter(Boolean).join(" · ")}</p>}
                       <p>₦{(Number(item.priceKobo) / 100).toLocaleString("en-NG")}</p>
                       <button type="button" className="cart-remove" onClick={() => removeItem(item.key)}>Remove</button>
                     </div>
