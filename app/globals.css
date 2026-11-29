@@ -71,3 +71,13 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 }
 
 .group-platform{padding:54px 0;background:linear-gradient(135deg,#0d1522,#080a0d);border-top:1px solid #b88d3b;border-bottom:1px solid #b88d3b}.group-platform .platform-intro{text-align:center;max-width:760px;margin:0 auto 26px}.group-platform .platform-intro .eyebrow{color:var(--gold-light);letter-spacing:3px;font-size:11px}.group-platform h2{font:600 clamp(27px,4vw,39px)/1.2 var(--serif);margin:10px 0;color:var(--cream)}.group-platform p{color:#ded7c9;font-size:14px;line-height:1.65}.platform-access{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:850px;margin:auto}.platform-access article{border:1px solid #b88d3b;border-radius:12px;padding:24px;background:#111a28}.platform-access h3{font:600 22px var(--serif);color:var(--gold-light);margin:0 0 8px}.platform-access p{font-size:13px;margin:0 0 17px}.platform-access a{display:inline-flex;border:1px solid var(--gold);border-radius:24px;padding:10px 17px;color:var(--gold-light);font-size:12px;font-weight:700}.platform-note{text-align:center;font-size:11px!important;color:#b9b2a5!important;margin:19px auto 0;max-width:720px}@media(max-width:720px){.platform-access{grid-template-columns:1fr}.group-platform{padding:38px 0}.group-platform .platform-intro{padding:0 5px}}
+
+
+/* Navigation behavior for the React version of the approved original header */
+.mobile-menu{display:none;position:relative;color:#fff}
+.mobile-menu summary{list-style:none;cursor:pointer;border:1px solid #ffffff60;border-radius:5px;padding:8px 12px;font-size:22px}
+.mobile-menu summary::-webkit-details-marker{display:none}
+.mobile-links{display:none}
+.mobile-menu[open] .mobile-links{display:flex;position:absolute;top:48px;right:0;min-width:220px;flex-direction:column;gap:18px;padding:22px;background:#080b11;border:1px solid #d7ad4a55;z-index:10}
+.mobile-links a{font-size:13px;color:#f3f3f3}
+@media(max-width:720px){.mobile-menu{display:block}.nav-links{display:none!important}}
