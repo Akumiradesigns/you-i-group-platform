@@ -21,7 +21,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       },
       include: {
         category: { select: { name: true, slug: true } },
-        images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true } }
+        images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true } },
+        variants: { where: { isActive: true }, orderBy: [{ size: "asc" }, { color: "asc" }], select: { id: true, sku: true, size: true, color: true, priceKobo: true, stock: true } }
       },
       orderBy: { createdAt: "desc" }
     });
@@ -36,7 +37,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         priceKobo: product.priceKobo.toString(),
         stock: product.stock,
         category: product.category,
-        images: product.images
+        images: product.images,
+        variants: product.variants.map((variant) => ({ ...variant, priceKobo: variant.priceKobo.toString() }))
       }))
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
