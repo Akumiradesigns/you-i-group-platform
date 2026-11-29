@@ -194,6 +194,7 @@ model Product {
   business    Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
   category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   images      ProductImage[]
+  variants    ProductVariant[]
   orderItems  OrderItem[]
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
@@ -201,6 +202,23 @@ model Product {
   @@unique([businessId, sku])
   @@index([businessId, isActive])
   @@index([categoryId])
+}
+
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  sku       String
+  size      String?
+  color     String?
+  priceKobo BigInt
+  stock     Int      @default(0)
+  isActive  Boolean  @default(true)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productId, sku])
+  @@index([productId, isActive])
 }
 
 model ProductImage {
