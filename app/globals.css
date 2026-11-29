@@ -303,3 +303,65 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
  .business-site .business-experience{padding:28px 17px 50px}
  .business-site .catalog-block{padding:20px 15px}
 }
+
+
+/* One-page business environments: group homepage opens this complete landing page */
+.business-landing{--landing-accent:#c8a15a;--landing-dark:#090b0f;--landing-image:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85');background:#f5f3ef;color:#151515;min-height:100vh}
+.business-landing-creation{--landing-accent:#c8a15a;--landing-dark:#100d09;--landing-image:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85')}
+.business-landing-sweep-feet{--landing-accent:#61bd9c;--landing-dark:#092a32;--landing-image:url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=2000&q=85')}
+.business-landing-management{--landing-accent:#d5b65f;--landing-dark:#11100d;--landing-image:url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85')}
+.business-landing-structural{--landing-accent:#d84d43;--landing-dark:#171112;--landing-image:url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2000&q=85')}
+.landing-topline{height:30px;padding:0 clamp(16px,4vw,55px);display:flex;justify-content:space-between;align-items:center;background:#08090b;color:#eee;font-size:10px;letter-spacing:1px}
+.landing-topline a{color:#eee}
+.landing-nav{min-height:84px;padding:12px clamp(16px,4vw,55px);display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;color:#171717;border-bottom:1px solid #ddd}
+.landing-brand{display:flex;flex-direction:column;line-height:1;text-decoration:none;color:#111;min-width:170px}
+.landing-logo-word{font:900 27px Arial,sans-serif;letter-spacing:-1px}.landing-logo-word i{color:var(--landing-accent);font-style:normal}
+.landing-brand strong{font:800 12px Arial,sans-serif;letter-spacing:2px;color:var(--landing-dark)}
+.landing-nav nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,34px)}.landing-nav nav a{font-size:12px;font-weight:700;color:#222}
+.landing-nav-cta{background:var(--landing-dark);color:#fff;padding:12px 19px;border-radius:25px;font-size:11px;font-weight:700;white-space:nowrap}
+.landing-hero{min-height:480px;padding:70px clamp(22px,6vw,85px);position:relative;isolation:isolate;display:flex;align-items:center;background:var(--landing-dark);color:#fff;overflow:hidden}
+.landing-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--landing-dark) 96%,transparent) 0%,color-mix(in srgb,var(--landing-dark) 78%,transparent) 48%,color-mix(in srgb,var(--landing-dark) 12%,transparent) 100%),var(--landing-image) center/cover no-repeat}
+.landing-hero-copy{max-width:690px}.landing-eyebrow{font-size:11px;font-weight:800;letter-spacing:3px;color:var(--landing-accent);text-transform:uppercase}.landing-eyebrow span{padding:0 8px;color:#fff}
+.landing-hero h1{font:600 clamp(43px,6.2vw,76px)/1.02 Georgia,serif;letter-spacing:-1px;margin:20px 0}
+.landing-hero h1 em,.landing-section-head h2 em,.landing-products-heading h2 em{color:var(--landing-accent);font-style:italic}
+.landing-hero-copy>p:not(.landing-eyebrow){font:17px/1.65 Georgia,serif;max-width:570px;color:#f0ece5}
+.landing-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
+.landing-primary,.landing-secondary{display:inline-flex;align-items:center;gap:20px;padding:14px 21px;border-radius:28px;font-size:12px;font-weight:800}
+.landing-primary{background:var(--landing-accent);color:#111}.landing-secondary{border:1px solid #fff;color:#fff}
+.landing-hero-caption{position:absolute;right:30px;bottom:22px;color:#fff9;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.landing-services{padding:54px clamp(17px,4vw,55px) 62px;background:#f4f2ee}
+.landing-section-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:25px}
+.landing-section-head h2,.landing-products-heading h2{font:600 clamp(32px,4vw,46px)/1.1 Georgia,serif;margin:8px 0;color:#171717}
+.landing-section-head>p{font-size:13px;line-height:1.6;color:#666;max-width:390px}
+.landing-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.landing-service-card{position:relative;min-height:175px;padding:24px 22px;background:linear-gradient(135deg,var(--landing-dark),color-mix(in srgb,var(--landing-dark) 78%,var(--landing-accent)));border-radius:11px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.landing-service-card:before{content:"";position:absolute;inset:auto -20% -65% 45%;height:170%;border:1px solid color-mix(in srgb,var(--landing-accent) 50%,transparent);transform:rotate(35deg)}
+.landing-service-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px #0002}
+.landing-service-number{position:absolute;top:20px;left:22px;color:var(--landing-accent);font-size:12px;letter-spacing:2px}
+.landing-service-arrow{position:absolute;top:16px;right:20px;width:32px;height:32px;border:1px solid var(--landing-accent);border-radius:50%;display:grid;place-items:center;color:var(--landing-accent)}
+.landing-service-card h3{font:600 clamp(17px,2vw,22px)/1.2 Georgia,serif;margin:0 0 13px;max-width:90%}
+.landing-card-action{font-size:11px;color:var(--landing-accent);font-weight:800;letter-spacing:.4px}.landing-card-action b{padding-left:8px}
+.landing-products{padding:54px clamp(17px,4vw,55px);background:#fff}
+.landing-products-heading{max-width:700px;margin-bottom:8px}.landing-products-heading>div>p:last-child{font-size:14px;line-height:1.6;color:#666}
+.landing-products .business-experience{padding:20px 0 0;max-width:none;width:100%}
+.landing-products .catalog-block{background:transparent;padding:0;margin:0 0 36px}
+.landing-products .catalog-block>.eyebrow{display:none}
+.landing-products .catalog-block>h2{display:none}
+.landing-products .enquiry-block{margin-top:36px}
+.landing-contact{padding:42px clamp(18px,5vw,65px);background:var(--landing-dark);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:28px}
+.landing-contact h2{font:600 clamp(26px,3.5vw,38px) Georgia,serif;margin:8px 0}
+.landing-contact p:not(.landing-eyebrow){font-size:13px;line-height:1.6;color:#ddd;max-width:650px}
+.landing-footer{padding:20px clamp(18px,5vw,65px);display:flex;justify-content:space-between;gap:18px;background:#08090b;color:#ddd;font-size:11px}
+.landing-footer a{color:var(--landing-accent);font-weight:800}
+.business-landing-autos{display:none}
+@media(max-width:760px){
+ .landing-nav{min-height:72px;padding:10px 15px;gap:8px}.landing-brand{min-width:110px}.landing-logo-word{font-size:22px}.landing-brand strong{font-size:9px;letter-spacing:1px}
+ .landing-nav nav{gap:10px;flex-wrap:wrap;justify-content:center}.landing-nav nav a{font-size:10px}.landing-nav-cta{padding:9px 11px;font-size:9px}
+ .landing-hero{min-height:520px;padding:60px 22px}.landing-hero:before{background:linear-gradient(90deg,color-mix(in srgb,var(--landing-dark) 94%,transparent),color-mix(in srgb,var(--landing-dark) 65%,transparent)),var(--landing-image) 58% center/cover no-repeat}
+ .landing-hero h1{font-size:clamp(40px,10vw,58px)}.landing-hero-copy>p:not(.landing-eyebrow){font-size:15px}.landing-hero-caption{left:22px;right:22px;font-size:8px}
+ .landing-services{padding:40px 16px 45px}.landing-section-head{display:block}.landing-section-head>p{margin-top:10px}
+ .landing-service-grid{grid-template-columns:1fr 1fr;gap:10px}.landing-service-card{min-height:145px;padding:19px 14px}.landing-service-number{top:14px;left:14px}.landing-service-arrow{top:11px;right:12px;width:28px;height:28px}.landing-service-card h3{font-size:16px}
+ .landing-products{padding:40px 15px}.landing-contact{display:block;padding:35px 20px}.landing-contact .landing-primary{margin-top:12px}
+ .landing-footer{flex-wrap:wrap;font-size:10px}
+}
+@media(max-width:390px){.landing-nav nav a{font-size:9px}.landing-nav-cta{display:none}.landing-service-grid{grid-template-columns:1fr}.landing-service-card{min-height:120px}}
