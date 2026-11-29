@@ -154,6 +154,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                 return (
                   <section className={featured ? "creation-category creation-category-featured" : "creation-category"} key={category.id}>
                     {featured ? (
+                      <>
                       <Link className="creation-feature-link" href={`/business/${slug}/category/${category.slug}`} aria-label={`Discover more in ${category.name}`}>
                         {featureImage ? <img className="creation-feature-photo" src={featureImage} alt={category.name} loading="lazy" decoding="async" /> : <span className="creation-feature-photo creation-feature-photo-empty" />}
                         <span className="creation-feature-shade" />
@@ -164,6 +165,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                         </span>
                       </Link>
                       <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>Shop More from {category.name} <b>→</b></Link>
+                      </>
                     ) : (
                       <>
                         <div className="creation-category-heading">
