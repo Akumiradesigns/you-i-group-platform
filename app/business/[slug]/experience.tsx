@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
+import { useCart } from "@/components/cart-provider";
 
 type Product = {
   id: string;
@@ -22,12 +24,15 @@ type Vehicle = {
 
 type Props = {
   slug: string;
+  businessName: string;
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
   services: string[];
   whatsappNumber?: string;
 };
 
-export default function BusinessExperience({ slug, mode, services, whatsappNumber }: Props) {
+export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber }: Props) {
+  const { addItem, count } = useCart();
+  const [addedMessage, setAddedMessage] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [makeFilter, setMakeFilter] = useState("");
@@ -120,6 +125,7 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
 
   return (
     <section className="business-experience section-wrap">
+      <div className="cart-shortcut"><Link href="/cart">Shopping cart ({count}) ↗</Link></div>
       {mode === "commerce-and-services" && (
         <div className="catalog-block">
           <p className="eyebrow dark"><span /> PRODUCT CATALOGUE</p>
@@ -138,6 +144,7 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
                     <p>{product.description}</p>
                     <strong>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</strong>
                     <span>{product.stock > 0 ? "Available" : "Currently out of stock"}</span>
+                    <button className="cart-add-button" type="button" disabled={product.stock < 1} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: product.id, name: product.name, priceKobo: product.priceKobo, maxQuantity: product.stock, imageUrl: product.images[0]?.url ?? null }); setAddedMessage(product.name + " added to your cart."); }}>Add to cart</button>
                   </div>
                 </article>
               ))}
@@ -170,6 +177,7 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
                   <p>{vehicle.description}</p>
                   <strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
                   <span>{[vehicle.vehicleType, vehicle.mileageKm ? vehicle.mileageKm.toLocaleString() + " km" : "", vehicle.transmission, vehicle.fuelType, vehicle.exteriorColor].filter(Boolean).join(" · ")}</span>
+                  <button className="cart-add-button" type="button" onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "vehicle", itemId: vehicle.id, name: vehicle.year + " " + vehicle.make + " " + vehicle.model, priceKobo: vehicle.priceKobo, maxQuantity: 1, imageUrl: vehicle.images[0]?.url ?? null }); setAddedMessage(vehicle.year + " " + vehicle.make + " " + vehicle.model + " added to your cart."); }}>Add to cart</button>
                 </div>
               </article>
             ))}
@@ -177,6 +185,7 @@ export default function BusinessExperience({ slug, mode, services, whatsappNumbe
         </div>
       )}
 
+      {addedMessage && <p className="cart-added-notice" role="status">{addedMessage} <Link href="/cart">View cart</Link></p>}
       <div className="enquiry-block" id="enquiry">
         <div className="enquiry-intro">
           <p className="eyebrow dark"><span /> LET’S DISCUSS YOUR REQUIREMENTS</p>
