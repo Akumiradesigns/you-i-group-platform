@@ -13,6 +13,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!business) return NextResponse.json({ error: "Business not found." }, { status: 404 });
 
     const category = request.nextUrl.searchParams.get("category");
+    const categories = await prisma.category.findMany({
+      where: { businessId: business.id },
+      select: { id: true, name: true, slug: true },
+      orderBy: { createdAt: "asc" }
+    });
     const products = await prisma.product.findMany({
       where: {
         businessId: business.id,
@@ -29,6 +34,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({
       business,
+      categories,
       products: products.map((product) => ({
         id: product.id,
         sku: product.sku,
