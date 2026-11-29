@@ -1,27 +1,29 @@
 # YOU & I GROUP OF COMPANIES Platform
 
-A unified digital platform for five businesses:
+The new, clean foundation for a connected digital platform serving five specialist businesses.
 
-- YOU & I Creation — interior design, decoration, renovation, and interior products.
-- YOU & I Management — talent management, PR, branding, marketing, and digital media.
-- Sweep Feet Cleaning Services — cleaning, upholstery washing, fumigation, and cleaning products.
-- YOU & I Autos — vehicle sales, sourcing, and supply.
-- Structural — civil engineering, construction, and project services.
+## Current implementation
+- Responsive group gateway homepage in a dark navy and gold corporate direction.
+- Dedicated business profile routes for all five businesses.
+- Shared business directory data model.
+- SEO metadata and mobile-responsive styling.
+- Approved product requirements documented in `docs/PRODUCT_REQUIREMENTS.md`.
 
-## Product principles
+## Businesses
+- YOU & I Creation
+- YOU & I Management
+- Sweep Feet Cleaning Services
+- YOU & I Autos
+- Structural
 
-- One central group gateway with dedicated business environments.
-- Shared platform infrastructure and business-scoped administration.
-- Product browsing, cart, checkout, and order tracking stay in the app.
-- Service enquiries begin with inspection or consultation scheduling through the relevant business WhatsApp channel; quotations follow assessment.
-- Customer accounts are optional. Guest checkout and secure guest tracking are supported.
-- Customer-facing tracking focuses on orders, service requests, and project progress.
-- Existing live website and its repository are reference-only and must not be modified.
+## Local development
+```bash
+npm install
+npm run dev
+```
 
-## Development status
+## Implementation status
+This is the frontend foundation, not yet a production commerce or administration system. Authentication, database, checkout, payment verification, order tracking, service workflows, live chat, admin roles, native mobile apps, automated tests and deployment remain to be implemented and verified. No paid services are activated. The existing live website and old repository have not been modified.
 
-Project repository initialized. Implementation, testing, infrastructure configuration, and deployment are pending.
-
-## Cost and security policy
-
-No paid hosting, email, payment-gateway, or other subscriptions will be activated without explicit approval. Secrets and production credentials must be stored in environment variables and never committed.
+## Security and cost controls
+Production credentials must be stored in environment variables and never committed. Hosting, email, payment-gateway and other paid services require explicit approval before activation.
