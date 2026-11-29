@@ -1,9 +1,9 @@
 const photos: Record<string, string> = {
-  "creation|interior-design": "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85",
-  "creation|interior-decoration": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=85",
-  "creation|space-planning": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85",
-  "creation|renovation": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85",
-  "creation|3d-visualization": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=85",
+  "creation|interior-design": "/services/creation-interior-design.webp",
+  "creation|interior-decoration": "/services/creation-interior-decoration.webp",
+  "creation|space-planning": "/services/creation-space-planning.webp",
+  "creation|renovation": "/services/creation-renovation.webp",
+  "creation|3d-visualization": "/services/creation-3d-visualization.webp",
 
   "sweep-feet|residential-cleaning": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1000&q=85",
   "sweep-feet|commercial-cleaning": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85",
@@ -28,7 +28,7 @@ const photos: Record<string, string> = {
   "structural|civil-engineering": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=85",
   "structural|building-and-construction": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85",
   "structural|project-management": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=85",
-  "structural|property-development": "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1000&q=85",
+  "structural|property-development": "https://images.unsplash.com/photo-1600566753086-00f18fbf6b3ea?auto=format&fit=crop&w=1000&q=85",
   "structural|site-assessment-and-consultation": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1000&q=85"
 };
 
