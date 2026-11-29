@@ -117,7 +117,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
               <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} />
               <span className="landing-service-number">0{index + 1}</span>
-              <span className="landing-service-arrow">↗</span>
               <h3>{service}</h3>
               <span className="landing-card-action">Explore & enquire <b>→</b></span>
             </Link>
