@@ -21,11 +21,10 @@ export default function SignInPage() {
       if(result.error) {
         const reason = result.error.message || "";
         if (/not verified|email.*verif|verify.*email/i.test(reason)) {
-          const otpClient = (authClient as any).emailOtp;
-          const sent = await otpClient.sendVerificationOtp({email:email.trim(),type:"email-verification"});
-          if(sent.error) throw new Error(sent.error.message || "Could not send a verification code.");
+          // Neon Auth sends the verification OTP automatically on this sign-in attempt.
+          // Switch to the code-entry form; do not send a second OTP here.
           setOtpMode(true);
-          setMessage("Your email needs verification. Enter the latest 6-digit code sent to your Gmail.");
+          setMessage("A verification code has been sent to your email. Enter the latest 6-digit code below.");
           return;
         }
         throw new Error(reason || "Sign-in failed. Check your details.");
