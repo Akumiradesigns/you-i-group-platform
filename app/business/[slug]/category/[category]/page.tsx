@@ -9,11 +9,14 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const { slug, category: categorySlug } = await params;
   const business = await prisma.business.findUnique({ where: { slug, isActive: true }, select: { id: true, name: true, slug: true } });
   if (!business) notFound();
-  const category = await prisma.category.findFirst({ where: { businessId: business.id, slug: categorySlug }, select: { id: true, name: true, slug: true } });
+  const isAllProducts = categorySlug === "all";
+  const category = isAllProducts
+    ? { id: "all", name: "All Products", slug: "all" }
+    : await prisma.category.findFirst({ where: { businessId: business.id, slug: categorySlug }, select: { id: true, name: true, slug: true } });
   if (!category) notFound();
 
   const products = await prisma.product.findMany({
-    where: { businessId: business.id, categoryId: category.id, isActive: true },
+    where: { businessId: business.id, ...(isAllProducts ? {} : { categoryId: category.id }), isActive: true },
     include: {
       images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true } },
       variants: { where: { isActive: true }, orderBy: [{ size: "asc" }, { color: "asc" }], select: { id: true, sku: true, size: true, color: true, priceKobo: true, stock: true } }
