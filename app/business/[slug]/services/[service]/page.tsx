@@ -56,53 +56,19 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
         <Link className="header-cta" href={`/business/${business.slug}`}>← Back to {business.name}</Link>
       </header>
-      <section className="service-detail-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
+      <section className="service-detail-hero service-detail-hero-compact" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
         <div className="service-detail-hero-inner">
-          <p className="eyebrow"><span /> {business.name} / SERVICE DETAIL</p>
+          <p className="eyebrow"><span /> {business.name}</p>
           <p className="service-detail-kicker">{business.accent}</p>
           <h1>{serviceName}</h1>
           <p className="service-detail-lead">{details.intro}</p>
           <div className="service-detail-actions">
-            {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Discuss this service ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
-            <Link className="service-text-link" href={`/business/${business.slug}#business-services`}>Explore other services ↓</Link>
-          </div>
-        </div>
-        <div className="service-hero-index"><span>{business.name}</span><strong>01</strong><small>YOUR BRIEF. OUR PROFESSIONAL SERVICE.</small></div>
-      </section>
-      <section className="service-detail-overview section-wrap">
-        <div className="service-overview-heading">
-          <p className="eyebrow dark"><span /> THE SERVICE</p>
-          <h2>{details.heading}</h2>
-        </div>
-        <div className="service-overview-copy">
-          <p>{details.body}</p>
-          <p className="service-overview-note">{business.slug === "creation" || business.slug === "sweep-feet" || business.slug === "structural" ? "For services requiring a site visit or technical assessment, an inspection is arranged first. The scope and quotation are prepared after the assessment." : business.slug === "autos" ? "Availability, inspection arrangements and any purchase or rental terms are confirmed directly with the Autos team before commitment." : "The engagement scope, deliverables and terms are discussed and agreed with the team before work begins."}</p>
-        </div>
-      </section>
-      <section className="service-detail-includes">
-        <div className="section-wrap">
-          <p className="eyebrow"><span /> SERVICE SCOPE</p>
-          <h2>What this service can involve.</h2>
-          <div className="service-includes-grid">
-            {details.includes.map((item, index) => <article key={item}><span>0{index + 1}</span><h3>{item}</h3></article>)}
+            {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Chat with us ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
+            <Link className="service-text-link" href={`/business/${business.slug}#business-services`}>View other services →</Link>
           </div>
         </div>
       </section>
-      <section className="service-detail-process section-wrap">
-        <div><p className="eyebrow dark"><span /> HOW WE BEGIN</p><h2>A clear path from first conversation to delivery.</h2></div>
-        <div className="service-process-steps">
-          {details.steps.map((step, index) => <article key={step}><span>0{index + 1}</span><p>{step}</p></article>)}
-        </div>
-      </section>
-      <section className="service-detail-cta">
-        <div className="section-wrap service-cta-inner">
-          <p className="eyebrow"><span /> YOUR NEXT STEP</p>
-          <h2>Let’s discuss your requirements.</h2>
-          <p>Tell us what you need. Our team will guide you through the right next step before any scope, quotation or commitment is confirmed.</p>
-          {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Start an enquiry ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
-        </div>
-      </section>
-      <footer className="simple-footer"><Link href="/">YOU & I GROUP OF COMPANIES</Link><span>© {new Date().getFullYear()}</span></footer>
+      <footer className="simple-footer"><Link href="/">YOU & I GROUP OF COMPANIES</Link><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
 }
