@@ -7,7 +7,7 @@ import { useCart } from "@/components/cart-provider";
 export default function CartPage() {
   const { items, setQuantity, removeItem, clearCart } = useCart();
   const totalKobo = useMemo(
-    () => items.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), 0n),
+    () => items.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)),
     [items]
   );
   const groups = useMemo(() => {
