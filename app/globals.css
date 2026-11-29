@@ -831,11 +831,14 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 /* Always-visible direct route to the You & I Group homepage */
 .group-home-link,.creation-category-home,.service-group-home{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 14px;border:1px solid currentColor;border-radius:3px;font-size:12px;font-weight:800;letter-spacing:.2px;text-decoration:none;white-space:nowrap;}
 .landing-topline .group-home-link,.autos-topbar .group-home-link{color:#fff;background:rgba(255,255,255,.08);}
+.business-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 14px;border:1px solid currentColor;border-radius:3px;color:#fff;background:rgba(255,255,255,.13);font-size:12px;font-weight:800;letter-spacing:.2px;text-decoration:none;white-space:nowrap;}
+.business-home-link:hover{background:rgba(255,255,255,.22);}
+.autos-topbar .business-home-link{color:#fff;}
 .creation-category-top-actions{display:flex;align-items:center;gap:18px;}
 .creation-category-home{color:#75551c;border-color:#bca16e;}
 .service-detail-header-actions{display:flex;align-items:center;gap:12px;}
 .service-group-home{color:#fff;border-color:rgba(255,255,255,.55);}
-@media(max-width:600px){.landing-topline{height:auto;min-height:42px;padding-top:5px;padding-bottom:5px;gap:8px}.landing-topline .group-home-link,.autos-topbar .group-home-link{font-size:11px;padding:7px 10px}.creation-category-topbar{flex-wrap:wrap}.creation-category-top-actions{gap:10px}.service-detail-header-actions{gap:7px;flex-wrap:wrap}.service-group-home,.service-detail-header .header-cta{font-size:11px;padding:9px 10px}}
+@media(max-width:600px){.landing-topline{height:auto;min-height:42px;padding-top:5px;padding-bottom:5px;gap:8px}.landing-topline .group-home-link,.autos-topbar .group-home-link,.business-home-link{font-size:11px;padding:7px 10px}.creation-category-topbar{flex-wrap:wrap}.creation-category-top-actions{gap:10px}.service-detail-header-actions{gap:7px;flex-wrap:wrap}.service-group-home,.service-detail-header .header-cta{font-size:11px;padding:9px 10px}}
 
 
 /* Creation storefront: keep product names and prices clearly below product photography. */
