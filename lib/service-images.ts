@@ -24,7 +24,7 @@ const photos: Record<string, string> = {
   "management|record-label": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
 
   "autos|vehicle-sourcing": "https://www.ukcarsource.com/images/arrivals-page-hero.webp",
-  "autos|vehicle-supply": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=85",
+  "autos|vehicle-supply": "https://moveconnector.com/images/articles/exporting-car-from-uae.jpg",
   "autos|rental": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=85",
 
   "structural|civil-engineering": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=85",
