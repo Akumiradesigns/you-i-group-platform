@@ -65,7 +65,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
         if (!active) return;
         setProducts(data.products ?? []);
         setCategories(data.categories ?? []);
-        setCatalogState(data.products?.length ? "ready" : "empty");
+        setCatalogState((data.products?.length || data.categories?.length) ? "ready" : "empty");
       })
       .catch(() => active && setCatalogState("error"));
     return () => { active = false; };
