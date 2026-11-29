@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     const serviceName = clean(body.serviceName, 120);
     const description = clean(body.description, 3000);
 
-    if (!businessSlug || !customerName || !customerPhone || !serviceName || !description) {
+    if (!businessSlug || !customerName || !customerPhone || !serviceName) {
       return NextResponse.json({ error: "Please complete all required fields." }, { status: 400 });
     }
     const digits = customerPhone.replace(/[^0-9]/g, "");
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
         customerPhone,
         customerEmail: customerEmail || null,
         serviceName,
-        description
+        description: description || "Customer requested a follow-up to discuss this service."
       },
       select: { reference: true, status: true, createdAt: true }
     });
