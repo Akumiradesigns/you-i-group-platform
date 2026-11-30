@@ -16,7 +16,7 @@ const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",
 export default function SweepFeetManager({section}:{section:Section}) {
   const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[]}>({services:[],products:[],orders:[],customers:[]});
   const [form,setForm]=useState<Record<string,any>>(blank); const [editing,setEditing]=useState<RecordItem|null>(null);
-  const [showForm,setShowForm]=useState(false); const [busy,setBusy]=useState(false); const [uploading,setUploading]=useState(false); const [error,setError]=useState(""); const [message,setMessage]=useState("");
+  const [categoryFilter,setCategoryFilter]=useState("All"); const [showForm,setShowForm]=useState(false); const [busy,setBusy]=useState(false); const [uploading,setUploading]=useState(false); const [error,setError]=useState(""); const [message,setMessage]=useState("");
   async function load(){const r=await fetch("/api/sweep-feet",{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to load records.");setData(j);}
   useEffect(()=>{load().catch(e=>setError(e.message));},[]);
   function begin(item?:RecordItem){setEditing(item||null);setError("");setMessage("");
@@ -57,13 +57,13 @@ export default function SweepFeetManager({section}:{section:Section}) {
   async function updateOrder(order:RecordItem,status:string){setBusy(true);setError("");try{const r=await fetch("/api/sweep-feet",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({resource:"orders",id:order.id,status})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to update order.");await load();setMessage("Order status updated.");}catch(e){setError(e instanceof Error?e.message:"Unable to update order.");}finally{setBusy(false);}}
   const titles={services:"Service Enquiries",products:"Cleaning Products",orders:"Orders",customers:"Customers",inspections:"Inspections & Scheduling"};
   const serviceItems=section==="inspections"?data.services.filter(x=>x.inspectionAt||x.status==="INSPECTION_SCHEDULED"||x.status==="INSPECTED"):data.services;
-  const items=section==="services"||section==="inspections"?serviceItems:section==="products"?data.products:section==="orders"?data.orders:data.customers;
+  const items=section==="services"||section==="inspections"?serviceItems:section==="products"?(categoryFilter==="All"?data.products:data.products.filter(x=>x.categoryName===categoryFilter)):section==="orders"?data.orders:data.customers;
   const money=(k:any)=>"₦"+(Number(k||0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
   const date=(v:any)=>v?new Date(v).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"}):"Not scheduled";
   return <section>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:18}}>
       <div><h2 style={{fontSize:21,margin:"0 0 5px"}}>{titles[section]}</h2><p style={{color:"#707068",fontSize:13,margin:0}}>{items.length} records</p></div>
-      {(section==="services"||section==="products")&&<button style={buttonStyle} onClick={()=>begin()}>＋ Add {section==="services"?"service enquiry":"product"}</button>}
+      {section==="products"&&<div style={{display:"flex",gap:8,flexWrap:"wrap",width:"100%",marginBottom:12}}>{["All",...sweepCategories].map(category=><button key={category} type="button" onClick={()=>setCategoryFilter(category)} style={{...buttonStyle,background:categoryFilter===category?"#20251f":"#eee",color:categoryFilter===category?"#fff":"#222"}}>{category}</button>)}</div>}{(section==="services"||section==="products")&&<button style={buttonStyle} onClick={()=>begin()}>＋ Add {section==="services"?"service enquiry":"product"}</button>}
     </div>
     {error&&<p role="alert" style={{background:"#fff0ef",color:"#9e2820",padding:12,borderRadius:8}}>{error}</p>}
     {message&&<p role="status" style={{background:"#eef7ef",color:"#236b38",padding:12,borderRadius:8}}>{message}</p>}
