@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 
 type Product = {
@@ -35,11 +36,16 @@ type Props = {
 
 export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber }: Props) {
   const { addItem, count } = useCart();
+  const router = useRouter();
   const [addedMessage, setAddedMessage] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [productSelections, setProductSelections] = useState<Record<string, { size: string; color: string; imageIndex: number }>>({});
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [detailQuantity, setDetailQuantity] = useState(1);
+  const [savedProductIds, setSavedProductIds] = useState<string[]>([]);
+
+  useEffect(() => { setDetailQuantity(1); }, [activeProduct?.id]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [makeFilter, setMakeFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -277,6 +283,10 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       <div className="product-detail-main-image">
                         {selectedImage ? <img src={selectedImage.url} alt={selectedImage.altText ?? activeProduct.name} /> : <span className="catalog-no-image">Image coming soon</span>}
                       </div>
+                      <div className="product-gallery-indicator" aria-label={`Photo ${selection.imageIndex + 1} of ${activeProduct.images.length || 1}`}>
+                        <span className="product-gallery-dots">{activeProduct.images.map((image, index) => <button key={image.url + index} type="button" aria-label={`Show photo ${index + 1}`} className={selection.imageIndex === index ? "active" : ""} onClick={() => setProductSelections((current) => ({ ...current, [activeProduct.id]: { ...selection, imageIndex: index } }))} />)}</span>
+                        <small>{selection.imageIndex + 1} / {activeProduct.images.length || 1}</small>
+                      </div>
                       {activeProduct.images.length > 1 && <div className="product-detail-thumbnails">
                         {activeProduct.images.map((image, index) => <button type="button" key={image.url + index} className={selection.imageIndex === index ? "active" : ""} onClick={() => setProductSelections((current) => ({ ...current, [activeProduct.id]: { ...selection, imageIndex: index } }))} aria-label={"Show photo " + (index + 1)}><img src={image.url} alt={image.altText ?? (activeProduct.name + " photo " + (index + 1))} /></button>)}
                       </div>}
@@ -299,7 +309,16 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       </label>}
                       <strong className="product-detail-price">₦{(Number(currentPrice) / 100).toLocaleString("en-NG")}</strong>
                       <span className="product-stock-status">{currentStock > 0 ? "Available to order" : "Out of stock"}</span>
-                      <button className="cart-add-button" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null }); setAddedMessage(activeProduct.name + " added to your cart."); setActiveProduct(null); }}>Add to Cart</button>
+                      <div className="product-purchase-controls">
+                        <div className="product-quantity-control" aria-label="Quantity">
+                          <button type="button" aria-label="Decrease quantity" disabled={detailQuantity <= 1} onClick={() => setDetailQuantity((value) => Math.max(1, value - 1))}>−</button>
+                          <span>{detailQuantity}</span>
+                          <button type="button" aria-label="Increase quantity" disabled={detailQuantity >= currentStock} onClick={() => setDetailQuantity((value) => Math.min(currentStock, value + 1))}>＋</button>
+                        </div>
+                        <button className="cart-add-button" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null, quantity: detailQuantity }); setAddedMessage(activeProduct.name + " added to your cart."); setActiveProduct(null); }}>Add to Cart</button>
+                      </div>
+                      <button className="product-buy-now" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null, quantity: detailQuantity }); setActiveProduct(null); router.push("/cart"); }}>Buy Now</button>
+                      <button className={`product-save-button ${savedProductIds.includes(activeProduct.id) ? "saved" : ""}`} type="button" onClick={() => setSavedProductIds((current) => current.includes(activeProduct.id) ? current.filter((id) => id !== activeProduct.id) : [...current, activeProduct.id])}>{savedProductIds.includes(activeProduct.id) ? "♥ SAVED" : "♡ SAVE"}</button>
                     </div>
                   </div>
                   {pairedProducts.length > 0 && (
