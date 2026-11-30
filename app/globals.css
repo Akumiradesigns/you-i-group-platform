@@ -1110,3 +1110,84 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   }
 }
 
+
+
+/* Sweep Feet product cards — clean editorial shop layout based on the user's reference. */
+.sweep-feet-catalog-block .creation-product-rail{
+  display:flex;
+  gap:16px;
+  overflow-x:auto;
+  padding:0 0 8px;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+}
+.sweep-feet-catalog-block .creation-rail-card{
+  flex:0 0 clamp(220px,29vw,300px);
+  max-width:300px;
+  scroll-snap-align:start;
+}
+.sweep-feet-catalog-block .creation-rail-card .catalog-card-open{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  padding:0;
+  border:0;
+  background:transparent;
+  text-align:left;
+}
+.sweep-feet-catalog-block .creation-rail-image{
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:auto !important;
+  aspect-ratio:1 / 1;
+  padding:14px;
+  overflow:hidden;
+  background:#eeeeee;
+}
+.sweep-feet-catalog-block .creation-rail-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain !important;
+  object-position:center;
+}
+.sweep-feet-catalog-block .creation-rail-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:7px;
+  width:100%;
+  margin:0;
+  padding:13px 3px 5px;
+  text-align:left;
+}
+.sweep-feet-catalog-block .creation-rail-copy strong{
+  display:block;
+  position:static !important;
+  color:#171717;
+  font:800 15px/1.35 var(--sans);
+  letter-spacing:.65px;
+  text-transform:uppercase;
+}
+.sweep-feet-catalog-block .creation-rail-copy b{
+  display:block;
+  position:static !important;
+  color:#a52a2a;
+  font:600 15px/1.3 var(--sans);
+}
+@media(max-width:720px){
+  .sweep-feet-catalog-block .creation-product-rail{gap:14px;}
+  .sweep-feet-catalog-block .creation-rail-card{
+    flex:0 0 min(78vw,300px);
+    max-width:300px;
+  }
+  .sweep-feet-catalog-block .creation-rail-image{
+    aspect-ratio:1 / 1;
+    height:auto !important;
+    padding:13px;
+  }
+  .sweep-feet-catalog-block .creation-rail-copy{padding:12px 3px 5px;}
+  .sweep-feet-catalog-block .creation-rail-copy strong{font-size:14px;}
+}
