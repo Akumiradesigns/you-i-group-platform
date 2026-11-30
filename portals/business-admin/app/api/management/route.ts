@@ -1,4 +1,4 @@
-"import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
