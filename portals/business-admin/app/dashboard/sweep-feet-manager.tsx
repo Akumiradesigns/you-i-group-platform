@@ -10,7 +10,8 @@ const orderStatuses = ["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIV
 const inputStyle: CSSProperties = {width:"100%",boxSizing:"border-box",padding:12,border:"1px solid #d8d8d2",borderRadius:8,fontSize:15,background:"#fff"};
 const buttonStyle: CSSProperties = {padding:"11px 15px",border:0,borderRadius:8,background:"#20251f",color:"#fff",fontWeight:700,cursor:"pointer"};
 const labelStyle: CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:650,color:"#444"};
-const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",isActive:true};
+const sweepCategories = ["Cleaning Chemicals","Cleaning Machines","Cleaning Equipment"];
+const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",categoryName:"Cleaning Chemicals",imagesText:"",isActive:true};
 
 export default function SweepFeetManager({section}:{section:Section}) {
   const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[]}>({services:[],products:[],orders:[],customers:[]});
@@ -20,12 +21,12 @@ export default function SweepFeetManager({section}:{section:Section}) {
   useEffect(()=>{load().catch(e=>setError(e.message));},[]);
   function begin(item?:RecordItem){setEditing(item||null);setError("");setMessage("");
     if(section==="services"||section==="inspections")setForm(item?{...blank,...item,inspectionAt:item.inspectionAt?new Date(item.inspectionAt).toISOString().slice(0,16):"",quotationNaira:item.quotationKobo?String(Number(item.quotationKobo)/100):""}:{...blank});
-    else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock)}:{...blank});
+    else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock),categoryName:item.categoryName||"Cleaning Chemicals",imagesText:(item.images||[]).map((image:RecordItem)=>image.url).join("\n")}:{...blank});
     setShowForm(true);
   }
   async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");
     try{const resource=section==="services"||section==="inspections"?"services":section;
-      const body={...form,resource,id:editing?.id};
+      const body={...form,images:section==="products"?String(form.imagesText||"").split("\n").map((url:string)=>url.trim()).filter(Boolean):undefined,resource,id:editing?.id};
       const r=await fetch("/api/sweep-feet",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to save.");
       await load();setShowForm(false);setEditing(null);setMessage(editing?"Record updated.":"Record added.");
@@ -59,9 +60,11 @@ export default function SweepFeetManager({section}:{section:Section}) {
       </>:<>
         <label style={labelStyle}>SKU<input required style={inputStyle} value={form.sku||""} onChange={e=>setForm({...form,sku:e.target.value})}/></label>
         <label style={labelStyle}>Product name<input required style={inputStyle} value={form.name||""} onChange={e=>setForm({...form,name:e.target.value})}/></label>
+        <label style={labelStyle}>Category<select required style={inputStyle} value={form.categoryName||"Cleaning Chemicals"} onChange={e=>setForm({...form,categoryName:e.target.value})}>{sweepCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>
         <label style={labelStyle}>Price (₦)<input required type="number" min="0" step="0.01" style={inputStyle} value={form.priceNaira||""} onChange={e=>setForm({...form,priceNaira:e.target.value})}/></label>
         <label style={labelStyle}>Stock quantity<input required type="number" min="0" step="1" style={inputStyle} value={form.stock??"0"} onChange={e=>setForm({...form,stock:e.target.value})}/></label>
         <label style={{...labelStyle,gridColumn:"1/-1"}}>Description<textarea rows={3} style={inputStyle} value={form.description||""} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+        <label style={{...labelStyle,gridColumn:"1/-1"}}>Product picture URLs (1–4, one URL per line)<textarea rows={4} placeholder={"https://...\nhttps://..."} style={inputStyle} value={form.imagesText||""} onChange={e=>setForm({...form,imagesText:e.target.value})}/><span style={{fontSize:12,color:"#777",fontWeight:400}}>Add between one and four hosted image links to show different product views in the customer catalog.</span></label>
         {editing&&<label style={{...labelStyle,display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={form.isActive!==false} onChange={e=>setForm({...form,isActive:e.target.checked})}/> Product active</label>}
       </>}
       <div style={{gridColumn:"1/-1",display:"flex",gap:9,flexWrap:"wrap"}}><button disabled={busy} style={buttonStyle}>{busy?"Saving…":"Save record"}</button><button type="button" onClick={()=>setShowForm(false)} style={{...buttonStyle,background:"#e8e8e3",color:"#222"}}>Cancel</button></div>
@@ -70,7 +73,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
       <div style={{display:"grid",gap:10}}>{items.map((item:RecordItem)=><article key={item.id} style={{border:"1px solid #e5e5df",borderRadius:11,padding:15,background:"#fff",display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}>
         <div style={{minWidth:220,flex:1}}>
           {section==="services"||section==="inspections"?<><strong>{item.customerName} · {item.serviceName}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.customerPhone} · {item.reference}</p><p style={{fontSize:13,color:"#555",margin:"4px 0"}}>{item.description||"No service details provided"}</p><p style={{fontSize:12,color:"#777",margin:"4px 0"}}>Inspection: {date(item.inspectionAt)} · Quotation: {item.quotationKobo?money(item.quotationKobo):"Not quoted"}</p></>:
-          section==="products"?<><strong>{item.name}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>SKU: {item.sku} · {money(item.priceKobo)} · Stock: {item.stock}</p><p style={{fontSize:12,color:item.isActive?"#26733c":"#9a3c30",margin:0}}>{item.isActive?"Active":"Inactive"}{Number(item.stock)===0?" · Out of stock":""}</p></>:
+          section==="products"?<><strong>{item.name}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.categoryName||"Uncategorised"} · SKU: {item.sku} · {money(item.priceKobo)} · Stock: {item.stock}</p>{item.images?.length>0&&<div style={{display:"flex",gap:6,margin:"8px 0"}}>{item.images.slice(0,4).map((image:RecordItem,index:number)=><img key={image.url+index} src={image.url} alt={item.name+" view "+(index+1)} style={{width:58,height:58,objectFit:"cover",borderRadius:6,border:"1px solid #eee"}}/>)}</div>}<p style={{fontSize:12,color:item.isActive?"#26733c":"#9a3c30",margin:0}}>{item.isActive?"Active":"Inactive"}{Number(item.stock)===0?" · Out of stock":""}</p></>:
           section==="orders"?<><strong>{item.reference} · {item.customerName}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.customerPhone} · {money(item.totalKobo)}</p><p style={{fontSize:12,color:"#777",margin:0}}>{item.deliveryAddress||"No delivery address"}</p><select aria-label={"Update order "+item.reference} style={{...inputStyle,maxWidth:230,marginTop:8}} value={item.status} disabled={busy} onChange={e=>updateOrder(item,e.target.value)}>{orderStatuses.map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select></>:
           <><strong>{item.name}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.phone} · {item.email||"No email"}</p></>}
         </div>
