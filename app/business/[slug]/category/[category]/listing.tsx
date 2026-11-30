@@ -15,12 +15,13 @@ type SavedProduct = { key: string; businessSlug: string; businessName: string; p
 export default function CategoryListing({ businessName, businessSlug, products, categoryName }: {
   businessName: string; businessSlug: string; products: CategoryProduct[]; categoryName: string;
 }) {
-  const { addItem } = useCart();
+  const { addItem, count } = useCart();
   const [active, setActive] = useState<CategoryProduct | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
   const [size, setSize] = useState("");
   const [color, setColor] = useState("");
   const [notice, setNotice] = useState("");
+  const [quantity, setQuantity] = useState(1);
 
   const selectedVariant = active?.variants.length === 1 ? active.variants[0] : active?.variants.find((variant) => (variant.size ?? "") === size && (variant.color ?? "") === color);
   const sizes = Array.from(new Set((active?.variants ?? []).map((variant) => variant.size).filter((value): value is string => Boolean(value))));
@@ -30,7 +31,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
   const needsChoice = Boolean(active && active.variants.length > 1 && !selectedVariant);
 
   function openProduct(product: CategoryProduct) {
-    setActive(product); setImageIndex(0); setSize(""); setColor(""); setNotice("");
+    setActive(product); setImageIndex(0); setSize(""); setColor(""); setNotice(""); setQuantity(1);
   }
   function saveToWishlist(product: CategoryProduct) {
     const key = businessSlug + ":" + product.id;
@@ -44,6 +45,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
 
   return (
     <>
+      <div className="creation-category-cartbar"><Link href="/cart">View Cart <span>{count}</span> →</Link></div>
       <section className="creation-category-list" aria-label={categoryName + " products"}>
         {products.length === 0 ? <p className="creation-category-empty">There are no products in this collection yet. Please check back soon.</p> : products.map((product) => (
           <button className="creation-category-product" key={product.id} type="button" onClick={() => openProduct(product)}>
@@ -53,7 +55,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
             <span className="creation-category-product-copy">
               <strong>{product.name}</strong>
               <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
-              <small>{product.stock > 0 ? "Available to order" : "Out of stock"} · View details →</small>
+              <small>{product.stock > 0 ? "Available to order" : "Out of stock"} <span>View details →</span></small>
             </span>
           </button>
         ))}
@@ -72,8 +74,14 @@ export default function CategoryListing({ businessName, businessSlug, products, 
               {colors.length > 0 && <label>Colour<select value={color} onChange={(event) => setColor(event.target.value)}><option value="">Choose colour</option>{colors.map((value) => <option key={value}>{value}</option>)}</select></label>}
               <strong className="creation-product-modal-price">₦{(Number(price) / 100).toLocaleString("en-NG")}</strong>
               <small>{stock > 0 ? "Available to order" : "Out of stock"}</small>
-              <button className="creation-product-add" type="button" onClick={() => saveToWishlist(active)}>♡ Save to Wishlist</button>
-              <button className="creation-product-add" type="button" disabled={stock < 1 || needsChoice} onClick={() => { addItem({ businessSlug, businessName, itemType: "product", itemId: active.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: active.name, priceKobo: price, maxQuantity: stock, imageUrl: active.images[imageIndex]?.url ?? null }); setNotice(active.name + " added to your cart."); setActive(null); }}>Add to Cart</button>
+              <div className="creation-product-quantity" aria-label="Quantity">
+                <span>Quantity</span>
+                <button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
+                <strong>{quantity}</strong>
+                <button type="button" aria-label="Increase quantity" disabled={quantity >= stock} onClick={() => setQuantity((value) => Math.min(stock, value + 1))}>+</button>
+              </div>
+              <button className="creation-product-add" type="button" disabled={stock < 1 || needsChoice} onClick={() => { addItem({ businessSlug, businessName, itemType: "product", itemId: active.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: active.name, priceKobo: price, maxQuantity: stock, imageUrl: active.images[imageIndex]?.url ?? null, quantity }); setNotice(active.name + " added to your cart."); setActive(null); }}>Add to Cart</button>
+              <button className="creation-product-wishlist" type="button" onClick={() => saveToWishlist(active)}>♡ Save to Wishlist</button>
             </div>
           </section>
         </div>
