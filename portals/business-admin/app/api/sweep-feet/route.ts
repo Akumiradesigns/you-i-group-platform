@@ -55,6 +55,7 @@ export async function POST(request:Request) {
     if(resource==="products"){
       const sku=str(b.sku),name=str(b.name),categoryName=str(b.categoryName);if(!sku||!name)throw new Error("Product SKU and name are required.");
       const duplicate=await sql`SELECT "name" FROM public."Product" WHERE "businessId"=${businessId} AND LOWER("sku")=LOWER(${sku}) LIMIT 1`;
+      if(duplicate.length)throw new Error(`SKU "${sku}" is already assigned to ${String(duplicate[0].name)}. Enter a different SKU for this product.`);
       const images=Array.isArray(b.images)?b.images.map((v:unknown)=>str(v)).filter(Boolean):[];
       if(images.length<1||images.length>4)throw new Error("Add between one and four product picture URLs.");
       let categoryId:string|null=null;
