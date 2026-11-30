@@ -30,11 +30,14 @@ export async function GET() {
     const ctx=await context(); if("response" in ctx)return ctx.response;
     const [services,products,orders,customers]=await Promise.all([
       ctx.sql`SELECT "id","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt",CAST("quotationKobo" AS TEXT) AS "quotationKobo","quotationNotes","createdAt","updatedAt" FROM public."ServiceRequest" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
-      ctx.sql`SELECT "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","createdAt","updatedAt" FROM public."Product" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
+      ctx.sql`SELECT p."id",p."sku",p."name",p."description",CAST(p."priceKobo" AS TEXT) AS "priceKobo",p."stock",p."isActive",p."createdAt",p."updatedAt",c."name" AS "categoryName",c."slug" AS "categorySlug" FROM public."Product" p LEFT JOIN public."Category" c ON c."id"=p."categoryId" WHERE p."businessId"=${ctx.businessId} ORDER BY p."updatedAt" DESC`,
       ctx.sql`SELECT o."id",o."reference",o."customerName",o."customerPhone",o."customerEmail",o."status",o."currency",CAST(o."totalKobo" AS TEXT) AS "totalKobo",o."deliveryAddress",o."createdAt",o."updatedAt" FROM public."Order" o WHERE o."businessId"=${ctx.businessId} ORDER BY o."createdAt" DESC`,
       ctx.sql`SELECT "id","name","email","phone" FROM (SELECT DISTINCT c."id",c."name",c."email",c."phone" FROM public."Customer" c WHERE EXISTS (SELECT 1 FROM public."Order" o WHERE o."customerId"=c."id" AND o."businessId"=${ctx.businessId}) OR EXISTS (SELECT 1 FROM public."ServiceRequest" s WHERE s."customerId"=c."id" AND s."businessId"=${ctx.businessId}) UNION SELECT DISTINCT ('service_'||s."id") AS "id",s."customerName" AS "name",s."customerEmail" AS "email",s."customerPhone" AS "phone" FROM public."ServiceRequest" s WHERE s."businessId"=${ctx.businessId}) AS business_customers ORDER BY "name"`
     ]);
-    return NextResponse.json({services,products,orders,customers});
+    const productIds=products.map((p:any)=>String(p.id));
+    const images=productIds.length?await ctx.sql`SELECT pi."productId",pi."url",pi."altText",pi."sortOrder" FROM public."ProductImage" pi JOIN public."Product" p ON p."id"=pi."productId" WHERE p."businessId"=${ctx.businessId} ORDER BY pi."sortOrder" ASC`:[];
+    const productsWithImages=products.map((p:any)=>({...p,images:images.filter((image:any)=>String(image.productId)===String(p.id)).map((image:any)=>({url:image.url,altText:image.altText}))}));
+    return NextResponse.json({services,products:productsWithImages,orders,customers});
   } catch(error){console.error("Sweep Feet workspace load failed",error);return NextResponse.json({error:"Unable to load Sweep Feet records."},{status:500});}
 }
 export async function POST(request:Request) {
@@ -49,9 +52,14 @@ export async function POST(request:Request) {
       return NextResponse.json({record:rows[0]},{status:201});
     }
     if(resource==="products"){
-      const sku=str(b.sku),name=str(b.name);if(!sku||!name)throw new Error("Product SKU and name are required.");
-      const rows=await sql`INSERT INTO public."Product" ("id","businessId","sku","name","description","priceKobo","stock","isActive") VALUES (${id},${businessId},${sku},${name},${str(b.description)},${nairaToKobo(b.priceNaira)},${stockValue(b.stock)},true) RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive"`;
-      return NextResponse.json({record:rows[0]},{status:201});
+      const sku=str(b.sku),name=str(b.name),categoryName=str(b.categoryName);if(!sku||!name)throw new Error("Product SKU and name are required.");
+      const images=Array.isArray(b.images)?b.images.map((v:unknown)=>str(v)).filter(Boolean):[];
+      if(images.length>4)throw new Error("A product can have up to four pictures.");
+      let categoryId:string|null=null;
+      if(categoryName){const categorySlug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const categories=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${"sf_cat_"+categorySlug.replace(/-/g,"_")},${businessId},${categoryName},${categorySlug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;categoryId=String(categories[0].id);}
+      const rows=await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive") VALUES (${id},${businessId},${categoryId},${sku},${name},${str(b.description)},${nairaToKobo(b.priceNaira)},${stockValue(b.stock)},true) RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive"`;
+      for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
+      return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}},{status:201});
     }
     return NextResponse.json({error:"Unknown Sweep Feet record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to create record.";return NextResponse.json({error:message},{status:400});}
@@ -66,9 +74,16 @@ export async function PATCH(request:Request) {
       if(!rows.length)throw new Error("Service enquiry not found.");return NextResponse.json({record:rows[0]});
     }
     if(resource==="products"){
-      const sku=str(b.sku),name=str(b.name);if(!sku||!name)throw new Error("Product SKU and name are required.");
-      const rows=await sql`UPDATE public."Product" SET "sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"stock"=${stockValue(b.stock)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"`;
-      if(!rows.length)throw new Error("Product not found.");return NextResponse.json({record:rows[0]});
+      const sku=str(b.sku),name=str(b.name),categoryName=str(b.categoryName);if(!sku||!name)throw new Error("Product SKU and name are required.");
+      const images=Array.isArray(b.images)?b.images.map((v:unknown)=>str(v)).filter(Boolean):[];
+      if(images.length>4)throw new Error("A product can have up to four pictures.");
+      let categoryId:string|null=null;
+      if(categoryName){const categorySlug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const categories=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${"sf_cat_"+categorySlug.replace(/-/g,"_")},${businessId},${categoryName},${categorySlug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;categoryId=String(categories[0].id);}
+      const rows=await sql`UPDATE public."Product" SET "categoryId"=${categoryId},"sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"stock"=${stockValue(b.stock)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"`;
+      if(!rows.length)throw new Error("Product not found.");
+      await sql`DELETE FROM public."ProductImage" WHERE "productId"=${id}`;
+      for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
+      return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}});
     }
     if(resource==="orders"){
       const status=validStatus(str(b.status),orderStatuses);
