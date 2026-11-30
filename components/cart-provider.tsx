@@ -21,7 +21,7 @@ export type CartItem = {
 type CartContextValue = {
   items: CartItem[];
   count: number;
-  addItem: (item: Omit<CartItem, "key" | "quantity">) => void;
+  addItem: (item: Omit<CartItem, "key" | "quantity"> & { quantity?: number }) => void;
   setQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -49,14 +49,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (hydrated) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
 
-  const addItem = useCallback((item: Omit<CartItem, "key" | "quantity">) => {
+  const addItem = useCallback((item: Omit<CartItem, "key" | "quantity"> & { quantity?: number }) => {
     const key = `${item.businessSlug}:${item.itemType}:${item.itemId}:${item.variantId ?? "base"}`;
+    const requestedQuantity = Math.max(1, Math.floor(item.quantity ?? 1));
     setItems((current) => {
       const existing = current.find((entry) => entry.key === key);
       if (existing) return current.map((entry) => entry.key === key
-        ? { ...entry, quantity: Math.min(entry.quantity + 1, item.maxQuantity) }
+        ? { ...entry, quantity: Math.min(existing.quantity + requestedQuantity, item.maxQuantity) }
         : entry);
-      return [...current, { ...item, key, quantity: 1 }];
+      const { quantity: _quantity, ...cartItem } = item;
+      return [...current, { ...cartItem, key, quantity: Math.min(requestedQuantity, item.maxQuantity) }];
     });
   }, []);
 
