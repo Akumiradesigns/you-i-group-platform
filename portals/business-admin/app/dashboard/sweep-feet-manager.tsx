@@ -36,7 +36,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
   async function uploadImages(files:FileList|null){
     if(!files?.length)return;
     setError("");setMessage("");
-    const existing=String(form.imagesText||"").split("\\n").map((url:string)=>url.trim()).filter(Boolean);
+    const existing=String(form.imagesText||"").split(/\r?\n/).map((url:string)=>url.trim()).filter(Boolean);
     if(existing.length+files.length>4){setError("A product can have up to four pictures.");return;}
     setUploading(true);
     try{
@@ -50,7 +50,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
         if(!put.ok)throw new Error("Upload failed for "+file.name+". Please try again.");
         uploaded.push(signed.imageUrl);
       }
-      setForm((current:any)=>({...current,imagesText:[...existing,...uploaded].join("\\n")}));
+      setForm((current:any)=>({...current,imagesText:[...existing,...uploaded].join("\n")}));
       setMessage(uploaded.length+" product picture(s) uploaded.");
     }catch(e){setError(e instanceof Error?e.message:"Unable to upload images.");}
     finally{setUploading(false);}
@@ -99,10 +99,10 @@ export default function SweepFeetManager({section}:{section:Section}) {
         </div>}
         <label style={{...labelStyle,gridColumn:"1/-1"}}>Description<textarea rows={3} style={inputStyle} value={form.description||""} onChange={e=>setForm({...form,description:e.target.value})}/></label>
         <label style={{...labelStyle,gridColumn:"1/-1"}}>Upload product pictures (1–4)
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={uploading||String(form.imagesText||"").split("\\n").filter(Boolean).length>=4} style={{...inputStyle,padding:9}} onChange={e=>{uploadImages(e.target.files);e.currentTarget.value="";}}/>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={uploading||String(form.imagesText||"").split(/\r?\n/).filter(Boolean).length>=4} style={{...inputStyle,padding:9}} onChange={e=>{uploadImages(e.target.files);e.currentTarget.value="";}}/>
           <span style={{fontSize:12,color:"#777",fontWeight:400}}>{uploading?"Uploading pictures…":"Choose photos directly from your phone. JPG, PNG, WEBP or AVIF · maximum 8 MB each."}</span>
           <textarea rows={3} placeholder="Uploaded picture links appear here" style={inputStyle} value={form.imagesText||""} onChange={e=>setForm({...form,imagesText:e.target.value})}/>
-          {String(form.imagesText||"").split("\\n").filter(Boolean).length>0&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{String(form.imagesText||"").split("\\n").filter(Boolean).map((url:string,index:number)=><img key={url+index} src={url} alt={"Product preview "+(index+1)} style={{width:76,height:76,objectFit:"cover",borderRadius:8,border:"1px solid #ddd"}}/>)}</div>}
+          {String(form.imagesText||"").split(/\r?\n/).filter(Boolean).length>0&&<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{String(form.imagesText||"").split(/\r?\n/).filter(Boolean).map((url:string,index:number)=><img key={url+index} src={url} alt={"Product preview "+(index+1)} style={{width:76,height:76,objectFit:"cover",borderRadius:8,border:"1px solid #ddd"}}/>)}</div>}
         </label>
         {editing&&<label style={{...labelStyle,display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={form.isActive!==false} onChange={e=>setForm({...form,isActive:e.target.checked})}/> Product active</label>}
       </>}
