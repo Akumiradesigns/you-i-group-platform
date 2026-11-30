@@ -58,7 +58,13 @@ export async function POST(request:Request) {
       let categoryId:string|null=null;
       if(categoryName){const categorySlug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const categories=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${"sf_cat_"+categorySlug.replace(/-/g,"_")},${businessId},${categoryName},${categorySlug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;categoryId=String(categories[0].id);}
       const rows=await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive") VALUES (${id},${businessId},${categoryId},${sku},${name},${str(b.description)},${nairaToKobo(b.priceNaira)},${stockValue(b.stock)},true) RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive"`;
-      for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;\n      const variants=Array.isArray(b.variants)?b.variants as Body[]:[];\n      for(const variant of variants){\n        const variantSku=str(variant.sku),size=str(variant.size);\n        if(!variantSku||!size)throw new Error("Every size needs a size label and its own SKU.");\n        await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive") VALUES (${"sf_var_"+randomUUID()},${id},${variantSku},${size},${nairaToKobo(variant.priceNaira)},${stockValue(variant.stock)},true)`;\n      }
+      for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
+      const variants=Array.isArray(b.variants)?b.variants as Body[]:[];
+      for(const variant of variants){
+        const variantSku=str(variant.sku),size=str(variant.size);
+        if(!variantSku||!size)throw new Error("Every size needs a size label and its own SKU.");
+        await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive") VALUES (${"sf_var_"+randomUUID()},${id},${variantSku},${size},${nairaToKobo(variant.priceNaira)},${stockValue(variant.stock)},true)`;
+      }
       return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}},{status:201});
     }
     return NextResponse.json({error:"Unknown Sweep Feet record type."},{status:400});
@@ -81,8 +87,15 @@ export async function PATCH(request:Request) {
       if(categoryName){const categorySlug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const categories=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${"sf_cat_"+categorySlug.replace(/-/g,"_")},${businessId},${categoryName},${categorySlug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;categoryId=String(categories[0].id);}
       const rows=await sql`UPDATE public."Product" SET "categoryId"=${categoryId},"sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"stock"=${stockValue(b.stock)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"`;
       if(!rows.length)throw new Error("Product not found.");
-      await sql`DELETE FROM public."ProductImage" WHERE "productId"=${id}`;\n      await sql`DELETE FROM public."ProductVariant" WHERE "productId"=${id}`;
+      await sql`DELETE FROM public."ProductImage" WHERE "productId"=${id}`;
+      await sql`DELETE FROM public."ProductVariant" WHERE "productId"=${id}`;
       for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
+      const variants=Array.isArray(b.variants)?b.variants as Body[]:[];
+      for(const variant of variants){
+        const variantSku=str(variant.sku),size=str(variant.size);
+        if(!variantSku||!size)throw new Error("Every size needs a size label and its own SKU.");
+        await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive") VALUES (${"sf_var_"+randomUUID()},${id},${variantSku},${size},${nairaToKobo(variant.priceNaira)},${stockValue(variant.stock)},true)`;
+      }
       return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}});
     }
     if(resource==="orders"){
