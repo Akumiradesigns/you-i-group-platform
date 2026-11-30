@@ -58,7 +58,7 @@ export async function POST(request:Request) {
       if(images.length<1||images.length>4)throw new Error("Add between one and four product picture URLs.");
       let categoryId:string|null=null;
       if(categoryName){const categorySlug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const categories=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${"sf_cat_"+categorySlug.replace(/-/g,"_")},${businessId},${categoryName},${categorySlug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;categoryId=String(categories[0].id);}
-      const rows=await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive") VALUES (${id},${businessId},${categoryId},${sku},${name},${str(b.description)},${nairaToKobo(b.priceNaira)},${stockValue(b.stock)},true) RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive"`;
+      const rows=await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive","createdAt","updatedAt") VALUES (${id},${businessId},${categoryId},${sku},${name},${str(b.description)},${nairaToKobo(b.priceNaira)},${stockValue(b.stock)},true,NOW(),NOW()) RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive"`;
       for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
       const variants=Array.isArray(b.variants)?b.variants as Body[]:[];
       for(const variant of variants){
