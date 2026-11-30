@@ -19,6 +19,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
   const [categoryFilter,setCategoryFilter]=useState("All"); const [showForm,setShowForm]=useState(false); const [busy,setBusy]=useState(false); const [uploading,setUploading]=useState(false); const [error,setError]=useState(""); const [message,setMessage]=useState("");
   async function load(){const r=await fetch("/api/sweep-feet",{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to load records.");setData(j);}
   useEffect(()=>{load().catch(e=>setError(e.message));},[]);
+  useEffect(()=>{const category=new URLSearchParams(window.location.search).get("category");if(category&&sweepCategories.includes(category))setCategoryFilter(category);},[]);
   function begin(item?:RecordItem){setEditing(item||null);setError("");setMessage("");
     if(section==="services"||section==="inspections")setForm(item?{...blank,...item,inspectionAt:item.inspectionAt?new Date(item.inspectionAt).toISOString().slice(0,16):"",quotationNaira:item.quotationKobo?String(Number(item.quotationKobo)/100):""}:{...blank});
     else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock),categoryName:item.categoryName||"Cleaning Chemicals",imagesText:(item.images||[]).map((image:RecordItem)=>image.url).join("\n")}:{...blank});
