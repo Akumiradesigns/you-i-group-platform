@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +21,9 @@ function describeError(error: unknown) {
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
+    // Load Prisma inside the request boundary so module/client initialization
+    // failures are captured by this route's diagnostic catch block.
+    const { prisma } = await import("@/lib/prisma");
     const { slug } = await params;
     const business = await prisma.business.findUnique({
       where: { slug, isActive: true },
