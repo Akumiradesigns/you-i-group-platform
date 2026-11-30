@@ -16,8 +16,10 @@ function dateValue(value: unknown) {
 async function context() {
   const { data } = await auth.getSession();
   const email = data?.user?.email?.toLowerCase() || "";
-  const allowed = [...(process.env.PORTAL_ADMIN_EMAILS || ""), ...(process.env.PORTAL_GROUP_ADMIN_EMAILS || "")]
-    .join(",").split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+  const allowed = [
+    ...(process.env.PORTAL_ADMIN_EMAILS || "").split(","),
+    ...(process.env.PORTAL_GROUP_ADMIN_EMAILS || "").split(",")
+  ].map(value => value.trim().toLowerCase()).filter(Boolean);
   if (!email || !allowed.includes(email)) return { response: NextResponse.json({ error: "Not authorised." }, { status: 403 }) };
   if (process.env.PORTAL_BUSINESS_SLUG !== "management") return { response: NextResponse.json({ error: "This module is only available in the Management portal." }, { status: 403 }) };
   if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
