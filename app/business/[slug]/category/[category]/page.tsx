@@ -43,7 +43,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     <main className="creation-category-page">
       <header className="creation-category-topbar">
         <Link href={homeHref} className="creation-category-brand">{isSweepFeet ? <>SWEEP FEET <span>STORE</span></> : <>YOU & I <span>CREATION</span></>}</Link>
-        <div className="creation-category-top-actions"><MainMenuLink className="creation-category-home">⌂ Group Home</MainMenuLink><Link href={homeHref + "#business-products"} className="creation-category-back">← Back to collections</Link></div>
+        <div className="creation-category-top-actions"><MainMenuLink className="creation-category-home">⌂ Group Home</MainMenuLink><Link href={homeHref} className="creation-category-back">{isSweepFeet ? "← Sweep Feet Home" : "← You & I Creation Home"}</Link></div>
       </header>
       <section className="creation-category-intro">
         <p>{brand} · PRODUCT COLLECTION</p>
