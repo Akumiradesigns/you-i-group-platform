@@ -142,7 +142,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           {catalogState === "empty" && <p className="experience-muted">Products will appear here as they are added to this business catalogue.</p>}
           {catalogState === "ready" && (
             <div className="creation-home-collections">
-              {categories.map((category, index) => {
+              {(slug === "sweep-feet" ? [...categories].sort((a, b) => ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].indexOf(a.slug) - ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].indexOf(b.slug)) : categories).map((category, index) => {
                 const categoryProducts = products.filter((product) => product.category?.slug === category.slug);
                 if (slug === "sweep-feet") {
                   const actionLabel = category.slug === "cleaning-chemicals"
