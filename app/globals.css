@@ -1740,3 +1740,106 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
     font-size:12px!important;
   }
 }
+
+
+/* Sweep Feet shopping actions: clear calls to action and visible cart access. */
+.creation-category-cartbar{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 clamp(18px,5vw,70px) 18px;
+  display:flex;
+  justify-content:flex-end;
+}
+.creation-category-cartbar a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:46px;
+  padding:10px 18px;
+  border:1px solid #b88b36;
+  border-radius:24px;
+  background:#17130e;
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+}
+.creation-category-cartbar a span{
+  display:inline-grid;
+  place-items:center;
+  min-width:24px;
+  height:24px;
+  padding:0 6px;
+  border-radius:50%;
+  background:#f1c75e;
+  color:#17130e;
+}
+.creation-category-product-copy small{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  font-size:14px;
+  line-height:1.4;
+}
+.creation-category-product-copy small span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:9px 17px;
+  border-radius:24px;
+  background:#17130e;
+  color:#f3d27a;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.2px;
+}
+.creation-product-quantity{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:18px 0 4px;
+  color:#211b12;
+  font-size:14px;
+  font-weight:700;
+}
+.creation-product-quantity span{margin-right:auto;}
+.creation-product-quantity button{
+  width:42px;
+  height:42px;
+  border:1px solid #cdbb9c;
+  border-radius:50%;
+  background:#fff;
+  color:#211b12;
+  font-size:23px;
+  font-weight:700;
+}
+.creation-product-quantity button:disabled{opacity:.35;}
+.creation-product-quantity strong{min-width:20px;text-align:center;font-size:17px;}
+.creation-product-modal-copy .creation-product-add{
+  min-height:54px;
+  margin-top:14px;
+  font-size:16px;
+}
+.creation-product-wishlist{
+  display:block;
+  width:100%;
+  min-height:48px;
+  margin-top:10px;
+  padding:12px;
+  border:1px solid #cbb98f;
+  border-radius:25px;
+  background:#fff;
+  color:#5c451b;
+  font-size:14px;
+  font-weight:700;
+}
+@media(max-width:600px){
+  .creation-category-cartbar{padding:0 16px 16px;}
+  .creation-category-cartbar a{min-height:44px;font-size:13px;}
+  .creation-category-product-copy small{font-size:13px;gap:9px;}
+  .creation-category-product-copy small span{min-height:44px;padding:10px 16px;font-size:13px;}
+  .creation-product-modal-copy .creation-product-add{min-height:56px;font-size:16px;}
+  .creation-product-wishlist{min-height:50px;font-size:14px;}
+}
