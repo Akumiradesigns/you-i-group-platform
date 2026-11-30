@@ -3,6 +3,23 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+function describeError(error: unknown) {
+  if (error instanceof Error) {
+    const cause = error.cause;
+    return {
+      name: error.name,
+      message: error.message,
+      stack: error.stack,
+      cause: cause instanceof Error
+        ? { name: cause.name, message: cause.message, stack: cause.stack }
+        : cause,
+      code: "code" in error ? error.code : undefined,
+      meta: "meta" in error ? error.meta : undefined
+    };
+  }
+  return { value: String(error) };
+}
+
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
@@ -48,9 +65,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       }))
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    // Keep the public response generic, but record the underlying failure in
-    // Cloudflare Worker logs so database/runtime issues can be diagnosed.
-    console.error("[catalog-api] Failed to load catalogue:", error);
+    // Keep the public response generic; capture the underlying exception in
+    // Worker logs so production runtime/database failures can be diagnosed.
+    console.error("[catalog-api] Failed to load catalogue:", JSON.stringify(describeError(error)));
     return NextResponse.json({ error: "The catalogue is temporarily unavailable." }, { status: 503 });
   }
 }
