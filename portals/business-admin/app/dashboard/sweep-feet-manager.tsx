@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 
 type Section = "services" | "products" | "orders" | "customers" | "inspections";
 type RecordItem = Record<string, any>;
 const serviceStatuses = ["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"];
 const orderStatuses = ["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
-const inputStyle: React.CSSProperties = {width:"100%",boxSizing:"border-box",padding:12,border:"1px solid #d8d8d2",borderRadius:8,fontSize:15,background:"#fff"};
-const buttonStyle: React.CSSProperties = {padding:"11px 15px",border:0,borderRadius:8,background:"#20251f",color:"#fff",fontWeight:700,cursor:"pointer"};
-const labelStyle: React.CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:650,color:"#444"};
+const inputStyle: CSSProperties = {width:"100%",boxSizing:"border-box",padding:12,border:"1px solid #d8d8d2",borderRadius:8,fontSize:15,background:"#fff"};
+const buttonStyle: CSSProperties = {padding:"11px 15px",border:0,borderRadius:8,background:"#20251f",color:"#fff",fontWeight:700,cursor:"pointer"};
+const labelStyle: CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:650,color:"#444"};
 const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",isActive:true};
 
 export default function SweepFeetManager({section}:{section:Section}) {
@@ -22,7 +23,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
     else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock)}:{...blank});
     setShowForm(true);
   }
-  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");
+  async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");
     try{const resource=section==="services"||section==="inspections"?"services":section;
       const body={...form,resource,id:editing?.id};
       const r=await fetch("/api/sweep-feet",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
