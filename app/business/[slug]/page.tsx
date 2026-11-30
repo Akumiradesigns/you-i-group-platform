@@ -124,6 +124,33 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </div>
       </section>
 
+      {business.slug === "creation" && (
+        <section className="creation-lighting-feature" aria-labelledby="creation-lighting-title">
+          <div className="creation-lighting-image-wrap">
+            <img
+              src="https://www.costantinidesign.com/cdn/shop/files/Nebula_60_Pendant_Natural_by_Mirei_Monticelli_00_WBG.jpg?v=1784208258&width=2400"
+              alt="Nebula 60 natural sculptural pendant light by Mirei Monticelli, presented by Costantini Design"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div className="creation-lighting-copy">
+            <p className="landing-eyebrow">THE LIGHTING EDIT · YOU &amp; I CREATION</p>
+            <h2 id="creation-lighting-title">Lighting that makes<br /><em>a statement.</em></h2>
+            <p>Discover sculptural chandeliers and considered lighting pieces selected to bring warmth, character and a distinctive finish to your space.</p>
+            <a
+              className="creation-lighting-cta"
+              href="https://www.costantinidesign.com/products/nebula-60-pendant-light-by-mirei-monticelli"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Discover More <span aria-hidden="true">↗</span>
+            </a>
+            <small>Featured design: Nebula 60 · Mirei Monticelli · via Costantini Design</small>
+          </div>
+        </section>
+      )}
+
       {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
         <section className="landing-products" id="business-products">
           <div className="landing-products-heading">
