@@ -32,19 +32,26 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     variants: product.variants.map((variant) => ({ ...variant, priceKobo: variant.priceKobo.toString() }))
   }));
 
+  const isSweepFeet = business.slug === "sweep-feet";
+  const homeHref = `/business/${business.slug}`;
+  const brand = isSweepFeet ? "SWEEP FEET CLEANING SERVICES" : "YOU & I CREATION";
+  const collectionDescription = isSweepFeet
+    ? "Explore professional cleaning chemicals, machines and equipment."
+    : "Explore the collection and discover pieces selected for considered interiors.";
+
   return (
     <main className="creation-category-page">
       <header className="creation-category-topbar">
-        <Link href="/business/creation" className="creation-category-brand">YOU & I <span>CREATION</span></Link>
-        <div className="creation-category-top-actions"><MainMenuLink className="creation-category-home">⌂ Group Home</MainMenuLink><Link href="/business/creation#business-products" className="creation-category-back">← Back to collections</Link></div>
+        <Link href={homeHref} className="creation-category-brand">{isSweepFeet ? <>SWEEP FEET <span>STORE</span></> : <>YOU & I <span>CREATION</span></>}</Link>
+        <div className="creation-category-top-actions"><MainMenuLink className="creation-category-home">⌂ Group Home</MainMenuLink><Link href={homeHref + "#business-products"} className="creation-category-back">← Back to collections</Link></div>
       </header>
       <section className="creation-category-intro">
-        <p>YOU & I CREATION · PRODUCT COLLECTION</p>
+        <p>{brand} · PRODUCT COLLECTION</p>
         <h1>{category.name}</h1>
-        <span>Explore the collection and discover pieces selected for considered interiors.</span>
+        <span>{collectionDescription}</span>
       </section>
       <CategoryListing businessName={business.name} businessSlug={business.slug} products={safeProducts} categoryName={category.name} />
-      <footer className="creation-category-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><Link href="/business/creation#business-products">Explore other collections →</Link></footer>
+      <footer className="creation-category-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><Link href={homeHref + "#business-products"}>Explore other collections →</Link></footer>
     </main>
   );
 }
