@@ -381,3 +381,28 @@ model AuditLog {
   @@index([businessId, createdAt])
   @@index([userId, createdAt])
 }
+
+model ManagementTalent {
+  id                 String   @id
+  businessId         String
+  displayName        String
+  legalName          String?
+  talentCategory     String   @default("Creator")
+  email              String?
+  phone              String?
+  instagram          String?
+  tiktok             String?
+  facebook           String?
+  snapchat           String?
+  representationType String   @default("Exclusive")
+  status             String   @default("Active")
+  startDate          DateTime?
+  endDate            DateTime?
+  notes              String?  @db.Text
+  business           Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([businessId, status])
+  @@index([businessId, displayName])
+}
