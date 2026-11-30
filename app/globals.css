@@ -1518,3 +1518,21 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
     overflow-wrap:anywhere;
   }
 }
+
+
+/* Sweep Feet product-card images: give tall cleaning machines room to show fully. */
+.creation-category-product-image{
+  aspect-ratio:5 / 6 !important;
+  height:auto !important;
+  min-height:0 !important;
+  overflow:hidden;
+}
+.creation-category-product-image img{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center center !important;
+}
