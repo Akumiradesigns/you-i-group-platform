@@ -276,7 +276,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
             return (
               <div className="product-detail-backdrop" role="presentation" onClick={() => setActiveProduct(null)}>
                 <section className="product-detail-modal" role="dialog" aria-modal="true" aria-label={activeProduct.name} onClick={(event) => event.stopPropagation()}>
-                  {slug === "sweep-feet" && <div className="product-detail-store-nav"><Link className="product-back-to-store" href={`/business/${slug}`}>← BACK TO SWEEP FEET</Link></div>}
+                  {slug === "sweep-feet" && <div className="product-detail-store-nav"><Link className="product-back-to-store" href={`/business/${slug}`} onClick={() => setActiveProduct(null)}>← BACK TO SWEEP FEET</Link></div>}
                   <button className="product-detail-close" type="button" onClick={() => setActiveProduct(null)} aria-label="Close product details">×</button>
                   <div className="product-detail-layout">
                     <div className="product-detail-gallery">
