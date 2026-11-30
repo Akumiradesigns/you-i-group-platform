@@ -22,12 +22,12 @@ export default function SweepFeetManager({section}:{section:Section}) {
   useEffect(()=>{const category=new URLSearchParams(window.location.search).get("category");if(category&&sweepCategories.includes(category))setCategoryFilter(category);},[]);
   function begin(item?:RecordItem){setEditing(item||null);setError("");setMessage("");
     if(section==="services"||section==="inspections")setForm(item?{...blank,...item,inspectionAt:item.inspectionAt?new Date(item.inspectionAt).toISOString().slice(0,16):"",quotationNaira:item.quotationKobo?String(Number(item.quotationKobo)/100):""}:{...blank});
-    else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock),categoryName:item.categoryName||"Cleaning Chemicals",imagesText:(item.images||[]).map((image:RecordItem)=>image.url).join("\n")}:{...blank});
+    else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock),categoryName:item.categoryName||"Cleaning Chemicals",imagesText:(item.images||[]).map((image:RecordItem)=>image.url).join("\n"),variants:(item.variants||[]).map((variant:RecordItem)=>({sku:variant.sku||"",size:variant.size||"",priceNaira:String(Number(variant.priceKobo||0)/100),stock:String(variant.stock??0)}))}:{...blank});
     setShowForm(true);
   }
   async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");
     try{const resource=section==="services"||section==="inspections"?"services":section;
-      const body={...form,images:section==="products"?String(form.imagesText||"").split("\n").map((url:string)=>url.trim()).filter(Boolean):undefined,resource,id:editing?.id};
+      const body={...form,variants:section==="products"?(form.variants||[]).filter((v:any)=>v.size.trim()&&v.sku.trim()):undefined,images:section==="products"?String(form.imagesText||"").split("\n").map((url:string)=>url.trim()).filter(Boolean):undefined,resource,id:editing?.id};
       const r=await fetch("/api/sweep-feet",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to save.");
       await load();setShowForm(false);setEditing(null);setMessage(editing?"Record updated.":"Record added.");
