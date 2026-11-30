@@ -51,7 +51,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         <span>{collectionDescription}</span>
       </section>
       <CategoryListing businessName={business.name} businessSlug={business.slug} products={safeProducts} categoryName={category.name} />
-      <footer className="creation-category-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><Link href={homeHref + "#business-products"}>Explore other collections →</Link></footer>
+      <footer className="creation-category-footer"><Link href={homeHref}>← Back to {isSweepFeet ? "Sweep Feet Home" : "You & I Creation Home"}</Link><Link href={homeHref + "#business-products"}>Explore other collections →</Link></footer>
     </main>
   );
 }
