@@ -1404,3 +1404,26 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
  .product-detail-modal:has(.product-detail-store-nav) .product-detail-copy{padding:10px 24px 18px;}
  .product-detail-modal:has(.product-detail-store-nav) .product-pair-with{margin:8px 24px 28px;}
 }
+
+
+/* Reference storefront gallery, quantity, buy-now and save controls. */
+.product-gallery-indicator{display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;background:#f1f1f1;}
+.product-gallery-indicator small{font:12px var(--sans);color:#333;}
+.product-gallery-dots{display:flex;align-items:center;gap:9px;}
+.product-gallery-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:#b8b8b8;cursor:pointer;}
+.product-gallery-dots button.active{background:#111;}
+.product-purchase-controls{display:grid;grid-template-columns:minmax(105px,.42fr) minmax(0,1fr);gap:12px;margin-top:22px;}
+.product-quantity-control{display:flex;align-items:center;justify-content:space-around;min-height:54px;border:1px solid #ddd;background:#fff;}
+.product-quantity-control button{border:0;background:transparent;color:#111;font-size:23px;cursor:pointer;}
+.product-quantity-control button:disabled{opacity:.3;cursor:not-allowed;}
+.product-quantity-control span{font:16px var(--sans);color:#111;}
+.product-purchase-controls .cart-add-button{margin:0;min-height:54px;}
+.product-buy-now{width:100%;min-height:54px;margin-top:14px;border:1px solid #171717;background:#fff;color:#171717;font:800 14px var(--sans);letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+.product-buy-now:disabled{opacity:.4;cursor:not-allowed;}
+.product-save-button{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:8px 0;border:0;background:transparent;color:#777;font:800 13px var(--sans);letter-spacing:1px;cursor:pointer;}
+.product-save-button.saved{color:#a33;}
+@media(max-width:760px){
+ .product-gallery-indicator{min-height:38px;}
+ .product-purchase-controls{grid-template-columns:minmax(90px,.38fr) minmax(0,1fr);gap:10px;}
+ .product-purchase-controls .cart-add-button{min-height:54px;}
+}
