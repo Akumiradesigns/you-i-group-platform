@@ -150,6 +150,24 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                     : category.slug === "cleaning-machines"
                       ? "View More Machines"
                       : "View More Equipment";
+                  if (category.slug === "cleaning-machines") {
+                    const machineImage = categoryProducts.find((product) => product.images[0])?.images[0];
+                    return (
+                      <section className="creation-category sweep-feet-machine-feature" key={category.id}>
+                        <Link className="creation-feature-link" href={`/business/${slug}/category/${category.slug}`} aria-label="Discover Cleaning Machines">
+                          {machineImage
+                            ? <img className="creation-feature-photo" src={machineImage.url} alt={machineImage.altText ?? "Cleaning Machines"} loading="lazy" decoding="async" />
+                            : <span className="creation-feature-photo creation-feature-photo-empty" />}
+                          <span className="creation-feature-shade" />
+                          <span className="creation-feature-copy">
+                            <small>SWEEP FEET STORE</small>
+                            <strong>Cleaning Machines</strong>
+                            <span className="creation-category-action">Discover <b>→</b></span>
+                          </span>
+                        </Link>
+                      </section>
+                    );
+                  }
                   return (
                     <section className="creation-category" key={category.id}>
                       <div className="creation-category-heading">
