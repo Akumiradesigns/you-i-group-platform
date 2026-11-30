@@ -29,8 +29,8 @@ export async function GET() {
   try {
     const ctx=await context(); if("response" in ctx)return ctx.response;
     const [services,products,orders,customers]=await Promise.all([
-      ctx.sql`SELECT "id","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt","CAST("quotationKobo" AS TEXT) AS "quotationKobo","quotationNotes","createdAt","updatedAt" FROM public."ServiceRequest" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
-      ctx.sql`SELECT "id","sku","name","description","CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","createdAt","updatedAt" FROM public."Product" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
+      ctx.sql`SELECT "id","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt",CAST("quotationKobo" AS TEXT) AS "quotationKobo","quotationNotes","createdAt","updatedAt" FROM public."ServiceRequest" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
+      ctx.sql`SELECT "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","createdAt","updatedAt" FROM public."Product" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
       ctx.sql`SELECT o."id",o."reference",o."customerName",o."customerPhone",o."customerEmail",o."status",o."currency",CAST(o."totalKobo" AS TEXT) AS "totalKobo",o."deliveryAddress",o."createdAt",o."updatedAt" FROM public."Order" o WHERE o."businessId"=${ctx.businessId} ORDER BY o."createdAt" DESC`,
       ctx.sql`SELECT DISTINCT c."id",c."name",c."email",c."phone" FROM public."Customer" c WHERE EXISTS (SELECT 1 FROM public."Order" o WHERE o."customerId"=c."id" AND o."businessId"=${ctx.businessId}) OR EXISTS (SELECT 1 FROM public."ServiceRequest" s WHERE s."customerId"=c."id" AND s."businessId"=${ctx.businessId}) ORDER BY c."name"`
     ]);
