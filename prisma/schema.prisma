@@ -74,6 +74,10 @@ model Business {
   conversations   Conversation[]
   auditLogs       AuditLog[]
   managementTalents ManagementTalent[]
+  managementClients ManagementClient[]
+  managementBookings ManagementBooking[]
+  managementContracts ManagementContract[]
+  managementPayments ManagementPayment[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
@@ -401,9 +405,115 @@ model ManagementTalent {
   endDate            DateTime?
   notes              String?  @db.Text
   business           Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  bookings           ManagementBooking[]
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
   @@index([businessId, status])
   @@index([businessId, displayName])
+}
+
+model ManagementClient {
+  id          String   @id
+  businessId  String
+  companyName String
+  contactName String?
+  industry    String?
+  email       String?
+  phone       String?
+  website     String?
+  instagram   String?
+  status      String   @default("Prospect")
+  address     String?
+  notes       String?  @db.Text
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  bookings    ManagementBooking[]
+  contracts   ManagementContract[]
+  payments    ManagementPayment[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([businessId, status])
+  @@index([businessId, companyName])
+}
+
+model ManagementBooking {
+  id           String   @id
+  businessId   String
+  clientId     String?
+  talentId     String?
+  campaignName String
+  bookingType  String   @default("Influencer campaign")
+  platform     String?
+  status       String   @default("Enquiry")
+  startDate    DateTime?
+  endDate      DateTime?
+  feeAmount    Decimal  @default(0) @db.Decimal(14, 2)
+  currency     String   @default("NGN")
+  deliverables String?  @db.Text
+  brief        String?  @db.Text
+  notes        String?  @db.Text
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  client       ManagementClient? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  talent       ManagementTalent? @relation(fields: [talentId], references: [id], onDelete: SetNull)
+  contracts    ManagementContract[]
+  payments     ManagementPayment[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([businessId, status])
+  @@index([businessId, clientId])
+  @@index([businessId, talentId])
+}
+
+model ManagementContract {
+  id             String   @id
+  businessId     String
+  clientId       String?
+  bookingId      String?
+  contractNumber String?
+  title          String
+  status         String   @default("Draft")
+  startDate      DateTime?
+  endDate        DateTime?
+  amount         Decimal  @default(0) @db.Decimal(14, 2)
+  currency       String   @default("NGN")
+  documentUrl    String?
+  terms          String?  @db.Text
+  notes          String?  @db.Text
+  business       Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  client         ManagementClient? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  booking        ManagementBooking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  payments       ManagementPayment[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([businessId, status])
+  @@index([businessId, bookingId])
+}
+
+model ManagementPayment {
+  id            String   @id
+  businessId    String
+  clientId      String?
+  bookingId     String?
+  contractId    String?
+  description   String
+  amount        Decimal  @db.Decimal(14, 2)
+  currency      String   @default("NGN")
+  status        String   @default("Pending")
+  dueDate       DateTime?
+  paidAt        DateTime?
+  paymentMethod String?
+  reference     String?
+  notes         String?  @db.Text
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  client        ManagementClient? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  booking       ManagementBooking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  contract      ManagementContract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([businessId, status])
+  @@index([businessId, bookingId])
 }
