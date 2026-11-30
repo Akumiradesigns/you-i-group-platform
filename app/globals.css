@@ -1191,3 +1191,77 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .sweep-feet-catalog-block .creation-rail-copy{padding:12px 3px 5px;}
   .sweep-feet-catalog-block .creation-rail-copy strong{font-size:14px;}
 }
+
+
+/* Sweep Feet: Cleaning Machines gets a large editorial category banner below chemicals. */
+.sweep-feet-catalog-block .sweep-feet-machine-feature{
+  width:100%;
+  padding:8px 0 4px;
+}
+.sweep-feet-catalog-block .sweep-feet-machine-feature .creation-feature-link{
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:4 / 5;
+  max-height:720px;
+  min-height:420px;
+  overflow:hidden;
+  border-radius:0;
+  background:#242424;
+  color:#fff;
+}
+.sweep-feet-catalog-block .sweep-feet-machine-feature .creation-feature-photo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+.sweep-feet-catalog-block .sweep-feet-machine-feature .creation-feature-shade{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.04) 25%,rgba(0,0,0,.62) 100%);
+}
+.sweep-feet-catalog-block .sweep-feet-machine-feature .creation-feature-copy{
+  position:absolute;
+  inset:auto 18px 9%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  color:#fff;
+  text-align:center;
+}
+.sweep-feet-catalog-block .sweep-feet-machine-feature .creation-feature-copy small{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.sweep-feet-catalog-block .sweep-feet-machine-feature .creation-feature-copy strong{
+  font-size:clamp(26px,5vw,46px);
+  font-weight:800;
+  text-transform:uppercase;
+}
+.sweep-feet-catalog-block .sweep-feet-machine-feature .creation-category-action{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  margin-top:4px;
+  padding:14px 30px;
+  border:1px solid #fff;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+}
+@media(max-width:720px){
+  .sweep-feet-catalog-block .sweep-feet-machine-feature .creation-feature-link{
+    aspect-ratio:4 / 5;
+    min-height:0;
+    max-height:none;
+  }
+}
