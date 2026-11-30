@@ -139,10 +139,10 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <h2>Explore our products.</h2>
           {catalogState === "loading" && <p className="experience-muted">Loading available products…</p>}
           {catalogState === "error" && <p className="experience-muted">The product catalogue is temporarily unavailable. Please try again shortly.</p>}
-          {catalogState === "empty" && <p className="experience-muted">Products will appear here as they are added to this business catalogue.</p>}
-          {catalogState === "ready" && (
+          {catalogState === "empty" && slug !== "sweep-feet" && <p className="experience-muted">Products will appear here as they are added to this business catalogue.</p>}
+          {(catalogState === "ready" || (slug === "sweep-feet" && catalogState === "empty")) && (
             <div className="creation-home-collections">
-              {(slug === "sweep-feet" ? [...categories].sort((a, b) => ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].indexOf(a.slug) - ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].indexOf(b.slug)) : categories).map((category, index) => {
+              {(slug === "sweep-feet" ? ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].map((categorySlug) => categories.find((item) => item.slug === categorySlug) ?? ({ id: categorySlug, name: categorySlug === "cleaning-chemicals" ? "Cleaning Chemicals" : categorySlug === "cleaning-machines" ? "Cleaning Machines" : "Cleaning Equipment", slug: categorySlug })) : categories).map((category, index) => {
                 const categoryProducts = products.filter((product) => product.category?.slug === category.slug);
                 if (slug === "sweep-feet") {
                   const actionLabel = category.slug === "cleaning-chemicals"
