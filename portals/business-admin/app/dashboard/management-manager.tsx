@@ -1,10 +1,10 @@
 "use client";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState, type CSSProperties } from "react";
 
 type Section = "clients"|"bookings"|"contracts"|"payments";
 type Row = Record<string, any>;
 type Field = {key:string;label:string;type?:"text"|"email"|"tel"|"url"|"date"|"number"|"textarea"|"select";options?:()=>{value:string;label:string}[];required?:boolean;placeholder?:string};
-const styles:Record<string,React.CSSProperties> = {
+const styles:Record<string,CSSProperties> = {
  input:{width:"100%",boxSizing:"border-box",padding:11,border:"1px solid #d8d8d2",borderRadius:8,fontSize:15,background:"#fff"},
  label:{display:"grid",gap:6,fontSize:13,fontWeight:600,color:"#444"},
  button:{border:0,borderRadius:8,padding:"11px 15px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"},
