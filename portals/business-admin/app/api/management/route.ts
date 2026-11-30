@@ -25,11 +25,11 @@ async function context() {
   if (process.env.PORTAL_BUSINESS_SLUG !== "management") return { response: NextResponse.json({ error: "Management portal only." }, { status: 403 }) };
   if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
   const sql = neon(process.env.DATABASE_URL);
-  const rows = await sql`SELECT "id" FROM public."Business" WHERE "slug"='management' AND "isActive"=true LIMIT 1`;
+  const rows = await sql`SELECT "id" FROM public."Business" WHERE "slug"='management' AND "isActive"=true LIMIT 1` as any[];
   if (!rows.length) return { response: NextResponse.json({ error: "Management business not found." }, { status: 404 }) };
   return { sql, businessId: String(rows[0].id) };
 }
-async function checkRef(sql: ReturnType<typeof neon>, table: "ManagementClient"|"ManagementTalent"|"ManagementBooking"|"ManagementContract", id: string|null, businessId: string) {
+async function checkRef(sql: any, table: "ManagementClient"|"ManagementTalent"|"ManagementBooking"|"ManagementContract", id: string|null, businessId: string) {
   if (!id) return;
   const rows = table === "ManagementClient" ? await sql`SELECT "id" FROM public."ManagementClient" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`
     : table === "ManagementTalent" ? await sql`SELECT "id" FROM public."ManagementTalent" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`
@@ -56,26 +56,26 @@ export async function POST(request: Request) {
     const b=await request.json() as Body; const resource=value(b.resource); const id=`mgmt_${randomUUID()}`; const sql=ctx.sql; const businessId=ctx.businessId;
     if(resource==="clients"){
       const companyName=value(b.companyName); if(!companyName)throw new Error("Company or client name is required.");
-      const rows=await sql`INSERT INTO public."ManagementClient" ("id","businessId","companyName","contactName","industry","email","phone","website","instagram","status","address","notes") VALUES (${id},${businessId},${companyName},${nullable(b.contactName)},${nullable(b.industry)},${nullable(b.email)},${nullable(b.phone)},${nullable(b.website)},${nullable(b.instagram)},${value(b.status)||"Prospect"},${nullable(b.address)},${nullable(b.notes)}) RETURNING *`;
+      const rows=await sql`INSERT INTO public."ManagementClient" ("id","businessId","companyName","contactName","industry","email","phone","website","instagram","status","address","notes") VALUES (${id},${businessId},${companyName},${nullable(b.contactName)},${nullable(b.industry)},${nullable(b.email)},${nullable(b.phone)},${nullable(b.website)},${nullable(b.instagram)},${value(b.status)||"Prospect"},${nullable(b.address)},${nullable(b.notes)}) RETURNING *` as any[];
       return NextResponse.json({record:rows[0]},{status:201});
     }
     if(resource==="bookings"){
       const campaignName=value(b.campaignName);if(!campaignName)throw new Error("Campaign or booking name is required.");
       const clientId=nullable(b.clientId),talentId=nullable(b.talentId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementTalent",talentId,businessId);
-      const rows=await sql`INSERT INTO public."ManagementBooking" ("id","businessId","clientId","talentId","campaignName","bookingType","platform","status","startDate","endDate","feeAmount","currency","deliverables","brief","notes") VALUES (${id},${businessId},${clientId},${talentId},${campaignName},${value(b.bookingType)||"Influencer campaign"},${nullable(b.platform)},${value(b.status)||"Enquiry"},${dateValue(b.startDate)},${dateValue(b.endDate)},${money(b.feeAmount)},${value(b.currency)||"NGN"},${nullable(b.deliverables)},${nullable(b.brief)},${nullable(b.notes)}) RETURNING *`;
+      const rows=await sql`INSERT INTO public."ManagementBooking" ("id","businessId","clientId","talentId","campaignName","bookingType","platform","status","startDate","endDate","feeAmount","currency","deliverables","brief","notes") VALUES (${id},${businessId},${clientId},${talentId},${campaignName},${value(b.bookingType)||"Influencer campaign"},${nullable(b.platform)},${value(b.status)||"Enquiry"},${dateValue(b.startDate)},${dateValue(b.endDate)},${money(b.feeAmount)},${value(b.currency)||"NGN"},${nullable(b.deliverables)},${nullable(b.brief)},${nullable(b.notes)}) RETURNING *` as any[];
       return NextResponse.json({record:rows[0]},{status:201});
     }
     if(resource==="contracts"){
       const title=value(b.title);if(!title)throw new Error("Contract title is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);
-      const rows=await sql`INSERT INTO public."ManagementContract" ("id","businessId","clientId","bookingId","contractNumber","title","status","startDate","endDate","amount","currency","documentUrl","terms","notes") VALUES (${id},${businessId},${clientId},${bookingId},${nullable(b.contractNumber)},${title},${value(b.status)||"Draft"},${dateValue(b.startDate)},${dateValue(b.endDate)},${money(b.amount)},${value(b.currency)||"NGN"},${nullable(b.documentUrl)},${nullable(b.terms)},${nullable(b.notes)}) RETURNING *`;
+      const rows=await sql`INSERT INTO public."ManagementContract" ("id","businessId","clientId","bookingId","contractNumber","title","status","startDate","endDate","amount","currency","documentUrl","terms","notes") VALUES (${id},${businessId},${clientId},${bookingId},${nullable(b.contractNumber)},${title},${value(b.status)||"Draft"},${dateValue(b.startDate)},${dateValue(b.endDate)},${money(b.amount)},${value(b.currency)||"NGN"},${nullable(b.documentUrl)},${nullable(b.terms)},${nullable(b.notes)}) RETURNING *` as any[];
       return NextResponse.json({record:rows[0]},{status:201});
     }
     if(resource==="payments"){
       const description=value(b.description);if(!description)throw new Error("Payment description is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId),contractId=nullable(b.contractId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);await checkRef(sql,"ManagementContract",contractId,businessId);
       const status=value(b.status)||"Pending";
-      const rows=await sql`INSERT INTO public."ManagementPayment" ("id","businessId","clientId","bookingId","contractId","description","amount","currency","status","dueDate","paidAt","paymentMethod","reference","notes") VALUES (${id},${businessId},${clientId},${bookingId},${contractId},${description},${money(b.amount)},${value(b.currency)||"NGN"},${status},${dateValue(b.dueDate)},${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},${nullable(b.paymentMethod)},${nullable(b.reference)},${nullable(b.notes)}) RETURNING *`;
+      const rows=await sql`INSERT INTO public."ManagementPayment" ("id","businessId","clientId","bookingId","contractId","description","amount","currency","status","dueDate","paidAt","paymentMethod","reference","notes") VALUES (${id},${businessId},${clientId},${bookingId},${contractId},${description},${money(b.amount)},${value(b.currency)||"NGN"},${status},${dateValue(b.dueDate)},${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},${nullable(b.paymentMethod)},${nullable(b.reference)},${nullable(b.notes)}) RETURNING *` as any[];
       return NextResponse.json({record:rows[0]},{status:201});
     }
     return NextResponse.json({error:"Unknown Management record type."},{status:400});
@@ -88,26 +88,26 @@ export async function PATCH(request: Request) {
     const sql=ctx.sql,businessId=ctx.businessId;
     if(resource==="clients"){
       const name=value(b.companyName);if(!name)throw new Error("Company or client name is required.");
-      const rows=await sql`UPDATE public."ManagementClient" SET "companyName"=${name},"contactName"=${nullable(b.contactName)},"industry"=${nullable(b.industry)},"email"=${nullable(b.email)},"phone"=${nullable(b.phone)},"website"=${nullable(b.website)},"instagram"=${nullable(b.instagram)},"status"=${value(b.status)||"Prospect"},"address"=${nullable(b.address)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *`;
+      const rows=await sql`UPDATE public."ManagementClient" SET "companyName"=${name},"contactName"=${nullable(b.contactName)},"industry"=${nullable(b.industry)},"email"=${nullable(b.email)},"phone"=${nullable(b.phone)},"website"=${nullable(b.website)},"instagram"=${nullable(b.instagram)},"status"=${value(b.status)||"Prospect"},"address"=${nullable(b.address)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
       if(!rows.length)throw new Error("Client record not found.");return NextResponse.json({record:rows[0]});
     }
     if(resource==="bookings"){
       const name=value(b.campaignName);if(!name)throw new Error("Campaign or booking name is required.");
       const clientId=nullable(b.clientId),talentId=nullable(b.talentId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementTalent",talentId,businessId);
-      const rows=await sql`UPDATE public."ManagementBooking" SET "clientId"=${clientId},"talentId"=${talentId},"campaignName"=${name},"bookingType"=${value(b.bookingType)||"Influencer campaign"},"platform"=${nullable(b.platform)},"status"=${value(b.status)||"Enquiry"},"startDate"=${dateValue(b.startDate)},"endDate"=${dateValue(b.endDate)},"feeAmount"=${money(b.feeAmount)},"currency"=${value(b.currency)||"NGN"},"deliverables"=${nullable(b.deliverables)},"brief"=${nullable(b.brief)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *`;
+      const rows=await sql`UPDATE public."ManagementBooking" SET "clientId"=${clientId},"talentId"=${talentId},"campaignName"=${name},"bookingType"=${value(b.bookingType)||"Influencer campaign"},"platform"=${nullable(b.platform)},"status"=${value(b.status)||"Enquiry"},"startDate"=${dateValue(b.startDate)},"endDate"=${dateValue(b.endDate)},"feeAmount"=${money(b.feeAmount)},"currency"=${value(b.currency)||"NGN"},"deliverables"=${nullable(b.deliverables)},"brief"=${nullable(b.brief)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
       if(!rows.length)throw new Error("Booking record not found.");return NextResponse.json({record:rows[0]});
     }
     if(resource==="contracts"){
       const title=value(b.title);if(!title)throw new Error("Contract title is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);
-      const rows=await sql`UPDATE public."ManagementContract" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractNumber"=${nullable(b.contractNumber)},"title"=${title},"status"=${value(b.status)||"Draft"},"startDate"=${dateValue(b.startDate)},"endDate"=${dateValue(b.endDate)},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"documentUrl"=${nullable(b.documentUrl)},"terms"=${nullable(b.terms)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *`;
+      const rows=await sql`UPDATE public."ManagementContract" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractNumber"=${nullable(b.contractNumber)},"title"=${title},"status"=${value(b.status)||"Draft"},"startDate"=${dateValue(b.startDate)},"endDate"=${dateValue(b.endDate)},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"documentUrl"=${nullable(b.documentUrl)},"terms"=${nullable(b.terms)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
       if(!rows.length)throw new Error("Contract record not found.");return NextResponse.json({record:rows[0]});
     }
     if(resource==="payments"){
       const description=value(b.description);if(!description)throw new Error("Payment description is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId),contractId=nullable(b.contractId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);await checkRef(sql,"ManagementContract",contractId,businessId);
       const status=value(b.status)||"Pending";
-      const rows=await sql`UPDATE public."ManagementPayment" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractId"=${contractId},"description"=${description},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"status"=${status},"dueDate"=${dateValue(b.dueDate)},"paidAt"=${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},"paymentMethod"=${nullable(b.paymentMethod)},"reference"=${nullable(b.reference)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *`;
+      const rows=await sql`UPDATE public."ManagementPayment" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractId"=${contractId},"description"=${description},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"status"=${status},"dueDate"=${dateValue(b.dueDate)},"paidAt"=${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},"paymentMethod"=${nullable(b.paymentMethod)},"reference"=${nullable(b.reference)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
       if(!rows.length)throw new Error("Payment record not found.");return NextResponse.json({record:rows[0]});
     }
     return NextResponse.json({error:"Unknown Management record type."},{status:400});
