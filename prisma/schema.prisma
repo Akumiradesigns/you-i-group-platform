@@ -73,6 +73,7 @@ model Business {
   serviceRequests ServiceRequest[]
   conversations   Conversation[]
   auditLogs       AuditLog[]
+  managementTalents ManagementTalent[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
