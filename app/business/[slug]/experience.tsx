@@ -144,6 +144,43 @@ export default function BusinessExperience({ slug, businessName, mode, services,
             <div className="creation-home-collections">
               {categories.map((category, index) => {
                 const categoryProducts = products.filter((product) => product.category?.slug === category.slug);
+                if (slug === "sweep-feet") {
+                  const actionLabel = category.slug === "cleaning-chemicals"
+                    ? "View All Chemicals"
+                    : category.slug === "cleaning-machines"
+                      ? "View More Machines"
+                      : "View More Equipment";
+                  return (
+                    <section className="creation-category" key={category.id}>
+                      <div className="creation-category-heading">
+                        <div>
+                          <p className="creation-category-kicker">SWEEP FEET STORE</p>
+                          <h3>{category.name}</h3>
+                        </div>
+                      </div>
+                      <div className="creation-product-rail">
+                        {categoryProducts.slice(0, 4).map((product) => {
+                          const firstImage = product.images[0];
+                          return (
+                            <article className="creation-rail-card" key={product.id}>
+                              <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
+                                <span className="creation-rail-image">
+                                  {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
+                                </span>
+                                <span className="creation-rail-copy">
+                                  <strong>{product.name}</strong>
+                                  <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
+                                </span>
+                              </button>
+                            </article>
+                          );
+                        })}
+                        {categoryProducts.length === 0 && <p className="creation-empty-category">Products in this category will appear here when added to the Sweep Feet catalogue.</p>}
+                      </div>
+                      <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>{actionLabel} <b>→</b></Link>
+                    </section>
+                  );
+                }
                 const featured = index === 1 || index === 2 || index === 5;
                 const featureFallbacks: Record<string, string> = {
                   "decor-pieces": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1700570944216-RY4TD9M42TZUH7KI9NIG/LOUNGE_SCHEME%2B2.jpg",
