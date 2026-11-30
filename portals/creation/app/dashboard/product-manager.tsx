@@ -128,8 +128,8 @@ export default function ProductManager({ products, categories }: { products: Pro
         <button disabled={busy} type="submit" style={{ background: "#171717", color: "#fff", border: 0, borderRadius: 9, padding: "14px 18px", fontSize: 15, fontWeight: 700, cursor: busy ? "wait" : "pointer" }}>{busy ? "Saving product and uploading pictures…" : "Save product"}</button>
       </form>
     </section>
-    <section style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 16, padding: 22 }}>
-      <h2 style={{ marginTop: 0 }}>Your products ({products.length})</h2>
+    <section id="inventory" style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 16, padding: 22 }}>
+      <h2 style={{ marginTop: 0 }}>Stock inventory · Your products ({products.length})</h2>
       {products.length === 0 ? <p style={{ color: "#777" }}>No products added yet. Your saved products will appear here.</p> :
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
           {products.map(p => <article key={p.id} style={{ border: "1px solid #eee", borderRadius: 12, overflow: "hidden" }}>
