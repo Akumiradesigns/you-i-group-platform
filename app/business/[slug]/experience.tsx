@@ -265,12 +265,12 @@ export default function BusinessExperience({ slug, businessName, mode, services,
             const selectedImage = activeProduct.images[selection.imageIndex] ?? activeProduct.images[0];
             const needsChoice = activeProduct.variants.length > 1 && !selectedVariant;
             const pairedProducts = slug === "sweep-feet"
-              ? products.filter((product) => product.id !== activeProduct.id && product.stock > 0 && product.category?.slug === activeProduct.category?.slug).slice(0, 4)
+              ? products.filter((product) => product.id !== activeProduct.id && product.stock > 0).slice(0, 4)
               : [];
             return (
               <div className="product-detail-backdrop" role="presentation" onClick={() => setActiveProduct(null)}>
                 <section className="product-detail-modal" role="dialog" aria-modal="true" aria-label={activeProduct.name} onClick={(event) => event.stopPropagation()}>
-                  {slug === "sweep-feet" && <Link className="product-back-to-store" href={`/business/${slug}`}>← Back to Sweep Feet</Link>}
+                  {slug === "sweep-feet" && <div className="product-detail-store-nav"><Link className="product-back-to-store" href={`/business/${slug}`}>← BACK TO SWEEP FEET</Link></div>}
                   <button className="product-detail-close" type="button" onClick={() => setActiveProduct(null)} aria-label="Close product details">×</button>
                   <div className="product-detail-layout">
                     <div className="product-detail-gallery">
