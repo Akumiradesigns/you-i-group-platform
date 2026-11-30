@@ -264,9 +264,13 @@ export default function BusinessExperience({ slug, businessName, mode, services,
             const currentStock = selectedVariant?.stock ?? activeProduct.stock;
             const selectedImage = activeProduct.images[selection.imageIndex] ?? activeProduct.images[0];
             const needsChoice = activeProduct.variants.length > 1 && !selectedVariant;
+            const pairedProducts = slug === "sweep-feet"
+              ? products.filter((product) => product.id !== activeProduct.id && product.stock > 0 && product.category?.slug === activeProduct.category?.slug).slice(0, 4)
+              : [];
             return (
               <div className="product-detail-backdrop" role="presentation" onClick={() => setActiveProduct(null)}>
                 <section className="product-detail-modal" role="dialog" aria-modal="true" aria-label={activeProduct.name} onClick={(event) => event.stopPropagation()}>
+                  {slug === "sweep-feet" && <Link className="product-back-to-store" href={`/business/${slug}`}>← Back to Sweep Feet</Link>}
                   <button className="product-detail-close" type="button" onClick={() => setActiveProduct(null)} aria-label="Close product details">×</button>
                   <div className="product-detail-layout">
                     <div className="product-detail-gallery">
@@ -298,6 +302,20 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       <button className="cart-add-button" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null }); setAddedMessage(activeProduct.name + " added to your cart."); setActiveProduct(null); }}>Add to Cart</button>
                     </div>
                   </div>
+                  {pairedProducts.length > 0 && (
+                    <section className="product-pair-with">
+                      <div className="product-pair-heading"><strong>PAIR WITH</strong><span>COMPLETE YOUR CLEANING KIT</span></div>
+                      <div className="product-pair-rail">
+                        {pairedProducts.map((product) => (
+                          <button className="product-pair-card" type="button" key={product.id} onClick={() => setActiveProduct(product)}>
+                            <span className="product-pair-image">{product.images[0] ? <img src={product.images[0].url} alt={product.images[0].altText ?? product.name} loading="lazy" /> : <span>Image coming soon</span>}</span>
+                            <strong>{product.name}</strong>
+                            <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
                 </section>
               </div>
             );
