@@ -1063,3 +1063,50 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   }
 }
 
+/* Sweep Feet storefront: remove boxed product-photo treatment and give images more room. */
+.sweep-feet-catalog-block .creation-rail-card{
+  flex:0 0 clamp(210px,24vw,280px);
+  border:0;
+  border-radius:0;
+  background:transparent;
+  overflow:visible;
+  box-shadow:none;
+}
+.sweep-feet-catalog-block .creation-rail-card .catalog-card-open{
+  padding:0;
+  background:transparent;
+  border:0;
+}
+.sweep-feet-catalog-block .creation-rail-image{
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:clamp(300px,34vw,390px) !important;
+  aspect-ratio:auto;
+  padding:0;
+  overflow:visible;
+  border-radius:0;
+  background:transparent;
+}
+.sweep-feet-catalog-block .creation-rail-image img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  background:transparent;
+}
+.sweep-feet-catalog-block .creation-rail-copy{
+  padding:14px 0 5px;
+  margin:0;
+}
+@media(max-width:720px){
+  .sweep-feet-catalog-block .creation-rail-card{
+    flex-basis:78vw;
+    max-width:320px;
+  }
+  .sweep-feet-catalog-block .creation-rail-image{
+    height:clamp(320px,92vw,430px) !important;
+  }
+}
+
