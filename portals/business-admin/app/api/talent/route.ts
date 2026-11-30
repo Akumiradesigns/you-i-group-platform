@@ -26,7 +26,6 @@ async function context() {
   if (!businesses.length) return { response: NextResponse.json({ error: "Management business record not found." }, { status: 404 }) };
   return { sql, businessId: String(businesses[0].id) };
 }
-const columns = `"id", "displayName", "legalName", "talentCategory", "email", "phone", "instagram", "tiktok", "facebook", "snapchat", "representationType", "status", "startDate", "endDate", "notes", "createdAt", "updatedAt"`;
 function clean(body: Body) {
   const displayName = textValue(body.displayName);
   const startDate = dateValue(body.startDate);
@@ -45,7 +44,7 @@ export async function GET() {
   try {
     const ctx = await context();
     if ("response" in ctx) return ctx.response;
-    const rows = await ctx.sql`SELECT ${ctx.sql.unsafe(columns)} FROM public."ManagementTalent" WHERE "businessId" = ${ctx.businessId} ORDER BY "updatedAt" DESC`;
+    const rows = await ctx.sql`SELECT "id","displayName","legalName","talentCategory","email","phone","instagram","tiktok","facebook","snapchat","representationType","status","startDate","endDate","notes","createdAt","updatedAt" FROM public."ManagementTalent" WHERE "businessId" = ${ctx.businessId} ORDER BY "updatedAt" DESC`;
     return NextResponse.json({ talents: rows });
   } catch (error) {
     console.error("Talent list failed", error);
@@ -58,7 +57,7 @@ export async function POST(request: Request) {
     if ("response" in ctx) return ctx.response;
     const input = clean(await request.json() as Body);
     const id = `talent_${randomUUID()}`;
-    const rows = await ctx.sql`INSERT INTO public."ManagementTalent" ("id","businessId","displayName","legalName","talentCategory","email","phone","instagram","tiktok","facebook","snapchat","representationType","status","startDate","endDate","notes") VALUES (${id},${ctx.businessId},${input.displayName},${input.legalName},${input.talentCategory},${input.email},${input.phone},${input.instagram},${input.tiktok},${input.facebook},${input.snapchat},${input.representationType},${input.status},${input.startDate},${input.endDate},${input.notes}) RETURNING ${ctx.sql.unsafe(columns)}`;
+    const rows = await ctx.sql`INSERT INTO public."ManagementTalent" ("id","businessId","displayName","legalName","talentCategory","email","phone","instagram","tiktok","facebook","snapchat","representationType","status","startDate","endDate","notes") VALUES (${id},${ctx.businessId},${input.displayName},${input.legalName},${input.talentCategory},${input.email},${input.phone},${input.instagram},${input.tiktok},${input.facebook},${input.snapchat},${input.representationType},${input.status},${input.startDate},${input.endDate},${input.notes}) RETURNING "id","displayName","legalName","talentCategory","email","phone","instagram","tiktok","facebook","snapchat","representationType","status","startDate","endDate","notes","createdAt","updatedAt"`;
     return NextResponse.json({ talent: rows[0] }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to save talent.";
