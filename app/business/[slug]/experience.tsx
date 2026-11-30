@@ -62,7 +62,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
       return;
     }
     let active = true;
-    fetch(`/api/catalog/${slug}`, { cache: "no-store" })
+    fetch(`/api/catalog/${slug}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("Catalogue unavailable");
         return response.json();
