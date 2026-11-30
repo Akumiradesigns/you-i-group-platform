@@ -11,7 +11,7 @@ const inputStyle: CSSProperties = {width:"100%",boxSizing:"border-box",padding:1
 const buttonStyle: CSSProperties = {padding:"11px 15px",border:0,borderRadius:8,background:"#20251f",color:"#fff",fontWeight:700,cursor:"pointer"};
 const labelStyle: CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:650,color:"#444"};
 const sweepCategories = ["Cleaning Chemicals","Cleaning Machines","Cleaning Equipment"];
-const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",categoryName:"Cleaning Chemicals",imagesText:"",isActive:true};
+const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",categoryName:"Cleaning Chemicals",imagesText:"",variants:[] as Array<{sku:string;size:string;priceNaira:string;stock:string}>,isActive:true};
 
 export default function SweepFeetManager({section}:{section:Section}) {
   const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[]}>({services:[],products:[],orders:[],customers:[]});
@@ -86,6 +86,17 @@ export default function SweepFeetManager({section}:{section:Section}) {
         <label style={labelStyle}>Category<select required style={inputStyle} value={form.categoryName||"Cleaning Chemicals"} onChange={e=>setForm({...form,categoryName:e.target.value})}>{sweepCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>
         <label style={labelStyle}>Price (₦)<input required type="number" min="0" step="0.01" style={inputStyle} value={form.priceNaira||""} onChange={e=>setForm({...form,priceNaira:e.target.value})}/></label>
         <label style={labelStyle}>Stock quantity<input required type="number" min="0" step="1" style={inputStyle} value={form.stock??"0"} onChange={e=>setForm({...form,stock:e.target.value})}/></label>
+        {form.categoryName==="Cleaning Chemicals"&&<div style={{gridColumn:"1/-1",display:"grid",gap:10,border:"1px solid #ddd",borderRadius:10,padding:12}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}><strong>Product sizes / variants</strong><button type="button" style={{...buttonStyle,padding:"8px 11px"}} onClick={()=>setForm((current:any)=>({...current,variants:[...(current.variants||[]),{sku:"",size:"",priceNaira:"",stock:"0"}]}))}>＋ Add size</button></div>
+          <p style={{fontSize:12,color:"#666",margin:0}}>Add each pack size separately. Every size has its own SKU, price and stock quantity.</p>
+          {(form.variants||[]).map((variant:any,index:number)=><div key={index} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:8,borderTop:"1px solid #eee",paddingTop:10}}>
+            <label style={labelStyle}>Size (e.g. 500ml)<input required style={inputStyle} value={variant.size} onChange={e=>setForm((current:any)=>({...current,variants:current.variants.map((v:any,i:number)=>i===index?{...v,size:e.target.value}:v)}))}/></label>
+            <label style={labelStyle}>Variant SKU<input required style={inputStyle} value={variant.sku} onChange={e=>setForm((current:any)=>({...current,variants:current.variants.map((v:any,i:number)=>i===index?{...v,sku:e.target.value}:v)}))}/></label>
+            <label style={labelStyle}>Price (₦)<input required type="number" min="0" step="0.01" style={inputStyle} value={variant.priceNaira} onChange={e=>setForm((current:any)=>({...current,variants:current.variants.map((v:any,i:number)=>i===index?{...v,priceNaira:e.target.value}:v)}))}/></label>
+            <label style={labelStyle}>Stock quantity<input required type="number" min="0" step="1" style={inputStyle} value={variant.stock} onChange={e=>setForm((current:any)=>({...current,variants:current.variants.map((v:any,i:number)=>i===index?{...v,stock:e.target.value}:v)}))}/></label>
+            <button type="button" style={{...buttonStyle,background:"#eee",color:"#222",alignSelf:"end"}} onClick={()=>setForm((current:any)=>({...current,variants:current.variants.filter((_:any,i:number)=>i!==index)}))}>Remove size</button>
+          </div>)}
+        </div>}
         <label style={{...labelStyle,gridColumn:"1/-1"}}>Description<textarea rows={3} style={inputStyle} value={form.description||""} onChange={e=>setForm({...form,description:e.target.value})}/></label>
         <label style={{...labelStyle,gridColumn:"1/-1"}}>Upload product pictures (1–4)
           <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={uploading||String(form.imagesText||"").split("\\n").filter(Boolean).length>=4} style={{...inputStyle,padding:9}} onChange={e=>{uploadImages(e.target.files);e.currentTarget.value="";}}/>
