@@ -1,0 +1,79 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Section = "services" | "products" | "orders" | "customers" | "inspections";
+type RecordItem = Record<string, any>;
+const serviceStatuses = ["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"];
+const orderStatuses = ["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
+const inputStyle: React.CSSProperties = {width:"100%",boxSizing:"border-box",padding:12,border:"1px solid #d8d8d2",borderRadius:8,fontSize:15,background:"#fff"};
+const buttonStyle: React.CSSProperties = {padding:"11px 15px",border:0,borderRadius:8,background:"#20251f",color:"#fff",fontWeight:700,cursor:"pointer"};
+const labelStyle: React.CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:650,color:"#444"};
+const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",isActive:true};
+
+export default function SweepFeetManager({section}:{section:Section}) {
+  const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[]}>({services:[],products:[],orders:[],customers:[]});
+  const [form,setForm]=useState<Record<string,any>>(blank); const [editing,setEditing]=useState<RecordItem|null>(null);
+  const [showForm,setShowForm]=useState(false); const [busy,setBusy]=useState(false); const [error,setError]=useState(""); const [message,setMessage]=useState("");
+  async function load(){const r=await fetch("/api/sweep-feet",{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to load records.");setData(j);}
+  useEffect(()=>{load().catch(e=>setError(e.message));},[]);
+  function begin(item?:RecordItem){setEditing(item||null);setError("");setMessage("");
+    if(section==="services"||section==="inspections")setForm(item?{...blank,...item,inspectionAt:item.inspectionAt?new Date(item.inspectionAt).toISOString().slice(0,16):"",quotationNaira:item.quotationKobo?String(Number(item.quotationKobo)/100):""}:{...blank});
+    else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock)}:{...blank});
+    setShowForm(true);
+  }
+  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");
+    try{const resource=section==="services"||section==="inspections"?"services":section;
+      const body={...form,resource,id:editing?.id};
+      const r=await fetch("/api/sweep-feet",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to save.");
+      await load();setShowForm(false);setEditing(null);setMessage(editing?"Record updated.":"Record added.");
+    }catch(e){setError(e instanceof Error?e.message:"Unable to save record.");}finally{setBusy(false);}
+  }
+  async function updateOrder(order:RecordItem,status:string){setBusy(true);setError("");try{const r=await fetch("/api/sweep-feet",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({resource:"orders",id:order.id,status})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to update order.");await load();setMessage("Order status updated.");}catch(e){setError(e instanceof Error?e.message:"Unable to update order.");}finally{setBusy(false);}}
+  const titles={services:"Service Enquiries",products:"Cleaning Products",orders:"Orders",customers:"Customers",inspections:"Inspections & Scheduling"};
+  const serviceItems=section==="inspections"?data.services.filter(x=>x.inspectionAt||x.status==="INSPECTION_SCHEDULED"||x.status==="INSPECTED"):data.services;
+  const items=section==="services"||section==="inspections"?serviceItems:section==="products"?data.products:section==="orders"?data.orders:data.customers;
+  const money=(k:any)=>"₦"+(Number(k||0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const date=(v:any)=>v?new Date(v).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"}):"Not scheduled";
+  return <section>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:18}}>
+      <div><h2 style={{fontSize:21,margin:"0 0 5px"}}>{titles[section]}</h2><p style={{color:"#707068",fontSize:13,margin:0}}>{items.length} records</p></div>
+      {(section==="services"||section==="products")&&<button style={buttonStyle} onClick={()=>begin()}>＋ Add {section==="services"?"service enquiry":"product"}</button>}
+    </div>
+    {error&&<p role="alert" style={{background:"#fff0ef",color:"#9e2820",padding:12,borderRadius:8}}>{error}</p>}
+    {message&&<p role="status" style={{background:"#eef7ef",color:"#236b38",padding:12,borderRadius:8}}>{message}</p>}
+    {showForm&&<form onSubmit={save} style={{background:"#f8f8f5",border:"1px solid #e4e4dd",borderRadius:12,padding:18,marginBottom:18,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>
+      <h3 style={{gridColumn:"1/-1",margin:"0 0 4px"}}>{editing?"Update":"Add"} {section==="products"?"cleaning product":"service enquiry"}</h3>
+      {section==="services"||section==="inspections"?<>
+        <label style={labelStyle}>Customer name<input required style={inputStyle} value={form.customerName||""} onChange={e=>setForm({...form,customerName:e.target.value})}/></label>
+        <label style={labelStyle}>Phone number<input required style={inputStyle} value={form.customerPhone||""} onChange={e=>setForm({...form,customerPhone:e.target.value})}/></label>
+        <label style={labelStyle}>Email<input type="email" style={inputStyle} value={form.customerEmail||""} onChange={e=>setForm({...form,customerEmail:e.target.value})}/></label>
+        <label style={labelStyle}>Service type<select required style={inputStyle} value={form.serviceName||""} onChange={e=>setForm({...form,serviceName:e.target.value})}><option value="">Select service</option>{["Residential Cleaning","Commercial Cleaning","Deep Cleaning","Post-Construction Cleaning","Chair & Upholstery Washing","Fumigation & Pest Control","Other"].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label style={labelStyle}>Status<select style={inputStyle} value={form.status||"ENQUIRY"} onChange={e=>setForm({...form,status:e.target.value})}>{serviceStatuses.map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select></label>
+        <label style={labelStyle}>Inspection date & time<input type="datetime-local" style={inputStyle} value={form.inspectionAt||""} onChange={e=>setForm({...form,inspectionAt:e.target.value})}/></label>
+        <label style={labelStyle}>Quotation amount (₦)<input type="number" min="0" step="0.01" style={inputStyle} value={form.quotationNaira||""} onChange={e=>setForm({...form,quotationNaira:e.target.value})}/></label>
+        <label style={{...labelStyle,gridColumn:"1/-1"}}>Service details<textarea rows={3} style={inputStyle} value={form.description||""} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+        <label style={{...labelStyle,gridColumn:"1/-1"}}>Quotation / inspection notes<textarea rows={2} style={inputStyle} value={form.quotationNotes||""} onChange={e=>setForm({...form,quotationNotes:e.target.value})}/></label>
+      </>:<>
+        <label style={labelStyle}>SKU<input required style={inputStyle} value={form.sku||""} onChange={e=>setForm({...form,sku:e.target.value})}/></label>
+        <label style={labelStyle}>Product name<input required style={inputStyle} value={form.name||""} onChange={e=>setForm({...form,name:e.target.value})}/></label>
+        <label style={labelStyle}>Price (₦)<input required type="number" min="0" step="0.01" style={inputStyle} value={form.priceNaira||""} onChange={e=>setForm({...form,priceNaira:e.target.value})}/></label>
+        <label style={labelStyle}>Stock quantity<input required type="number" min="0" step="1" style={inputStyle} value={form.stock??"0"} onChange={e=>setForm({...form,stock:e.target.value})}/></label>
+        <label style={{...labelStyle,gridColumn:"1/-1"}}>Description<textarea rows={3} style={inputStyle} value={form.description||""} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+        {editing&&<label style={{...labelStyle,display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={form.isActive!==false} onChange={e=>setForm({...form,isActive:e.target.checked})}/> Product active</label>}
+      </>}
+      <div style={{gridColumn:"1/-1",display:"flex",gap:9,flexWrap:"wrap"}}><button disabled={busy} style={buttonStyle}>{busy?"Saving…":"Save record"}</button><button type="button" onClick={()=>setShowForm(false)} style={{...buttonStyle,background:"#e8e8e3",color:"#222"}}>Cancel</button></div>
+    </form>}
+    {items.length===0?<div style={{padding:26,textAlign:"center",border:"1px dashed #d5d5cf",borderRadius:12,color:"#777"}}>No {titles[section].toLowerCase()} recorded yet.</div>:
+      <div style={{display:"grid",gap:10}}>{items.map((item:RecordItem)=><article key={item.id} style={{border:"1px solid #e5e5df",borderRadius:11,padding:15,background:"#fff",display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}>
+        <div style={{minWidth:220,flex:1}}>
+          {section==="services"||section==="inspections"?<><strong>{item.customerName} · {item.serviceName}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.customerPhone} · {item.reference}</p><p style={{fontSize:13,color:"#555",margin:"4px 0"}}>{item.description||"No service details provided"}</p><p style={{fontSize:12,color:"#777",margin:"4px 0"}}>Inspection: {date(item.inspectionAt)} · Quotation: {item.quotationKobo?money(item.quotationKobo):"Not quoted"}</p></>:
+          section==="products"?<><strong>{item.name}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>SKU: {item.sku} · {money(item.priceKobo)} · Stock: {item.stock}</p><p style={{fontSize:12,color:item.isActive?"#26733c":"#9a3c30",margin:0}}>{item.isActive?"Active":"Inactive"}{Number(item.stock)===0?" · Out of stock":""}</p></>:
+          section==="orders"?<><strong>{item.reference} · {item.customerName}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.customerPhone} · {money(item.totalKobo)}</p><p style={{fontSize:12,color:"#777",margin:0}}>{item.deliveryAddress||"No delivery address"}</p><select aria-label={"Update order "+item.reference} style={{...inputStyle,maxWidth:230,marginTop:8}} value={item.status} disabled={busy} onChange={e=>updateOrder(item,e.target.value)}>{orderStatuses.map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select></>:
+          <><strong>{item.name}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.phone} · {item.email||"No email"}</p></>}
+        </div>
+        {(section==="services"||section==="inspections"||section==="products")&&<button onClick={()=>begin(item)} style={{...buttonStyle,background:"#eee",color:"#222"}}>Edit</button>}
+      </article>)}</div>}
+  </section>;
+}
