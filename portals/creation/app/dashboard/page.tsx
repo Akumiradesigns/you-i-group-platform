@@ -29,7 +29,7 @@ export default async function DashboardPage() {
     products = productRows.map((p: any) => ({ ...p, price: Number(p.price), stock: Number(p.stock), variants: Array.isArray(p.variants) ? p.variants.map((v: any) => ({ ...v, stock: Number(v.stock) })) : [], images: Array.isArray(p.images) ? p.images : [] }));
     const categoryRows = await sql`SELECT "name" FROM public."Category" WHERE "businessId" = 'cuid_creation' ORDER BY "name"`;
     categories = categoryRows.map((c: any) => String(c.name));
-    const inventoryRows = await sql\`SELECT COALESCE(SUM("stock"),0)::text AS "totalStock", COUNT(*) FILTER (WHERE "stock" <= 0)::int AS "outOfStock" FROM public."Product" WHERE "businessId" = 'cuid_creation' AND "isActive" = true\`;
+    const inventoryRows = await sql`SELECT COALESCE(SUM("stock"),0)::text AS "totalStock", COUNT(*) FILTER (WHERE "stock" <= 0)::int AS "outOfStock" FROM public."Product" WHERE "businessId" = 'cuid_creation' AND "isActive" = true`;
     totalStock = Number(inventoryRows[0]?.totalStock || 0);
     outOfStockProducts = Number(inventoryRows[0]?.outOfStock || 0);
   } catch (error) {
