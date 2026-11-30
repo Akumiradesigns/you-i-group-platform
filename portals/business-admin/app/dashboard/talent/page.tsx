@@ -8,8 +8,10 @@ export default async function TalentPage() {
   const { data: session } = await auth.getSession();
   if (!session?.user) redirect("/auth/sign-in");
   const email = session.user.email?.toLowerCase() || "";
-  const allowed = [...(process.env.PORTAL_ADMIN_EMAILS || ""), ...(process.env.PORTAL_GROUP_ADMIN_EMAILS || "")]
-    .join(",").split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+  const allowed = [
+    ...(process.env.PORTAL_ADMIN_EMAILS || "").split(","),
+    ...(process.env.PORTAL_GROUP_ADMIN_EMAILS || "").split(",")
+  ].map(value => value.trim().toLowerCase()).filter(Boolean);
   if (!allowed.includes(email) || process.env.PORTAL_BUSINESS_SLUG !== "management") redirect("/dashboard");
   const sql = neon(process.env.DATABASE_URL!);
   const business = await sql`SELECT "id" FROM public."Business" WHERE "slug"='management' AND "isActive"=true LIMIT 1`;
