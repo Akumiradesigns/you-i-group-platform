@@ -1265,3 +1265,34 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
     max-height:none;
   }
 }
+
+
+/* Match the chemical product photo tile to the reference store card proportions. */
+.sweep-feet-catalog-block .creation-rail-image{
+  width:100%;
+  height:auto !important;
+  aspect-ratio:5 / 6;
+  padding:10px;
+  overflow:hidden;
+  background:#eeeeee;
+  border:0;
+  border-radius:0;
+}
+.sweep-feet-catalog-block .creation-rail-image img{
+  width:100%;
+  height:100%;
+  object-fit:contain !important;
+  object-position:center;
+  background:transparent;
+}
+@media(max-width:720px){
+  .sweep-feet-catalog-block .creation-rail-card{
+    flex:0 0 78vw;
+    max-width:320px;
+  }
+  .sweep-feet-catalog-block .creation-rail-image{
+    aspect-ratio:5 / 6;
+    height:auto !important;
+    padding:10px;
+  }
+}
