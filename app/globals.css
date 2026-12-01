@@ -2594,3 +2594,89 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   }
   .autos-site .autos-service-card h3{font-size:16px}
 }
+
+
+/* You & I Autos homepage rebuild */
+.autos-rebuild{background:#fff;color:#151515;overflow:hidden}
+.autos-rebuild-topline{height:30px;padding:0 5vw;background:#111;color:#bbb;display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:1.4px}
+.autos-rebuild-topline a{color:#fff;text-decoration:none}
+.autos-rebuild-header{height:78px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;background:#fff;position:relative;z-index:5}
+.autos-rebuild-header>a img{display:block;width:142px;height:auto}
+.autos-rebuild-header nav{display:flex;gap:30px}
+.autos-rebuild-header nav a{color:#222;text-decoration:none;font-size:12px;font-weight:700}
+.autos-rebuild-menu{display:none}
+.autos-rebuild-hero{height:calc(100svh - 108px);min-height:580px;max-height:900px;position:relative;overflow:hidden;background:#090909}
+.autos-rebuild-track{height:100%;display:flex;transition:transform .95s cubic-bezier(.22,.75,.2,1)}
+.autos-rebuild-slide{position:relative;flex:0 0 100%;height:100%;overflow:hidden;display:flex;align-items:center}
+.autos-rebuild-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.autos-rebuild-slide-bugatti .autos-rebuild-bg{object-position:center 56%}
+.autos-rebuild-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.76),rgba(0,0,0,.26) 56%,rgba(0,0,0,.04))}
+.autos-rebuild-copy{position:relative;z-index:1;width:min(760px,82%);margin-left:9%;color:#fff}
+.autos-rebuild-eyebrow{font-size:10px;letter-spacing:3px;font-weight:800;color:#fff;margin:0 0 22px}
+.autos-rebuild-eyebrow.dark{color:#a51f25}
+.autos-rebuild-copy h1{font-size:clamp(42px,6.5vw,86px);line-height:.99;letter-spacing:-3px;font-weight:800;margin:0 0 30px}
+.autos-rebuild-copy h1 em,.autos-rebuild-section-heading h2 em,.autos-rebuild-video-copy h2 em,.autos-rebuild-services h2 em{font-style:normal;color:#e1262f}
+.autos-rebuild-description{font-size:16px;line-height:1.7;max-width:560px;color:#e8e8e8;margin:-12px 0 28px}
+.autos-red-button,.autos-outline-button{display:inline-flex;align-items:center;gap:24px;padding:16px 21px;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.2px}
+.autos-red-button{background:#c51e28;color:#fff}
+.autos-red-button b,.autos-outline-button b{font-size:17px}
+.autos-outline-button{border:1px solid rgba(255,255,255,.75);color:#fff}
+.autos-rebuild-actions{display:flex;gap:12px;flex-wrap:wrap}
+.autos-rebuild-dots{position:absolute;bottom:28px;left:9%;display:flex;gap:9px;z-index:3}
+.autos-rebuild-dots button{width:30px;height:4px;border:0;background:rgba(255,255,255,.45);padding:0;cursor:pointer}
+.autos-rebuild-dots button[aria-current=true]{background:#e1262f;width:52px}
+.autos-entry-panels{position:relative;z-index:2;width:min(1160px,90%);margin:-52px auto 0;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 14px 45px rgba(0,0,0,.12)}
+.autos-entry-panel{background:#fff;padding:27px 34px 30px;color:#171717;text-decoration:none;border-bottom:3px solid #c51e28}
+.autos-entry-panel+ .autos-entry-panel{border-left:1px solid #eee}
+.autos-entry-panel span{font-size:9px;letter-spacing:2px;color:#a51f25;font-weight:800}
+.autos-entry-panel h2{font-size:clamp(18px,2vw,25px);letter-spacing:.2px;margin:12px 0 5px}
+.autos-entry-panel p{font-size:12px;color:#777;margin:0 0 17px}
+.autos-entry-panel b{font-size:11px;color:#a51f25}.autos-entry-panel b i{font-style:normal;margin-left:12px}
+.autos-rebuild-catalogue{padding:90px 5vw 65px}
+.autos-rebuild-section-heading{display:flex;align-items:end;justify-content:space-between;gap:30px}
+.autos-rebuild-section-heading h2,.autos-rebuild-services h2{font-size:clamp(34px,4vw,52px);margin:0;letter-spacing:-1.5px}
+.autos-rebuild-section-heading>p{max-width:380px;color:#686868;font-size:14px;line-height:1.7}
+.autos-rebuild-categories{display:flex;gap:27px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #ddd;margin:28px 0 18px;padding-bottom:14px}
+.autos-rebuild-categories a{color:#555;text-decoration:none;font-size:12px;font-weight:700}
+.autos-rebuild-categories a:first-child{color:#bd1e28;border-bottom:2px solid #bd1e28;padding-bottom:14px;margin-bottom:-16px}
+.autos-rebuild-catalogue .business-experience{padding:0;margin:0}
+.autos-rebuild-catalogue .catalog-block{padding:0;margin:0}
+.autos-rebuild-catalogue .catalog-block>h2,.autos-rebuild-catalogue .catalog-block>.eyebrow,.autos-rebuild-catalogue .vehicle-filters{display:none}
+.autos-rebuild-catalogue .autos-vehicle-grid{display:flex;overflow-x:auto;gap:16px;padding:4px 2px 22px;scroll-snap-type:x mandatory}
+.autos-rebuild-catalogue .autos-vehicle-card{flex:0 0 calc(25% - 12px);scroll-snap-align:start;border:1px solid #e5e5e5;border-radius:0;box-shadow:none}
+.autos-rebuild-catalogue .autos-vehicle-card>img{height:190px}
+.autos-rebuild-video{height:min(75vw,620px);min-height:390px;position:relative;overflow:hidden;background:#111;display:flex;align-items:center}
+.autos-rebuild-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.autos-rebuild-video-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.74),rgba(0,0,0,.1))}
+.autos-rebuild-video-copy{position:relative;z-index:1;margin-left:9%;color:#fff}
+.autos-rebuild-video-copy h2{font-size:clamp(36px,5vw,62px);line-height:1.05;margin:0 0 28px}
+.autos-rebuild-services{padding:80px 8vw;background:#f7f7f7}
+.autos-rebuild-service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+.autos-rebuild-service-grid a{display:flex;justify-content:space-between;gap:10px;padding:20px;background:#fff;border:1px solid #eee;color:#222;text-decoration:none;font-weight:700;font-size:13px}
+.autos-rebuild-service-grid b{color:#c51e28}
+.autos-rebuild-contact{padding:55px 8vw;background:#171717;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:30px}
+.autos-rebuild-contact h2{font-size:clamp(30px,4vw,48px);margin:0 0 12px}
+.autos-rebuild-contact p:not(.autos-rebuild-eyebrow){color:#ccc;max-width:580px;line-height:1.7}
+.autos-rebuild-footer{display:flex;justify-content:space-between;gap:20px;padding:23px 5vw;background:#090909;color:#aaa;font-size:9px;letter-spacing:1px}
+.autos-rebuild-footer strong{color:#fff;font-size:13px}
+@media(max-width:760px){
+.autos-rebuild-header{height:66px;padding:0 18px}.autos-rebuild-header>a img{width:118px}
+.autos-rebuild-menu{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #ddd;background:#fff}.autos-rebuild-menu i{display:block;width:19px;height:2px;background:#151515}
+.autos-rebuild-header nav{display:none;position:absolute;top:100%;right:14px;background:#fff;box-shadow:0 12px 30px #0002;padding:12px;flex-direction:column;gap:0;min-width:180px}
+.autos-rebuild-header nav.is-open{display:flex}.autos-rebuild-header nav a{padding:13px 10px;border-bottom:1px solid #eee}
+.autos-rebuild-hero{height:calc(88svh - 66px);min-height:540px;max-height:760px}
+.autos-rebuild-bg{object-position:58% center}.autos-rebuild-copy{width:88%;margin-left:7%}
+.autos-rebuild-copy h1{font-size:clamp(38px,10vw,62px);letter-spacing:-1.8px}
+.autos-rebuild-eyebrow{font-size:9px;letter-spacing:2px}.autos-rebuild-description{font-size:13px}
+.autos-entry-panels{width:92%;grid-template-columns:1fr;margin-top:-30px}
+.autos-entry-panel{padding:20px 22px}.autos-entry-panel+ .autos-entry-panel{border-left:0;border-top:1px solid #eee}
+.autos-rebuild-catalogue{padding:58px 18px 42px}
+.autos-rebuild-section-heading{display:block}.autos-rebuild-section-heading>p{font-size:13px;margin-top:12px}
+.autos-rebuild-categories{gap:22px}
+.autos-rebuild-catalogue .autos-vehicle-card{flex-basis:78vw}
+.autos-rebuild-catalogue .autos-vehicle-card>img{height:185px}
+.autos-rebuild-video{min-height:420px;height:75svh}.autos-rebuild-video-copy{margin-left:7%;width:85%}
+.autos-rebuild-services{padding:55px 18px}.autos-rebuild-service-grid{grid-template-columns:1fr 1fr}
+.autos-rebuild-contact{padding:40px 20px;display:block}.autos-rebuild-contact>.autos-red-button{margin-top:15px}
+.autos-rebuild-footer{flex-direction:column;gap:10px;padding:22px 18px}
+}
