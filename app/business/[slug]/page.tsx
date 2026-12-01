@@ -65,7 +65,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         <section className="autos-buy-section" id="buy-vehicle">
           <div className="autos-buy-intro">
             <div><p className="autos-kicker">THE VEHICLE MARKETPLACE</p><h2>Buy a <em>Vehicle</em></h2><p>Browse available vehicles, compare key details and send a purchase enquiry for the car you want.</p></div>
-            <div className="autos-buy-stamp"><strong>YOU & I</strong><span>AUTOMOTIVE MARKETPLACE</span></div>
           </div>
           <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} showQuickBooking={false} />
         </section>
