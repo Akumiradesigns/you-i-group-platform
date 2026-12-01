@@ -1744,9 +1744,11 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 
 /* Sweep Feet shopping actions: clear calls to action and visible cart access. */
 .creation-category-cartbar{
-  max-width:1100px;
-  margin:0 auto;
-  padding:0 clamp(18px,5vw,70px) 18px;
+  width:100%;
+  max-width:680px;
+  box-sizing:border-box;
+  margin:0 auto 14px;
+  padding:0;
   display:flex;
   justify-content:flex-end;
 }
