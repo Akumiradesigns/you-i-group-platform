@@ -2,6 +2,7 @@ import {redirect} from "next/navigation";
 import {neon} from "@neondatabase/serverless";
 import {auth} from "@/lib/auth/server";
 import AutosWorkspace from "./workspace";
+import SignOut from "./sign-out";
 export const dynamic="force-dynamic";
 export default async function Dashboard(){
  const {data}=await auth.getSession();if(!data?.user)redirect("/auth/sign-in");
@@ -18,5 +19,5 @@ export default async function Dashboard(){
   const enq=await sql\`SELECT COUNT(*)::int AS total,COUNT(*) FILTER(WHERE status='new')::int AS fresh FROM public.enquiries WHERE company_id=\${id} AND enquiry_type='vehicle'\`;
   stats={vehicles:Number(rows[0]?.vehicles||0),available:Number(rows[0]?.available||0),reserved:Number(rows[0]?.reserved||0),sold:Number(rows[0]?.sold||0),enquiries:Number(enq[0]?.total||0),newEnquiries:Number(enq[0]?.fresh||0)};
  }catch(e){console.error("Autos admin dashboard read failed",e);error="The dashboard could not connect to the Autos preview database. Check the portal database configuration.";}
- return <main style={{maxWidth:1200,margin:"0 auto",padding:"28px 18px 60px"}}><header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,flexWrap:"wrap",marginBottom:24}}><div><p style={{fontSize:11,letterSpacing:2,color:"#b91c1c",fontWeight:800,margin:"0 0 7px"}}>PRIVATE BUSINESS PORTAL</p><h1 style={{fontSize:29,margin:0}}>YOU &amp; I AUTOS</h1><p style={{fontSize:13,color:"#777",margin:"7px 0 0"}}>Vehicle inventory · Enquiries · Sales readiness</p></div><div style={{textAlign:"right"}}><p style={{fontSize:12,color:"#777",margin:"0 0 8px"}}>{email}</p><form action="/api/auth/sign-out" method="post"><button style={{padding:"9px 13px",border:"1px solid #ddd",background:"#fff",borderRadius:8,fontWeight:700}}>Sign out</button></form></div></header>{error&&<p role="alert" style={{background:"#fff0ef",color:"#a32121",padding:14,borderRadius:9}}>{error}</p>}<AutosWorkspace initialStats={stats}/></main>;
+ return <main style={{maxWidth:1200,margin:"0 auto",padding:"28px 18px 60px"}}><header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,flexWrap:"wrap",marginBottom:24}}><div><p style={{fontSize:11,letterSpacing:2,color:"#b91c1c",fontWeight:800,margin:"0 0 7px"}}>PRIVATE BUSINESS PORTAL</p><h1 style={{fontSize:29,margin:0}}>YOU &amp; I AUTOS</h1><p style={{fontSize:13,color:"#777",margin:"7px 0 0"}}>Vehicle inventory · Enquiries · Sales readiness</p></div><div style={{textAlign:"right"}}><p style={{fontSize:12,color:"#777",margin:"0 0 8px"}}>{email}</p><SignOut/></div></header>{error&&<p role="alert" style={{background:"#fff0ef",color:"#a32121",padding:14,borderRadius:9}}>{error}</p>}<AutosWorkspace initialStats={stats}/></main>;
 }
