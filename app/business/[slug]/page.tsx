@@ -25,7 +25,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <img src="/logos/autos.svg" alt="YOU & I Autos logo" />
           </Link>
           <nav aria-label="Autos navigation">
-            <a href="#autos-home">Home</a><a href="#autos-services">Services</a><a href="#buy-vehicle">Buy a Vehicle</a><a href="#autos-contact">Contact</a>
+            <a href="#autos-home">Home</a><a href="#autos-services">Services</a><a href="#buy-vehicle">Buy a Vehicle</a><a href="#car-financing">Car Financing</a><a href="#autos-contact">Contact</a>
           </nav>
           <Link className="autos-header-cta" href="#buy-vehicle">Browse Vehicles</Link>
         </header>
@@ -35,7 +35,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <div className="autos-hero-content">
             <p className="autos-kicker">YOU & I AUTOS · DRIVE WITH CONFIDENCE</p>
             <h1>Find the right car.<br /><em>Make your next move.</em></h1>
-            <p>Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.</p>
+            <p>Premium automotive support, from finding the right vehicle to sourcing, supply, rental and financing enquiries — with clear guidance at every step.</p><div className="autos-hero-proof"><span>PERSONAL & BUSINESS VEHICLES</span><i /><span>STRAIGHTFORWARD ENQUIRIES</span><i /><span>ASABA, NIGERIA</span></div>
             <div className="autos-hero-actions"><a href="#autos-services" className="autos-primary-btn">Explore Services <span>→</span></a><a href="#buy-vehicle" className="autos-secondary-btn">Browse Vehicles <span>→</span></a></div>
           </div>
           <div className="autos-hero-caption">SALES <i /> SOURCING <i /> RENTAL</div>
@@ -47,17 +47,19 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <p>Choose the automotive service you need. Each service has its own enquiry and follow-up process.</p>
           </div>
           <div className="autos-service-grid">
-            {["Vehicle Sourcing", "Vehicle Supply", "Rental"].map((service, index) => (
+            {["Vehicle Sourcing", "Vehicle Supply", "Rental", "Car Financing"].map((service, index) => (
               <Link className="autos-service-card" href={`/business/autos/services/${serviceSlug(service)}`} key={service}>
                 <img className="service-card-photo" src={serviceImage("autos", service)} alt={`${service} service`} loading="lazy" decoding="async" />
                 <span className="autos-service-number">0{index + 1}</span>
-                <span className="autos-service-icon">{index === 0 ? "⌕" : index === 1 ? "↗" : "▣"}</span>
-                <h3>{service}</h3><p>{index === 0 ? "Tell us the vehicle you are looking for and let our team assist with sourcing." : index === 1 ? "Enquire about vehicle supply for your personal or business requirements." : "Make a rental enquiry and share your intended dates and vehicle needs."}</p>
+                <span className="autos-service-icon">{["⌕", "↗", "▣", "₦"][index]}</span>
+                <h3>{service}</h3><p>{["Tell us the vehicle you want, your preferred specifications and budget. We will guide the sourcing process.","Enquire about vehicle supply for personal, corporate or fleet requirements.","Request a vehicle for your intended dates, destination and travel needs.","Explore financing enquiries and understand the information and next steps involved."][index]}</p>
                 <span className="autos-card-link">Explore service <b>↗</b></span>
               </Link>
             ))}
           </div>
         </section>
+
+        <section className="autos-finance-feature" id="car-financing"><div className="autos-finance-copy"><p className="autos-kicker">OWNERSHIP, WITH A PLAN</p><h2>Make your next vehicle <em>more attainable.</em></h2><p>Have a vehicle in mind? Talk to our team about financing enquiry requirements, deposit considerations and possible repayment options. Finance terms and approval are determined by the relevant provider.</p><Link className="autos-finance-link" href="/business/autos/services/car-financing">Explore Car Financing <b>↗</b></Link></div><div className="autos-finance-aside"><span className="autos-finance-mark">₦</span><strong>YOUR NEXT MOVE, WELL CONSIDERED.</strong><small>ENQUIRE · REVIEW · DECIDE</small></div></section>
 
         <section className="autos-buy-section" id="buy-vehicle">
           <div className="autos-buy-intro">
@@ -67,7 +69,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
         </section>
 
-        <section className="autos-contact-band" id="autos-contact"><div><p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p><h2>Let’s get you on the road.</h2><p>Contact the team to discuss a vehicle purchase, sourcing request, supply or rental.</p></div><a href="#enquiry" className="autos-primary-btn">Make an Enquiry ↗</a></section>
+        <section className="autos-contact-band" id="autos-contact"><div><p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p><h2>Let’s get you on the road.</h2><p>Contact the team to discuss a vehicle purchase, sourcing request, supply, rental or car financing enquiry.</p></div><a href="#enquiry" className="autos-primary-btn">Make an Enquiry ↗</a></section>
         <footer className="autos-footer"><Link href="/" className="autos-footer-brand">YOU & I <strong>AUTOS</strong></Link><span>Part of YOU & I GROUP OF COMPANIES</span><span>© {new Date().getFullYear()} YOU & I Autos</span></footer>
       </main>
     );
