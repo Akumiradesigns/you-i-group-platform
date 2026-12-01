@@ -207,10 +207,10 @@ export default function AutosHomepage() {
         .af-menu{display:none;background:none;border:0;padding:8px}
         .af-menu span{display:block;width:26px;height:2px;background:#fff;margin:5px}
         .af-slides{position:absolute;inset:0}
-        .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
+        .af-slide{position:absolute;inset:0;display:none;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
         .af-slide-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
         .af-slide-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.56) 43%,rgba(5,7,10,.08) 100%)}
-        .af-slide.active{opacity:1;visibility:visible;animation:af-slide-in .9s cubic-bezier(.2,.7,.2,1) both}
+        .af-slide.active{display:flex;opacity:1;visibility:visible;animation:af-slide-in .9s cubic-bezier(.2,.7,.2,1) both}
         .af-copy{position:relative;z-index:2}
         @keyframes af-slide-in{from{transform:translateX(8%)}to{transform:translateX(0)}}
         .af-copy{max-width:670px}
