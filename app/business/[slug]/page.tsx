@@ -39,10 +39,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <div className="autos-hero-caption">SALES <i /> SOURCING <i /> RENTAL</div>
         </section>
 
-        <section className="autos-trust-strip" aria-label="Our service commitments">
-          <span><b>✓</b> Trusted &amp; Reliable</span><span><b>✓</b> Secure Transactions</span><span><b>✓</b> Dedicated Support</span><span><b>✓</b> Customer Satisfaction</span>
-        </section>
-
         <section className="autos-service-market" id="autos-services">
           <div className="autos-section-heading">
             <div><p className="autos-kicker dark">HOW WE CAN HELP</p><h2>Our <em>Services</em></h2></div>
@@ -84,7 +80,20 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <a className="autos-primary-btn" href="https://wa.me/2349162534308?text=Hello%2C%20I%20would%20like%20to%20make%20a%20quick%20booking%20or%20enquiry%20with%20You%20%26%20I%20Autos." target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a>
         </section>
 
-        <section className="autos-contact-band" id="autos-contact"><div><p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p><h2>Let’s get you on the road.</h2><p>Contact the team to discuss a vehicle purchase, sourcing request, supply, rental or car financing enquiry.</p></div><a href="#enquiry" className="autos-primary-btn">Make an Enquiry ↗</a></section>
+        <section className="autos-contact-band" id="autos-contact">
+          <div>
+            <p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p>
+            <h2>Let’s get you on the road.</h2>
+            <p>Contact the team to discuss a vehicle purchase, sourcing request, supply, rental or car financing enquiry.</p>
+            <div className="autos-trust-strip" aria-label="Our service commitments">
+              <span><b>✓</b> Trusted &amp; Reliable</span>
+              <span><b>✓</b> Secure Transactions</span>
+              <span><b>✓</b> Dedicated Support</span>
+              <span><b>✓</b> Customer Satisfaction</span>
+            </div>
+          </div>
+          <a href="#enquiry" className="autos-primary-btn">Make an Enquiry ↗</a>
+        </section>
         <footer className="autos-footer"><Link href="/" className="autos-footer-brand">YOU & I <strong>AUTOS</strong></Link><span>Part of YOU & I GROUP OF COMPANIES</span><span>© {new Date().getFullYear()} YOU & I Autos</span></footer>
       </main>
     );
