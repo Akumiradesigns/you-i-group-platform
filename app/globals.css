@@ -3140,3 +3140,39 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .autos-marketplace-card-footer .autos-vehicle-price{font-size:23px}
   .autos-marketplace-enquire{min-height:58px;font-size:20px}
 }
+
+
+/* You & I Autos: Carloha-inspired page rhythm, branded in white, black and red. */
+html:has(.autos-site){scroll-behavior:smooth}
+.autos-site .autos-header{position:sticky;top:0;z-index:20;box-shadow:0 5px 20px #00000008}
+.autos-site .autos-header nav a{font-size:12px;letter-spacing:.15px;transition:color .2s ease}
+.autos-site .autos-header-cta{border-radius:3px;padding:13px 20px;transition:background .2s ease,transform .2s ease}
+.autos-site .autos-header-cta:hover,.autos-site .autos-primary-btn:hover{background:#b9000b;transform:translateY(-2px)}
+.autos-site .autos-buy-section{padding-top:68px;padding-bottom:58px;background:#fff}
+.autos-site .autos-buy-intro{margin-bottom:20px}
+.autos-site .autos-buy-intro h2{letter-spacing:-1.5px}
+.autos-site .autos-service-market{background:#f5f5f5}
+.autos-site .autos-service-card{border-radius:4px;box-shadow:0 12px 34px #0000000b}
+.autos-site .autos-service-card:hover{border-color:var(--autos-red)}
+.autos-site .autos-finance-feature,.autos-site .autos-about-section,.autos-site .autos-quick-booking{scroll-margin-top:96px}
+.autos-site .autos-reveal{opacity:0;transform:translate3d(0,34px,0);transition:opacity .72s cubic-bezier(.2,.7,.2,1),transform .72s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
+.autos-site .autos-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+.autos-site .autos-hero,.autos-site .autos-buy-section,.autos-site .autos-service-market,.autos-site .autos-finance-feature,.autos-site .autos-about-section,.autos-site .autos-quick-booking,.autos-site .autos-contact-band{scroll-margin-top:92px}
+@media(prefers-reduced-motion:reduce){
+  html:has(.autos-site){scroll-behavior:auto}
+  .autos-site .autos-reveal{opacity:1;transform:none;transition:none;will-change:auto}
+  .autos-site .autos-header-cta,.autos-site .autos-primary-btn,.autos-site .autos-service-card{transition:none}
+}
+@media(max-width:760px){
+  .autos-site .autos-header{position:sticky;top:0;padding:10px 14px;gap:10px}
+  .autos-site .autos-header nav{order:initial;width:auto;flex:1;justify-content:center;gap:10px;padding:0}
+  .autos-site .autos-header nav a{font-size:9px}
+  .autos-site .autos-header-cta{padding:10px 12px;font-size:10px}
+  .autos-site .autos-wordmark img{width:116px;height:auto}
+  .autos-site .autos-buy-section{padding-top:48px}
+}
+@media(max-width:420px){
+  .autos-site .autos-header{flex-wrap:wrap}
+  .autos-site .autos-header nav{order:3;width:100%;justify-content:space-between}
+  .autos-site .autos-header nav a{font-size:10px}
+}
