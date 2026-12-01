@@ -45,7 +45,7 @@ export const businesses: Business[] = [
     name: "YOU & I AUTOS",
     descriptor: "Vehicle Sourcing · Vehicle Supply · Rental",
     summary: "Automotive services for customers who need a vehicle sourced, supplied or rented, plus a separate marketplace for customers ready to buy.",
-    services: ["Vehicle Sourcing", "Vehicle Supply", "Rental"],
+    services: ["Vehicle Sourcing", "Vehicle Supply", "Rental", "Buy a Vehicle", "Car Financing"],
     mode: "vehicles",
     accent: "The right vehicle, properly sourced",
     whatsappNumber: "2349162534308"
