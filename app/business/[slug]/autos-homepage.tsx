@@ -1,0 +1,240 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+
+type Vehicle = {
+  id: string; make: string; model: string; year: number; trim: string | null;
+  vehicleType: string; mileageKm: number | null; condition: string; priceKobo: string;
+  description: string; transmission: string | null; fuelType: string | null;
+  exteriorColor: string | null; images: { url: string; altText: string | null }[];
+};
+
+const slides = [
+  {
+    eyebrow: "YOU & I AUTOS  •  DRIVE YOUR DREAM WITH CONFIDENCE",
+    title: <>Drive your dream.<br /><em>With confidence.</em></>,
+    copy: "Find the vehicle that moves you. We make sourcing, buying and renting easier.",
+    image: "/autos/bugatti-hero.jpeg",
+    primary: "Book A Test Drive",
+    primaryHref: "#autos-contact",
+    secondary: "Explore Vehicles",
+    secondaryHref: "#buy-vehicle"
+  },
+  {
+    eyebrow: "YOUR NEXT JOURNEY STARTS HERE",
+    title: <>Find the right car.<br /><em>Make your next move.</em></>,
+    copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
+    image: "/autos/luxury-fleet.webp",
+    primary: "Explore Services",
+    primaryHref: "#autos-services",
+    secondary: "Browse Vehicles",
+    secondaryHref: "#buy-vehicle"
+  }
+];
+
+const categories = ["Popular", "SUV", "Sedan", "Pickup", "EV / Hybrid"];
+
+export default function AutosHomepage() {
+  const [slide, setSlide] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [category, setCategory] = useState("Popular");
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/vehicles?business=autos", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Inventory unavailable");
+        return response.json();
+      })
+      .then((data) => { if (active) setVehicles(data.vehicles ?? []); })
+      .catch(() => { if (active) setVehicles([]); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const visibleVehicles = useMemo(() => {
+    if (category === "Popular") return vehicles.slice(0, 4);
+    const key = category === "EV / Hybrid" ? "electric" : category.toLowerCase();
+    return vehicles.filter((vehicle) => {
+      const type = vehicle.vehicleType.toLowerCase();
+      const fuel = (vehicle.fuelType ?? "").toLowerCase();
+      return category === "EV / Hybrid" ? fuel.includes("electric") || fuel.includes("hybrid") : type.includes(key);
+    }).slice(0, 4);
+  }, [vehicles, category]);
+
+  return (
+    <main className="autos-fresh">
+      <section className="af-hero" id="autos-home">
+        <div className="af-top">
+          <Link href="/business/autos" aria-label="You & I Autos home"><img src="/logos/autos.svg" alt="YOU & I AUTOS" /></Link>
+          <button className="af-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><span/><span/><span/></button>
+          <nav className={menuOpen ? "af-nav is-open" : "af-nav"} aria-label="Main navigation">
+            <a href="#autos-home" onClick={() => setMenuOpen(false)}>Home</a>
+            <a href="#autos-services" onClick={() => setMenuOpen(false)}>Services</a>
+            <a href="#buy-vehicle" onClick={() => setMenuOpen(false)}>Vehicles</a>
+            <a href="#autos-contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          </nav>
+        </div>
+
+        <div className="af-slides">
+          {slides.map((item, index) => (
+            <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.56) 43%,rgba(5,7,10,.08) 100%),url("${item.image}")` }} aria-hidden={index !== slide}>
+              <div className="af-copy">
+                <p className="af-eyebrow">{item.eyebrow}</p>
+                <h1>{item.title}</h1>
+                <p className="af-description">{item.copy}</p>
+                <div className="af-actions"><a className="af-primary" href={item.primaryHref}>{item.primary}<span>↗</span></a><a className="af-secondary" href={item.secondaryHref}>{item.secondary}<span>→</span></a></div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="af-indicators" aria-label="Choose hero slide">
+          {slides.map((item, index) => <button key={item.eyebrow} aria-label={`Show slide ${index + 1}`} aria-current={slide === index ? "true" : undefined} className={slide === index ? "selected" : ""} onClick={() => setSlide(index)} />)}
+        </div>
+        <div className="af-market-panels">
+          <a href="#buy-vehicle"><small>EXPLORE BRAND NEW CARS</small><strong>Explore the full range, prices and offers</strong><span>Explore New Cars <b>↗</b></span></a>
+          <a href="#buy-vehicle"><small>SHOP PRE-OWNED CARS</small><strong>Certified quality, ready to drive</strong><span>View Used Cars <b>↗</b></span></a>
+        </div>
+      </section>
+
+      <section className="af-services" id="autos-services">
+        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
+        <div className="af-service-grid">
+          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
+          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
+          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
+        </div>
+      </section>
+
+      <section className="af-catalogue" id="buy-vehicle">
+        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE NEW CARS</h2><p>Explore vehicles designed for every journey and lifestyle.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
+        <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
+        {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
+          <div className="af-vehicle-row">{visibleVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
+            <div className="af-vehicle-image">{vehicle.images[0] ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? vehicle.make + " " + vehicle.model} /> : <div className="af-no-image">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
+            <div className="af-vehicle-copy"><p>{vehicle.year} · {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><a href="#autos-contact">Enquire about this vehicle ↗</a></div>
+          </article>)}</div>
+        ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
+      </section>
+
+      <section className="af-video" id="vehicle-videos">
+        <video className="af-video-bg" src="/autos/mercedes-showcase.mp4" autoPlay muted loop playsInline preload="metadata" />
+        <div className="af-video-shade" />
+        <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
+      </section>
+
+      <section className="af-contact" id="autos-contact"><div><p className="af-eyebrow">LET’S FIND YOUR NEXT CAR</p><h2>Ready when you are.</h2><p>Speak with You & I Autos about vehicle sourcing, supply, rental or a car you would like to purchase.</p></div><a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat with our team ↗</a></section>
+      <footer className="af-footer"><Link href="/">YOU & I GROUP</Link><span>YOU & I AUTOS</span><span>© {new Date().getFullYear()} You & I Autos</span></footer>
+
+      <style jsx global>{`
+        .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+        .autos-fresh a{color:inherit;text-decoration:none}
+        .af-hero{height:min(850px,100svh);min-height:650px;position:relative;background:#090b0e;color:#fff}
+        .af-top{position:absolute;z-index:20;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:linear-gradient(#080a0dbb,transparent)}
+        .af-top img{width:112px;height:64px;object-fit:contain;display:block}
+        .af-nav{display:flex;gap:clamp(22px,3.4vw,52px);align-items:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+        .af-nav a{color:#fff!important;opacity:.9}
+        .af-menu{display:none;background:none;border:0;padding:8px}
+        .af-menu span{display:block;width:26px;height:2px;background:#fff;margin:5px}
+        .af-slides{position:absolute;inset:0}
+        .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;background-size:cover;background-position:center;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
+        .af-slide.active{opacity:1;visibility:visible}
+        .af-copy{max-width:670px}
+        .af-eyebrow{font-size:10px;letter-spacing:3px;font-weight:700;color:#e6e7e8;margin:0 0 23px}
+        .af-eyebrow.dark{color:#b51f2a}
+        .af-copy h1{font-size:clamp(46px,6.6vw,88px);line-height:.98;letter-spacing:-3px;font-weight:600;margin:0 0 25px}
+        .af-copy h1 em,.af-section-head h2 em{font-family:Georgia,serif;font-weight:400}
+        .af-description{max-width:490px;font-size:16px;line-height:1.8;color:#e7e7e7;margin:0 0 32px}
+        .af-actions{display:flex;gap:13px;flex-wrap:wrap}
+        .af-primary,.af-secondary{min-height:49px;padding:0 22px;display:inline-flex;align-items:center;gap:28px;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+        .af-primary{background:#b51f2a;color:#fff!important}
+        .af-secondary{border:1px solid #ffffffa0;color:#fff!important}
+        .af-indicators{position:absolute;z-index:4;left:clamp(24px,10vw,150px);bottom:120px;display:flex;gap:9px}
+        .af-indicators button{width:34px;height:3px;padding:0;border:0;background:#ffffff70}
+        .af-indicators button.selected{background:#c52631;width:58px}
+        .af-market-panels{position:absolute;z-index:5;left:50%;bottom:-55px;transform:translateX(-50%);width:min(1040px,calc(100% - 44px));display:grid;grid-template-columns:1fr 1fr;box-shadow:0 14px 40px #0002}
+        .af-market-panels>a{background:#fff;padding:26px 32px;display:flex;flex-direction:column;gap:10px;min-height:142px}
+        .af-market-panels>a+ a{border-left:1px solid #e7e7e7}
+        .af-market-panels small{font-size:9px;letter-spacing:2px;color:#b51f2a;font-weight:700}
+        .af-market-panels strong{font-size:16px;font-weight:500}
+        .af-market-panels span{font-size:11px;font-weight:700;margin-top:4px}.af-market-panels b{color:#b51f2a;margin-left:7px}
+        .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
+        .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
+        .af-service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
+        .af-service-grid article{border-top:1px solid #b51f2a;padding:23px 20px 15px 0}
+        .af-service-grid article>span{font-size:10px;color:#b51f2a;letter-spacing:2px}
+        .af-service-grid h3{font-size:21px;font-weight:600;margin:26px 0 12px}
+        .af-service-grid p{font-size:13px;line-height:1.8;color:#62656a;max-width:320px;margin:0}
+        .af-catalogue{padding:80px clamp(22px,8vw,120px) 90px;background:#fff}
+        .af-catalogue-head{display:flex;justify-content:space-between;align-items:end;gap:30px}
+        .af-catalogue-head h2{font-size:clamp(27px,3.4vw,43px);letter-spacing:1px;margin:0 0 10px}
+        .af-catalogue-head p:not(.af-eyebrow){font-size:13px;color:#6d7074;margin:0}
+        .af-catalogue-head>a{font-size:11px;color:#686b70;line-height:1.8}
+        .af-catalogue-head>a b{display:block;color:#b51f2a}
+        .af-categories{display:flex;gap:26px;overflow-x:auto;border-bottom:1px solid #e6e6e6;margin:38px 0 25px;white-space:nowrap}
+        .af-categories button{border:0;background:none;padding:0 0 15px;font-size:12px;color:#777;cursor:pointer}
+        .af-categories button.active{color:#b51f2a;border-bottom:2px solid #b51f2a;font-weight:700}
+        .af-vehicle-row{display:flex;gap:18px;overflow-x:auto;padding:0 0 15px;scroll-snap-type:x mandatory}
+        .af-vehicle-card{flex:0 0 min(280px,78vw);background:#f7f7f6;scroll-snap-align:start}
+        .af-vehicle-image{height:190px;position:relative;background:#e7e7e5}
+        .af-vehicle-image img{width:100%;height:100%;object-fit:cover}
+        .af-vehicle-image small{position:absolute;top:12px;left:12px;background:#fff;padding:7px 9px;font-size:9px;text-transform:uppercase}
+        .af-no-image{height:100%;display:grid;place-items:center;color:#aaa;font-size:11px;letter-spacing:2px}
+        .af-vehicle-copy{padding:17px}
+        .af-vehicle-copy p{font-size:10px;color:#777;margin:0 0 8px}
+        .af-vehicle-copy h3{font-size:18px;margin:0 0 10px}
+        .af-vehicle-copy strong{display:block;font-size:15px;margin-bottom:15px}
+        .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
+        .af-empty{font-size:13px;color:#777;padding:25px 0}
+        .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
+        .af-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .af-video-shade{position:absolute;inset:0;background:#0007}
+        .af-video-copy{position:relative;text-align:center}
+        .af-video-copy h2{font:500 clamp(42px,6vw,72px)/1 Georgia,serif;margin:0 0 27px}
+        .af-video-copy a{display:inline-flex;padding:15px 22px;border:1px solid #fff;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;gap:22px}
+        .af-contact{padding:70px clamp(22px,8vw,120px);display:flex;align-items:center;justify-content:space-between;gap:30px;background:#17191c;color:#fff}
+        .af-contact h2{font:500 clamp(34px,4.2vw,52px)/1.08 Georgia,serif;margin:0 0 12px}
+        .af-contact p:not(.af-eyebrow){font-size:13px;line-height:1.7;color:#c5c5c5;max-width:540px}
+        .af-contact>a{background:#b51f2a;padding:17px 24px;color:#fff;white-space:nowrap;font-size:11px}
+        .af-footer{display:flex;justify-content:space-between;gap:15px;padding:25px clamp(22px,5vw,76px);background:#090a0c;color:#bfc0c2;font-size:10px;letter-spacing:1px}
+        .af-footer a{color:#fff;font-weight:700}
+        @media(max-width:720px){
+          .af-hero{height:780px;min-height:720px}
+          .af-top{height:76px;padding:0 20px}
+          .af-top img{width:94px;height:55px}
+          .af-menu{display:block}
+          .af-nav{display:none;position:absolute;top:76px;left:0;right:0;background:#101114;padding:24px;flex-direction:column;align-items:flex-start;gap:22px}
+          .af-nav.is-open{display:flex}
+          .af-slide{padding:120px 25px 190px;background-position:60% center}
+          .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
+          .af-description{font-size:14px;line-height:1.7}
+          .af-indicators{left:25px;bottom:178px}
+          .af-market-panels{bottom:-105px;width:calc(100% - 28px);grid-template-columns:1fr}
+          .af-market-panels>a{min-height:115px;padding:20px 22px}
+          .af-market-panels>a+ a{border-left:0;border-top:1px solid #e7e7e7}
+          .af-services{padding:155px 22px 65px}
+          .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
+          .af-service-grid article{padding:20px 0}
+          .af-service-grid h3{margin:14px 0 8px}
+          .af-catalogue{padding:60px 22px 65px}
+          .af-catalogue-head{display:block}
+          .af-catalogue-head>a{display:block;margin-top:20px}
+          .af-categories{gap:22px;margin:30px 0 20px}
+          .af-vehicle-card{flex-basis:78vw}
+          .af-video{height:360px}
+          .af-contact{padding:55px 22px;display:block}
+          .af-contact>a{display:inline-flex;margin-top:16px}
+          .af-footer{flex-direction:column;text-align:center;align-items:center}
+        }
+      `}</style>
+    </main>
+  );
+}
