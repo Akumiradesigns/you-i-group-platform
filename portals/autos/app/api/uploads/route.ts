@@ -25,6 +25,6 @@ export async function POST(req:NextRequest){
   const command=new PutObjectCommand({Bucket:bucket,Key:key,ContentType:contentType});
   const uploadUrl=await getSignedUrl(s3,command,{expiresIn:600});
   const url=process.env.AWS_ENDPOINT_URL_S3!.replace(/\/$/,"")+"/"+bucket+"/"+key;
-  return NextResponse.json({uploadUrl,url,mediaType:kind,contentType},{status:201});
+  return NextResponse.json({uploadUrl,url,key,mediaType:kind,contentType},{status:201});
  }catch(e){console.error("Autos media presign failed",e);return NextResponse.json({error:e instanceof Error?e.message:"Could not prepare vehicle media upload."},{status:500});}
 }
