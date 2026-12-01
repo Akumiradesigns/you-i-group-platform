@@ -2885,3 +2885,35 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .autos-see-more-wrap{margin-top:24px}
   .autos-see-more-button{width:min(100%,260px)}
 }
+
+
+/* Autos listings: horizontal vehicle rail with a visible See More cue */
+.autos-vehicle-grid{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:26px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:0 0 12px;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.autos-vehicle-card{
+  flex:0 0 calc((100% - 78px)/4);
+  scroll-snap-align:start;
+}
+.autos-vehicle-card-copy{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+}
+.autos-vehicle-details-button{margin-top:auto}
+@media(max-width:1050px){
+  .autos-vehicle-card{flex-basis:calc((100% - 26px)/2)}
+}
+@media(max-width:560px){
+  .autos-vehicle-grid{gap:14px}
+  .autos-vehicle-card{flex-basis:calc((100% - 14px)/2)}
+}
