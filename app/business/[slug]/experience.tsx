@@ -48,6 +48,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
   useEffect(() => { setDetailQuantity(1); }, [activeProduct?.id]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [activeVehicle, setActiveVehicle] = useState<Vehicle | null>(null);
   const [makeFilter, setMakeFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
@@ -362,18 +363,50 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <div className="autos-vehicle-grid">
             {filteredVehicles.map((vehicle) => (
               <article className="autos-vehicle-card" key={vehicle.id}>
-                {vehicle.images[0] && <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />}
-                <div className="catalog-card-copy">
+                <button className="autos-vehicle-image-button" type="button" onClick={() => setActiveVehicle(vehicle)} aria-label={`See details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
+                  {vehicle.images[0]
+                    ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />
+                    : <span className="autos-vehicle-image-empty">Image coming soon</span>}
+                </button>
+                <div className="autos-vehicle-card-copy">
                   <small>{vehicle.condition.replaceAll("_", " ")}</small>
-                  <h3>{vehicle.year} {vehicle.make} {vehicle.model} {vehicle.trim ?? ""}</h3>
-                  <p>{vehicle.description}</p>
-                  <strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
-                  <span>{[vehicle.vehicleType, vehicle.mileageKm ? vehicle.mileageKm.toLocaleString() + " km" : "", vehicle.transmission, vehicle.fuelType, vehicle.exteriorColor].filter(Boolean).join(" · ")}</span>
-                  <a className="autos-vehicle-enquire" href={whatsappNumber ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I am interested in the ${vehicle.year} ${vehicle.make} ${vehicle.model}${vehicle.trim ? " " + vehicle.trim : ""}. Please share more details.`)}` : "#enquiry"} target="_blank" rel="noreferrer">Enquire about this car <span>↗</span></a>
+                  <h3>{vehicle.year} {vehicle.make} {vehicle.model}</h3>
+                  {vehicle.trim && <p className="autos-vehicle-trim">{vehicle.trim}</p>}
+                  <strong className="autos-vehicle-price">₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
+                  <div className="autos-vehicle-meta">
+                    {[vehicle.vehicleType, vehicle.mileageKm !== null ? vehicle.mileageKm.toLocaleString() + " km" : "", vehicle.transmission].filter(Boolean).join(" · ")}
+                  </div>
+                  <button className="autos-vehicle-details-button" type="button" onClick={() => setActiveVehicle(vehicle)}>See Details <span>→</span></button>
                 </div>
               </article>
             ))}
           </div>
+          {activeVehicle && (
+            <div className="autos-vehicle-detail-backdrop" role="presentation" onClick={() => setActiveVehicle(null)}>
+              <section className="autos-vehicle-detail-modal" role="dialog" aria-modal="true" aria-label={`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model} details`} onClick={(event) => event.stopPropagation()}>
+                <button className="autos-vehicle-detail-close" type="button" onClick={() => setActiveVehicle(null)} aria-label="Close vehicle details">×</button>
+                <div className="autos-vehicle-detail-image">
+                  {activeVehicle.images[0]
+                    ? <img src={activeVehicle.images[0].url} alt={activeVehicle.images[0].altText ?? (activeVehicle.year + " " + activeVehicle.make + " " + activeVehicle.model)} />
+                    : <span className="autos-vehicle-image-empty">Image coming soon</span>}
+                </div>
+                <div className="autos-vehicle-detail-copy">
+                  <small>{activeVehicle.condition.replaceAll("_", " ")}</small>
+                  <h2>{activeVehicle.year} {activeVehicle.make} {activeVehicle.model} {activeVehicle.trim ?? ""}</h2>
+                  <strong className="autos-vehicle-price">₦{(Number(activeVehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
+                  <p>{activeVehicle.description || "Contact our team for more information about this vehicle."}</p>
+                  <dl className="autos-vehicle-specs">
+                    <div><dt>Vehicle type</dt><dd>{activeVehicle.vehicleType || "—"}</dd></div>
+                    <div><dt>Mileage</dt><dd>{activeVehicle.mileageKm !== null ? activeVehicle.mileageKm.toLocaleString() + " km" : "Not specified"}</dd></div>
+                    <div><dt>Transmission</dt><dd>{activeVehicle.transmission || "Not specified"}</dd></div>
+                    <div><dt>Fuel type</dt><dd>{activeVehicle.fuelType || "Not specified"}</dd></div>
+                    <div><dt>Exterior colour</dt><dd>{activeVehicle.exteriorColor || "Not specified"}</dd></div>
+                  </dl>
+                  <a className="autos-vehicle-details-enquire" href={whatsappNumber ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I am interested in the ${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}${activeVehicle.trim ? " " + activeVehicle.trim : ""}. Please share more details.`)}` : "#enquiry"} target="_blank" rel="noreferrer">Enquire about this car <span>↗</span></a>
+                </div>
+              </section>
+            </div>
+          )}
         </div>
       )}
 
