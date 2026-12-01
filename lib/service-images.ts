@@ -24,7 +24,7 @@ const photos: Record<string, string> = {
   "management|record-label": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
 
   "autos|pre-order": "https://www.ultracarsmol.be/images/hero-car.png",
-  "autos|vehicle-sourcing": "https://cms.policaro.ca/endeavours/media/ME-Website-Hero-2.jpg",
+  "autos|vehicle-sourcing": "https://content.policaro.ca/media/pg-division-hero.webp",
   "autos|rentals": "https://www.btcrentacar.com.tr/Uploads/btc/PageContents/gunluk-arac-kiralama_20260315123515.png",
   "autos|car-financing": "https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg",
 
