@@ -29,7 +29,7 @@ const slides = [
     copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
     image: `${MEDIA_BASE}showroom-banner.jpeg`,
     primary: "Explore Services",
-    primaryHref: "#autos-services",
+    primaryHref: "/business/autos/services",
     secondary: "Browse Vehicles",
     secondaryHref: "#buy-vehicle"
   }
@@ -87,7 +87,7 @@ export default function AutosHomepage() {
           <button className="af-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><span/><span/><span/></button>
           <nav className={menuOpen ? "af-nav is-open" : "af-nav"} aria-label="Main navigation">
             <a href="#autos-home" onClick={() => setMenuOpen(false)}>Home</a>
-            <a href="#autos-services" onClick={() => setMenuOpen(false)}>Services</a>
+            <Link href="/business/autos/services" onClick={() => setMenuOpen(false)}>Services</Link>
             <a href="#buy-vehicle" onClick={() => setMenuOpen(false)}>Vehicles</a>
             <a href="#autos-contact" onClick={() => setMenuOpen(false)}>Contact</a>
           </nav>
