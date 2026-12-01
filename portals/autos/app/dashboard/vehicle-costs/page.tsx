@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 type Vehicle={id:string;make:string;model:string;model_year:number};
-type Cost={id:string;vehicleId:string;costType:string;supplier:string|null;description:string;amount:string;costDate:string;make:string;model:string;modelYear:number};
+type Cost={id:string;vehicleId:string;costType:string;supplier:string|null;description:string;amount:string;costDate:string;reference:string|null;make:string;model:string;modelYear:number};
 const css:React.CSSProperties={padding:12,border:"1px solid #ddd",borderRadius:8,width:"100%",boxSizing:"border-box",fontSize:14,background:"#fff"};
 const money=(v:number)=>"₦"+Number(v||0).toLocaleString("en-NG",{maximumFractionDigits:2});
 export default function VehicleCostsPage(){const [vehicles,setVehicles]=useState<Vehicle[]>([]),[costs,setCosts]=useState<Cost[]>([]),[form,setForm]=useState({vehicleId:"",costType:"clearing",supplier:"",description:"",amount:"",costDate:new Date().toISOString().slice(0,16),reference:""}),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
