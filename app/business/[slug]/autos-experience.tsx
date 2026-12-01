@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import AutosScrollReveal from "./autos-scroll-reveal";
 
 type Vehicle = {
   id: string; make: string; model: string; year: number; trim?: string | null;
@@ -50,7 +51,6 @@ export default function AutosExperience({ mode = "home" }: Props) {
   const filtered = shown.filter(v => (v.make + " " + v.model + " " + (v.trim ?? "")).toLowerCase().includes(query.toLowerCase()) && (!make || v.make === make));
   const makes = Array.from(new Set(shown.map(v => v.make))).sort();
   const featured = ["Mercedes-Benz", "Lexus", "Toyota"];
-  const featuredCars = featured.map(brand => vehicles.find(v => v.make.toLowerCase().includes(brand.toLowerCase()) || (brand === "Mercedes-Benz" && /mercedes/i.test(v.make)))).filter(Boolean) as Vehicle[];
   const gallery = vehicles.filter(v => v.images?.[0]?.url).slice(0, 4);
   const firstImage = vehicles.find(v => v.images?.[0]?.url)?.images[0]?.url;
   const heroImage = firstImage;
@@ -83,7 +83,7 @@ export default function AutosExperience({ mode = "home" }: Props) {
   );
 
   return (
-    <main className="autos-site autos-home">
+    <main className="autos-site autos-home">\n      <AutosScrollReveal />
       <header className="autos-header">
         <Link href="/business/autos" className="autos-wordmark" aria-label="You & I Autos home"><img src="/logos/autos.svg" alt="You & I Autos" /></Link>
         <nav><a href="#autos-home">Home</a><a href="#featured-models">Featured Cars</a><a href="#autos-video-showcase">Videos</a><a href="#autos-gallery">Gallery</a><a href="#car-financing">Finance</a></nav>
