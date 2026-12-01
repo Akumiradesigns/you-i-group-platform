@@ -14,14 +14,32 @@ const splitImageUrls=(value:string)=>value.split(/\\n|\\\\n|\/n|\r?\n/).map(x=>x
 const uploadMime=(file:File)=>{if(file.type&&file.type!=="application/octet-stream")return file.type;const ext=file.name.split(".").pop()?.toLowerCase()||"";const types:Record<string,string>={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",avif:"image/avif",heic:"image/heic",heif:"image/heif",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",m4v:"video/x-m4v","3gp":"video/3gpp",mkv:"video/x-matroska"};return types[ext]||file.type||"";};
 async function prepareImage(file:File):Promise<File>{if(!file.type.startsWith("image/")||["image/heic","image/heif","image/png"].includes(file.type)||file.size<900*1024)return file;try{const bitmap=await createImageBitmap(file);const scale=Math.min(1,1920/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const context=canvas.getContext("2d");if(!context){bitmap.close();return file;}context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",0.78));if(!blob||blob.size>=file.size)return file;return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});}catch{return file;}}
 export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
- const [vehicles,setVehicles]=useState<Vehicle[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[stats,setStats]=useState(initialStats),[tab,setTab]=useState("vehicles"),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[formOpen,setFormOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[statusFilter,setStatusFilter]=useState("all"),[uploading,setUploading]=useState(false);
+ const [vehicles,setVehicles]=useState<Vehicle[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[stats,setStats]=useState(initialStats),[tab,setTab]=useState("vehicles"),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[formOpen,setFormOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[statusFilter,setStatusFilter]=useState("all"),[uploading,setUploading]=useState(false),[showcaseVideo,setShowcaseVideo]=useState(""),[showcaseBusy,setShowcaseBusy]=useState(false);
  const active=vehicles.filter(v=>v.is_active);
  const inventoryCost=active.filter(v=>v.availability!=="sold").reduce((sum,v)=>sum+Number(v.purchase_cost_ngn||0),0);
  const potentialMargin=active.filter(v=>v.availability!=="sold").reduce((sum,v)=>sum+Math.max(0,Number(v.price_ngn||0)-Number(v.purchase_cost_ngn||0)),0);
  const visible=useMemo(()=>active.filter(v=>(statusFilter==="all"||v.availability===statusFilter)&&(`${v.make} ${v.model} ${v.model_year}`).toLowerCase().includes(search.toLowerCase())),[active,statusFilter,search]);
  async function load(){const [v,e]=await Promise.all([fetch("/api/vehicles"),fetch("/api/enquiries")]);const vd=await v.json(),ed=await e.json();if(!v.ok)throw new Error(vd.error||"Vehicle list unavailable");if(!e.ok)throw new Error(ed.error||"Enquiry list unavailable");setVehicles(vd.vehicles);setEnquiries(ed.enquiries);setStats({vehicles:vd.vehicles.filter((x:Vehicle)=>x.is_active).length,available:vd.vehicles.filter((x:Vehicle)=>x.is_active&&x.availability==="available").length,reserved:vd.vehicles.filter((x:Vehicle)=>x.is_active&&x.availability==="reserved").length,sold:vd.vehicles.filter((x:Vehicle)=>x.is_active&&x.availability==="sold").length,enquiries:ed.enquiries.length,newEnquiries:ed.enquiries.filter((x:Enquiry)=>x.status==="new").length});}
- useEffect(()=>{load().catch(e=>setError(e instanceof Error?e.message:"Unable to load portal data."));},[]);
+ useEffect(()=>{load().catch(e=>setError(e instanceof Error?e.message:"Unable to load portal data."));fetch("/api/showcase-video",{cache:"no-store"}).then(r=>r.json()).then(d=>setShowcaseVideo(d.url||"")).catch(()=>{});},[]);
  const change=(k:keyof Draft,v:string)=>setDraft(d=>({...d,[k]:v}));
+ async function updateShowcaseVideo(file?:File){
+  setShowcaseBusy(true);setError("");setNotice("");
+  try{
+   let url=showcaseVideo;
+   if(file){
+    if(!file.type.startsWith("video/"))throw new Error("Choose a video file.");
+    const response=await fetch("/api/uploads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"video",contentType:uploadMime(file),size:file.size})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not prepare video upload.");
+    const put=await fetch(data.uploadUrl,{method:"PUT",headers:{"Content-Type":data.contentType},body:file});
+    if(!put.ok)throw new Error("Video upload failed. Please try again.");
+    url=data.url;
+   }else url="";
+   const saved=await fetch("/api/showcase-video",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({url})});
+   const result=await saved.json();if(!saved.ok)throw new Error(result.error||"Could not save showcase video.");
+   setShowcaseVideo(url);setNotice(url?"Autos showcase video updated.":"Autos showcase video removed.");
+  }catch(e){setError(e instanceof Error?e.message:"Unable to update showcase video.");}
+  finally{setShowcaseBusy(false);}
+ }
  async function uploadImages(files:FileList|null){
   if(!files?.length)return;
   const selected=Array.from(files);
@@ -70,7 +88,20 @@ export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
  async function updateEnquiry(id:string,status:string){setBusy(true);try{const r=await fetch("/api/enquiries",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})}),d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to update enquiry.");await load();}catch(e){setError(e instanceof Error?e.message:"Unable to update enquiry.");}finally{setBusy(false);}}
  return <section>
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:10,marginBottom:20}}>{[["Vehicles",String(stats.vehicles)],["Available",String(stats.available)],["Reserved",String(stats.reserved)],["Sold",String(stats.sold)],["Stock purchase value",money(inventoryCost)],["Potential stock margin",money(potentialMargin)],["Enquiries",String(stats.enquiries)],["New enquiries",String(stats.newEnquiries)]].map(([k,v])=><div key={String(k)} style={{background:"#fff",border:"1px solid #e7e7e7",borderRadius:11,padding:14}}><span style={{fontSize:12,color:"#777"}}>{k}</span><strong style={{display:"block",fontSize:21,marginTop:5}}>{v}</strong></div>)}</div>
-  <nav style={{display:"flex",gap:8,borderBottom:"1px solid #ddd",marginBottom:18}}>{[["vehicles","Vehicle inventory"],["enquiries","Customer enquiries"]].map(([key,name])=><button key={key} onClick={()=>setTab(key)} style={{padding:"12px 15px",border:0,borderBottom:tab===key?"3px solid #b91c1c":"3px solid transparent",background:"transparent",fontWeight:800,color:tab===key?"#b91c1c":"#666"}}>{name}</button>)}</nav>
+  <section style={{background:"#fff",border:"1px solid #e7e7e7",borderRadius:13,padding:16,marginBottom:18}}>
+   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:10}}>
+    <div><h2 style={{fontSize:19,margin:"0 0 4px"}}>Featured vertical video</h2><p style={{fontSize:12,color:"#777",margin:0}}>This video appears above the vehicle gallery on the customer website. MP4, WEBM or MOV · up to 200 MB.</p></div>
+    <label style={{...btn,background:"#b91c1c",display:"inline-flex",alignItems:"center",gap:7,cursor:showcaseBusy?"wait":"pointer",opacity:showcaseBusy?.65:1}}>
+     {showcaseBusy?"Uploading…":showcaseVideo?"Replace video":"Upload video"}
+     <input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/3gpp,video/x-matroska,.mp4,.webm,.mov,.m4v,.3gp,.mkv" disabled={showcaseBusy} onChange={e=>{const file=e.target.files?.[0];if(file)updateShowcaseVideo(file);e.currentTarget.value="";}} style={{display:"none"}}/>
+    </label>
+   </div>
+   {showcaseVideo?<div style={{display:"flex",gap:14,alignItems:"flex-start",flexWrap:"wrap"}}>
+    <video src={showcaseVideo} controls playsInline preload="metadata" style={{width:190,maxWidth:"100%",aspectRatio:"9/16",objectFit:"cover",background:"#111",borderRadius:10}}/>
+    <div style={{display:"grid",gap:8,alignContent:"start"}}><span style={{fontSize:12,color:"#287044",fontWeight:700}}>Video saved and ready for the customer showcase.</span><button type="button" disabled={showcaseBusy} onClick={()=>updateShowcaseVideo()} style={{...btn,background:"#f4eeee",color:"#a21d1d"}}>Remove featured video</button></div>
+   </div>:<div style={{padding:18,border:"1px dashed #ccc",borderRadius:10,color:"#777",fontSize:13}}>No featured video uploaded yet. Upload a vertical video to display it above the cars.</div>}
+  </section>
+  <nav style={{display:"flex",gap:8,borderBottom:"1px solid #ddd",marginBottom:18}}> {[["vehicles","Vehicle inventory"],["enquiries","Customer enquiries"]].map(([key,name])=><button key={key} onClick={()=>setTab(key)} style={{padding:"12px 15px",border:0,borderBottom:tab===key?"3px solid #b91c1c":"3px solid transparent",background:"transparent",fontWeight:800,color:tab===key?"#b91c1c":"#666"}}>{name}</button>)}</nav>
   {notice&&<p role="status" style={{padding:12,background:"#edf8f0",color:"#176b37",borderRadius:8,fontSize:13}}>{notice}</p>}{error&&<p role="alert" style={{padding:12,background:"#fff0ef",color:"#a32121",borderRadius:8,fontSize:13}}>{error}</p>}
   {tab==="vehicles"?<><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:14}}><div><h2 style={{fontSize:20,margin:"0 0 4px"}}>Vehicle inventory</h2><p style={{fontSize:13,color:"#777",margin:0}}>Manage customer-facing vehicle listings, pricing and status.</p></div><button style={{...btn,background:"#b91c1c"}} onClick={()=>{close();setFormOpen(true)}}>＋ Add vehicle</button></div>
   {formOpen&&<form onSubmit={save} style={{background:"#fff",border:"1px solid #e4e4e4",borderRadius:13,padding:18,marginBottom:18}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}><h3 style={{margin:0}}>{editing?"Edit vehicle":"Add a vehicle"}</h3><button type="button" onClick={close} style={{border:0,background:"transparent",fontSize:22}}>×</button></div><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(165px,1fr))",gap:12}}>
