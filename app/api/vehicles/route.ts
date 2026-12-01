@@ -10,7 +10,8 @@ async function getAutosVehicles(request: NextRequest) {
 
   const sql = neon(databaseUrl);
   const params = request.nextUrl.searchParams;
-  const businessSlug = params.get("business") || "autos";
+  const requestedBusinessSlug = params.get("business") || "autos";
+  const businessSlug = requestedBusinessSlug === "autos" ? "you-and-i-autos" : requestedBusinessSlug;
   const make = params.get("make")?.trim() || null;
   const vehicleType = params.get("type")?.trim() || null;
   const yearFromValue = Number(params.get("yearFrom") || 0);
