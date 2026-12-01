@@ -46,7 +46,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             {["Vehicle Sourcing", "Vehicle Supply", "Rental", "Car Financing"].map((service, index) => (
               <Link className="autos-service-card" href={`/business/autos/services/${serviceSlug(service)}`} key={service}>
                 <img className="service-card-photo" src={serviceImage("autos", service)} alt={`${service} service`} loading="lazy" decoding="async" />
-                <span className="autos-service-number">0{index + 1}</span>
                 <span className="autos-service-icon">{["⌕", "↗", "▣", "₦"][index]}</span>
                 <h3>{service}</h3><p>{["Tell us the vehicle you want, your preferred specifications and budget. We will guide the sourcing process.","Enquire about vehicle supply for personal, corporate or fleet requirements.","Request a vehicle for your intended dates, destination and travel needs.","Explore financing enquiries and understand the information and next steps involved."][index]}</p>
                 <span className="autos-card-link">Explore service <b>↗</b></span>
