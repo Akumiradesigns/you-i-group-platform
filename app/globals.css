@@ -2127,3 +2127,23 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
     font-size:11px!important;
   }
 }
+
+
+/* Keep View Details immediately beneath the product price in the Creation grid. */
+.creation-products-vertical .creation-category-product-copy .creation-category-stock{
+  display:inline-block!important;
+  width:auto!important;
+  margin:1px 0 0!important;
+  padding:0!important;
+  color:#8a6728!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  font-weight:700!important;
+  letter-spacing:.015em!important;
+}
+@media(max-width:600px){
+  .creation-products-vertical .creation-category-product-copy .creation-category-stock{
+    margin-top:1px!important;
+    font-size:11px!important;
+  }
+}
