@@ -23,9 +23,10 @@ const photos: Record<string, string> = {
   "management|campaign-strategy": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=85",
   "management|record-label": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
 
-  "autos|vehicle-sourcing": "https://www.ukcarsource.com/images/arrivals-page-hero.webp",
-  "autos|vehicle-supply": "https://moveconnector.com/images/articles/exporting-car-from-uae.jpg",
-  "autos|rental": "https://www.aroojcarrental.ae/admin/image/daily-weekly-monthly-car-rentals-uae.webp",
+  "autos|pre-order": "https://www.ultracarsmol.be/images/hero-car.png",
+  "autos|vehicle-sourcing": "https://cms.policaro.ca/endeavours/media/ME-Website-Hero-2.jpg",
+  "autos|rentals": "https://www.btcrentacar.com.tr/Uploads/btc/PageContents/gunluk-arac-kiralama_20260315123515.png",
+  "autos|car-financing": "https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg",
 
   "structural|civil-engineering": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=85",
   "structural|building-and-construction": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85",
