@@ -64,10 +64,19 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <div><p className="autos-kicker">THE VEHICLE MARKETPLACE</p><h2>Buy a <em>Vehicle</em></h2><p>Browse available vehicles, compare key details and send a purchase enquiry for the car you want.</p></div>
             <div className="autos-buy-stamp"><strong>YOU & I</strong><span>AUTOMOTIVE MARKETPLACE</span></div>
           </div>
-          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
+          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} showQuickBooking={false} />
         </section>
 
         <section className="autos-finance-feature" id="car-financing"><div className="autos-finance-copy"><p className="autos-kicker">OWNERSHIP, WITH A PLAN</p><h2>Make your next vehicle <em>more attainable.</em></h2><p>Have a vehicle in mind? Talk to our team about financing enquiry requirements, deposit considerations and possible repayment options. Finance terms and approval are determined by the relevant provider.</p><Link className="autos-finance-link" href="/business/autos/services/car-financing">Explore Car Financing <b>↗</b></Link></div><div className="autos-finance-aside"><span className="autos-finance-mark">₦</span><strong>YOUR NEXT MOVE, WELL CONSIDERED.</strong><small>ENQUIRE · REVIEW · DECIDE</small></div></section>
+
+        <section className="autos-quick-booking" id="enquiry">
+          <div>
+            <p className="autos-kicker dark">QUICK BOOKING</p>
+            <h2>Ready to get started?</h2>
+            <p>No lengthy forms. Contact the right business team directly on WhatsApp and tell them what you need.</p>
+          </div>
+          <a className="autos-primary-btn" href="https://wa.me/2349162534308?text=Hello%2C%20I%20would%20like%20to%20make%20a%20quick%20booking%20or%20enquiry%20with%20You%20%26%20I%20Autos." target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a>
+        </section>
 
         <section className="autos-contact-band" id="autos-contact"><div><p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p><h2>Let’s get you on the road.</h2><p>Contact the team to discuss a vehicle purchase, sourcing request, supply, rental or car financing enquiry.</p></div><a href="#enquiry" className="autos-primary-btn">Make an Enquiry ↗</a></section>
         <footer className="autos-footer"><Link href="/" className="autos-footer-brand">YOU & I <strong>AUTOS</strong></Link><span>Part of YOU & I GROUP OF COMPANIES</span><span>© {new Date().getFullYear()} YOU & I Autos</span></footer>
