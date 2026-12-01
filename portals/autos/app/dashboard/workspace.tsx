@@ -8,7 +8,8 @@ const empty:Draft={make:"",model:"",model_year:"2026",trim:"",vehicle_type:"Car"
 const field:React.CSSProperties={width:"100%",boxSizing:"border-box",padding:11,border:"1px solid #ddd",borderRadius:8,fontSize:14};
 const label:React.CSSProperties={display:"grid",gap:6,fontSize:12,fontWeight:700,color:"#555"};
 const btn:React.CSSProperties={border:0,borderRadius:8,padding:"10px 14px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"};
-const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n||0);\nconst isVideoUrl=(url:string)=>/\\.(mp4|webm|mov|m4v|3gp|mkv)(?:[?#]|$)/i.test(url);
+const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n||0);
+const isVideoUrl=(url:string)=>/\.(mp4|webm|mov|m4v|3gp|mkv)(?:[?#]|$)/i.test(url);
 export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
  const [vehicles,setVehicles]=useState<Vehicle[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[stats,setStats]=useState(initialStats),[tab,setTab]=useState("vehicles"),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[formOpen,setFormOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[statusFilter,setStatusFilter]=useState("all"),[uploading,setUploading]=useState(false);
  const active=vehicles.filter(v=>v.is_active);
