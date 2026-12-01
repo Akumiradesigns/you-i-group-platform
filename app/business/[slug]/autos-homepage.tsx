@@ -177,7 +177,7 @@ export default function AutosHomepage() {
           <p className="af-finance-lead">You &amp; I Autos offers you funding and the opportunity to drive home your dream car.</p>
           <p className="af-finance-body">Funding designed to reduce bank delays and stress, with preliminary audit results within 1 working day and funding targeted within 3 working days after contract signing.</p>
           <p className="af-finance-close">You can focus on choosing your next car, not stressing about how to pay for it.</p>
-          <Link href="/business/autos/services/car-financing" className="af-finance-cta">Discover More <b>↗</b></Link>
+          <Link href="/business/autos/services/car-financing" className="af-finance-cta">Learn More <b>↗</b></Link>
         </div>
         <div className="af-finance-image" role="img" aria-label="Vehicle financing concept with a luxury car and finance card" />
       </section>
