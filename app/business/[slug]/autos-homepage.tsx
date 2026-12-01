@@ -24,10 +24,10 @@ const slides = [
     secondaryHref: "#buy-vehicle"
   },
   {
-    eyebrow: "YOUR NEXT JOURNEY STARTS HERE",
+    eyebrow: "YOU & I AUTOS  •  VEHICLE SOURCING, SUPPLY & RENTAL",
     title: <>Find the right car.<br /><em>Make your next move.</em></>,
     copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
-    image: `${MEDIA_BASE}site/bugatti-hero.jpeg`,
+    image: `${MEDIA_BASE}showroom-banner.jpeg`,
     primary: "Explore Services",
     primaryHref: "#autos-services",
     secondary: "Browse Vehicles",
@@ -107,8 +107,6 @@ export default function AutosHomepage() {
         </div>
       </section>
 
-      <section className="af-showroom-banner" aria-label="You & I Autos showroom"><img src={`${MEDIA_BASE}showroom-banner.jpeg`} alt="You & I Autos luxury showroom and vehicle fleet" /></section>
-
       <section className="af-services" id="autos-services">
         <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
         <div className="af-service-grid">
@@ -141,7 +139,7 @@ export default function AutosHomepage() {
       <style jsx global>{`
         .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
         .autos-fresh a{color:inherit;text-decoration:none}
-        .af-hero{height:min(850px,100svh);min-height:650px;position:relative;background:#090b0e;color:#fff}
+        .af-hero{height:min(1000px,100svh);min-height:760px;position:relative;background:#090b0e;color:#fff}
         .af-top{position:absolute;z-index:20;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:linear-gradient(#080a0dbb,transparent)}
         .af-top img{width:112px;height:64px;object-fit:contain;display:block}
         .af-nav{display:flex;gap:clamp(22px,3.4vw,52px);align-items:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
@@ -150,7 +148,8 @@ export default function AutosHomepage() {
         .af-menu span{display:block;width:26px;height:2px;background:#fff;margin:5px}
         .af-slides{position:absolute;inset:0}
         .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;background-size:cover;background-position:center;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
-        .af-slide.active{opacity:1;visibility:visible}
+        .af-slide.active{opacity:1;visibility:visible;animation:af-slide-in .9s cubic-bezier(.2,.7,.2,1) both}
+        @keyframes af-slide-in{from{transform:translateX(8%)}to{transform:translateX(0)}}
         .af-copy{max-width:670px}
         .af-eyebrow{font-size:10px;letter-spacing:3px;font-weight:700;color:#e6e7e8;margin:0 0 23px}
         .af-eyebrow.dark{color:#b51f2a}
@@ -212,7 +211,7 @@ export default function AutosHomepage() {
         .af-footer{display:flex;justify-content:space-between;gap:15px;padding:25px clamp(22px,5vw,76px);background:#090a0c;color:#bfc0c2;font-size:10px;letter-spacing:1px}
         .af-footer a{color:#fff;font-weight:700}
         @media(max-width:720px){
-          .af-hero{height:780px;min-height:720px}
+          .af-hero{height:100svh;min-height:820px}
           .af-top{height:76px;padding:0 20px}
           .af-top img{width:94px;height:55px}
           .af-menu{display:block}
@@ -225,7 +224,6 @@ export default function AutosHomepage() {
           .af-market-panels{bottom:-105px;width:calc(100% - 28px);grid-template-columns:1fr}
           .af-market-panels>a{min-height:115px;padding:20px 22px}
           .af-market-panels>a+ a{border-left:0;border-top:1px solid #e7e7e7}
-          .af-showroom-banner img{width:100%;height:auto}
           .af-services{padding:155px 22px 65px}
           .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
           .af-service-grid article{padding:20px 0}
