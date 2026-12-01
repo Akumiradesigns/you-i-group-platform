@@ -25,10 +25,13 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <img src="/logos/autos.svg" alt="YOU & I Autos logo" />
           </Link>
           <nav aria-label="Autos navigation">
-            <a href="#autos-home">Home</a><a href="#autos-services">Services</a><a href="#buy-vehicle">Buy a Vehicle</a><a href="#car-financing">Car Financing</a><a href="#autos-contact">Contact</a>
+            <a href="#autos-home">Home</a><a href="#autos-services">Services</a><a href="#buy-vehicle">Buy a Vehicle</a><a href="#autos-about">About Us</a><a href="#autos-contact">Contact Us</a>
           </nav>
           <Link className="autos-header-cta" href="#buy-vehicle">Browse Vehicles</Link>
         </header>
+        <section className="autos-trust-strip" aria-label="Our service commitments">
+          <span><b>✓</b> Trusted &amp; Reliable</span><span><b>✓</b> Secure Transactions</span><span><b>✓</b> Dedicated Support</span><span><b>✓</b> Customer Satisfaction</span>
+        </section>
 
         <section className="autos-hero" id="autos-home">
           <div className="autos-hero-image" />
@@ -68,6 +71,11 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </section>
 
         <section className="autos-finance-feature" id="car-financing"><div className="autos-finance-copy"><p className="autos-kicker">OWNERSHIP, WITH A PLAN</p><h2>Make your next vehicle <em>more attainable.</em></h2><p>Have a vehicle in mind? Talk to our team about financing enquiry requirements, deposit considerations and possible repayment options. Finance terms and approval are determined by the relevant provider.</p><Link className="autos-finance-link" href="/business/autos/services/car-financing">Explore Car Financing <b>↗</b></Link></div><div className="autos-finance-aside"><span className="autos-finance-mark">₦</span><strong>YOUR NEXT MOVE, WELL CONSIDERED.</strong><small>ENQUIRE · REVIEW · DECIDE</small></div></section>
+
+        <section className="autos-about-section" id="autos-about">
+          <div><p className="autos-kicker dark">ABOUT YOU &amp; I AUTOS</p><h2>Automotive support built on <em>trust.</em></h2></div>
+          <p>You &amp; I Autos helps individuals and businesses navigate vehicle sourcing, supply, rental and financing enquiries. We focus on clear communication, dependable support and a straightforward experience from first enquiry to the next step.</p>
+        </section>
 
         <section className="autos-quick-booking" id="enquiry">
           <div>
