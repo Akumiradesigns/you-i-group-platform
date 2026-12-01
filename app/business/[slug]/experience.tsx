@@ -405,23 +405,6 @@ export default function BusinessExperience({ slug, businessName, mode, services,
             })}
           </div>
 
-            {filteredVehicles.map((vehicle) => (
-              <article className="autos-vehicle-card" key={vehicle.id}>
-                <button className="autos-vehicle-image-button" type="button" onClick={() => { setActiveVehicleImageIndex(0); setActiveVehicle(vehicle); }} aria-label={`See details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
-                  {vehicle.images.find((image) => image.url)
-                    ? <img src={vehicle.images.find((image) => image.url)!.url} alt={vehicle.images.find((image) => image.url)!.altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />
-                    : <span className="autos-vehicle-image-empty">Image coming soon</span>}
-                </button>
-                <div className="autos-vehicle-card-copy">
-                  <small>{vehicle.condition.replaceAll("_", " ")}</small>
-                  <h3>{vehicle.year} {vehicle.make} {vehicle.model}</h3>
-                  {vehicle.trim && <p className="autos-vehicle-trim">{vehicle.trim}</p>}
-                  <strong className="autos-vehicle-price">₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
-                  <button className="autos-vehicle-details-button" type="button" onClick={() => setActiveVehicle(vehicle)}>See Details <span>→</span></button>
-                </div>
-              </article>
-            ))}
-          </div>
           {vehicles.length > 1 && (
             <div className="autos-see-more-wrap">
               <button className="autos-see-more-button" type="button" onClick={() => { setMakeFilter(""); setTypeFilter(""); setYearFilter(""); setPriceFilter(""); vehicleRailRef.current?.scrollTo({ left: 0, behavior: "smooth" }); }} aria-controls="autos-vehicle-listings">
