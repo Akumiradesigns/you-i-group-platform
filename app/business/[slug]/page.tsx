@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
+import AutosScrollReveal from "./autos-scroll-reveal";
 import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
@@ -24,7 +25,16 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
             <img src="/logos/autos.svg" alt="YOU & I Autos logo" />
           </Link>
+          <nav aria-label="You & I Autos navigation">
+            <a href="#autos-home">Home</a>
+            <a href="#buy-vehicle">Vehicles</a>
+            <a href="#autos-services">Services</a>
+            <a href="#car-financing">Finance</a>
+            <a href="#autos-about">About</a>
+          </nav>
+          <a className="autos-header-cta" href="#enquiry">Enquire <span>↗</span></a>
         </header>
+        <AutosScrollReveal />
 
         <section className="autos-hero" id="autos-home">
           <div className="autos-hero-image" />
@@ -37,7 +47,14 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <div className="autos-hero-caption">SALES <i /> SOURCING <i /> RENTAL</div>
         </section>
 
-        <section className="autos-service-market" id="autos-services">
+        <section className="autos-buy-section autos-reveal" id="buy-vehicle">
+          <div className="autos-buy-intro">
+            <div><p className="autos-kicker">THE VEHICLE MARKETPLACE</p><h2>Buy a <em>Vehicle</em></h2><p>Browse available vehicles, compare key details and send a purchase enquiry for the car you want.</p></div>
+          </div>
+          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} showQuickBooking={false} />
+        </section>
+
+        <section className="autos-service-market autos-reveal" id="autos-services">
           <div className="autos-section-heading">
             <div><p className="autos-kicker dark">HOW WE CAN HELP</p><h2>Our <em>Services</em></h2></div>
             <p>Choose the automotive service you need. Each service has its own enquiry and follow-up process.</p>
@@ -54,21 +71,14 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           </div>
         </section>
 
-        <section className="autos-buy-section" id="buy-vehicle">
-          <div className="autos-buy-intro">
-            <div><p className="autos-kicker">THE VEHICLE MARKETPLACE</p><h2>Buy a <em>Vehicle</em></h2><p>Browse available vehicles, compare key details and send a purchase enquiry for the car you want.</p></div>
-          </div>
-          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} showQuickBooking={false} />
-        </section>
+        <section className="autos-finance-feature autos-reveal" id="car-financing"><div className="autos-finance-copy"><p className="autos-kicker">OWNERSHIP, WITH A PLAN</p><h2>Make your next vehicle <em>more attainable.</em></h2><p>Have a vehicle in mind? Talk to our team about financing enquiry requirements, deposit considerations and possible repayment options. Finance terms and approval are determined by the relevant provider.</p><Link className="autos-finance-link" href="/business/autos/services/car-financing">Explore Car Financing <b>↗</b></Link></div><div className="autos-finance-aside"><img className="autos-finance-photo" src="https://media.autoexpress.co.uk/image/private/s--HHP5yUUB--/f_auto,t_primary-image-mobile%401/v1724935605/autoexpress/2024/08/Finance%20contract.jpg" alt="Car finance agreement, car key and calculator on a desk" loading="lazy" decoding="async" /><a className="autos-finance-image-source" href="https://www.autoexpress.co.uk/buying-car/364738/hp-vs-pcp-which-car-finance-format-is-best-you" target="_blank" rel="noreferrer">Image source: Auto Express ↗</a></div></section>
 
-        <section className="autos-finance-feature" id="car-financing"><div className="autos-finance-copy"><p className="autos-kicker">OWNERSHIP, WITH A PLAN</p><h2>Make your next vehicle <em>more attainable.</em></h2><p>Have a vehicle in mind? Talk to our team about financing enquiry requirements, deposit considerations and possible repayment options. Finance terms and approval are determined by the relevant provider.</p><Link className="autos-finance-link" href="/business/autos/services/car-financing">Explore Car Financing <b>↗</b></Link></div><div className="autos-finance-aside"><img className="autos-finance-photo" src="https://media.autoexpress.co.uk/image/private/s--HHP5yUUB--/f_auto,t_primary-image-mobile%401/v1724935605/autoexpress/2024/08/Finance%20contract.jpg" alt="Car finance agreement, car key and calculator on a desk" loading="lazy" decoding="async" /><a className="autos-finance-image-source" href="https://www.autoexpress.co.uk/buying-car/364738/hp-vs-pcp-which-car-finance-format-is-best-you" target="_blank" rel="noreferrer">Image source: Auto Express ↗</a></div></section>
-
-        <section className="autos-about-section" id="autos-about">
+        <section className="autos-about-section autos-reveal" id="autos-about">
           <div><p className="autos-kicker dark">ABOUT YOU &amp; I AUTOS</p><h2>Automotive support built on <em>trust.</em></h2></div>
           <p>You &amp; I Autos helps individuals and businesses navigate vehicle sourcing, supply, rental and financing enquiries. We focus on clear communication, dependable support and a straightforward experience from first enquiry to the next step.</p>
         </section>
 
-        <section className="autos-quick-booking" id="enquiry">
+        <section className="autos-quick-booking autos-reveal" id="enquiry">
           <div>
             <p className="autos-kicker dark">QUICK BOOKING</p>
             <h2>Ready to get started?</h2>
@@ -77,7 +87,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <a className="autos-primary-btn" href="https://wa.me/2349162534308?text=Hello%2C%20I%20would%20like%20to%20make%20a%20quick%20booking%20or%20enquiry%20with%20You%20%26%20I%20Autos." target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a>
         </section>
 
-        <section className="autos-contact-band" id="autos-contact">
+        <section className="autos-contact-band autos-reveal" id="autos-contact">
           <div>
             <p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p>
             <h2>Let’s get you on the road.</h2>
