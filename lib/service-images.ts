@@ -23,9 +23,12 @@ const photos: Record<string, string> = {
   "management|campaign-strategy": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=85",
   "management|record-label": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
 
+  "autos|vehicle-purchase": "https://www.ultracarsmol.be/images/hero-car.png",
   "autos|pre-order": "https://www.ultracarsmol.be/images/hero-car.png",
   "autos|vehicle-sourcing": "https://cars-assets-production.mclaren.com/4990/mclaren-retailer-warszawa-hero.jpg",
+  "autos|vehicle-supply": "https://cars-assets-production.mclaren.com/4990/mclaren-retailer-warszawa-hero.jpg",
   "autos|rentals": "https://www.btcrentacar.com.tr/Uploads/btc/PageContents/gunluk-arac-kiralama_20260315123515.png",
+  "autos|vehicle-rental": "https://www.btcrentacar.com.tr/Uploads/btc/PageContents/gunluk-arac-kiralama_20260315123515.png",
   "autos|car-financing": "https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg",
 
   "structural|civil-engineering": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=85",
