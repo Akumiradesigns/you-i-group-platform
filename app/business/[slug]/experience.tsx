@@ -50,6 +50,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [showcaseVideo, setShowcaseVideo] = useState("");
   const [activeVehicle, setActiveVehicle] = useState<Vehicle | null>(null);
+  const [activeVehicleImageIndex, setActiveVehicleImageIndex] = useState(0);
   const [makeFilter, setMakeFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
@@ -376,6 +377,15 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                     ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />
                     : <span className="autos-vehicle-image-empty">Image coming soon</span>}
                 </button>
+                {vehicle.images.filter((image) => image.url).length > 1 && (
+                  <div className="autos-vehicle-card-views" aria-label="Vehicle photo views">
+                    {vehicle.images.filter((image) => image.url).slice(0, 4).map((image, index) => (
+                      <button key={image.url + index} type="button" onClick={() => { setActiveVehicleImageIndex(index); setActiveVehicle(vehicle); }} aria-label={`Open vehicle view ${index + 1}`}>
+                        <img src={image.url} alt={image.altText ?? (`Vehicle view ${index + 1}`)} loading="lazy" decoding="async" />
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="autos-vehicle-card-copy">
                   <small>{vehicle.condition.replaceAll("_", " ")}</small>
                   <h3>{vehicle.year} {vehicle.make} {vehicle.model}</h3>
@@ -394,10 +404,20 @@ export default function BusinessExperience({ slug, businessName, mode, services,
               <section className="autos-vehicle-detail-modal" role="dialog" aria-modal="true" aria-label={`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model} details`} onClick={(event) => event.stopPropagation()}>
                 <button className="autos-vehicle-detail-close" type="button" onClick={() => setActiveVehicle(null)} aria-label="Close vehicle details">×</button>
                 <div className="autos-vehicle-detail-image">
-                  {activeVehicle.images[0]
-                    ? <img src={activeVehicle.images[0].url} alt={activeVehicle.images[0].altText ?? (activeVehicle.year + " " + activeVehicle.make + " " + activeVehicle.model)} />
+                  {activeVehicle.images[activeVehicleImageIndex]
+                    ? <img src={activeVehicle.images[activeVehicleImageIndex].url} alt={activeVehicle.images[activeVehicleImageIndex].altText ?? (activeVehicle.year + " " + activeVehicle.make + " " + activeVehicle.model + " view " + (activeVehicleImageIndex + 1))} />
                     : <span className="autos-vehicle-image-empty">Image coming soon</span>}
                 </div>
+                {activeVehicle.images.filter((image) => image.url).length > 1 && (
+                  <div className="autos-vehicle-detail-views" aria-label="Choose vehicle photo view">
+                    {activeVehicle.images.filter((image) => image.url).slice(0, 4).map((image, index) => (
+                      <button key={image.url + index} type="button" className={activeVehicleImageIndex === index ? "active" : ""} onClick={() => setActiveVehicleImageIndex(index)} aria-label={`Show vehicle view ${index + 1}`}>
+                        <img src={image.url} alt={image.altText ?? (`Vehicle view ${index + 1}`)} />
+                        <span>{["Front","Rear","Left side","Right side"][index]}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="autos-vehicle-detail-copy">
                   <small>{activeVehicle.condition.replaceAll("_", " ")}</small>
                   <h2>{activeVehicle.year} {activeVehicle.make} {activeVehicle.model} {activeVehicle.trim ?? ""}</h2>
