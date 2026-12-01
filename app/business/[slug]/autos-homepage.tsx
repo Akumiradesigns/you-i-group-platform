@@ -96,7 +96,9 @@ export default function AutosHomepage() {
 
         <div className="af-slides">
           {slides.map((item, index) => (
-            <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.56) 43%,rgba(5,7,10,.08) 100%),url("${item.image}")` }} aria-hidden={index !== slide}>
+            <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} aria-hidden={index !== slide}>
+              <img className="af-slide-media" src={item.image} alt="" aria-hidden="true" />
+              <div className="af-slide-shade" />
               <div className="af-copy">
                 <p className="af-eyebrow">{item.eyebrow}</p>
                 <h1>{item.title}</h1>
@@ -145,7 +147,10 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline preload="auto" poster={`${MEDIA_BASE}site/bugatti-hero.jpeg`} />
+        <img className="af-video-poster" src={`${MEDIA_BASE}showroom-banner.jpeg`} alt="" aria-hidden="true" />
+        <video className="af-video-bg" autoPlay muted loop playsInline preload="auto" poster={`${MEDIA_BASE}showroom-banner.jpeg`} disablePictureInPicture>
+          <source src={`${MEDIA_BASE}site/mercedes-showcase.mov`} type="video/quicktime" />
+        </video>
         <div className="af-video-shade" />
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
@@ -205,7 +210,10 @@ export default function AutosHomepage() {
         .af-menu{display:none;background:none;border:0;padding:8px}
         .af-menu span{display:block;width:26px;height:2px;background:#fff;margin:5px}
         .af-slides{position:absolute;inset:0}
-        .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;background-size:cover;background-position:center;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
+        .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;background:#090b0e;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
+        .af-slide-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+        .af-slide-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,7,10,.82) 0%,rgba(5,7,10,.5) 43%,rgba(5,7,10,.08) 100%)}
+        .af-copy{position:relative;z-index:2}
         .af-slide.active{opacity:1;visibility:visible;animation:af-slide-in .9s cubic-bezier(.2,.7,.2,1) both}
         @keyframes af-slide-in{from{transform:translateX(8%)}to{transform:translateX(0)}}
         .af-copy{max-width:670px}
@@ -291,7 +299,8 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
         .af-empty{font-size:13px;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .af-video-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .af-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
         .af-video-shade{position:absolute;inset:0;background:#0007}
         .af-video-copy{position:relative;text-align:center}
         .af-video-copy h2{font:500 clamp(42px,6vw,72px)/1 Georgia,serif;margin:0 0 27px}
