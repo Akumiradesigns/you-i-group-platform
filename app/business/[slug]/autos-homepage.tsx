@@ -157,9 +157,11 @@ export default function AutosHomepage() {
         </div>
         <div className="af-service-page-grid">
           {[
+            { name: "Vehicle Purchase", label: "FIND YOUR NEXT VEHICLE", copy: "Explore available vehicles, review the details and enquire about purchasing the right car." },
             { name: "Pre-Order", label: "ORDER YOUR PREFERRED VEHICLE", copy: "Tell us the car you want and let us guide you through the pre-order enquiry." },
             { name: "Vehicle Sourcing", label: "FIND THE RIGHT VEHICLE", copy: "Share your preferred make, model and budget so we can help source the right car." },
-            { name: "Rentals", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
+            { name: "Vehicle Supply", label: "VEHICLE SUPPLY FOR YOUR NEEDS", copy: "Enquire about vehicle supply for personal, family or business requirements." },
+            { name: "Vehicle Rental", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
             { name: "Car Financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss vehicle financing enquiries and possible payment arrangements, subject to approval." }
           ].map((service) => (
             <Link className="af-service-page-card" href="/business/autos/services" key={service.name}>
@@ -188,8 +190,8 @@ export default function AutosHomepage() {
           <h2>Let’s get you on the road.</h2>
           <p>Contact the team to discuss a vehicle purchase, vehicle sourcing, vehicle supply, rental or car financing enquiry.</p>
           <div className="af-contact-trust">
-            <span>✓ <b>Trusted &amp; Reliable</b></span><span>✓ <b>Secure Transactions</b></span>
-            <span>✓ <b>Dedicated Support</b></span><span>✓ <b>Customer Satisfaction</b></span>
+            <span><i>✓</i><b>Trusted &amp; Reliable</b></span><span><i>✓</i><b>Secure Transactions</b></span>
+            <span><i>✓</i><b>Dedicated Support</b></span><span><i>✓</i><b>Customer Satisfaction</b></span>
           </div>
           <a className="af-contact-enquiry" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">MAKE AN ENQUIRY <b>↗</b></a>
         </div>
@@ -239,7 +241,7 @@ export default function AutosHomepage() {
         .af-service-page-head h2 em{font-family:Georgia,serif;font-weight:400}
         .af-service-page-head>a{font-size:11px;font-weight:700;color:#b51f2a;white-space:nowrap}
         .af-service-page-head>a b{font-size:16px;margin-left:10px}
-        .af-service-page-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+        .af-service-page-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
         .af-service-page-card{display:flex;flex-direction:column;min-width:0;background:#f6f6f4;border:1px solid #ececea;transition:transform .2s ease,box-shadow .2s ease}
         .af-service-page-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #00000012}
         .af-service-page-image{height:205px;position:relative;overflow:hidden;background:#17191c}
@@ -297,10 +299,8 @@ export default function AutosHomepage() {
         .af-contact h2{font:700 clamp(42px,6vw,78px)/1.08 Arial,Helvetica,sans-serif;letter-spacing:-1.8px;margin:0 0 24px}
         .af-contact p:not(.af-eyebrow){font-size:clamp(19px,2.2vw,28px);line-height:1.6;color:#d0d0d2;max-width:1100px;margin:0 0 42px}
         .af-contact-trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 70px;max-width:850px;margin:0 0 54px}
-        .af-contact-trust span{display:flex;align-items:center;gap:18px;font-size:19px;color:#fff}
-        .af-contact-trust span:first-letter{color:#fff}
-        .af-contact-trust span{font-weight:700}
-        .af-contact-trust span::first-letter{background:#c92331}
+        .af-contact-trust span{display:flex;align-items:center;gap:18px;font-size:19px;color:#fff;font-weight:700}
+        .af-contact-trust i{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:#d7192d;color:#fff;font-style:normal;font-size:24px}
         .af-contact-enquiry{min-height:88px;min-width:420px;padding:0 38px;background:#d7192d;color:#fff!important;display:inline-flex;align-items:center;justify-content:space-between;gap:32px;font-size:22px;font-weight:700;letter-spacing:1.5px;border-radius:10px}
         .af-contact-enquiry b{font-size:30px}
         .af-footer{display:flex;justify-content:space-between;gap:15px;padding:25px clamp(22px,5vw,76px);background:#090a0c;color:#bfc0c2;font-size:10px;letter-spacing:1px}
@@ -324,7 +324,7 @@ export default function AutosHomepage() {
           .af-market-image{width:30%;height:78px}
           .af-service-page{padding:65px 18px 60px}
           .af-service-page-head{align-items:flex-start}
-          .af-service-page-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+          .af-service-page-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
           .af-service-page-image{height:155px}
           .af-service-page-copy{padding:15px 13px}
           .af-service-page-copy h3{font-size:17px}
