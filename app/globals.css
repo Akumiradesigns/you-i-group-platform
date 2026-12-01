@@ -2243,3 +2243,14 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .autos-quick-booking .autos-primary-btn{flex-shrink:0}
 @media(max-width:900px){.autos-vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.autos-vehicle-card>img{height:170px}}
 @media(max-width:560px){.autos-vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.autos-vehicle-card>img{height:125px}.autos-vehicle-card .catalog-card-copy{padding:11px}.autos-vehicle-card .catalog-card-copy h3{font-size:15px}.autos-vehicle-card .catalog-card-copy p{font-size:12px}.autos-quick-booking{display:block;margin-bottom:38px;padding:24px 20px;width:calc(100% - 32px)}.autos-quick-booking .autos-primary-btn{display:inline-flex;margin-top:18px}}
+
+
+/* Autos navigation, trust commitments and about section */
+.autos-trust-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:17px clamp(18px,5vw,72px);background:#f5f5f5;border-bottom:1px solid #e7e7e7}
+.autos-trust-strip span{display:flex;align-items:center;justify-content:center;gap:9px;color:#292a2e;font-size:12px;font-weight:700;letter-spacing:.15px}
+.autos-trust-strip b{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:#a51f25;color:#fff;font-size:12px}
+.autos-about-section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:65px clamp(22px,7vw,100px);background:#f5f5f5}
+.autos-about-section h2{max-width:520px;margin:8px 0 0;font-size:clamp(30px,3.7vw,44px);line-height:1.12;letter-spacing:-1px}
+.autos-about-section h2 em{color:#a51f25;font-style:normal}
+.autos-about-section>p{max-width:650px;margin:0;color:#5e5a54;font-size:14px;line-height:1.85}
+@media(max-width:760px){.autos-trust-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 8px;padding:15px 12px}.autos-trust-strip span{justify-content:flex-start;font-size:10px;gap:6px}.autos-trust-strip b{width:18px;height:18px;flex-shrink:0;font-size:10px}.autos-about-section{grid-template-columns:1fr;gap:15px;padding:42px 20px}}
