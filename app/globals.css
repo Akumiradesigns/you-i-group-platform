@@ -1843,3 +1843,21 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .creation-product-modal-copy .creation-product-add{min-height:56px;font-size:16px;}
   .creation-product-wishlist{min-height:50px;font-size:14px;}
 }
+
+
+/* Collection pages: keep navigation after the full product area and at the
+   viewport bottom when a collection has only a few or no products. */
+.creation-category-page{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100dvh;
+}
+.creation-category-page > .creation-category-list{
+  flex:1 0 auto;
+}
+.creation-category-page > .creation-category-footer{
+  width:100%;
+  box-sizing:border-box;
+  margin-top:auto;
+}
