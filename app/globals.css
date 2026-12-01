@@ -1980,3 +1980,45 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   margin:0 auto;
   padding:0 clamp(18px,5vw,70px) 18px;
 }
+
+
+/* Clear product-card action for every You & I Creation collection. */
+.creation-products-vertical .creation-category-product-stock,
+.creation-products-vertical .creation-category-product-copy .creation-category-stock{
+  display:block!important;
+  margin:2px 0 8px!important;
+  padding:0!important;
+  color:#68645d!important;
+  font-size:12px!important;
+  font-weight:500!important;
+}
+.creation-products-vertical .creation-category-cta{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:4px 0 0!important;
+  padding:13px 16px!important;
+  border:1px solid #b38a45!important;
+  background:#17130e!important;
+  color:#fff!important;
+  font-size:13px!important;
+  line-height:1.25!important;
+  font-weight:700!important;
+  letter-spacing:.02em!important;
+  text-align:left!important;
+}
+.creation-products-vertical .creation-category-cta span{
+  font-size:18px!important;
+  line-height:1!important;
+}
+.creation-products-vertical .creation-category-product{
+  cursor:pointer;
+  text-align:left!important;
+}
+.creation-products-vertical .creation-category-product:focus-visible{
+  outline:2px solid #b38a45!important;
+  outline-offset:4px!important;
+}
