@@ -2187,10 +2187,9 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .autos-finance-copy h2 em{font-style:normal;color:#ed3b44}
 .autos-finance-copy>p:not(.autos-kicker){font-size:14px;line-height:1.8;color:#c9c9cc;max-width:650px}
 .autos-finance-link{display:inline-flex;gap:25px;align-items:center;margin-top:18px;padding:14px 18px;background:#d71924;color:#fff;border-radius:3px;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:.6px}
-.autos-finance-aside{min-height:205px;padding:30px;border:1px solid #ffffff2b;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:17px;position:relative;z-index:1;background:#ffffff08}
-.autos-finance-mark{width:53px;height:53px;display:grid;place-items:center;border:1px solid #e33a43;color:#f04a52;font-size:27px;font-weight:800}
-.autos-finance-aside strong{font-size:12px;letter-spacing:1.5px;line-height:1.5;max-width:180px}
-.autos-finance-aside small{font-size:8px;color:#a9a9ad;letter-spacing:1.5px}
+.autos-finance-aside{min-height:260px;position:relative;z-index:1;overflow:hidden;border:1px solid #ffffff2b;background:#ffffff08}
+.autos-finance-photo{display:block;width:100%;height:100%;min-height:260px;object-fit:cover;object-position:center}
+.autos-finance-image-source{position:absolute;right:10px;bottom:10px;padding:7px 9px;background:#090a0dcc;color:#fff;font-size:9px;letter-spacing:.3px;text-decoration:none}
 .autos-buy-section{padding-top:82px}
 .autos-buy-stamp{border-radius:4px;transform:none;width:142px;height:142px;border-color:#e5c5c7}
 .autos-buy-stamp strong{font-style:normal;letter-spacing:-1px}
