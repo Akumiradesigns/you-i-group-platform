@@ -16,7 +16,7 @@ async function getAutosVehicles(request: NextRequest) {
   const yearFromValue = Number(params.get("yearFrom") || 0);
   const yearToValue = Number(params.get("yearTo") || 0);
   const maxPriceKobo = params.get("maxPriceKobo");
-  const maxPriceNaira = maxPriceKobo && /^\\d+$/.test(maxPriceKobo)
+  const maxPriceNaira = maxPriceKobo && /^\d+$/.test(maxPriceKobo)
     ? Number(maxPriceKobo) / 100
     : null;
 
@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
         ...(vehicleType ? { vehicleType: { equals: vehicleType, mode: "insensitive" } } : {}),
         ...(yearFrom > 0 ? { year: { gte: yearFrom } } : {}),
         ...(yearTo > 0 ? { year: { lte: yearTo } } : {}),
-        ...(maxPriceKobo && /^\\d+$/.test(maxPriceKobo) ? { priceKobo: { lte: BigInt(maxPriceKobo) } } : {})
+        ...(maxPriceKobo && /^\d+$/.test(maxPriceKobo) ? { priceKobo: { lte: BigInt(maxPriceKobo) } } : {})
       },
       include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true } } },
       orderBy: [{ year: "desc" }, { createdAt: "desc" }]
