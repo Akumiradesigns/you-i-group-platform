@@ -145,7 +145,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline controls preload="auto" poster={`${MEDIA_BASE}site/bugatti-hero.jpeg`}><source src={`${MEDIA_BASE}site/mercedes-showcase.mov`} type="video/quicktime" /></video>
+        <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline preload="auto" poster={`${MEDIA_BASE}site/bugatti-hero.jpeg`} />
         <div className="af-video-shade" />
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
