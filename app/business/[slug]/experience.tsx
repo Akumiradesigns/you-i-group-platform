@@ -48,6 +48,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
   useEffect(() => { setDetailQuantity(1); }, [activeProduct?.id]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [showcaseVideo, setShowcaseVideo] = useState("");
   const [activeVehicle, setActiveVehicle] = useState<Vehicle | null>(null);
   const [makeFilter, setMakeFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
@@ -82,6 +83,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   useEffect(() => {
     if (mode !== "vehicles") return;
     let active = true;
+    fetch("/api/autos-showcase", { cache: "no-store" }).then((response) => response.json()).then((data) => { if (active) setShowcaseVideo(data.url ?? ""); }).catch(() => { if (active) setShowcaseVideo(""); });
     fetch("/api/vehicles?business=autos", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Vehicle inventory unavailable");
@@ -351,6 +353,12 @@ export default function BusinessExperience({ slug, businessName, mode, services,
         <div className="catalog-block">
           <p className="eyebrow dark"><span /> BUY A VEHICLE · AVAILABLE INVENTORY</p>
           <h2>Browse vehicles available for purchase.</h2>
+          {showcaseVideo && (
+            <div className="autos-showcase-video-wrap">
+              <div className="autos-showcase-video-heading"><p className="autos-kicker dark">THE YOU &amp; I AUTOS SHOWCASE</p><h3>See what’s <em>available.</em></h3></div>
+              <video className="autos-showcase-video" src={showcaseVideo} controls playsInline preload="metadata" aria-label="You & I Autos featured vehicle showcase video" />
+            </div>
+          )}
           <div className="vehicle-filters">
             <label>Make or model<input value={makeFilter} onChange={(event) => setMakeFilter(event.target.value)} placeholder="e.g. Toyota, Lexus" /></label>
             <label>Vehicle type<select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}><option value="">All types</option><option>SUV</option><option>Saloon</option><option>Coupe</option><option>Truck</option><option>Van</option><option>Bus</option></select></label>
