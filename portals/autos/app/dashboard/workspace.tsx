@@ -10,7 +10,7 @@ const label:React.CSSProperties={display:"grid",gap:6,fontSize:12,fontWeight:700
 const btn:React.CSSProperties={border:0,borderRadius:8,padding:"10px 14px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"};
 const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n||0);
 export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
- const [vehicles,setVehicles]=useState<Vehicle[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[stats,setStats]=useState(initialStats),[tab,setTab]=useState("vehicles"),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[formOpen,setFormOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[statusFilter,setStatusFilter]=useState("all");
+ const [vehicles,setVehicles]=useState<Vehicle[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[stats,setStats]=useState(initialStats),[tab,setTab]=useState("vehicles"),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[formOpen,setFormOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[statusFilter,setStatusFilter]=useState("all"),[uploading,setUploading]=useState(false);
  const active=vehicles.filter(v=>v.is_active);
  const inventoryCost=active.filter(v=>v.availability!=="sold").reduce((sum,v)=>sum+Number(v.purchase_cost_ngn||0),0);
  const potentialMargin=active.filter(v=>v.availability!=="sold").reduce((sum,v)=>sum+Math.max(0,Number(v.price_ngn||0)-Number(v.purchase_cost_ngn||0)),0);
