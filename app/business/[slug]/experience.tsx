@@ -356,13 +356,6 @@ export default function BusinessExperience({ slug, businessName, mode, services,
         <div className="catalog-block">
           <p className="eyebrow dark"><span /> BUY A VEHICLE · AVAILABLE INVENTORY</p>
           <h2>Browse vehicles available for purchase.</h2>
-          {showcaseVideo && (
-            <section className="autos-showcase-video-wrap" id="autos-video-showcase">
-              <div className="autos-showcase-video-heading"><p className="autos-kicker dark">THE YOU &amp; I AUTOS SHOWCASE</p><h3>See our cars <em>in action.</em></h3><p>Watch the vehicle showcase before exploring the available cars below.</p></div>
-              <video className="autos-showcase-video" src={showcaseVideo} controls playsInline preload="metadata" aria-label="You & I Autos featured vehicle showcase video" />
-              <a className="autos-showcase-discover" href={showcaseVideo} target="_blank" rel="noreferrer">DISCOVER <span>↗</span></a>
-            </section>
-          )}
           <div className="vehicle-filters">
             <label>Make or model<input value={makeFilter} onChange={(event) => setMakeFilter(event.target.value)} placeholder="e.g. Toyota, Lexus" /></label>
             <label>Vehicle type<select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}><option value="">All types</option><option>SUV</option><option>Saloon</option><option>Coupe</option><option>Truck</option><option>Van</option><option>Bus</option></select></label>
@@ -378,7 +371,40 @@ export default function BusinessExperience({ slug, businessName, mode, services,
               <strong>Swipe or scroll horizontally to see more cars <span aria-hidden="true">→</span></strong>
             </div>
           )}
-          <div className="autos-vehicle-grid" id="autos-vehicle-listings" ref={vehicleRailRef}>
+          <div className="autos-vehicle-grid autos-marketplace-rail" id="autos-vehicle-listings" ref={vehicleRailRef}>
+            {filteredVehicles.map((vehicle) => {
+              const image = vehicle.images.find((item) => item.url);
+              const conditionLabel = vehicle.condition.replaceAll("_", " ");
+              const enquiryText = `Hello, I am interested in the ${vehicle.year} ${vehicle.make} ${vehicle.model}${vehicle.trim ? " " + vehicle.trim : ""}. Please share more details.`;
+              const enquiryHref = whatsappNumber
+                ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(enquiryText)}`
+                : null;
+              return (
+                <article className="autos-vehicle-card autos-marketplace-card" key={vehicle.id}>
+                  <button className="autos-vehicle-image-button autos-marketplace-image" type="button" onClick={() => { setActiveVehicleImageIndex(0); setActiveVehicle(vehicle); }} aria-label={`See details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
+                    {image
+                      ? <img src={image.url} alt={image.altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />
+                      : <span className="autos-vehicle-image-empty">Image coming soon</span>}
+                    <span className="autos-marketplace-make">{vehicle.make}</span>
+                  </button>
+                  <div className="autos-vehicle-card-copy autos-marketplace-copy">
+                    <h3>{vehicle.year} {vehicle.make} {vehicle.model}{vehicle.trim ? " " + vehicle.trim : ""}</h3>
+                    <div className="autos-marketplace-tags">
+                      <span>{conditionLabel}</span>
+                      {vehicle.mileageKm !== null && <span>{vehicle.mileageKm.toLocaleString("en-NG")} kms</span>}
+                      {vehicle.fuelType && <span>{vehicle.fuelType}</span>}
+                      <span className="autos-marketplace-buy">🛒 Buy now</span>
+                    </div>
+                    <div className="autos-marketplace-card-footer">
+                      <strong className="autos-vehicle-price">₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
+                      <button className="autos-marketplace-enquire" type="button" onClick={() => { if (enquiryHref) window.open(enquiryHref, "_blank", "noopener,noreferrer"); else setActiveVehicle(vehicle); }}>Enquire</button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
             {filteredVehicles.map((vehicle) => (
               <article className="autos-vehicle-card" key={vehicle.id}>
                 <button className="autos-vehicle-image-button" type="button" onClick={() => { setActiveVehicleImageIndex(0); setActiveVehicle(vehicle); }} aria-label={`See details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
@@ -403,6 +429,13 @@ export default function BusinessExperience({ slug, businessName, mode, services,
               </button>
               <p>Clear any filters and browse the complete vehicle collection.</p>
             </div>
+          )}
+          {showcaseVideo && (
+            <section className="autos-showcase-video-wrap" id="autos-video-showcase">
+              <div className="autos-showcase-video-heading"><p className="autos-kicker dark">THE YOU &amp; I AUTOS SHOWCASE</p><h3>See our cars <em>in action.</em></h3><p>Watch the vehicle showcase before exploring the available cars below.</p></div>
+              <video className="autos-showcase-video" src={showcaseVideo} controls playsInline preload="metadata" aria-label="You & I Autos featured vehicle showcase video" />
+              <a className="autos-showcase-discover" href={showcaseVideo} target="_blank" rel="noreferrer">DISCOVER <span>↗</span></a>
+            </section>
           )}
           {activeVehicle && (
             <div className="autos-vehicle-detail-backdrop" role="presentation" onClick={() => setActiveVehicle(null)}>
