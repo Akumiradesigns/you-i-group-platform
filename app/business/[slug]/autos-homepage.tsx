@@ -157,11 +157,9 @@ export default function AutosHomepage() {
         </div>
         <div className="af-service-page-grid">
           {[
-            { name: "Vehicle Purchase", label: "FIND YOUR NEXT VEHICLE", copy: "Explore available vehicles, review the details and enquire about purchasing the right car." },
             { name: "Pre-Order", label: "ORDER YOUR PREFERRED VEHICLE", copy: "Tell us the car you want and let us guide you through the pre-order enquiry." },
             { name: "Vehicle Sourcing", label: "FIND THE RIGHT VEHICLE", copy: "Share your preferred make, model and budget so we can help source the right car." },
-            { name: "Vehicle Supply", label: "VEHICLE SUPPLY FOR YOUR NEEDS", copy: "Enquire about vehicle supply for personal, family or business requirements." },
-            { name: "Vehicle Rental", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
+            { name: "Rentals", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
             { name: "Car Financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss vehicle financing enquiries and possible payment arrangements, subject to approval." }
           ].map((service) => (
             <Link className="af-service-page-card" href="/business/autos/services" key={service.name}>
@@ -188,7 +186,7 @@ export default function AutosHomepage() {
         <div className="af-contact-main">
           <p className="af-eyebrow">READY FOR YOUR NEXT JOURNEY?</p>
           <h2>Let’s get you on the road.</h2>
-          <p>Contact the team to discuss a vehicle purchase, vehicle sourcing, vehicle supply, rental or car financing enquiry.</p>
+          <p>Contact the team about pre-ordering, vehicle sourcing, rentals or car financing.</p>
           <div className="af-contact-trust">
             <span><i>✓</i><b>Trusted &amp; Reliable</b></span><span><i>✓</i><b>Secure Transactions</b></span>
             <span><i>✓</i><b>Dedicated Support</b></span><span><i>✓</i><b>Customer Satisfaction</b></span>
@@ -196,7 +194,7 @@ export default function AutosHomepage() {
           <a className="af-contact-enquiry" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">MAKE AN ENQUIRY <b>↗</b></a>
         </div>
       </section>
-      <footer className="af-footer"><Link href="/">YOU &amp; I GROUP</Link><span>VEHICLE PURCHASE · SOURCING · SUPPLY · RENTAL · FINANCING</span><span>© {new Date().getFullYear()} You &amp; I Autos</span></footer>
+      <footer className="af-footer"><Link href="/">YOU &amp; I GROUP</Link><span>PRE-ORDER · SOURCING · RENTALS · FINANCING</span><span>© {new Date().getFullYear()} You &amp; I Autos</span></footer>
 
       <style jsx global>{`
         .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
