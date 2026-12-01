@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
 import AutosScrollReveal from "./autos-scroll-reveal";
+import AutosExperience from "./autos-experience";
 import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
@@ -14,6 +15,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const business = getBusiness(slug);
   if (!business) notFound();
+
+  if (business.slug === "autos") return <AutosExperience />;
 
   if (business.slug === "autos") {
     return (
