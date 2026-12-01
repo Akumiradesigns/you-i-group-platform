@@ -3336,3 +3336,9 @@ html:has(.autos-site){scroll-behavior:smooth}
  .autos-site .autos-reveal,.autos-hero-slides,.autos-gallery-tile img{transition:none}
  .autos-site .autos-reveal{opacity:1;transform:none}
 }
+
+/* Four connected gallery panels stay in one horizontal strip, including on phones. */
+.autos-gallery-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;overflow-x:auto;scroll-snap-type:x mandatory}
+.autos-gallery-tile{min-width:0;scroll-snap-align:start}
+@media(max-width:850px){.autos-gallery-four{grid-template-columns:repeat(4,minmax(230px,72vw))}.autos-gallery-tile{height:230px}}
+@media(max-width:560px){.autos-gallery-four{grid-template-columns:repeat(4,minmax(245px,82vw));margin-right:-18px;padding-right:18px}.autos-gallery-tile{height:220px}}
