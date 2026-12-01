@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-import {S3Client,PutObjectCommand,PutBucketCorsCommand} from "@aws-sdk/client-s3";
+import {S3Client,PutObjectCommand} from "@aws-sdk/client-s3";
 import {getSignedUrl} from "@aws-sdk/s3-request-presigner";
 import {randomUUID} from "node:crypto";
 import {auth} from "@/lib/auth/server";
@@ -22,7 +22,6 @@ export async function POST(req:NextRequest){
   const bucket=process.env.AUTOS_IMAGE_BUCKET||"";
   if(!bucket||!process.env.AWS_ACCESS_KEY_ID||!process.env.AWS_SECRET_ACCESS_KEY||!process.env.AWS_ENDPOINT_URL_S3)throw new Error("Vehicle media storage is not configured.");
   const key=(kind==="document"?"documents/":"vehicles/"+(kind==="video"?"videos/":"photos/"))+randomUUID()+"."+ext;
-  await s3.send(new PutBucketCorsCommand({Bucket:bucket,CORSConfiguration:{CORSRules:[{AllowedOrigins:["https://you-i-autos-private-admin.vercel.app","https://you-i-autos-private-admin-qyxogi5s3.vercel.app"],AllowedMethods:["PUT","GET","HEAD"],AllowedHeaders:["*"],ExposeHeaders:["ETag"],MaxAgeSeconds:3600}]}}));
   const command=new PutObjectCommand({Bucket:bucket,Key:key,ContentType:contentType});
   const uploadUrl=await getSignedUrl(s3,command,{expiresIn:600});
   const url=process.env.AWS_ENDPOINT_URL_S3!.replace(/\/$/,"")+"/"+bucket+"/"+key;
