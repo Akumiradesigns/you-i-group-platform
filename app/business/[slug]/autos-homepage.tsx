@@ -96,7 +96,9 @@ export default function AutosHomepage() {
 
         <div className="af-slides">
           {slides.map((item, index) => (
-            <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.56) 43%,rgba(5,7,10,.08) 100%),url("${item.image}")` }} aria-hidden={index !== slide}>
+            <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} aria-hidden={index !== slide}>
+              <img className="af-slide-image" src={item.image} alt={index === 0 ? "Bugatti hero vehicle" : "You & I Autos luxury showroom"} />
+              <div className="af-slide-shade" />
               <div className="af-copy">
                 <p className="af-eyebrow">{item.eyebrow}</p>
                 <h1>{item.title}</h1>
@@ -205,8 +207,11 @@ export default function AutosHomepage() {
         .af-menu{display:none;background:none;border:0;padding:8px}
         .af-menu span{display:block;width:26px;height:2px;background:#fff;margin:5px}
         .af-slides{position:absolute;inset:0}
-        .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;background-size:cover;background-position:center;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
+        .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
+        .af-slide-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+        .af-slide-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.56) 43%,rgba(5,7,10,.08) 100%)}
         .af-slide.active{opacity:1;visibility:visible;animation:af-slide-in .9s cubic-bezier(.2,.7,.2,1) both}
+        .af-copy{position:relative;z-index:2}
         @keyframes af-slide-in{from{transform:translateX(8%)}to{transform:translateX(0)}}
         .af-copy{max-width:670px}
         .af-eyebrow{font-size:10px;letter-spacing:3px;font-weight:700;color:#e6e7e8;margin:0 0 23px}
@@ -309,7 +314,7 @@ export default function AutosHomepage() {
           .af-menu{display:block}
           .af-nav{display:none;position:absolute;top:76px;left:0;right:0;background:#101114;padding:24px;flex-direction:column;align-items:flex-start;gap:22px}
           .af-nav.is-open{display:flex}
-          .af-slide{padding:120px 25px 190px;background-position:60% center}
+          .af-slide{padding:120px 25px 190px}.af-slide-image{object-position:60% center}
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
