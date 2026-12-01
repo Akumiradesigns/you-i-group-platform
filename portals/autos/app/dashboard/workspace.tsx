@@ -49,7 +49,7 @@ export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
      if(!put?.ok)throw new Error("Storage upload failed. Please retry.");
      results[index]={url:data.url};
     }catch(uploadError){
-     results[index]={error:file.name+": "+(uploadError instanceof Error?uploadError.message:"Upload failed")};
+     results[index]={error:originalFile.name+": "+(uploadError instanceof Error?uploadError.message:"Upload failed")};
     }
    }
   };
