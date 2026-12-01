@@ -372,6 +372,12 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           {catalogState === "error" && <p className="experience-muted">Vehicle inventory is temporarily unavailable.</p>}
           {vehicles.length === 0 && catalogState !== "error" && <p className="experience-muted">Vehicle listings will appear here when the Autos inventory is added by the business administrator.</p>}
           {vehicles.length > 0 && filteredVehicles.length === 0 && <p className="experience-muted">No available vehicles match those filters.</p>}
+          {filteredVehicles.length > 1 && (
+            <div className="autos-rail-hint" aria-live="polite">
+              <span>EXPLORE THE COLLECTION</span>
+              <strong>Swipe or scroll horizontally to see more cars <span aria-hidden="true">→</span></strong>
+            </div>
+          )}
           <div className="autos-vehicle-grid" id="autos-vehicle-listings" ref={vehicleRailRef}>
             {filteredVehicles.map((vehicle) => (
               <article className="autos-vehicle-card" key={vehicle.id}>
@@ -390,9 +396,12 @@ export default function BusinessExperience({ slug, businessName, mode, services,
               </article>
             ))}
           </div>
-          {filteredVehicles.length > 4 && (
+          {filteredVehicles.length > 1 && (
             <div className="autos-see-more-wrap">
-              <button className="autos-see-more-button" type="button" onClick={() => vehicleRailRef.current?.scrollBy({ left: vehicleRailRef.current.clientWidth * 0.85, behavior: "smooth" })}>SEE MORE CARS <span>SCROLL →</span></button>
+              <button className="autos-see-more-button" type="button" onClick={() => vehicleRailRef.current?.scrollBy({ left: Math.max(vehicleRailRef.current.clientWidth * 0.85, 240), behavior: "smooth" })} aria-controls="autos-vehicle-listings">
+                SEE MORE CARS <span aria-hidden="true">→</span>
+              </button>
+              <p>Move through the row to explore the full vehicle collection.</p>
             </div>
           )}
           {activeVehicle && (
