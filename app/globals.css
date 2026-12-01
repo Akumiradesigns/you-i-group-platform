@@ -2314,3 +2314,104 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   }
   .autos-site > .autos-trust-strip span{justify-content:flex-start;font-size:11px}
 }
+
+
+/* Autos: refined desktop navigation and accessible mobile menu */
+.autos-site > .autos-header{
+  padding:12px clamp(20px,5vw,72px);
+  gap:24px;
+}
+.autos-navigation{position:relative;display:flex;align-items:center;justify-content:flex-end;flex:1 1 auto;min-width:0}
+.autos-primary-menu{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:6px;
+  border:1px solid #e8e8ea;
+  border-radius:999px;
+  background:#f7f7f8;
+  box-shadow:0 4px 16px rgba(15,15,15,.045);
+}
+.autos-primary-menu a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:0 clamp(12px,1.35vw,21px);
+  border-radius:999px;
+  color:#28282c;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.05px;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.autos-primary-menu a:hover,
+.autos-primary-menu a:focus-visible{
+  background:#a51f25;
+  color:#fff;
+  outline:none;
+}
+.autos-menu-toggle{display:none}
+@media(max-width:760px){
+  .autos-site > .autos-header{
+    position:relative;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 16px;
+    gap:12px;
+  }
+  .autos-site > .autos-header .autos-wordmark{flex:0 1 auto;min-width:0}
+  .autos-navigation{flex:0 0 auto}
+  .autos-menu-toggle{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:43px;
+    padding:0 15px;
+    border:1px solid #dedee1;
+    border-radius:999px;
+    background:#fff;
+    color:#171719;
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .autos-menu-toggle span{
+    display:block;
+    width:15px;
+    height:2px;
+    border-radius:2px;
+    background:#a51f25;
+  }
+  .autos-menu-toggle span:nth-child(2){width:11px}
+  .autos-menu-toggle b{font-size:12px}
+  .autos-primary-menu{
+    position:absolute;
+    z-index:30;
+    top:calc(100% + 12px);
+    right:0;
+    display:none;
+    width:min(290px,calc(100vw - 32px));
+    padding:8px;
+    border:1px solid #e6e2df;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 18px 45px rgba(0,0,0,.17);
+    flex-direction:column;
+    align-items:stretch;
+    gap:3px;
+  }
+  .autos-primary-menu.is-open{display:flex}
+  .autos-primary-menu a{
+    justify-content:flex-start;
+    min-height:47px;
+    padding:0 15px;
+    border-radius:9px;
+    font-size:13px;
+  }
+}
