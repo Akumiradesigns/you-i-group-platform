@@ -5,12 +5,34 @@ import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
 const services = [
-  { name: "Vehicle Purchase", number: "01", label: "FIND YOUR NEXT VEHICLE", description: "Explore available vehicles, review specifications and pricing, and speak with our team about purchasing the right car.", action: "Explore vehicles" },
-  { name: "Pre-Order", number: "02", label: "ORDER YOUR PREFERRED VEHICLE", description: "Have a particular make or model in mind? Tell us what you want and we will discuss sourcing options, availability and the order process.", action: "Start a pre-order enquiry" },
-  { name: "Vehicle Sourcing", number: "03", label: "WE HELP FIND THE RIGHT CAR", description: "Share your preferred vehicle, budget and requirements. We help identify suitable options and coordinate the next steps.", action: "Request vehicle sourcing" },
-  { name: "Vehicle Supply", number: "04", label: "VEHICLE SUPPLY FOR YOUR NEEDS", description: "Enquire about vehicle supply for personal, family or business requirements, including multiple-vehicle requests.", action: "Enquire about vehicle supply" },
-  { name: "Vehicle Rental", number: "05", label: "A VEHICLE FOR THE TIME YOU NEED", description: "Tell us your dates, location and vehicle preference. We will help you explore rental availability and arrangements.", action: "Enquire about vehicle rental" },
-  { name: "Car Financing", number: "06", label: "EXPLORE YOUR PAYMENT OPTIONS", description: "Discuss the vehicle you want and the financing arrangement you would like to explore, subject to provider requirements and approval.", action: "Discuss car financing" }
+  {
+    name: "Pre-Order",
+    number: "01",
+    label: "ORDER YOUR PREFERRED VEHICLE",
+    description: "Have a particular make or model in mind? Tell us what you want and we will discuss sourcing options, availability and the order process.",
+    action: "Start a pre-order enquiry"
+  },
+  {
+    name: "Vehicle Sourcing",
+    number: "02",
+    label: "WE HELP FIND THE RIGHT CAR",
+    description: "Share your preferred vehicle, budget and requirements. We help identify suitable options and coordinate the next steps.",
+    action: "Request vehicle sourcing"
+  },
+  {
+    name: "Rentals",
+    number: "03",
+    label: "A VEHICLE FOR THE TIME YOU NEED",
+    description: "Tell us your dates, location and vehicle preference. We will help you explore rental availability and arrangements.",
+    action: "Enquire about rentals"
+  },
+  {
+    name: "Car Financing",
+    number: "04",
+    label: "EXPLORE YOUR PAYMENT OPTIONS",
+    description: "Discuss the vehicle you want and the financing arrangement you would like to explore, subject to provider requirements and approval.",
+    action: "Discuss car financing"
+  }
 ];
 
 export default function AutosServicesPage() {
