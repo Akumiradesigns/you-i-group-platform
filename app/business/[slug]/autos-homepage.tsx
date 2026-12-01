@@ -164,7 +164,7 @@ export default function AutosHomepage() {
       <style jsx global>{`
         .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
         .autos-fresh a{color:inherit;text-decoration:none}
-        .af-hero{height:min(1000px,100svh);min-height:760px;position:relative;margin-bottom:285px;background:#090b0e;color:#fff}
+        .af-hero{height:min(1000px,100svh);min-height:760px;position:relative;margin-bottom:185px;background:#090b0e;color:#fff}
         .af-top{position:absolute;z-index:20;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:linear-gradient(#080a0dbb,transparent)}
         .af-top img{width:112px;height:64px;object-fit:contain;display:block}
         .af-nav{display:flex;gap:clamp(22px,3.4vw,52px);align-items:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
@@ -188,15 +188,15 @@ export default function AutosHomepage() {
         .af-indicators{position:absolute;z-index:4;left:clamp(24px,10vw,150px);bottom:120px;display:flex;gap:9px}
         .af-indicators button{width:34px;height:3px;padding:0;border:0;background:#ffffff70}
         .af-indicators button.selected{background:#c52631;width:58px}
-        .af-market-panels{position:absolute;z-index:8;left:50%;bottom:-245px;transform:translateX(-50%);width:min(900px,calc(100% - 44px));display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px #00000018}
-        .af-market-card{min-height:245px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff}
+        .af-market-panels{position:absolute;z-index:8;left:50%;bottom:-150px;transform:translateX(-50%);width:min(900px,calc(100% - 44px));display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 16px 38px #00000016}
+        .af-market-card{min-height:150px;padding:20px 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff}
         .af-market-card+.af-market-card{border-top:1px solid #e9e9e9}
-        .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+        .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
         .af-market-card small{font-size:10px;letter-spacing:1.7px;color:#999;font-weight:600}
         .af-market-card strong{font-size:clamp(18px,2vw,24px);font-weight:600;line-height:1.25;color:#17191c}
-        .af-market-card button{margin-top:12px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
+        .af-market-card button{margin-top:5px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
         .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
-        .af-market-image{width:min(30%,220px);height:125px;object-fit:contain;flex:0 0 auto}
+        .af-market-image{width:min(28%,190px);height:95px;object-fit:contain;flex:0 0 auto}
         .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
         .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
         .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
@@ -205,7 +205,7 @@ export default function AutosHomepage() {
         .af-service-grid article>span{font-size:10px;color:#b51f2a;letter-spacing:2px}
         .af-service-grid h3{font-size:21px;font-weight:600;margin:26px 0 12px}
         .af-service-grid p{font-size:13px;line-height:1.8;color:#62656a;max-width:320px;margin:0}
-        .af-catalogue{padding:80px clamp(22px,8vw,120px) 90px;background:#fff}
+        .af-catalogue{padding:65px clamp(22px,8vw,120px) 90px;background:#f5f5f3}
         .af-catalogue-head{display:flex;justify-content:space-between;align-items:end;gap:30px}
         .af-catalogue-head h2{font-size:clamp(27px,3.4vw,43px);letter-spacing:1px;margin:0 0 10px}
         .af-catalogue-head p:not(.af-eyebrow){font-size:13px;color:#6d7074;margin:0}
@@ -239,7 +239,7 @@ export default function AutosHomepage() {
         .af-footer{display:flex;justify-content:space-between;gap:15px;padding:25px clamp(22px,5vw,76px);background:#090a0c;color:#bfc0c2;font-size:10px;letter-spacing:1px}
         .af-footer a{color:#fff;font-weight:700}
         @media(max-width:720px){
-          .af-hero{height:100svh;min-height:820px;margin-bottom:265px}
+          .af-hero{height:100svh;min-height:820px;margin-bottom:185px}
           .af-top{height:76px;padding:0 20px}
           .af-top img{width:94px;height:55px}
           .af-menu{display:block}
@@ -249,17 +249,17 @@ export default function AutosHomepage() {
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
-          .af-market-panels{bottom:-235px;width:calc(100% - 28px);border-radius:16px}
-          .af-market-card{min-height:238px;padding:25px 22px;gap:10px}
-          .af-market-card strong{font-size:19px;max-width:270px}
-          .af-market-card button{font-size:15px;gap:14px}
-          .af-market-card button b{width:38px;height:38px}
-          .af-market-image{width:34%;height:105px}
+          .af-market-panels{bottom:-150px;width:calc(100% - 28px);border-radius:16px}
+          .af-market-card{min-height:150px;padding:18px 20px;gap:8px}
+          .af-market-card strong{font-size:17px;line-height:1.3;max-width:270px}
+          .af-market-card button{font-size:14px;gap:12px;margin-top:3px}
+          .af-market-card button b{width:34px;height:34px}
+          .af-market-image{width:30%;height:78px}
           .af-services{padding:85px 22px 65px}
           .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
           .af-service-grid article{padding:20px 0}
           .af-service-grid h3{margin:14px 0 8px}
-          .af-catalogue{padding:60px 22px 65px}
+          .af-catalogue{padding:48px 22px 65px;background:#f5f5f3}
           .af-catalogue-head{display:block}
           .af-catalogue-head>a{display:block;margin-top:20px}
           .af-categories{gap:22px;margin:30px 0 20px}
