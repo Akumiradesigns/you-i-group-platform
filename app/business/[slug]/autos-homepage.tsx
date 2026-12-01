@@ -108,6 +108,19 @@ export default function AutosHomepage() {
         <div className="af-indicators" aria-label="Choose hero slide">
           {slides.map((item, index) => <button key={item.eyebrow} aria-label={`Show slide ${index + 1}`} aria-current={slide === index ? "true" : undefined} className={slide === index ? "selected" : ""} onClick={() => setSlide(index)} />)}
         </div>
+    </section>
+
+      <section className="af-services" id="autos-services">
+        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
+        <div className="af-service-grid">
+          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
+          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
+          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
+        </div>
+      </section>
+
+      <section className="af-catalogue" id="buy-vehicle">
+        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE NEW CARS</h2><p>Explore vehicles designed for every journey and lifestyle.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
         <div className="af-market-panels">
           <article className="af-market-card">
             <div className="af-market-text">
@@ -126,19 +139,7 @@ export default function AutosHomepage() {
             {vehicles.find((vehicle) => { const condition = vehicle.condition.toLowerCase(); return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned"); })?.images?.[0]?.url && <img className="af-market-image" src={vehicles.find((vehicle) => { const condition = vehicle.condition.toLowerCase(); return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned"); })!.images[0].url} alt="Pre-owned vehicle" />}
           </article>
         </div>
-      </section>
-
-      <section className="af-services" id="autos-services">
-        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
-        <div className="af-service-grid">
-          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
-          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
-          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
-        </div>
-      </section>
-
-      <section className="af-catalogue" id="buy-vehicle">
-        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE NEW CARS</h2><p>Explore vehicles designed for every journey and lifestyle.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
+  
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <div className="af-vehicle-row">{visibleVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
@@ -184,7 +185,7 @@ export default function AutosHomepage() {
         .af-indicators{position:absolute;z-index:4;left:clamp(24px,10vw,150px);bottom:120px;display:flex;gap:9px}
         .af-indicators button{width:34px;height:3px;padding:0;border:0;background:#ffffff70}
         .af-indicators button.selected{background:#c52631;width:58px}
-        .af-market-panels{position:absolute;z-index:5;left:50%;bottom:-115px;transform:translateX(-50%);width:min(900px,calc(100% - 44px));display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px #00000018}
+        .af-market-panels{position:relative;z-index:1;width:100%;max-width:1000px;margin:38px auto 42px;display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px #00000018}
         .af-market-card{min-height:245px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff}
         .af-market-card+.af-market-card{border-top:1px solid #e9e9e9}
         .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
@@ -245,13 +246,13 @@ export default function AutosHomepage() {
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
-          .af-market-panels{bottom:-190px;width:calc(100% - 28px);border-radius:16px}
+          .af-market-panels{width:100%;margin:28px auto 34px;border-radius:16px}
           .af-market-card{min-height:238px;padding:25px 22px;gap:10px}
           .af-market-card strong{font-size:19px;max-width:270px}
           .af-market-card button{font-size:15px;gap:14px}
           .af-market-card button b{width:38px;height:38px}
           .af-market-image{width:34%;height:105px}
-          .af-services{padding:235px 22px 65px}
+          .af-services{padding:85px 22px 65px}
           .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
           .af-service-grid article{padding:20px 0}
           .af-service-grid h3{margin:14px 0 8px}
