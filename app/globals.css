@@ -2983,3 +2983,10 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .autos-see-more-wrap{margin-top:16px}
   .autos-see-more-button{width:min(100%,280px)}
 }
+
+
+/* Keep SEE DETAILS directly beneath each vehicle price, not pinned to the card bottom */
+.autos-vehicle-details-button{
+  margin-top:8px !important;
+  align-self:flex-start;
+}
