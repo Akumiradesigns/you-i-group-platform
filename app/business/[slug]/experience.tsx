@@ -48,6 +48,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
   useEffect(() => { setDetailQuantity(1); }, [activeProduct?.id]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [visibleVehicleCount, setVisibleVehicleCount] = useState(4);
   const [showcaseVideo, setShowcaseVideo] = useState("");
   const [activeVehicle, setActiveVehicle] = useState<Vehicle | null>(null);
   const [activeVehicleImageIndex, setActiveVehicleImageIndex] = useState(0);
@@ -94,6 +95,8 @@ export default function BusinessExperience({ slug, businessName, mode, services,
       .catch(() => active && setCatalogState("error"));
     return () => { active = false; };
   }, [mode]);
+
+  useEffect(() => { setVisibleVehicleCount(4); }, [makeFilter, typeFilter, yearFilter, priceFilter]);
 
   const filteredVehicles = vehicles.filter((vehicle) => {
     const search = makeFilter.trim().toLowerCase();
@@ -355,10 +358,11 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <p className="eyebrow dark"><span /> BUY A VEHICLE · AVAILABLE INVENTORY</p>
           <h2>Browse vehicles available for purchase.</h2>
           {showcaseVideo && (
-            <div className="autos-showcase-video-wrap">
-              <div className="autos-showcase-video-heading"><p className="autos-kicker dark">THE YOU &amp; I AUTOS SHOWCASE</p><h3>See what’s <em>available.</em></h3></div>
+            <section className="autos-showcase-video-wrap" id="autos-video-showcase">
+              <div className="autos-showcase-video-heading"><p className="autos-kicker dark">THE YOU &amp; I AUTOS SHOWCASE</p><h3>See our cars <em>in action.</em></h3><p>Watch the vehicle showcase before exploring the available cars below.</p></div>
               <video className="autos-showcase-video" src={showcaseVideo} controls playsInline preload="metadata" aria-label="You & I Autos featured vehicle showcase video" />
-            </div>
+              <a className="autos-showcase-discover" href={showcaseVideo} target="_blank" rel="noreferrer">DISCOVER <span>↗</span></a>
+            </section>
           )}
           <div className="vehicle-filters">
             <label>Make or model<input value={makeFilter} onChange={(event) => setMakeFilter(event.target.value)} placeholder="e.g. Toyota, Lexus" /></label>
@@ -369,8 +373,8 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           {catalogState === "error" && <p className="experience-muted">Vehicle inventory is temporarily unavailable.</p>}
           {vehicles.length === 0 && catalogState !== "error" && <p className="experience-muted">Vehicle listings will appear here when the Autos inventory is added by the business administrator.</p>}
           {vehicles.length > 0 && filteredVehicles.length === 0 && <p className="experience-muted">No available vehicles match those filters.</p>}
-          <div className="autos-vehicle-grid">
-            {filteredVehicles.map((vehicle) => (
+          <div className="autos-vehicle-grid" id="autos-vehicle-listings">
+            {filteredVehicles.slice(0, visibleVehicleCount).map((vehicle) => (
               <article className="autos-vehicle-card" key={vehicle.id}>
                 <button className="autos-vehicle-image-button" type="button" onClick={() => { setActiveVehicleImageIndex(0); setActiveVehicle(vehicle); }} aria-label={`See details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
                   {vehicle.images.find((image) => image.url)
@@ -387,6 +391,11 @@ export default function BusinessExperience({ slug, businessName, mode, services,
               </article>
             ))}
           </div>
+          {filteredVehicles.length > visibleVehicleCount && (
+            <div className="autos-see-more-wrap">
+              <button className="autos-see-more-button" type="button" onClick={() => setVisibleVehicleCount((count) => count + 4)}>SEE MORE CARS <span>→</span></button>
+            </div>
+          )}
           {activeVehicle && (
             <div className="autos-vehicle-detail-backdrop" role="presentation" onClick={() => setActiveVehicle(null)}>
               <section className="autos-vehicle-detail-modal" role="dialog" aria-modal="true" aria-label={`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model} details`} onClick={(event) => event.stopPropagation()}>
