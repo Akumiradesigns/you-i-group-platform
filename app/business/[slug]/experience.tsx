@@ -209,6 +209,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                 const featureFallbacks: Record<string, string> = {
                   "decor-pieces": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1700570944216-RY4TD9M42TZUH7KI9NIG/LOUNGE_SCHEME%2B2.jpg",
                     "lighting-chandeliers": "https://www.costantinidesign.com/cdn/shop/files/Nebula_60_Pendant_Natural_by_Mirei_Monticelli_00_WBG.jpg?v=1784208258&width=3840",
+                  "curtains-soft-furnishings": "https://cdn.shopify.com/s/files/1/0726/7182/2131/files/Ultra-realistic_editorial_style_living_room_interior_in_a_bright_modern_USA_home_soft_natural_morning_light_pouring_through_oversized_linen_curtains_luxurious_layered_sofa_styling_wit.png?v=1778577404",
                   "fluted-walls-panels": "https://sculptform.com/hubfs/Imported_Blog_Media/Upper-House_SB_100_landscape.jpg",
                   "sculptures": "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1400&q=90"
                 };
