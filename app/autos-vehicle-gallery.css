@@ -77,3 +77,62 @@
   .autos-vehicle-detail-image,
   .autos-vehicle-detail-image img{min-height:0;height:clamp(240px,70vw,360px)}
 }
+
+
+/* Four-angle vehicle photography */
+.autos-vehicle-card-views,
+.autos-vehicle-detail-views{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  padding:8px 9px 0;
+}
+.autos-vehicle-card-views button,
+.autos-vehicle-detail-views button{
+  min-width:0;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #e6e2dc;
+  border-radius:6px;
+  background:#fff;
+  cursor:pointer;
+}
+.autos-vehicle-card-views img{
+  display:block;
+  width:100%;
+  height:62px;
+  object-fit:contain;
+  object-position:center;
+  background:#fff;
+}
+.autos-vehicle-detail-views{
+  padding:10px 0 0;
+  gap:9px;
+}
+.autos-vehicle-detail-views button{
+  display:flex;
+  flex-direction:column;
+  border-color:#e5e1da;
+}
+.autos-vehicle-detail-views button.active{
+  border:2px solid #b91c1c;
+}
+.autos-vehicle-detail-views img{
+  display:block;
+  width:100%;
+  height:104px;
+  object-fit:contain;
+  object-position:center;
+  background:#fff;
+}
+.autos-vehicle-detail-views span{
+  padding:6px 2px;
+  color:#555;
+  font-size:11px;
+  font-weight:700;
+  text-align:center;
+}
+.autos-vehicle-image-button img,
+.autos-vehicle-detail-image img{
+  object-fit:contain;
+}
