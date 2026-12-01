@@ -86,7 +86,7 @@ async function getAutosVehicles(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    if ((request.nextUrl.searchParams.get("business") || "autos") === "autos") {
+    if (["autos", "you-and-i-autos"].includes(request.nextUrl.searchParams.get("business") || "autos")) {
       const autosResponse = await getAutosVehicles(request);
       if (autosResponse) return autosResponse;
     }
