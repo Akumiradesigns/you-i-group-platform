@@ -382,9 +382,6 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                   <h3>{vehicle.year} {vehicle.make} {vehicle.model}</h3>
                   {vehicle.trim && <p className="autos-vehicle-trim">{vehicle.trim}</p>}
                   <strong className="autos-vehicle-price">₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
-                  <div className="autos-vehicle-meta">
-                    {[vehicle.vehicleType, vehicle.mileageKm !== null ? vehicle.mileageKm.toLocaleString() + " km" : "", vehicle.transmission].filter(Boolean).join(" · ")}
-                  </div>
                   <button className="autos-vehicle-details-button" type="button" onClick={() => setActiveVehicle(vehicle)}>See Details <span>→</span></button>
                 </div>
               </article>
