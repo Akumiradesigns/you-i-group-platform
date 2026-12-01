@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
+const MEDIA_BASE = "https://br-gentle-king-be5d8fps.storage.c-9.us-east-2.aws.neon.tech/autos-media-public/";
+
 type Vehicle = {
   id: string; make: string; model: string; year: number; trim: string | null;
   vehicleType: string; mileageKm: number | null; condition: string; priceKobo: string;
@@ -15,7 +17,7 @@ const slides = [
     eyebrow: "YOU & I AUTOS  •  DRIVE YOUR DREAM WITH CONFIDENCE",
     title: <>Drive your dream.<br /><em>With confidence.</em></>,
     copy: "Find the vehicle that moves you. We make sourcing, buying and renting easier.",
-    image: "/autos/bugatti-hero.jpeg",
+    image: `${MEDIA_BASE}site/bugatti-hero.jpeg`,
     primary: "Book A Test Drive",
     primaryHref: "#autos-contact",
     secondary: "Explore Vehicles",
@@ -25,7 +27,7 @@ const slides = [
     eyebrow: "YOUR NEXT JOURNEY STARTS HERE",
     title: <>Find the right car.<br /><em>Make your next move.</em></>,
     copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
-    image: "/autos/luxury-fleet.webp",
+    image: `${MEDIA_BASE}site/bugatti-hero.jpeg`,
     primary: "Explore Services",
     primaryHref: "#autos-services",
     secondary: "Browse Vehicles",
@@ -105,6 +107,8 @@ export default function AutosHomepage() {
         </div>
       </section>
 
+      <section className="af-showroom-banner" aria-label="You & I Autos showroom"><img src={`${MEDIA_BASE}showroom-banner.jpeg`} alt="You & I Autos luxury showroom and vehicle fleet" /></section>
+
       <section className="af-services" id="autos-services">
         <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
         <div className="af-service-grid">
@@ -126,7 +130,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" src="/autos/mercedes-showcase.mp4" autoPlay muted loop playsInline preload="metadata" />
+        <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline preload="metadata" />
         <div className="af-video-shade" />
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
@@ -166,6 +170,7 @@ export default function AutosHomepage() {
         .af-market-panels small{font-size:9px;letter-spacing:2px;color:#b51f2a;font-weight:700}
         .af-market-panels strong{font-size:16px;font-weight:500}
         .af-market-panels span{font-size:11px;font-weight:700;margin-top:4px}.af-market-panels b{color:#b51f2a;margin-left:7px}
+        .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
         .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
         .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
         .af-service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
@@ -220,6 +225,7 @@ export default function AutosHomepage() {
           .af-market-panels{bottom:-105px;width:calc(100% - 28px);grid-template-columns:1fr}
           .af-market-panels>a{min-height:115px;padding:20px 22px}
           .af-market-panels>a+ a{border-left:0;border-top:1px solid #e7e7e7}
+          .af-showroom-banner img{width:100%;height:auto}
           .af-services{padding:155px 22px 65px}
           .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
           .af-service-grid article{padding:20px 0}
