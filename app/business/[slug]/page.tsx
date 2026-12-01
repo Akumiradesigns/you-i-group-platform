@@ -19,7 +19,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     return (
       <main className="autos-site">
         <div className="autos-topbar">
-          <span>Call: 09162534308</span><span>YOU & I GROUP OF COMPANIES</span><Link href="/" className="group-home-link">Group Home</Link>
+          <span>YOU & I GROUP OF COMPANIES</span><Link href="/" className="group-home-link">Group Home</Link>
         </div>
         <header className="autos-header">
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
