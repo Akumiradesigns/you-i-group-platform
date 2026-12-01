@@ -11,7 +11,7 @@ async function ctx(){
  return {sql,companyId:String(rows[0].id)};
 }
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
-function cleanImages(value:unknown){return Array.isArray(value)?value.map(x=>String(x).trim()).filter(x=>/^https:\\/\\//i.test(x)).slice(0,15):[];}
+function cleanImages(value:unknown){return Array.isArray(value)?value.map(x=>String(x).trim()).filter(x=>/^https:\/\/\//i.test(x)).slice(0,15):[];}
 export async function GET(){
  try{const c=await ctx();if(!c)return fail("Not authorised",403);
  const rows=await c.sql`SELECT v.id,v.make,v.model,v.model_year,v.trim,v.vehicle_type,v.mileage_km,v.condition,v.price_ngn,v.description,v.transmission,v.fuel_type,v.exterior_color,v.availability,v.is_active,v.created_at,COALESCE((SELECT json_agg(json_build_object('id',i.id,'url',i.url) ORDER BY i.sort_order) FROM public.autos_vehicle_images i WHERE i.vehicle_id=v.id),'[]'::json) images FROM public.autos_vehicles v WHERE v.company_id=\${c.companyId} ORDER BY v.created_at DESC`;
