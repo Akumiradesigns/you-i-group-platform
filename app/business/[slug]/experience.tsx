@@ -43,6 +43,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   const [productSelections, setProductSelections] = useState<Record<string, { size: string; color: string; imageIndex: number }>>({});
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [detailQuantity, setDetailQuantity] = useState(1);
+  const [addedMessage, setAddedMessage] = useState("");
   const [savedProductIds, setSavedProductIds] = useState<string[]>([]);
 
   useEffect(() => { setDetailQuantity(1); }, [activeProduct?.id]);
