@@ -129,14 +129,7 @@ export default function AutosHomepage() {
   
     </section>
 
-      <section className="af-services" id="autos-services">
-        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
-        <div className="af-service-grid">
-          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
-          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
-          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
-        </div>
-      </section>
+
 
       <section className="af-catalogue" id="buy-vehicle">
         <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE NEW CARS</h2><p>Explore vehicles designed for every journey and lifestyle.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
@@ -154,6 +147,15 @@ export default function AutosHomepage() {
         <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline preload="metadata" />
         <div className="af-video-shade" />
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
+      </section>
+
+      <section className="af-services" id="autos-services">
+        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
+        <div className="af-service-grid">
+          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
+          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
+          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
+        </div>
       </section>
 
       <section className="af-contact" id="autos-contact"><div><p className="af-eyebrow">LET’S FIND YOUR NEXT CAR</p><h2>Ready when you are.</h2><p>Speak with You & I Autos about vehicle sourcing, supply, rental or a car you would like to purchase.</p></div><a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat with our team ↗</a></section>
