@@ -2415,3 +2415,53 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
     font-size:13px;
   }
 }
+
+
+/* Autos navigation: keep all five links visible on every screen size. */
+@media(max-width:760px){
+  .autos-site > .autos-header{
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px 12px;
+    padding:12px 16px 14px;
+  }
+  .autos-site > .autos-header .autos-wordmark{
+    flex:0 0 100%;
+    display:flex;
+    justify-content:center;
+  }
+  .autos-site > .autos-header .autos-navigation{
+    flex:0 0 100%;
+    width:100%;
+    justify-content:center;
+  }
+  .autos-site > .autos-header .autos-primary-menu{
+    position:static;
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    width:100%;
+    gap:5px;
+    padding:5px;
+    border-radius:12px;
+    overflow:visible;
+  }
+  .autos-site > .autos-header .autos-primary-menu a{
+    grid-column:span 2;
+    display:flex;
+    justify-content:center;
+    min-width:0;
+    min-height:39px;
+    padding:7px 5px;
+    border-radius:8px;
+    font-size:10px;
+    line-height:1.2;
+    white-space:normal;
+    text-align:center;
+  }
+  .autos-site > .autos-header .autos-primary-menu a:nth-child(4){grid-column:2 / span 2}
+  .autos-site > .autos-header .autos-primary-menu a:nth-child(5){grid-column:4 / span 2}
+}
+@media(max-width:380px){
+  .autos-site > .autos-header .autos-primary-menu a{font-size:9px;padding-inline:3px}
+}
