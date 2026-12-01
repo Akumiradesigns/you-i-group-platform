@@ -40,7 +40,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     : "Explore the collection and discover pieces selected for considered interiors.";
 
   return (
-    <main className="creation-category-page">
+    <main className={`creation-category-page ${isSweepFeet ? "" : "creation-products-vertical"}`}>
       <header className={`creation-category-topbar ${isSweepFeet ? "sweep-category-topbar" : ""}`}>
         {isSweepFeet ? (
           <>
