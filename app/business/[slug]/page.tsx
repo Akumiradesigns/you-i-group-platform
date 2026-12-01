@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
-import AutosNavigation from "./autos-navigation";
 import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
@@ -25,7 +24,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
             <img src="/logos/autos.svg" alt="YOU & I Autos logo" />
           </Link>
-          <AutosNavigation />
         </header>
 
         <section className="autos-hero" id="autos-home">
