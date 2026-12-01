@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const yearFrom = Number.isInteger(yearFromRaw) && yearFromRaw > 0 ? yearFromRaw : null;
     const yearTo = Number.isInteger(yearToRaw) && yearToRaw > 0 ? yearToRaw : null;
     const maxPriceKobo = params.get("maxPriceKobo");
-    const validMaxPriceKobo = maxPriceKobo && /^\\d+$/.test(maxPriceKobo) ? BigInt(maxPriceKobo) : null;
+    const validMaxPriceKobo = maxPriceKobo && /^\\d+$/.test(maxPriceKobo) ? maxPriceKobo : null;
 
     const companies = await sql`
       SELECT id, slug, name
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
         AND (${vehicleType}::text IS NULL OR v.vehicle_type ILIKE ${vehicleType ?? ""})
         AND (${yearFrom}::integer IS NULL OR v.model_year >= ${yearFrom ?? 0})
         AND (${yearTo}::integer IS NULL OR v.model_year <= ${yearTo ?? 0})
-        AND (${validMaxPriceKobo}::bigint IS NULL OR v.price_ngn * 100 <= ${validMaxPriceKobo ?? 0n})
+        AND (${validMaxPriceKobo}::numeric IS NULL OR v.price_ngn * 100 <= ${validMaxPriceKobo ?? "0"})
       ORDER BY v.model_year DESC, v.created_at DESC
     `;
 
