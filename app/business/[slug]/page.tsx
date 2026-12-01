@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
+import AutosNavigation from "./autos-navigation";
 import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
@@ -24,13 +25,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
             <img src="/logos/autos.svg" alt="YOU & I Autos logo" />
           </Link>
-          <nav aria-label="Autos navigation">
-            <a href="#autos-home">Home</a><a href="#autos-services">Services</a><a href="#buy-vehicle">Buy a Vehicle</a><a href="#autos-about">About Us</a><a href="#autos-contact">Contact Us</a>
-          </nav>
+          <AutosNavigation />
         </header>
-        <section className="autos-trust-strip" aria-label="Our service commitments">
-          <span><b>✓</b> Trusted &amp; Reliable</span><span><b>✓</b> Secure Transactions</span><span><b>✓</b> Dedicated Support</span><span><b>✓</b> Customer Satisfaction</span>
-        </section>
 
         <section className="autos-hero" id="autos-home">
           <div className="autos-hero-image" />
@@ -41,6 +37,10 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <div className="autos-hero-actions"><a href="#autos-services" className="autos-primary-btn">Explore Services <span>→</span></a><a href="#buy-vehicle" className="autos-secondary-btn">Browse Vehicles <span>→</span></a></div>
           </div>
           <div className="autos-hero-caption">SALES <i /> SOURCING <i /> RENTAL</div>
+        </section>
+
+        <section className="autos-trust-strip" aria-label="Our service commitments">
+          <span><b>✓</b> Trusted &amp; Reliable</span><span><b>✓</b> Secure Transactions</span><span><b>✓</b> Dedicated Support</span><span><b>✓</b> Customer Satisfaction</span>
         </section>
 
         <section className="autos-service-market" id="autos-services">
