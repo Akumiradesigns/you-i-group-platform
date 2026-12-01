@@ -1,48 +1,79 @@
-/* You & I Autos — full-vehicle product photography */
+/* You & I Autos — clean showroom-style vehicle gallery */
+.autos-vehicle-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+  margin:26px 0 16px;
+  align-items:stretch;
+}
+.autos-vehicle-card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid #e7e2da;
+  border-radius:10px;
+  background:#fff;
+  box-shadow:0 5px 18px rgba(15,20,28,.055);
+}
 .autos-vehicle-image-button{
-  height:clamp(230px,24vw,320px);
-  padding:12px;
-  background:#f4f4f2;
+  display:block;
+  width:100%;
+  height:205px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:#fff;
+  overflow:hidden;
+  cursor:pointer;
 }
 .autos-vehicle-image-button img{
+  display:block;
   width:100%;
   height:100%;
+  padding:0;
   object-fit:contain;
   object-position:center;
-  padding:0;
+  background:#fff;
+  transition:transform .3s ease;
 }
+.autos-vehicle-card:hover .autos-vehicle-image-button img{transform:scale(1.025)}
+.autos-vehicle-card-copy{
+  padding:13px 14px 14px;
+}
+.autos-vehicle-card-copy h3{margin:6px 0 0;font-size:17px;line-height:1.25}
+.autos-vehicle-price{margin-top:8px;font-size:17px}
+.autos-vehicle-meta{margin-top:6px;min-height:30px;font-size:11px}
+.autos-vehicle-details-button{margin-top:10px;padding:10px 12px}
 .autos-vehicle-detail-image{
   min-height:420px;
-  padding:14px;
-  background:#f4f4f2;
+  padding:0;
+  background:#fff;
 }
 .autos-vehicle-detail-image img{
+  display:block;
   width:100%;
   height:100%;
   min-height:420px;
+  padding:0;
   object-fit:contain;
   object-position:center;
+  background:#fff;
 }
 @media(max-width:1000px){
-  .autos-vehicle-image-button{height:270px}
+  .autos-vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .autos-vehicle-image-button{height:190px}
 }
 @media(max-width:560px){
   .autos-vehicle-grid{
-    grid-template-columns:minmax(0,1fr);
-    gap:18px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin-top:18px;
   }
-  .autos-vehicle-image-button{
-    height:clamp(240px,68vw,330px);
-    padding:12px;
-  }
-  .autos-vehicle-card-copy{padding:16px}
-  .autos-vehicle-card-copy h3{font-size:18px}
-  .autos-vehicle-price{font-size:18px}
-  .autos-vehicle-meta{font-size:12px;min-height:0}
-  .autos-vehicle-details-button{padding:13px 15px;font-size:12px}
+  .autos-vehicle-image-button{height:clamp(130px,38vw,175px)}
+  .autos-vehicle-card-copy{padding:10px}
+  .autos-vehicle-card-copy h3{font-size:14px}
+  .autos-vehicle-price{font-size:14px;margin-top:7px}
+  .autos-vehicle-meta{font-size:10px;min-height:28px}
+  .autos-vehicle-details-button{padding:9px 10px;font-size:10px}
   .autos-vehicle-detail-image,
-  .autos-vehicle-detail-image img{
-    min-height:0;
-    height:clamp(240px,70vw,360px);
-  }
+  .autos-vehicle-detail-image img{min-height:0;height:clamp(240px,70vw,360px)}
 }
