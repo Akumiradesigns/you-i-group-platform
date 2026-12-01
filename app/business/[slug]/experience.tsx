@@ -372,20 +372,11 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <div className="autos-vehicle-grid">
             {filteredVehicles.map((vehicle) => (
               <article className="autos-vehicle-card" key={vehicle.id}>
-                <button className="autos-vehicle-image-button" type="button" onClick={() => setActiveVehicle(vehicle)} aria-label={`See details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
-                  {vehicle.images[0]
-                    ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />
+                <button className="autos-vehicle-image-button" type="button" onClick={() => { setActiveVehicleImageIndex(0); setActiveVehicle(vehicle); }} aria-label={`See details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
+                  {vehicle.images.find((image) => image.url)
+                    ? <img src={vehicle.images.find((image) => image.url)!.url} alt={vehicle.images.find((image) => image.url)!.altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />
                     : <span className="autos-vehicle-image-empty">Image coming soon</span>}
                 </button>
-                {vehicle.images.filter((image) => image.url).length > 1 && (
-                  <div className="autos-vehicle-card-views" aria-label="Vehicle photo views">
-                    {vehicle.images.filter((image) => image.url).slice(0, 4).map((image, index) => (
-                      <button key={image.url + index} type="button" onClick={() => { setActiveVehicleImageIndex(index); setActiveVehicle(vehicle); }} aria-label={`Open vehicle view ${index + 1}`}>
-                        <img src={image.url} alt={image.altText ?? (`Vehicle view ${index + 1}`)} loading="lazy" decoding="async" />
-                      </button>
-                    ))}
-                  </div>
-                )}
                 <div className="autos-vehicle-card-copy">
                   <small>{vehicle.condition.replaceAll("_", " ")}</small>
                   <h3>{vehicle.year} {vehicle.make} {vehicle.model}</h3>
@@ -404,9 +395,9 @@ export default function BusinessExperience({ slug, businessName, mode, services,
               <section className="autos-vehicle-detail-modal" role="dialog" aria-modal="true" aria-label={`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model} details`} onClick={(event) => event.stopPropagation()}>
                 <button className="autos-vehicle-detail-close" type="button" onClick={() => setActiveVehicle(null)} aria-label="Close vehicle details">×</button>
                 <div className="autos-vehicle-detail-image">
-                  {activeVehicle.images[activeVehicleImageIndex]
-                    ? <img src={activeVehicle.images[activeVehicleImageIndex].url} alt={activeVehicle.images[activeVehicleImageIndex].altText ?? (activeVehicle.year + " " + activeVehicle.make + " " + activeVehicle.model + " view " + (activeVehicleImageIndex + 1))} />
-                    : <span className="autos-vehicle-image-empty">Image coming soon</span>}
+                  {activeVehicle.images.filter((image) => image.url)[activeVehicleImageIndex]
+                    ? <img src={activeVehicle.images.filter((image) => image.url)[activeVehicleImageIndex].url} alt={activeVehicle.images.filter((image) => image.url)[activeVehicleImageIndex].altText ?? (activeVehicle.year + " " + activeVehicle.make + " " + activeVehicle.model + " view " + (activeVehicleImageIndex + 1))} />
+                    : <span className="autos-vehicle-image-empty">Upload the four vehicle views to display the full gallery</span>}
                 </div>
                 {activeVehicle.images.filter((image) => image.url).length > 1 && (
                   <div className="autos-vehicle-detail-views" aria-label="Choose vehicle photo view">
