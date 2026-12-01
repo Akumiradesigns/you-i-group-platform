@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { serviceImage } from "@/lib/service-images";
 
 const MEDIA_BASE = "https://br-gentle-king-be5d8fps.storage.c-9.us-east-2.aws.neon.tech/autos-media-public/";
 
@@ -149,6 +150,26 @@ export default function AutosHomepage() {
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
 
+      <section className="af-service-page" id="autos-service-page">
+        <div className="af-service-page-head">
+          <div><p className="af-eyebrow dark">HOW WE CAN HELP</p><h2>Explore our <em>services.</em></h2></div>
+          <Link href="/business/autos/services">View all services <b>↗</b></Link>
+        </div>
+        <div className="af-service-page-grid">
+          {[
+            { name: "Pre-Order", label: "ORDER YOUR PREFERRED VEHICLE", copy: "Tell us the car you want and let us guide you through the pre-order enquiry." },
+            { name: "Vehicle Sourcing", label: "FIND THE RIGHT VEHICLE", copy: "Share your preferred make, model and budget so we can help source the right car." },
+            { name: "Rentals", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
+            { name: "Car Financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss vehicle financing enquiries and possible payment arrangements, subject to approval." }
+          ].map((service) => (
+            <Link className="af-service-page-card" href="/business/autos/services" key={service.name}>
+              <div className="af-service-page-image"><img src={serviceImage("autos", service.name)} alt={service.name} /><span>{service.label}</span></div>
+              <div className="af-service-page-copy"><h3>{service.name}</h3><p>{service.copy}</p><b>Explore service ↗</b></div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="af-services" id="autos-services">
         <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
         <div className="af-service-grid">
@@ -198,6 +219,23 @@ export default function AutosHomepage() {
         .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
         .af-market-image{width:min(28%,190px);height:95px;object-fit:contain;flex:0 0 auto}
         .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
+        .af-service-page{padding:78px clamp(22px,8vw,120px) 82px;background:#fff}
+        .af-service-page-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:30px}
+        .af-service-page-head h2{font-size:clamp(34px,4.4vw,54px);line-height:1.05;letter-spacing:-1.5px;margin:0}
+        .af-service-page-head h2 em{font-family:Georgia,serif;font-weight:400}
+        .af-service-page-head>a{font-size:11px;font-weight:700;color:#b51f2a;white-space:nowrap}
+        .af-service-page-head>a b{font-size:16px;margin-left:10px}
+        .af-service-page-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+        .af-service-page-card{display:flex;flex-direction:column;min-width:0;background:#f6f6f4;border:1px solid #ececea;transition:transform .2s ease,box-shadow .2s ease}
+        .af-service-page-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #00000012}
+        .af-service-page-image{height:205px;position:relative;overflow:hidden;background:#17191c}
+        .af-service-page-image:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0009)}
+        .af-service-page-image img{width:100%;height:100%;object-fit:cover;display:block}
+        .af-service-page-image span{position:absolute;z-index:1;left:15px;right:12px;bottom:15px;color:#fff;font-size:9px;font-weight:700;letter-spacing:1.2px}
+        .af-service-page-copy{padding:19px 17px 20px}
+        .af-service-page-copy h3{font-size:19px;margin:0 0 9px}
+        .af-service-page-copy p{font-size:12px;line-height:1.7;color:#666b70;min-height:62px;margin:0 0 16px}
+        .af-service-page-copy>b{font-size:10px;color:#b51f2a}
         .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
         .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
         .af-service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
@@ -255,6 +293,13 @@ export default function AutosHomepage() {
           .af-market-card button{font-size:14px;gap:12px;margin-top:3px}
           .af-market-card button b{width:34px;height:34px}
           .af-market-image{width:30%;height:78px}
+          .af-service-page{padding:65px 18px 60px}
+          .af-service-page-head{align-items:flex-start}
+          .af-service-page-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+          .af-service-page-image{height:155px}
+          .af-service-page-copy{padding:15px 13px}
+          .af-service-page-copy h3{font-size:17px}
+          .af-service-page-copy p{font-size:11px;min-height:74px}
           .af-services{padding:85px 22px 65px}
           .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
           .af-service-grid article{padding:20px 0}
