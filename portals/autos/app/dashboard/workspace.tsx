@@ -12,6 +12,7 @@ const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency
 const isVideoUrl=(url:string)=>/\.(mp4|webm|mov|m4v|3gp|mkv)(?:[?#]|$)/i.test(url);
 const splitImageUrls=(value:string)=>value.split(/\\n|\\\\n|\/n|\r?\n/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
 const uploadMime=(file:File)=>{if(file.type&&file.type!=="application/octet-stream")return file.type;const ext=file.name.split(".").pop()?.toLowerCase()||"";const types:Record<string,string>={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",avif:"image/avif",heic:"image/heic",heif:"image/heif",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",m4v:"video/x-m4v","3gp":"video/3gpp",mkv:"video/x-matroska"};return types[ext]||file.type||"";};
+async function prepareImage(file:File):Promise<File>{if(!file.type.startsWith("image/")||["image/heic","image/heif","image/png"].includes(file.type)||file.size<900*1024)return file;try{const bitmap=await createImageBitmap(file);const scale=Math.min(1,1920/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const context=canvas.getContext("2d");if(!context){bitmap.close();return file;}context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",0.78));if(!blob||blob.size>=file.size)return file;return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});}catch{return file;}}
 export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
  const [vehicles,setVehicles]=useState<Vehicle[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[stats,setStats]=useState(initialStats),[tab,setTab]=useState("vehicles"),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[formOpen,setFormOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[statusFilter,setStatusFilter]=useState("all"),[uploading,setUploading]=useState(false);
  const active=vehicles.filter(v=>v.is_active);
@@ -31,8 +32,9 @@ export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
    while(true){
     const index=next++;
     if(index>=selected.length)return;
-    const file=selected[index];
+    const originalFile=selected[index];
     try{
+     const file=originalFile.type.startsWith("image/")?await prepareImage(originalFile):originalFile;
      const contentType=uploadMime(file),kind=contentType.startsWith("video/")?"video":"image";
      const response=await fetch("/api/uploads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,contentType,size:file.size})});
      const data=await response.json();
