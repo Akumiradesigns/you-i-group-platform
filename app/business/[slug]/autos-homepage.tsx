@@ -248,8 +248,8 @@ export default function AutosHomepage() {
         .af-service-page-copy h3{font-size:19px;margin:0 0 9px}
         .af-service-page-copy p{font-size:12px;line-height:1.7;color:#666b70;min-height:62px;margin:0 0 16px}
         .af-service-page-copy>b{font-size:10px;color:#b51f2a}
-        .af-finance{min-height:640px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;background:linear-gradient(110deg,#11182d 0%,#1c2b43 52%,#263f57 100%);color:#fff;padding:88px clamp(24px,8vw,120px)}
-        .af-finance:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#11182df5 0%,#17243be8 45%,#17243b45 75%,#17243b18 100%)}
+        .af-finance{min-height:640px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;background:#090909;color:#fff;padding:88px clamp(24px,8vw,120px)}
+        .af-finance:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#050505f7 0%,#101010ed 48%,#1010109c 76%,#10101050 100%)}
         .af-finance-content{position:relative;z-index:2;width:min(58%,690px)}
         .af-finance-eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:2.5px;font-weight:700;color:#d9dce4;margin:0 0 24px}
         .af-finance-eyebrow span{width:8px;height:8px;background:#bd2732;border-radius:50%;display:inline-block}
@@ -261,7 +261,7 @@ export default function AutosHomepage() {
         .af-finance-cta{min-height:54px;padding:0 24px;border:1px solid #ffffff8c;display:inline-flex;align-items:center;gap:38px;color:#fff!important;font-size:14px;transition:background .2s ease,border-color .2s ease}
         .af-finance-cta:hover{background:#b51f2a;border-color:#b51f2a}
         .af-finance-cta b{font-size:19px;font-weight:400}
-        .af-finance-image{position:absolute;z-index:-2;inset:0 0 0 35%;background-image:url("https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg");background-size:cover;background-position:center right;opacity:.92}
+        .af-finance-image{position:absolute;z-index:-2;inset:0 0 0 35%;background-image:url("https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg");background-size:cover;background-position:center right;filter:grayscale(1) brightness(.48);opacity:.85}
         .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
         .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
         .af-service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
@@ -327,7 +327,7 @@ export default function AutosHomepage() {
           .af-service-page-copy h3{font-size:17px}
           .af-service-page-copy p{font-size:11px;min-height:74px}
           .af-finance{min-height:790px;align-items:flex-start;padding:68px 24px 360px}
-          .af-finance:before{background:linear-gradient(180deg,#11182df7 0%,#17243beF 48%,#17243b55 76%,#17243b22 100%)}
+          .af-finance:before{background:linear-gradient(180deg,#050505fa 0%,#101010f0 48%,#10101075 76%,#10101035 100%)}
           .af-finance-content{width:100%}
           .af-finance-eyebrow{font-size:9px;letter-spacing:2px;margin-bottom:20px}
           .af-finance h2{font-size:clamp(42px,10vw,58px);letter-spacing:-1.5px;margin-bottom:24px}
