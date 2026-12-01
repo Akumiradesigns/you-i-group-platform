@@ -147,7 +147,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" src={`${MEDIA_BASE}AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpG.mov`} autoPlay muted loop playsInline preload="auto" controls controlsList="nodownload"><source src={`${MEDIA_BASE}AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpG.mov`} type="video/quicktime" />Your browser cannot play this video format.</video>
+        <video className="af-video-bg" src={`${MEDIA_BASE}AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpG.mov`} muted loop playsInline preload="metadata" controls controlsList="nodownload"><source src={`${MEDIA_BASE}AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpG.mov`} type="video/quicktime" />Your browser cannot play this video format.</video>
         <div className="af-video-shade" />
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
@@ -296,9 +296,9 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
         .af-empty{font-size:13px;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-        .af-video-shade{position:absolute;inset:0;background:#0007}
-        .af-video-copy{position:relative;text-align:center}
+        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:cover}
+        .af-video-shade{position:absolute;z-index:1;inset:0;background:#0002;pointer-events:none}
+        .af-video-copy{position:relative;z-index:3;text-align:center}
         .af-video-copy h2{font:500 clamp(42px,6vw,72px)/1 Georgia,serif;margin:0 0 27px}
         .af-video-copy a{display:inline-flex;padding:15px 22px;border:1px solid #fff;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;gap:22px}
         .af-contact{padding:70px clamp(22px,8vw,120px);display:flex;align-items:center;justify-content:space-between;gap:30px;background:#17191c;color:#fff}
