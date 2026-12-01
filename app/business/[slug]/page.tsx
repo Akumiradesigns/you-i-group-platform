@@ -10,6 +10,19 @@ export function generateStaticParams() {
   return businesses.map((business) => ({ slug: business.slug }));
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const business = getBusiness(slug);
+  if (business?.slug === "autos") {
+    return {
+      title: "You & I Autos | Vehicle Sales, Sourcing & Rental",
+      description: "Discover vehicles, vehicle sourcing, supply and rental services from You & I Autos.",
+      openGraph: { title: "You & I Autos", description: "Vehicle sales, sourcing, supply and rental services." },
+    };
+  }
+  return { title: business?.name ? `${business.name} | You & I Group of Companies` : "You & I Group of Companies" };
+}
+
 export default async function BusinessPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const business = getBusiness(slug);
