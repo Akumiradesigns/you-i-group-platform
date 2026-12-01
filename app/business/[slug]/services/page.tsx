@@ -5,34 +5,12 @@ import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
 const services = [
-  {
-    name: "Pre-Order",
-    number: "01",
-    label: "ORDER YOUR PREFERRED VEHICLE",
-    description: "Have a particular make or model in mind? Tell us what you want and we will discuss sourcing options, availability and the order process.",
-    action: "Start a pre-order enquiry"
-  },
-  {
-    name: "Vehicle Sourcing",
-    number: "02",
-    label: "WE HELP FIND THE RIGHT CAR",
-    description: "Share your preferred vehicle, budget and requirements. We help identify suitable options and coordinate the next steps.",
-    action: "Request vehicle sourcing"
-  },
-  {
-    name: "Rentals",
-    number: "03",
-    label: "A VEHICLE FOR THE TIME YOU NEED",
-    description: "Tell us your dates, location and vehicle preference. We will help you explore rental availability and arrangements.",
-    action: "Enquire about rentals"
-  },
-  {
-    name: "Car Financing",
-    number: "04",
-    label: "EXPLORE YOUR PAYMENT OPTIONS",
-    description: "Discuss the vehicle you want and the financing arrangement you would like to explore, subject to provider requirements and approval.",
-    action: "Discuss car financing"
-  }
+  { name: "Vehicle Purchase", number: "01", label: "FIND YOUR NEXT VEHICLE", description: "Explore available vehicles, review specifications and pricing, and speak with our team about purchasing the right car.", action: "Explore vehicles" },
+  { name: "Pre-Order", number: "02", label: "ORDER YOUR PREFERRED VEHICLE", description: "Have a particular make or model in mind? Tell us what you want and we will discuss sourcing options, availability and the order process.", action: "Start a pre-order enquiry" },
+  { name: "Vehicle Sourcing", number: "03", label: "WE HELP FIND THE RIGHT CAR", description: "Share your preferred vehicle, budget and requirements. We help identify suitable options and coordinate the next steps.", action: "Request vehicle sourcing" },
+  { name: "Vehicle Supply", number: "04", label: "VEHICLE SUPPLY FOR YOUR NEEDS", description: "Enquire about vehicle supply for personal, family or business requirements, including multiple-vehicle requests.", action: "Enquire about vehicle supply" },
+  { name: "Vehicle Rental", number: "05", label: "A VEHICLE FOR THE TIME YOU NEED", description: "Tell us your dates, location and vehicle preference. We will help you explore rental availability and arrangements.", action: "Enquire about vehicle rental" },
+  { name: "Car Financing", number: "06", label: "EXPLORE YOUR PAYMENT OPTIONS", description: "Discuss the vehicle you want and the financing arrangement you would like to explore, subject to provider requirements and approval.", action: "Discuss car financing" }
 ];
 
 export default function AutosServicesPage() {
@@ -110,16 +88,16 @@ export default function AutosServicesPage() {
         .as-number{position:absolute;z-index:1;top:18px;left:20px;color:#fff;font-size:11px;letter-spacing:2px}
         .as-image-label{position:absolute;z-index:1;left:22px;right:22px;bottom:20px;color:#fff;font-size:10px;font-weight:700;letter-spacing:2px}
         .as-card-copy{padding:25px 26px 24px;display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:25px}
-        .as-card-copy h3{font-size:26px;font-weight:600;letter-spacing:-.5px;margin:0 0 10px}
-        .as-card-copy p{font-size:13px;line-height:1.8;color:#686c70;max-width:500px;margin:0}
-        .as-card-action{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ececec;padding-top:17px;color:#b51f2a;font-size:11px;font-weight:700;letter-spacing:.4px}
+        .as-card-copy h3{font-size:29px;font-weight:600;letter-spacing:-.5px;margin:0 0 12px}
+        .as-card-copy p{font-size:17px;line-height:1.75;color:#686c70;max-width:500px;margin:0}
+        .as-card-action{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ececec;padding-top:19px;color:#b51f2a;font-size:15px;font-weight:700;letter-spacing:.3px}
         .as-card-action b{font-size:18px}
         .as-contact{padding:70px clamp(22px,8vw,120px);background:#17191c;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:30px}
         .as-contact h2{font:500 clamp(32px,4vw,50px)/1.1 Arial,Helvetica,sans-serif;margin:0;letter-spacing:-1.2px}.as-contact h2 em{font-family:Georgia,serif}
         .as-contact>a{background:#b51f2a;padding:17px 22px;font-size:11px;white-space:nowrap}.as-contact>a b{margin-left:16px}
         .as-footer{background:#090a0c;color:#bfc0c2;padding:24px clamp(22px,6vw,90px);display:flex;justify-content:space-between;gap:20px;font-size:9px;letter-spacing:1.3px}
         .as-footer a:first-child{color:#fff;font-weight:700}
-        @media(max-width:720px){.as-header{height:76px;padding:0 18px}.as-header img{width:90px}.as-header nav{display:none}.as-header-cta{font-size:9px;padding:12px}.as-intro{min-height:440px;padding:85px 24px 60px}.as-intro h1{font-size:clamp(43px,11vw,60px);letter-spacing:-1.8px}.as-intro-copy{font-size:14px}.as-services{padding:65px 18px 75px}.as-section-heading{display:block}.as-section-heading>p{margin-top:17px}.as-grid{grid-template-columns:1fr;gap:18px}.as-image-wrap{height:245px}.as-card-copy{padding:21px}.as-card-copy h3{font-size:23px}.as-contact{padding:55px 22px;display:block}.as-contact>a{display:inline-flex;margin-top:25px}.as-footer{flex-direction:column;text-align:center;align-items:center;gap:12px}}
+        @media(max-width:720px){.as-header{height:76px;padding:0 18px}.as-header img{width:90px}.as-header nav{display:none}.as-header-cta{font-size:9px;padding:12px}.as-intro{min-height:440px;padding:85px 24px 60px}.as-intro h1{font-size:clamp(43px,11vw,60px);letter-spacing:-1.8px}.as-intro-copy{font-size:14px}.as-services{padding:65px 18px 75px}.as-section-heading{display:block}.as-section-heading>p{margin-top:17px}.as-grid{grid-template-columns:1fr;gap:18px}.as-image-wrap{height:245px}.as-card-copy{padding:21px}.as-card-copy h3{font-size:25px}.as-card-copy p{font-size:16px;line-height:1.75}.as-card-action{font-size:14px}.as-contact{padding:55px 22px;display:block}.as-contact>a{display:inline-flex;margin-top:25px}.as-footer{flex-direction:column;text-align:center;align-items:center;gap:12px}}
       `}</style>
     </main>
   );
