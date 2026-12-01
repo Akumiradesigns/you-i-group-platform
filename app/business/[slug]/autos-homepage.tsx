@@ -41,6 +41,7 @@ export default function AutosHomepage() {
   const [slide, setSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [category, setCategory] = useState("Popular");
+  const [vehicleSegment, setVehicleSegment] = useState<"all" | "new" | "preowned">("all");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -63,14 +64,20 @@ export default function AutosHomepage() {
   }, []);
 
   const visibleVehicles = useMemo(() => {
-    if (category === "Popular") return vehicles.slice(0, 4);
+    const segmentVehicles = vehicles.filter((vehicle) => {
+      const condition = vehicle.condition.toLowerCase();
+      if (vehicleSegment === "new") return condition.includes("new");
+      if (vehicleSegment === "preowned") return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned");
+      return true;
+    });
+    if (category === "Popular") return segmentVehicles.slice(0, 4);
     const key = category === "EV / Hybrid" ? "electric" : category.toLowerCase();
-    return vehicles.filter((vehicle) => {
+    return segmentVehicles.filter((vehicle) => {
       const type = vehicle.vehicleType.toLowerCase();
       const fuel = (vehicle.fuelType ?? "").toLowerCase();
       return category === "EV / Hybrid" ? fuel.includes("electric") || fuel.includes("hybrid") : type.includes(key);
     }).slice(0, 4);
-  }, [vehicles, category]);
+  }, [vehicles, category, vehicleSegment]);
 
   return (
     <main className="autos-fresh">
@@ -102,8 +109,22 @@ export default function AutosHomepage() {
           {slides.map((item, index) => <button key={item.eyebrow} aria-label={`Show slide ${index + 1}`} aria-current={slide === index ? "true" : undefined} className={slide === index ? "selected" : ""} onClick={() => setSlide(index)} />)}
         </div>
         <div className="af-market-panels">
-          <a href="#buy-vehicle"><small>EXPLORE BRAND NEW CARS</small><strong>Explore the full range, prices and offers</strong><span>Explore New Cars <b>↗</b></span></a>
-          <a href="#buy-vehicle"><small>SHOP PRE-OWNED CARS</small><strong>Certified quality, ready to drive</strong><span>View Used Cars <b>↗</b></span></a>
+          <article className="af-market-card">
+            <div className="af-market-text">
+              <small>EXPLORE BRAND NEW CARS</small>
+              <strong>Explore the full range, prices and offers</strong>
+              <button type="button" onClick={() => { setVehicleSegment("new"); setCategory("Popular"); document.getElementById("buy-vehicle")?.scrollIntoView({ behavior: "smooth" }); }}>Explore New Cars <b aria-hidden="true">→</b></button>
+            </div>
+            {vehicles.find((vehicle) => vehicle.condition.toLowerCase().includes("new"))?.images?.[0]?.url && <img className="af-market-image" src={vehicles.find((vehicle) => vehicle.condition.toLowerCase().includes("new"))!.images[0].url} alt="New vehicle" />}
+          </article>
+          <article className="af-market-card">
+            <div className="af-market-text">
+              <small>SHOP PRE-OWNED CARS</small>
+              <strong>Certified quality, ready to drive</strong>
+              <button type="button" onClick={() => { setVehicleSegment("preowned"); setCategory("Popular"); document.getElementById("buy-vehicle")?.scrollIntoView({ behavior: "smooth" }); }}>View Used Cars <b aria-hidden="true">→</b></button>
+            </div>
+            {vehicles.find((vehicle) => { const condition = vehicle.condition.toLowerCase(); return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned"); })?.images?.[0]?.url && <img className="af-market-image" src={vehicles.find((vehicle) => { const condition = vehicle.condition.toLowerCase(); return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned"); })!.images[0].url} alt="Pre-owned vehicle" />}
+          </article>
         </div>
       </section>
 
@@ -163,12 +184,15 @@ export default function AutosHomepage() {
         .af-indicators{position:absolute;z-index:4;left:clamp(24px,10vw,150px);bottom:120px;display:flex;gap:9px}
         .af-indicators button{width:34px;height:3px;padding:0;border:0;background:#ffffff70}
         .af-indicators button.selected{background:#c52631;width:58px}
-        .af-market-panels{position:absolute;z-index:5;left:50%;bottom:-55px;transform:translateX(-50%);width:min(1040px,calc(100% - 44px));display:grid;grid-template-columns:1fr 1fr;box-shadow:0 14px 40px #0002}
-        .af-market-panels>a{background:#fff;padding:26px 32px;display:flex;flex-direction:column;gap:10px;min-height:142px}
-        .af-market-panels>a+ a{border-left:1px solid #e7e7e7}
-        .af-market-panels small{font-size:9px;letter-spacing:2px;color:#b51f2a;font-weight:700}
-        .af-market-panels strong{font-size:16px;font-weight:500}
-        .af-market-panels span{font-size:11px;font-weight:700;margin-top:4px}.af-market-panels b{color:#b51f2a;margin-left:7px}
+        .af-market-panels{position:absolute;z-index:5;left:50%;bottom:-115px;transform:translateX(-50%);width:min(900px,calc(100% - 44px));display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px #00000018}
+        .af-market-card{min-height:245px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff}
+        .af-market-card+.af-market-card{border-top:1px solid #e9e9e9}
+        .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+        .af-market-card small{font-size:10px;letter-spacing:1.7px;color:#999;font-weight:600}
+        .af-market-card strong{font-size:clamp(18px,2vw,24px);font-weight:600;line-height:1.25;color:#17191c}
+        .af-market-card button{margin-top:12px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
+        .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
+        .af-market-image{width:min(30%,220px);height:125px;object-fit:contain;flex:0 0 auto}
         .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
         .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
         .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
@@ -221,10 +245,13 @@ export default function AutosHomepage() {
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
-          .af-market-panels{bottom:-105px;width:calc(100% - 28px);grid-template-columns:1fr}
-          .af-market-panels>a{min-height:115px;padding:20px 22px}
-          .af-market-panels>a+ a{border-left:0;border-top:1px solid #e7e7e7}
-          .af-services{padding:155px 22px 65px}
+          .af-market-panels{bottom:-190px;width:calc(100% - 28px);border-radius:16px}
+          .af-market-card{min-height:238px;padding:25px 22px;gap:10px}
+          .af-market-card strong{font-size:19px;max-width:270px}
+          .af-market-card button{font-size:15px;gap:14px}
+          .af-market-card button b{width:38px;height:38px}
+          .af-market-image{width:34%;height:105px}
+          .af-services{padding:235px 22px 65px}
           .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
           .af-service-grid article{padding:20px 0}
           .af-service-grid h3{margin:14px 0 8px}
