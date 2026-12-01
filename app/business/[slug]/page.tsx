@@ -27,7 +27,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <nav aria-label="Autos navigation">
             <a href="#autos-home">Home</a><a href="#autos-services">Services</a><a href="#buy-vehicle">Buy a Vehicle</a><a href="#autos-about">About Us</a><a href="#autos-contact">Contact Us</a>
           </nav>
-          <Link className="autos-header-cta" href="#buy-vehicle">Browse Vehicles</Link>
         </header>
         <section className="autos-trust-strip" aria-label="Our service commitments">
           <span><b>✓</b> Trusted &amp; Reliable</span><span><b>✓</b> Secure Transactions</span><span><b>✓</b> Dedicated Support</span><span><b>✓</b> Customer Satisfaction</span>
