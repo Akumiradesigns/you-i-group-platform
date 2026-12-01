@@ -108,19 +108,6 @@ export default function AutosHomepage() {
         <div className="af-indicators" aria-label="Choose hero slide">
           {slides.map((item, index) => <button key={item.eyebrow} aria-label={`Show slide ${index + 1}`} aria-current={slide === index ? "true" : undefined} className={slide === index ? "selected" : ""} onClick={() => setSlide(index)} />)}
         </div>
-    </section>
-
-      <section className="af-services" id="autos-services">
-        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
-        <div className="af-service-grid">
-          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
-          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
-          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
-        </div>
-      </section>
-
-      <section className="af-catalogue" id="buy-vehicle">
-        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE NEW CARS</h2><p>Explore vehicles designed for every journey and lifestyle.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
         <div className="af-market-panels">
           <article className="af-market-card">
             <div className="af-market-text">
@@ -140,6 +127,20 @@ export default function AutosHomepage() {
           </article>
         </div>
   
+    </section>
+
+      <section className="af-services" id="autos-services">
+        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
+        <div className="af-service-grid">
+          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
+          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
+          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
+        </div>
+      </section>
+
+      <section className="af-catalogue" id="buy-vehicle">
+        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE NEW CARS</h2><p>Explore vehicles designed for every journey and lifestyle.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
+
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <div className="af-vehicle-row">{visibleVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
@@ -161,7 +162,7 @@ export default function AutosHomepage() {
       <style jsx global>{`
         .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
         .autos-fresh a{color:inherit;text-decoration:none}
-        .af-hero{height:min(1000px,100svh);min-height:760px;position:relative;background:#090b0e;color:#fff}
+        .af-hero{height:min(1000px,100svh);min-height:760px;position:relative;margin-bottom:285px;background:#090b0e;color:#fff}
         .af-top{position:absolute;z-index:20;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:linear-gradient(#080a0dbb,transparent)}
         .af-top img{width:112px;height:64px;object-fit:contain;display:block}
         .af-nav{display:flex;gap:clamp(22px,3.4vw,52px);align-items:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
@@ -185,7 +186,7 @@ export default function AutosHomepage() {
         .af-indicators{position:absolute;z-index:4;left:clamp(24px,10vw,150px);bottom:120px;display:flex;gap:9px}
         .af-indicators button{width:34px;height:3px;padding:0;border:0;background:#ffffff70}
         .af-indicators button.selected{background:#c52631;width:58px}
-        .af-market-panels{position:relative;z-index:1;width:100%;max-width:1000px;margin:38px auto 42px;display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px #00000018}
+        .af-market-panels{position:absolute;z-index:8;left:50%;bottom:-245px;transform:translateX(-50%);width:min(900px,calc(100% - 44px));display:grid;grid-template-columns:1fr;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 48px #00000018}
         .af-market-card{min-height:245px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff}
         .af-market-card+.af-market-card{border-top:1px solid #e9e9e9}
         .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
@@ -236,7 +237,7 @@ export default function AutosHomepage() {
         .af-footer{display:flex;justify-content:space-between;gap:15px;padding:25px clamp(22px,5vw,76px);background:#090a0c;color:#bfc0c2;font-size:10px;letter-spacing:1px}
         .af-footer a{color:#fff;font-weight:700}
         @media(max-width:720px){
-          .af-hero{height:100svh;min-height:820px}
+          .af-hero{height:100svh;min-height:820px;margin-bottom:265px}
           .af-top{height:76px;padding:0 20px}
           .af-top img{width:94px;height:55px}
           .af-menu{display:block}
@@ -246,7 +247,7 @@ export default function AutosHomepage() {
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
-          .af-market-panels{width:100%;margin:28px auto 34px;border-radius:16px}
+          .af-market-panels{bottom:-235px;width:calc(100% - 28px);border-radius:16px}
           .af-market-card{min-height:238px;padding:25px 22px;gap:10px}
           .af-market-card strong{font-size:19px;max-width:270px}
           .af-market-card button{font-size:15px;gap:14px}
