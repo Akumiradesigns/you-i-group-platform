@@ -56,7 +56,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
               <strong>{product.name}</strong>
               <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
               <small className="creation-category-stock">{product.stock > 0 ? "Available to order" : "Out of stock"}</small>
-              <span className="creation-category-cta">View Product &amp; Add to Cart <span aria-hidden="true">→</span></span>
+              <span className="creation-category-cta">View Details <span aria-hidden="true">→</span></span>
             </span>
           </button>
         ))}
