@@ -32,12 +32,12 @@ type Props = {
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
   services: string[];
   whatsappNumber?: string;
+  showQuickBooking?: boolean;
 };
 
-export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber }: Props) {
+export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true }: Props) {
   const { addItem, count } = useCart();
   const router = useRouter();
-  const [addedMessage, setAddedMessage] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [productSelections, setProductSelections] = useState<Record<string, { size: string; color: string; imageIndex: number }>>({});
@@ -358,9 +358,9 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           {catalogState === "error" && <p className="experience-muted">Vehicle inventory is temporarily unavailable.</p>}
           {vehicles.length === 0 && catalogState !== "error" && <p className="experience-muted">Vehicle listings will appear here when the Autos inventory is added by the business administrator.</p>}
           {vehicles.length > 0 && filteredVehicles.length === 0 && <p className="experience-muted">No available vehicles match those filters.</p>}
-          <div className="catalog-grid">
+          <div className="autos-vehicle-grid">
             {filteredVehicles.map((vehicle) => (
-              <article className="catalog-card" key={vehicle.id}>
+              <article className="autos-vehicle-card" key={vehicle.id}>
                 {vehicle.images[0] && <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading="lazy" decoding="async" />}
                 <div className="catalog-card-copy">
                   <small>{vehicle.condition.replaceAll("_", " ")}</small>
@@ -368,7 +368,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                   <p>{vehicle.description}</p>
                   <strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
                   <span>{[vehicle.vehicleType, vehicle.mileageKm ? vehicle.mileageKm.toLocaleString() + " km" : "", vehicle.transmission, vehicle.fuelType, vehicle.exteriorColor].filter(Boolean).join(" · ")}</span>
-                  <button className="cart-add-button" type="button" onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "vehicle", itemId: vehicle.id, name: vehicle.year + " " + vehicle.make + " " + vehicle.model, priceKobo: vehicle.priceKobo, maxQuantity: 1, imageUrl: vehicle.images[0]?.url ?? null }); setAddedMessage(vehicle.year + " " + vehicle.make + " " + vehicle.model + " added to your cart."); }}>Add to cart</button>
+                  <a className="autos-vehicle-enquire" href={whatsappNumber ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I am interested in the ${vehicle.year} ${vehicle.make} ${vehicle.model}${vehicle.trim ? " " + vehicle.trim : ""}. Please share more details.`)}` : "#enquiry"} target="_blank" rel="noreferrer">Enquire about this car <span>↗</span></a>
                 </div>
               </article>
             ))}
@@ -376,15 +376,14 @@ export default function BusinessExperience({ slug, businessName, mode, services,
         </div>
       )}
 
-      {addedMessage && <p className="cart-added-notice" role="status">{addedMessage} <Link href="/cart">View cart</Link></p>}
-      <div className="enquiry-block quick-contact-block" id="enquiry">
+      {showQuickBooking && <div className="enquiry-block quick-contact-block" id="enquiry">
         <div className="enquiry-intro">
           <p className="eyebrow dark"><span /> QUICK BOOKING</p>
           <h2>Ready to get started?</h2>
           <p>No lengthy forms. Contact the right business team directly on WhatsApp and tell them what you need.</p>
           {whatsappHref ? <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a> : <p className="experience-muted">Contact details for this business will be available shortly.</p>}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }
