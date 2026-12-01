@@ -147,7 +147,7 @@ export default function AutosHomepage() {
       <section className="af-video" id="vehicle-videos">
         <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline preload="metadata" />
         <div className="af-video-shade" />
-        <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
+        <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Make an Enquiry <span>↗</span></a></div>
       </section>
 
       <section className="af-service-page" id="autos-service-page">
@@ -182,8 +182,19 @@ export default function AutosHomepage() {
         <div className="af-finance-image" role="img" aria-label="Vehicle financing concept with a luxury car and finance card" />
       </section>
 
-      <section className="af-contact" id="autos-contact"><div><p className="af-eyebrow">LET’S FIND YOUR NEXT CAR</p><h2>Ready when you are.</h2><p>Speak with You & I Autos about vehicle sourcing, supply, rental or a car you would like to purchase.</p></div><a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat with our team ↗</a></section>
-      <footer className="af-footer"><Link href="/">YOU & I GROUP</Link><span>YOU & I AUTOS</span><span>© {new Date().getFullYear()} You & I Autos</span></footer>
+      <section className="af-contact" id="autos-contact">
+        <div className="af-contact-main">
+          <p className="af-eyebrow">READY FOR YOUR NEXT JOURNEY?</p>
+          <h2>Let’s get you on the road.</h2>
+          <p>Contact the team to discuss a vehicle purchase, vehicle sourcing, vehicle supply, rental or car financing enquiry.</p>
+          <div className="af-contact-trust">
+            <span>✓ <b>Trusted &amp; Reliable</b></span><span>✓ <b>Secure Transactions</b></span>
+            <span>✓ <b>Dedicated Support</b></span><span>✓ <b>Customer Satisfaction</b></span>
+          </div>
+          <a className="af-contact-enquiry" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">MAKE AN ENQUIRY <b>↗</b></a>
+        </div>
+      </section>
+      <footer className="af-footer"><Link href="/">YOU &amp; I GROUP</Link><span>VEHICLE PURCHASE · SOURCING · SUPPLY · RENTAL · FINANCING</span><span>© {new Date().getFullYear()} You &amp; I Autos</span></footer>
 
       <style jsx global>{`
         .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
@@ -236,9 +247,9 @@ export default function AutosHomepage() {
         .af-service-page-image img{width:100%;height:100%;object-fit:cover;display:block}
         .af-service-page-image span{position:absolute;z-index:1;left:15px;right:12px;bottom:15px;color:#fff;font-size:9px;font-weight:700;letter-spacing:1.2px}
         .af-service-page-copy{padding:19px 17px 20px}
-        .af-service-page-copy h3{font-size:19px;margin:0 0 9px}
-        .af-service-page-copy p{font-size:12px;line-height:1.7;color:#666b70;min-height:62px;margin:0 0 16px}
-        .af-service-page-copy>b{font-size:10px;color:#b51f2a}
+        .af-service-page-copy h3{font-size:22px;line-height:1.25;margin:0 0 11px}
+        .af-service-page-copy p{font-size:15px;line-height:1.7;color:#666b70;min-height:82px;margin:0 0 18px}
+        .af-service-page-copy>b{font-size:14px;color:#b51f2a}
         .af-finance{min-height:640px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;background:#090909;color:#fff;padding:88px clamp(24px,8vw,120px)}
         .af-finance:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#050505f7 0%,#101010ed 48%,#1010109c 76%,#10101050 100%)}
         .af-finance-content{position:relative;z-index:2;width:min(58%,690px)}
@@ -255,13 +266,13 @@ export default function AutosHomepage() {
         .af-finance-image{position:absolute;z-index:-2;inset:0 0 0 35%;background-image:url("https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg");background-size:cover;background-position:center right;filter:grayscale(1) brightness(.48);opacity:.85}
         .af-catalogue{padding:65px clamp(22px,8vw,120px) 90px;background:#f5f5f3}
         .af-catalogue-head{display:flex;justify-content:space-between;align-items:end;gap:30px}
-        .af-catalogue-head h2{font-size:clamp(27px,3.4vw,43px);letter-spacing:1px;margin:0 0 10px}
-        .af-catalogue-head p:not(.af-eyebrow){font-size:13px;color:#6d7074;margin:0}
-        .af-catalogue-head>a{font-size:11px;color:#686b70;line-height:1.8}
-        .af-catalogue-head>a b{display:block;color:#b51f2a}
-        .af-categories{display:flex;gap:26px;overflow-x:auto;border-bottom:1px solid #e6e6e6;margin:38px 0 25px;white-space:nowrap}
-        .af-categories button{border:0;background:none;padding:0 0 15px;font-size:12px;color:#777;cursor:pointer}
-        .af-categories button.active{color:#b51f2a;border-bottom:2px solid #b51f2a;font-weight:700}
+        .af-catalogue-head h2{font-size:clamp(34px,4.5vw,52px);letter-spacing:.5px;margin:0 0 14px}
+        .af-catalogue-head p:not(.af-eyebrow){font-size:18px;line-height:1.65;color:#6d7074;margin:0}
+        .af-catalogue-head>a{font-size:16px;color:#686b70;line-height:1.8}
+        .af-catalogue-head>a b{display:block;color:#b51f2a;font-size:17px}
+        .af-categories{display:flex;gap:30px;overflow-x:auto;border-bottom:1px solid #e6e6e6;margin:38px 0 25px;white-space:nowrap}
+        .af-categories button{border:0;background:none;padding:0 0 17px;font-size:17px;color:#777;cursor:pointer}
+        .af-categories button.active{color:#b51f2a;border-bottom:3px solid #b51f2a;font-weight:700}
         .af-vehicle-row{display:flex;gap:18px;overflow-x:auto;padding:0 0 15px;scroll-snap-type:x mandatory}
         .af-vehicle-card{flex:0 0 min(280px,78vw);background:#f7f7f6;scroll-snap-align:start}
         .af-vehicle-image{height:190px;position:relative;background:#e7e7e5}
@@ -269,21 +280,29 @@ export default function AutosHomepage() {
         .af-vehicle-image small{position:absolute;top:12px;left:12px;background:#fff;padding:7px 9px;font-size:9px;text-transform:uppercase}
         .af-no-image{height:100%;display:grid;place-items:center;color:#aaa;font-size:11px;letter-spacing:2px}
         .af-vehicle-copy{padding:17px}
-        .af-vehicle-copy p{font-size:10px;color:#777;margin:0 0 8px}
-        .af-vehicle-copy h3{font-size:18px;margin:0 0 10px}
-        .af-vehicle-copy strong{display:block;font-size:15px;margin-bottom:15px}
-        .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
-        .af-empty{font-size:13px;color:#777;padding:25px 0}
+        .af-vehicle-copy p{font-size:14px;color:#777;margin:0 0 10px}
+        .af-vehicle-copy h3{font-size:23px;line-height:1.25;margin:0 0 12px}
+        .af-vehicle-copy strong{display:block;font-size:20px;margin-bottom:17px}
+        .af-vehicle-copy a{font-size:14px;color:#b51f2a;font-weight:700}
+        .af-empty{font-size:17px;line-height:1.7;color:#777;padding:28px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
         .af-video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
         .af-video-shade{position:absolute;inset:0;background:#0007}
         .af-video-copy{position:relative;text-align:center}
         .af-video-copy h2{font:500 clamp(42px,6vw,72px)/1 Georgia,serif;margin:0 0 27px}
         .af-video-copy a{display:inline-flex;padding:15px 22px;border:1px solid #fff;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;gap:22px}
-        .af-contact{padding:70px clamp(22px,8vw,120px);display:flex;align-items:center;justify-content:space-between;gap:30px;background:#17191c;color:#fff}
-        .af-contact h2{font:500 clamp(34px,4.2vw,52px)/1.08 Georgia,serif;margin:0 0 12px}
-        .af-contact p:not(.af-eyebrow){font-size:13px;line-height:1.7;color:#c5c5c5;max-width:540px}
-        .af-contact>a{background:#b51f2a;padding:17px 24px;color:#fff;white-space:nowrap;font-size:11px}
+        .af-contact{padding:90px clamp(24px,8vw,120px);display:block;background:#090a0d;color:#fff}
+        .af-contact-main{max-width:1180px;margin:0 auto}
+        .af-contact .af-eyebrow{font-size:15px;letter-spacing:4px;color:#e14b56;margin-bottom:42px}
+        .af-contact h2{font:700 clamp(42px,6vw,78px)/1.08 Arial,Helvetica,sans-serif;letter-spacing:-1.8px;margin:0 0 24px}
+        .af-contact p:not(.af-eyebrow){font-size:clamp(19px,2.2vw,28px);line-height:1.6;color:#d0d0d2;max-width:1100px;margin:0 0 42px}
+        .af-contact-trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 70px;max-width:850px;margin:0 0 54px}
+        .af-contact-trust span{display:flex;align-items:center;gap:18px;font-size:19px;color:#fff}
+        .af-contact-trust span:first-letter{color:#fff}
+        .af-contact-trust span{font-weight:700}
+        .af-contact-trust span::first-letter{background:#c92331}
+        .af-contact-enquiry{min-height:88px;min-width:420px;padding:0 38px;background:#d7192d;color:#fff!important;display:inline-flex;align-items:center;justify-content:space-between;gap:32px;font-size:22px;font-weight:700;letter-spacing:1.5px;border-radius:10px}
+        .af-contact-enquiry b{font-size:30px}
         .af-footer{display:flex;justify-content:space-between;gap:15px;padding:25px clamp(22px,5vw,76px);background:#090a0c;color:#bfc0c2;font-size:10px;letter-spacing:1px}
         .af-footer a{color:#fff;font-weight:700}
         @media(max-width:720px){
@@ -321,12 +340,30 @@ export default function AutosHomepage() {
           .af-finance-image{inset:42% 0 0;background-position:center bottom}
           .af-catalogue{padding:48px 22px 65px;background:#f5f5f3}
           .af-catalogue-head{display:block}
-          .af-catalogue-head>a{display:block;margin-top:20px}
-          .af-categories{gap:22px;margin:30px 0 20px}
-          .af-vehicle-card{flex-basis:78vw}
+          .af-catalogue-head h2{font-size:clamp(32px,8.5vw,42px)}
+          .af-catalogue-head p:not(.af-eyebrow){font-size:17px}
+          .af-catalogue-head>a{display:block;margin-top:20px;font-size:15px}
+          .af-categories{gap:24px;margin:30px 0 20px}
+          .af-categories button{font-size:16px}
+          .af-vehicle-card{flex-basis:86vw}
+          .af-vehicle-image{height:225px}
+          .af-vehicle-copy{padding:20px}
+          .af-vehicle-copy p{font-size:14px}
+          .af-vehicle-copy h3{font-size:23px}
+          .af-vehicle-copy strong{font-size:20px}
+          .af-vehicle-copy a{font-size:14px}
+          .af-empty{font-size:16px;line-height:1.7}
           .af-video{height:360px}
-          .af-contact{padding:55px 22px;display:block}
-          .af-contact>a{display:inline-flex;margin-top:16px}
+          .af-contact{padding:62px 24px}
+          .af-contact .af-eyebrow{font-size:12px;letter-spacing:3px;margin-bottom:30px}
+          .af-contact h2{font-size:clamp(38px,10vw,54px);letter-spacing:-1px}
+          .af-contact p:not(.af-eyebrow){font-size:19px;line-height:1.65;margin-bottom:32px}
+          .af-contact-trust{grid-template-columns:1fr;gap:20px;margin-bottom:38px}
+          .af-contact-trust span{font-size:17px}
+          .af-contact-enquiry{min-width:0;width:100%;min-height:74px;padding:0 24px;font-size:18px}
+          .af-service-page-copy h3{font-size:19px}
+          .af-service-page-copy p{font-size:14px;min-height:100px}
+          .af-service-page-copy>b{font-size:13px}
           .af-footer{flex-direction:column;text-align:center;align-items:center}
         }
       `}</style>
