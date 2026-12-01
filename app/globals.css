@@ -2990,3 +2990,12 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   margin-top:8px !important;
   align-self:flex-start;
 }
+
+
+/* Final Autos card spacing: keep the price and its action visually connected. */
+.autos-vehicle-card-copy{min-height:0 !important;padding-bottom:0 !important;}
+.autos-vehicle-card-copy h3{min-height:0 !important;}
+.autos-vehicle-trim{min-height:0 !important;}
+.autos-vehicle-price{margin:9px 0 0 !important;line-height:1.2;}
+.autos-vehicle-details-button{display:inline-flex !important;margin:7px 0 0 !important;padding:5px 0 7px !important;align-self:flex-start !important;line-height:1.2;}
+.autos-see-more-wrap{margin:22px auto 10px !important;}
