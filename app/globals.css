@@ -2506,3 +2506,14 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   }
   .autos-site > .autos-contact-band .autos-trust-strip span{font-size:10px}
 }
+
+
+/* Autos: preserve the original left-aligned logo position after removing navigation. */
+@media(max-width:760px){
+  .autos-site > .autos-header .autos-wordmark{
+    flex:0 1 auto;
+    width:auto;
+    justify-content:flex-start;
+    margin-right:auto;
+  }
+}
