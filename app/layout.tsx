@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./autos-vehicle-gallery.css";
 import { CartProvider } from "@/components/cart-provider";
 
 export const metadata: Metadata = {
