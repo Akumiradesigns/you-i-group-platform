@@ -11,10 +11,13 @@ async function ctx(){
  return {sql,companyId:String(rows[0].id)};
 }
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
-function cleanImages(value:unknown){return Array.isArray(value)?value.map(x=>String(x).trim()).filter(x=>/^https:\/\//i.test(x)).slice(0,15):[];}
+function cleanMedia(value:unknown){
+ if(!Array.isArray(value))return [];
+ return value.map((item:any)=>{const url=String(typeof item==="string"?item:item?.url||"").trim(),mediaType=String(typeof item==="string"?"":item?.mediaType||"").toLowerCase();const inferred=/\.(mp4|webm|mov|m4v|3gp|mkv)(?:[?#]|$)/i.test(url)?"video":"image";return {url,mediaType:mediaType==="video"||mediaType==="image"?mediaType:inferred};}).filter(x=>/^https:\/\//i.test(x.url)).slice(0,15);
+}
 export async function GET(){
  try{const c=await ctx();if(!c)return fail("Not authorised",403);
- const rows=await c.sql`SELECT v.id,v.make,v.model,v.model_year,v.trim,v.vehicle_type,v.mileage_km,v.condition,v.price_ngn,v.purchase_cost_ngn,v.sold_price_ngn,v.sale_date,v.description,v.transmission,v.fuel_type,v.exterior_color,v.availability,v.is_active,v.created_at,COALESCE((SELECT json_agg(json_build_object('id',i.id,'url',i.url) ORDER BY i.sort_order) FROM public.autos_vehicle_images i WHERE i.vehicle_id=v.id),'[]'::json) images FROM public.autos_vehicles v WHERE v.company_id=${c.companyId} ORDER BY v.created_at DESC`;
+ const rows=await c.sql`SELECT v.id,v.make,v.model,v.model_year,v.trim,v.vehicle_type,v.mileage_km,v.condition,v.price_ngn,v.purchase_cost_ngn,v.sold_price_ngn,v.sale_date,v.description,v.transmission,v.fuel_type,v.exterior_color,v.availability,v.is_active,v.created_at,COALESCE((SELECT json_agg(json_build_object('id',i.id,'url',i.url,'mediaType',i.media_type) ORDER BY i.sort_order) FROM public.autos_vehicle_images i WHERE i.vehicle_id=v.id),'[]'::json) images FROM public.autos_vehicles v WHERE v.company_id=${c.companyId} ORDER BY v.created_at DESC`;
  return NextResponse.json({vehicles:rows.map((v:any)=>({...v,price_ngn:Number(v.price_ngn),mileage_km:v.mileage_km===null?null:Number(v.mileage_km),images:Array.isArray(v.images)?v.images:[]}))});
  }catch(e){console.error("Autos vehicles GET",e);return fail("Could not load vehicle inventory.",500);}
 }
@@ -25,7 +28,7 @@ export async function POST(req:NextRequest){
  const condition=["brand_new","foreign_used","nigerian_used"].includes(b.condition)?b.condition:"foreign_used",availability=["available","reserved","sold"].includes(b.availability)?b.availability:"available",purchaseCost=Number(b.purchase_cost_ngn||0),soldPrice=b.sold_price_ngn===null||b.sold_price_ngn===""?null:Number(b.sold_price_ngn);
  if(!Number.isFinite(purchaseCost)||purchaseCost<0|| (soldPrice!==null&&(!Number.isFinite(soldPrice)||soldPrice<0)))return fail("Enter valid purchase and sale costs.");
  const rows=await c.sql`INSERT INTO public.autos_vehicles(company_id,make,model,model_year,trim,vehicle_type,mileage_km,condition,price_ngn,purchase_cost_ngn,sold_price_ngn,sale_date,description,transmission,fuel_type,exterior_color,availability) VALUES(${c.companyId},${make},${model},${year},${String(b.trim||"").trim()||null},${String(b.vehicle_type||"Car")},${b.mileage_km?Number(b.mileage_km):null},${condition},${price},${purchaseCost},${soldPrice},${availability==="sold"?new Date():null},${description},${String(b.transmission||"").trim()||null},${String(b.fuel_type||"").trim()||null},${String(b.exterior_color||"").trim()||null},${availability}) RETURNING id`;
- const id=String(rows[0].id),images=cleanImages(b.images);for(let i=0;i<images.length;i++)await c.sql`INSERT INTO public.autos_vehicle_images(vehicle_id,url,sort_order) VALUES(${id},${images[i]},${i})`;
+ const id=String(rows[0].id),media=cleanMedia(b.images);for(let i=0;i<media.length;i++)await c.sql`INSERT INTO public.autos_vehicle_images(vehicle_id,url,media_type,sort_order) VALUES(${id},${media[i].url},${media[i].mediaType},${i})`;
  return NextResponse.json({id},{status:201});
  }catch(e){console.error("Autos vehicles POST",e);return fail("Vehicle could not be saved.",500);}
 }
@@ -38,7 +41,7 @@ export async function PATCH(req:NextRequest){
  if(!Number.isFinite(purchaseCost)||purchaseCost<0||(soldPrice!==null&&(!Number.isFinite(soldPrice)||soldPrice<0)))return fail("Enter valid purchase and sale costs.");
  const rows=await c.sql`UPDATE public.autos_vehicles SET make=${make},model=${model},model_year=${year},trim=${String(b.trim||"").trim()||null},vehicle_type=${String(b.vehicle_type||"Car")},mileage_km=${b.mileage_km?Number(b.mileage_km):null},condition=${condition},price_ngn=${price},purchase_cost_ngn=${purchaseCost},sold_price_ngn=${soldPrice},sale_date=CASE WHEN ${availability}='sold' THEN COALESCE(sale_date,now()) ELSE NULL END,description=${description},transmission=${String(b.transmission||"").trim()||null},fuel_type=${String(b.fuel_type||"").trim()||null},exterior_color=${String(b.exterior_color||"").trim()||null},availability=${availability},updated_at=now() WHERE id=${id} AND company_id=${c.companyId} RETURNING id`;
  if(!rows.length)return fail("Vehicle not found.",404);
- await c.sql`DELETE FROM public.autos_vehicle_images WHERE vehicle_id=${id}`;const images=cleanImages(b.images);for(let i=0;i<images.length;i++)await c.sql`INSERT INTO public.autos_vehicle_images(vehicle_id,url,sort_order) VALUES(${id},${images[i]},${i})`;
+ await c.sql`DELETE FROM public.autos_vehicle_images WHERE vehicle_id=${id}`;const media=cleanMedia(b.images);for(let i=0;i<media.length;i++)await c.sql`INSERT INTO public.autos_vehicle_images(vehicle_id,url,media_type,sort_order) VALUES(${id},${media[i].url},${media[i].mediaType},${i})`;
  return NextResponse.json({success:true});
  }catch(e){console.error("Autos vehicles PATCH",e);return fail("Vehicle could not be updated.",500);}
 }
