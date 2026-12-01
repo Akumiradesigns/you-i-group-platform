@@ -21,7 +21,7 @@ export async function POST(req:NextRequest){
   const bucket=process.env.AUTOS_IMAGE_BUCKET||"";
   if(!bucket||!process.env.AWS_ACCESS_KEY_ID||!process.env.AWS_SECRET_ACCESS_KEY||!process.env.AWS_ENDPOINT_URL_S3)throw new Error("Vehicle media storage is not configured.");
   const key="vehicles/"+(kind==="video"?"videos/":"photos/")+randomUUID()+"."+ext;
-  const command=new PutObjectCommand({Bucket:bucket,Key:key,ContentType:contentType,CacheControl:"public, max-age=31536000, immutable"});
+  const command=new PutObjectCommand({Bucket:bucket,Key:key,ContentType:contentType});
   const uploadUrl=await getSignedUrl(s3,command,{expiresIn:600});
   const url=process.env.AWS_ENDPOINT_URL_S3!.replace(/\/$/,"")+"/"+bucket+"/"+key;
   return NextResponse.json({uploadUrl,url,mediaType:kind,contentType},{status:201});
