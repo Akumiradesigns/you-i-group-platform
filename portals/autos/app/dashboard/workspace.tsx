@@ -20,7 +20,43 @@ export default function AutosWorkspace({initialStats}:{initialStats:Stats}){
  async function load(){const [v,e]=await Promise.all([fetch("/api/vehicles"),fetch("/api/enquiries")]);const vd=await v.json(),ed=await e.json();if(!v.ok)throw new Error(vd.error||"Vehicle list unavailable");if(!e.ok)throw new Error(ed.error||"Enquiry list unavailable");setVehicles(vd.vehicles);setEnquiries(ed.enquiries);setStats({vehicles:vd.vehicles.filter((x:Vehicle)=>x.is_active).length,available:vd.vehicles.filter((x:Vehicle)=>x.is_active&&x.availability==="available").length,reserved:vd.vehicles.filter((x:Vehicle)=>x.is_active&&x.availability==="reserved").length,sold:vd.vehicles.filter((x:Vehicle)=>x.is_active&&x.availability==="sold").length,enquiries:ed.enquiries.length,newEnquiries:ed.enquiries.filter((x:Enquiry)=>x.status==="new").length});}
  useEffect(()=>{load().catch(e=>setError(e instanceof Error?e.message:"Unable to load portal data."));},[]);
  const change=(k:keyof Draft,v:string)=>setDraft(d=>({...d,[k]:v}));
- async function uploadImages(files:FileList|null){if(!files?.length)return;setUploading(true);setError("");let uploaded=0;try{for(const file of Array.from(files)){const contentType=uploadMime(file),kind=contentType.startsWith("video/")?"video":"image";try{const r=await fetch("/api/uploads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,contentType,size:file.size})}),d=await r.json();if(!r.ok)throw new Error(d.error||"Could not prepare upload.");let put:Response;try{put=await fetch(d.uploadUrl,{method:"PUT",headers:{"Content-Type":d.contentType},body:file});}catch(netError){throw new Error("Connection to file storage failed. Check your internet connection and try again. "+(netError instanceof Error?netError.message:""));}if(!put.ok){let detail="";try{detail=(await put.text()).slice(0,350);}catch{}throw new Error("Storage rejected this file (HTTP "+put.status+"). "+detail);}setDraft(current=>({...current,images:[...current.images.split("\\n").map(x=>x.trim()).filter(Boolean),d.url].join("\\n")}));uploaded++;}catch(fileError){throw new Error(file.name+": "+(fileError instanceof Error?fileError.message:"Upload failed"));}}if(uploaded)setNotice(uploaded+" file"+(uploaded===1?"":"s")+" uploaded successfully. Save the vehicle to keep the media attached.");}catch(e){setError(e instanceof Error?e.message:"Could not upload vehicle media.");}finally{setUploading(false);}}
+ async function uploadImages(files:FileList|null){
+  if(!files?.length)return;
+  const selected=Array.from(files);
+  setUploading(true);setError("");setNotice("");
+  const results:Array<{url:string}|{error:string}>=new Array(selected.length);
+  let next=0;
+  const worker=async()=>{
+   while(true){
+    const index=next++;
+    if(index>=selected.length)return;
+    const file=selected[index];
+    try{
+     const contentType=uploadMime(file),kind=contentType.startsWith("video/")?"video":"image";
+     const response=await fetch("/api/uploads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,contentType,size:file.size})});
+     const data=await response.json();
+     if(!response.ok)throw new Error(data.error||"Could not prepare upload.");
+     const put=await fetch(data.uploadUrl,{method:"PUT",headers:{"Content-Type":data.contentType},body:file});
+     if(!put.ok){
+      let detail="";
+      try{detail=(await put.text()).slice(0,250);}catch{}
+      throw new Error("Storage returned HTTP "+put.status+". "+detail);
+     }
+     results[index]={url:data.url};
+    }catch(uploadError){
+     results[index]={error:file.name+": "+(uploadError instanceof Error?uploadError.message:"Upload failed")};
+    }
+   }
+  };
+  try{
+   await Promise.all(Array.from({length:Math.min(3,selected.length)},()=>worker()));
+   const urls=results.filter((item):item is {url:string}=>"url" in item).map(item=>item.url);
+   const failures=results.filter((item):item is {error:string}=>"error" in item).map(item=>item.error);
+   if(urls.length)setDraft(current=>({...current,images:[...current.images.split("\n").map(x=>x.trim()).filter(Boolean),...urls].join("\n")}));
+   if(urls.length)setNotice(urls.length+" of "+selected.length+" selected file"+(selected.length===1?"":"s")+" uploaded. Save the vehicle to attach them.");
+   if(failures.length)setError(failures.join(" | "));
+  }finally{setUploading(false);}
+ }
  function edit(v:Vehicle){setEditing(v.id);setDraft({make:v.make,model:v.model,model_year:String(v.model_year),trim:v.trim||"",vehicle_type:v.vehicle_type,mileage_km:String(v.mileage_km||""),condition:v.condition,price_ngn:String(v.price_ngn),purchase_cost_ngn:String(v.purchase_cost_ngn||0),sold_price_ngn:v.sold_price_ngn===null?"":String(v.sold_price_ngn),description:v.description,transmission:v.transmission||"",fuel_type:v.fuel_type||"",exterior_color:v.exterior_color||"",availability:v.availability,images:v.images.map(i=>i.url).join("\n")});setFormOpen(true);}
  function close(){setDraft(empty);setEditing("");setFormOpen(false);}
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const payload={...draft,model_year:Number(draft.model_year),mileage_km:draft.mileage_km?Number(draft.mileage_km):null,price_ngn:Number(draft.price_ngn),images:draft.images.split("\n").map(x=>x.trim()).filter(Boolean).map(url=>({url,mediaType:isVideoUrl(url)?"video":"image"})),id:editing||undefined};const r=await fetch("/api/vehicles",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to save vehicle.");await load();setNotice(editing?"Vehicle updated successfully.":"Vehicle added to inventory.");close();}catch(e){setError(e instanceof Error?e.message:"Unable to save vehicle.");}finally{setBusy(false);}}
