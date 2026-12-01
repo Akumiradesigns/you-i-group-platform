@@ -1972,3 +1972,11 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .creation-products-vertical .creation-category-product-copy strong{font-size:17px!important;}
   .creation-products-vertical .creation-category-product-copy b{font-size:15px!important;}
 }
+
+
+/* Preserve the original shared cart alignment on every non-Creation portal. */
+.creation-category-page:not(.creation-products-vertical) .creation-category-cartbar{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 clamp(18px,5vw,70px) 18px;
+}
