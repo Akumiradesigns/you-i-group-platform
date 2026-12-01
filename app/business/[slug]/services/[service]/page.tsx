@@ -29,7 +29,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     <main className={`service-detail-page service-theme-${business.slug}`}>
       <header className="site-header inner-header service-detail-header">
         <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
-        <Link className="header-cta" href={`/business/${business.slug}`}>← Back to {business.name}</Link>
+        <a className="header-cta" href={`/business/${business.slug}`} aria-label={`Back to ${business.name} home`}>← Back to {business.name}</a>
       </header>
       <section className="service-detail-hero service-detail-hero-compact" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
         <div className="service-detail-hero-inner">
