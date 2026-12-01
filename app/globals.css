@@ -2565,3 +2565,32 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 @media(max-width:390px){
   .autos-site .autos-service-card p{font-size:14px;line-height:1.7}
 }
+
+
+/* Final Autos service-card typography: restrained, readable white copy. */
+.autos-site .autos-service-card p{
+  color:#fff !important;
+  font-size:12.5px;
+  line-height:1.65;
+  font-weight:400;
+  max-width:360px;
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+.autos-site .autos-service-card h3{
+  color:#fff;
+  font-size:19px;
+  line-height:1.25;
+}
+.autos-site .autos-service-card .autos-card-link{
+  color:#fff;
+  font-size:10px;
+}
+@media(max-width:760px){
+  .autos-site .autos-service-card p{
+    color:#fff !important;
+    font-size:12px;
+    line-height:1.6;
+    font-weight:400;
+  }
+  .autos-site .autos-service-card h3{font-size:16px}
+}
