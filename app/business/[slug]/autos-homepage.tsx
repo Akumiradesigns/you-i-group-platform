@@ -145,7 +145,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline preload="metadata" />
+        <video className="af-video-bg" src={`${MEDIA_BASE}site/mercedes-showcase.mov`} autoPlay muted loop playsInline controls preload="auto" poster={`${MEDIA_BASE}site/bugatti-hero.jpeg`}><source src={`${MEDIA_BASE}site/mercedes-showcase.mov`} type="video/quicktime" /></video>
         <div className="af-video-shade" />
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
@@ -198,7 +198,7 @@ export default function AutosHomepage() {
         .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
         .autos-fresh a{color:inherit;text-decoration:none}
         .af-hero{height:min(1000px,100svh);min-height:760px;position:relative;margin-bottom:185px;background:#090b0e;color:#fff}
-        .af-top{position:absolute;z-index:20;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:linear-gradient(#080a0dbb,transparent)}
+        .af-top{position:fixed;z-index:100;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:rgba(8,10,13,.94);backdrop-filter:blur(12px)}
         .af-top img{width:112px;height:64px;object-fit:contain;display:block}
         .af-nav{display:flex;gap:clamp(22px,3.4vw,52px);align-items:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
         .af-nav a{color:#fff!important;opacity:.9}
