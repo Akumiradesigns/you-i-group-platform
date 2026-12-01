@@ -170,6 +170,18 @@ export default function AutosHomepage() {
         </div>
       </section>
 
+      <section className="af-finance" id="car-loan">
+        <div className="af-finance-content">
+          <p className="af-finance-eyebrow"><span /> YOU &amp; I AUTOS FINANCE</p>
+          <h2>Drive Your Dream Car <em>Sooner.</em></h2>
+          <p className="af-finance-lead">You &amp; I Autos offers you funding and the opportunity to drive home your dream car.</p>
+          <p className="af-finance-body">Funding designed to reduce bank delays and stress, with preliminary audit results within 1 working day and funding targeted within 3 working days after contract signing.</p>
+          <p className="af-finance-close">You can focus on choosing your next car, not stressing about how to pay for it.</p>
+          <Link href="/business/autos/services/car-financing" className="af-finance-cta">Discover More <b>↗</b></Link>
+        </div>
+        <div className="af-finance-image" role="img" aria-label="Vehicle financing concept with a luxury car and finance card" />
+      </section>
+
       <section className="af-services" id="autos-services">
         <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
         <div className="af-service-grid">
@@ -236,6 +248,20 @@ export default function AutosHomepage() {
         .af-service-page-copy h3{font-size:19px;margin:0 0 9px}
         .af-service-page-copy p{font-size:12px;line-height:1.7;color:#666b70;min-height:62px;margin:0 0 16px}
         .af-service-page-copy>b{font-size:10px;color:#b51f2a}
+        .af-finance{min-height:640px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;background:linear-gradient(110deg,#11182d 0%,#1c2b43 52%,#263f57 100%);color:#fff;padding:88px clamp(24px,8vw,120px)}
+        .af-finance:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#11182df5 0%,#17243be8 45%,#17243b45 75%,#17243b18 100%)}
+        .af-finance-content{position:relative;z-index:2;width:min(58%,690px)}
+        .af-finance-eyebrow{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:2.5px;font-weight:700;color:#d9dce4;margin:0 0 24px}
+        .af-finance-eyebrow span{width:8px;height:8px;background:#bd2732;border-radius:50%;display:inline-block}
+        .af-finance h2{font-size:clamp(44px,6vw,76px);line-height:1.08;letter-spacing:-2px;font-weight:700;margin:0 0 34px;max-width:700px}
+        .af-finance h2 em{font-family:Georgia,serif;font-weight:400}
+        .af-finance-lead{font-size:clamp(18px,2vw,24px);line-height:1.55;color:#f1f2f5;margin:0 0 20px;max-width:650px}
+        .af-finance-body{font-size:clamp(14px,1.45vw,18px);line-height:1.75;color:#d2d8e1;margin:0 0 16px;max-width:660px}
+        .af-finance-close{font-size:15px;line-height:1.7;color:#fff;margin:0 0 30px;max-width:620px}
+        .af-finance-cta{min-height:54px;padding:0 24px;border:1px solid #ffffff8c;display:inline-flex;align-items:center;gap:38px;color:#fff!important;font-size:14px;transition:background .2s ease,border-color .2s ease}
+        .af-finance-cta:hover{background:#b51f2a;border-color:#b51f2a}
+        .af-finance-cta b{font-size:19px;font-weight:400}
+        .af-finance-image{position:absolute;z-index:-2;inset:0 0 0 35%;background-image:url("https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg");background-size:cover;background-position:center right;opacity:.92}
         .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
         .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
         .af-service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
@@ -300,6 +326,15 @@ export default function AutosHomepage() {
           .af-service-page-copy{padding:15px 13px}
           .af-service-page-copy h3{font-size:17px}
           .af-service-page-copy p{font-size:11px;min-height:74px}
+          .af-finance{min-height:790px;align-items:flex-start;padding:68px 24px 360px}
+          .af-finance:before{background:linear-gradient(180deg,#11182df7 0%,#17243beF 48%,#17243b55 76%,#17243b22 100%)}
+          .af-finance-content{width:100%}
+          .af-finance-eyebrow{font-size:9px;letter-spacing:2px;margin-bottom:20px}
+          .af-finance h2{font-size:clamp(42px,10vw,58px);letter-spacing:-1.5px;margin-bottom:24px}
+          .af-finance-lead{font-size:18px;line-height:1.5}
+          .af-finance-body{font-size:14px;line-height:1.7}
+          .af-finance-close{font-size:14px}
+          .af-finance-image{inset:42% 0 0;background-position:center bottom}
           .af-services{padding:85px 22px 65px}
           .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
           .af-service-grid article{padding:20px 0}
