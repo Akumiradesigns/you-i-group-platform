@@ -2092,3 +2092,38 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .creation-products-vertical .creation-category-cta{padding:10px 8px!important;font-size:11px!important;}
   .creation-products-vertical .creation-category-cartbar{padding:0 12px!important;}
 }
+
+
+/* Refined Creation catalogue action: a discreet editorial link, not a full-width button. */
+.creation-products-vertical .creation-category-cta{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  width:auto!important;
+  max-width:100%!important;
+  margin:5px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#8a6728!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  font-weight:700!important;
+  letter-spacing:.015em!important;
+  text-align:left!important;
+}
+.creation-products-vertical .creation-category-cta span{
+  font-size:15px!important;
+  line-height:1!important;
+  transition:transform .18s ease;
+}
+.creation-products-vertical .creation-category-product:hover .creation-category-cta span{
+  transform:translateX(3px);
+}
+@media(max-width:600px){
+  .creation-products-vertical .creation-category-cta{
+    margin-top:4px!important;
+    font-size:11px!important;
+  }
+}
