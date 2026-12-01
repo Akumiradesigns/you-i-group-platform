@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 const items = [
   ["Home", "#autos-home"],
   ["Services", "#autos-services"],
@@ -11,26 +9,11 @@ const items = [
 ] as const;
 
 export default function AutosNavigation() {
-  const [open, setOpen] = useState(false);
-
   return (
     <div className="autos-navigation">
-      <button
-        type="button"
-        className="autos-menu-toggle"
-        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        aria-expanded={open}
-        aria-controls="autos-primary-menu"
-        onClick={() => setOpen((value) => !value)}
-      >
-        <span />
-        <span />
-        <span />
-        <b>{open ? "Close" : "Menu"}</b>
-      </button>
-      <nav id="autos-primary-menu" className={open ? "autos-primary-menu is-open" : "autos-primary-menu"} aria-label="Autos navigation">
+      <nav id="autos-primary-menu" className="autos-primary-menu" aria-label="Autos navigation">
         {items.map(([label, href]) => (
-          <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
+          <a key={href} href={href}>{label}</a>
         ))}
       </nav>
     </div>
