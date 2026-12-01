@@ -1903,3 +1903,72 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .creation-products-vertical .creation-category-product,
   .creation-products-vertical .creation-category-product:only-child{max-width:100%!important;}
 }
+
+
+/* You & I Creation furniture and product collections: edge-to-edge photography,
+   with only the product title and price beneath each image. */
+.creation-products-vertical .creation-category-product{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:hidden;
+}
+.creation-products-vertical .creation-category-product-image{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:5/6!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  background:#f4f1eb!important;
+  border-radius:0!important;
+}
+.creation-products-vertical .creation-category-product-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+}
+.creation-products-vertical .creation-category-product-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:5px!important;
+  padding:14px 0 4px!important;
+  margin:0!important;
+}
+.creation-products-vertical .creation-category-product-copy strong{
+  font-size:clamp(17px,2vw,21px)!important;
+  line-height:1.25!important;
+  font-weight:600!important;
+}
+.creation-products-vertical .creation-category-product-copy b{
+  font-size:16px!important;
+  line-height:1.35!important;
+  font-weight:700!important;
+}
+.creation-products-vertical .creation-category-product-copy small{
+  display:none!important;
+}
+.creation-products-vertical .creation-category-cartbar{
+  width:100%!important;
+  max-width:680px!important;
+  box-sizing:border-box!important;
+  margin:0 auto 18px!important;
+  padding:0!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+}
+@media(max-width:600px){
+  .creation-products-vertical .creation-category-product-copy{padding:12px 0 3px!important;gap:4px!important;}
+  .creation-products-vertical .creation-category-product-copy strong{font-size:17px!important;}
+  .creation-products-vertical .creation-category-product-copy b{font-size:15px!important;}
+}
