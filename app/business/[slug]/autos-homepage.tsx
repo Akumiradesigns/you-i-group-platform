@@ -87,7 +87,7 @@ export default function AutosHomepage() {
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
       if (isVisible) startPlayback();
-    }, { threshold: 0.15 });
+    }, { threshold: 0, rootMargin: "1000px 0px" });
 
     const onPlaying = () => video.classList.add("is-playing");
     const onPause = () => video.classList.remove("is-playing");
@@ -219,7 +219,6 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <div className="af-video-poster" aria-hidden="true" />
         <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="/autos-media/AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpQ.mov" type="video/quicktime" /></video>
         <div className="af-video-shade" />
       </section>
@@ -359,9 +358,8 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:15px;line-height:1.5;color:#b51f2a;font-weight:700}
         .af-empty{font-size:18px;line-height:1.7;color:#555b61;padding:30px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-poster{position:absolute;z-index:1;inset:0;background-image:url("/autos-media/IMG_9850.jpeg");background-size:cover;background-position:center}
-        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover;opacity:0;transition:opacity .35s ease}
-        .af-video-bg.is-playing{opacity:1}
+        
+        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover;opacity:1}
         .af-video-bg::-webkit-media-controls,.af-video-bg::-webkit-media-controls-enclosure,.af-video-bg::-webkit-media-controls-panel,.af-video-bg::-webkit-media-controls-start-playback-button,.af-video-bg::-webkit-media-controls-overlay-play-button,.af-video-bg::-webkit-media-controls-play-button,.af-video-bg::-webkit-media-controls-timeline,.af-video-bg::-webkit-media-controls-current-time-display,.af-video-bg::-webkit-media-controls-time-remaining-display{display:none!important;-webkit-appearance:none!important;opacity:0!important;visibility:hidden!important;width:0!important;height:0!important}
         .af-video-bg::-webkit-media-controls{visibility:hidden!important;display:none!important}
         .af-video-bg{appearance:none;-webkit-appearance:none;outline:0;pointer-events:none!important}
@@ -427,7 +425,7 @@ export default function AutosHomepage() {
           .af-vehicle-copy a{font-size:13px;line-height:1.45}
           .af-empty{font-size:16px;line-height:1.65}
           .af-video{height:360px}
-          .af-video-bg{inset:0;width:100%;height:100%;transform:none}
+          .af-video-bg{inset:0;width:100%;height:100%;transform:none;opacity:1}
           .af-video-cta{padding:22px 18px 28px}
           .af-contact{padding:55px 22px;display:block}
           .af-contact>a{display:inline-flex;margin-top:16px}
