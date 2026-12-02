@@ -147,7 +147,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <iframe className="af-video-bg" src="https://www.youtube.com/embed/q7RLq7bTrGU?autoplay=1&mute=1&loop=1&playlist=q7RLq7bTrGU&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&fs=0" title="Rolls-Royce Spectre cinematic background film" aria-hidden="true" tabIndex={-1} allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+        <video className="af-video-bg" autoPlay muted loop playsInline preload="metadata" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
         <div className="af-video-shade" />
       </section>
       <div className="af-video-cta"><a href="#autos-contact">Discover More <span>↗</span></a></div>
@@ -296,7 +296,7 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
         .af-empty{font-size:13px;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none}
+        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover}
         .af-video-shade{position:absolute;z-index:1;inset:0;background:#0002;pointer-events:none}
         
         .af-video-cta{display:flex;justify-content:center;padding:26px 20px 34px;background:#f6f6f4}
