@@ -55,32 +55,39 @@ export default function AutosHomepage() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    // Do not wait for scrolling or viewport intersection: that was delaying
+    // playback and exposing Safari's native play overlay on the first view.
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
 
-    // Mobile Safari may defer autoplay until the video is actually on screen.
-    // Start as soon as it enters the viewport, then keep it looping silently.
-    let isVisible = false;
     const startPlayback = () => {
-      if (!isVisible || document.visibilityState !== "visible") return;
       video.muted = true;
+      video.defaultMuted = true;
       const attempt = video.play();
-      if (attempt) attempt.catch(() => {});
+      if (attempt && typeof attempt.catch === "function") {
+        attempt.catch(() => {
+          // Retry when the browser reports that media data is ready.
+        });
+      }
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.15;
-      if (isVisible) startPlayback();
-    }, { threshold: [0, 0.15, 0.5] });
 
-    observer.observe(video);
+    startPlayback();
+    video.addEventListener("loadedmetadata", startPlayback);
     video.addEventListener("loadeddata", startPlayback);
     video.addEventListener("canplay", startPlayback);
+    video.addEventListener("playing", () => {
+      video.classList.add("is-playing");
+    });
     document.addEventListener("visibilitychange", startPlayback);
     window.addEventListener("pageshow", startPlayback);
 
     return () => {
-      observer.disconnect();
+      video.removeEventListener("loadedmetadata", startPlayback);
       video.removeEventListener("loadeddata", startPlayback);
       video.removeEventListener("canplay", startPlayback);
       document.removeEventListener("visibilitychange", startPlayback);
