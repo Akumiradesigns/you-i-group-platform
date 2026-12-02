@@ -63,8 +63,8 @@ export async function POST(req:NextRequest){
     const availability=["available","reserved","sold"].includes(b.availability)?String(b.availability).toUpperCase():"AVAILABLE";
     const id="autos_"+crypto.randomUUID().replace(/-/g,"");
     const rows=await c.sql`
-      INSERT INTO public."Vehicle" (id,"businessId",make,model,"year",trim,"vehicleType","mileageKm",condition,"priceKobo","purchaseCostKobo","soldPriceKobo","saleDate",description,transmission,"fuelType","exteriorColor",availability,"isPublished","isFeatured")
-      VALUES (${id},${c.businessId},${make},${model},${year},${clean(b.trim)||null},${clean(b.vehicle_type)||"Car"},${b.mileage_km?Number(b.mileage_km):null},${condition}::"VehicleCondition",${price},${purchaseCost},${soldPrice},${availability==="SOLD"?new Date():null},${description},${clean(b.transmission)||null},${clean(b.fuel_type)||null},${clean(b.exterior_color)||null},${availability}::"VehicleAvailability",${b.is_published!==false},${b.is_featured===true})
+      INSERT INTO public."Vehicle" (id,"businessId",make,model,"year",trim,"vehicleType","mileageKm",condition,"priceKobo","purchaseCostKobo","soldPriceKobo","saleDate",description,transmission,"fuelType","exteriorColor",availability,"isPublished","isFeatured","updatedAt")
+      VALUES (${id},${c.businessId},${make},${model},${year},${clean(b.trim)||null},${clean(b.vehicle_type)||"Car"},${b.mileage_km?Number(b.mileage_km):null},${condition}::"VehicleCondition",${price},${purchaseCost},${soldPrice},${availability==="SOLD"?new Date():null},${description},${clean(b.transmission)||null},${clean(b.fuel_type)||null},${clean(b.exterior_color)||null},${availability}::"VehicleAvailability",${b.is_published!==false},${b.is_featured===true},now())
       RETURNING id
     `;
     const vehicleId=String(rows[0].id),media=cleanMedia(b.images);
