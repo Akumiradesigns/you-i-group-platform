@@ -149,8 +149,8 @@ export default function AutosHomepage() {
       <section className="af-video" id="vehicle-videos">
         <iframe className="af-video-bg" src="https://www.youtube.com/embed/q7RLq7bTrGU?autoplay=1&mute=1&loop=1&playlist=q7RLq7bTrGU&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&fs=0" title="Rolls-Royce Spectre cinematic background film" aria-hidden="true" tabIndex={-1} allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
         <div className="af-video-shade" />
-        <div className="af-video-copy"><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
+      <div className="af-video-cta"><a href="#autos-contact">Discover More <span>↗</span></a></div>
 
       <section className="af-service-page" id="autos-service-page">
         <div className="af-service-page-head">
@@ -296,11 +296,10 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
         .af-empty{font-size:13px;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;z-index:2;top:50%;left:50%;width:max(116%,206vh);height:max(116%,65.25vw);transform:translate(-50%,-50%);border:0;pointer-events:none}
+        .af-video-bg{position:absolute;z-index:2;top:50%;left:50%;width:max(135%,240vh);height:max(135%,76vw);transform:translate(-50%,-52%);border:0;pointer-events:none}
         .af-video-shade{position:absolute;z-index:1;inset:0;background:#0002;pointer-events:none}
-        .af-video-copy{position:relative;z-index:3;text-align:center}
-        .af-video-copy h2{font:500 clamp(42px,6vw,72px)/1 Georgia,serif;margin:0 0 27px}
-        .af-video-copy a{display:inline-flex;padding:15px 22px;border:1px solid #fff;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;gap:22px}
+        .af-video-cta{display:flex;justify-content:center;padding:26px 20px 34px;background:#f6f6f4}
+        .af-video-cta a{display:inline-flex;align-items:center;gap:22px;padding:15px 24px;background:#b51f2a;color:#fff!important;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
         .af-contact{padding:70px clamp(22px,8vw,120px);display:flex;align-items:center;justify-content:space-between;gap:30px;background:#17191c;color:#fff}
         .af-contact h2{font:500 clamp(34px,4.2vw,52px)/1.08 Georgia,serif;margin:0 0 12px}
         .af-contact p:not(.af-eyebrow){font-size:13px;line-height:1.7;color:#c5c5c5;max-width:540px}
@@ -350,6 +349,8 @@ export default function AutosHomepage() {
           .af-categories{gap:22px;margin:30px 0 20px}
           .af-vehicle-card{flex-basis:78vw}
           .af-video{height:360px}
+          .af-video-bg{width:max(145%,260vh);height:max(145%,82vw);transform:translate(-50%,-54%)}
+          .af-video-cta{padding:22px 18px 28px}
           .af-contact{padding:55px 22px;display:block}
           .af-contact>a{display:inline-flex;margin-top:16px}
           .af-footer{flex-direction:column;text-align:center;align-items:center}
