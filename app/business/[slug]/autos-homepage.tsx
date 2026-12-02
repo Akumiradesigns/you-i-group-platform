@@ -183,11 +183,13 @@ export default function AutosHomepage() {
 
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
-          <div className="af-vehicle-row">{visibleVehicles.slice(0, 16).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
-            <div className="af-vehicle-image">{vehicle.images[0] ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? vehicle.make + " " + vehicle.model} /> : <div className="af-no-image">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
-            <div className="af-vehicle-copy"><p>{vehicle.year} · {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><a href="#autos-contact">Enquire about this vehicle ↗</a></div>
-          </article>)}</div>
-          {visibleVehicles.length > 16 && <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">See All Vehicles <span aria-hidden="true">↗</span></Link></div>}
+          <>
+            <div className="af-vehicle-row">{visibleVehicles.slice(0, 16).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
+              <div className="af-vehicle-image">{vehicle.images[0] ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? vehicle.make + " " + vehicle.model} /> : <div className="af-no-image">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
+              <div className="af-vehicle-copy"><p>{vehicle.year} · {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><a href="#autos-contact">Enquire about this vehicle ↗</a></div>
+            </article>)}</div>
+            {visibleVehicles.length > 16 && <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">See All Vehicles <span aria-hidden="true">↗</span></Link></div>}
+          </>
         ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
       </section>
 
