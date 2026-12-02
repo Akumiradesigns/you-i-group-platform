@@ -149,7 +149,7 @@ export default function AutosHomepage() {
       <section className="af-video" id="vehicle-videos">
         <iframe className="af-video-bg" src="https://www.youtube.com/embed/q7RLq7bTrGU?autoplay=1&mute=1&loop=1&playlist=q7RLq7bTrGU&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&fs=0" title="Rolls-Royce Spectre cinematic background film" aria-hidden="true" tabIndex={-1} allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
         <div className="af-video-shade" />
-        <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
+        <div className="af-video-copy"><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
 
       <section className="af-service-page" id="autos-service-page">
