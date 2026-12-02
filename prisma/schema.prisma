@@ -134,6 +134,11 @@ model Vehicle {
   mileageKm   Int?
   condition   VehicleCondition
   priceKobo   BigInt
+  purchaseCostKobo BigInt          @default(0)
+  soldPriceKobo BigInt?
+  saleDate    DateTime?
+  isPublished Boolean             @default(true)
+  isFeatured  Boolean             @default(false)
   description String              @db.Text
   transmission String?
   fuelType    String?
@@ -155,6 +160,7 @@ model VehicleImage {
   vehicleId String
   url       String
   altText   String?
+  mediaType String  @default("image")
   sortOrder Int     @default(0)
   vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 }
