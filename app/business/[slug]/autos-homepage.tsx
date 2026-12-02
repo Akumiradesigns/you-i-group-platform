@@ -56,8 +56,11 @@ export default function AutosHomepage() {
     const video = videoRef.current;
     if (!video) return;
 
-    // Do not wait for scrolling or viewport intersection: that was delaying
-    // playback and exposing Safari's native play overlay on the first view.
+    let isVisible = false;
+    let disposed = false;
+
+    // Safari only reliably starts inline autoplay when the muted video is
+    // actually visible. Retry on entry into view instead of showing a player.
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
@@ -66,31 +69,53 @@ export default function AutosHomepage() {
     video.setAttribute("webkit-playsinline", "");
 
     const startPlayback = () => {
+      if (disposed || !isVisible || document.visibilityState === "hidden") return;
       video.muted = true;
       video.defaultMuted = true;
       const attempt = video.play();
-      if (attempt && typeof attempt.catch === "function") {
-        attempt.catch(() => {
-          // Retry when the browser reports that media data is ready.
+      if (attempt && typeof attempt.then === "function") {
+        attempt.then(() => {
+          if (!disposed && !video.paused) video.classList.add("is-playing");
+        }).catch(() => {
+          // Keep the poster visible when autoplay is denied; never expose
+          // the browser's native play overlay as part of the page design.
+          video.classList.remove("is-playing");
         });
       }
     };
 
-    startPlayback();
+    const observer = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+      if (isVisible) startPlayback();
+    }, { threshold: 0.15 });
+
+    const onPlaying = () => video.classList.add("is-playing");
+    const onPause = () => video.classList.remove("is-playing");
+    const onError = () => video.classList.remove("is-playing");
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") startPlayback();
+    };
+
+    observer.observe(video);
     video.addEventListener("loadedmetadata", startPlayback);
     video.addEventListener("loadeddata", startPlayback);
     video.addEventListener("canplay", startPlayback);
-    video.addEventListener("playing", () => {
-      video.classList.add("is-playing");
-    });
-    document.addEventListener("visibilitychange", startPlayback);
+    video.addEventListener("playing", onPlaying);
+    video.addEventListener("pause", onPause);
+    video.addEventListener("error", onError);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("pageshow", startPlayback);
 
     return () => {
+      disposed = true;
+      observer.disconnect();
       video.removeEventListener("loadedmetadata", startPlayback);
       video.removeEventListener("loadeddata", startPlayback);
       video.removeEventListener("canplay", startPlayback);
-      document.removeEventListener("visibilitychange", startPlayback);
+      video.removeEventListener("playing", onPlaying);
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("error", onError);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pageshow", startPlayback);
     };
   }, []);
@@ -194,6 +219,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
+        <div className="af-video-poster" aria-hidden="true" />
         <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
         <div className="af-video-shade" />
       </section>
@@ -333,12 +359,14 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:15px;line-height:1.5;color:#b51f2a;font-weight:700}
         .af-empty{font-size:18px;line-height:1.7;color:#555b61;padding:30px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover}
+        .af-video-poster{position:absolute;z-index:1;inset:0;background-image:url("/autos-media/IMG_9850.jpeg");background-size:cover;background-position:center}
+        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover;opacity:0;transition:opacity .35s ease}
+        .af-video-bg.is-playing{opacity:1}
         .af-video-bg::-webkit-media-controls,.af-video-bg::-webkit-media-controls-enclosure,.af-video-bg::-webkit-media-controls-panel,.af-video-bg::-webkit-media-controls-start-playback-button,.af-video-bg::-webkit-media-controls-overlay-play-button,.af-video-bg::-webkit-media-controls-play-button,.af-video-bg::-webkit-media-controls-timeline,.af-video-bg::-webkit-media-controls-current-time-display,.af-video-bg::-webkit-media-controls-time-remaining-display{display:none!important;-webkit-appearance:none!important;opacity:0!important;visibility:hidden!important;width:0!important;height:0!important}
         .af-video-bg::-webkit-media-controls{visibility:hidden!important;display:none!important}
         .af-video-bg{appearance:none;-webkit-appearance:none;outline:0;pointer-events:none!important}
         .af-video-bg::-moz-media-controls{display:none!important}
-        .af-video-shade{position:absolute;z-index:1;inset:0;background:#0002;pointer-events:none}
+        .af-video-shade{position:absolute;z-index:3;inset:0;background:#0002;pointer-events:none}
         
         .af-video-cta{display:flex;justify-content:center;padding:26px 20px 34px;background:#f6f6f4}
         .af-video-cta a{display:inline-flex;align-items:center;gap:22px;padding:15px 24px;background:#b51f2a;color:#fff!important;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
