@@ -296,7 +296,7 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
         .af-empty{font-size:13px;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;z-index:2;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);transform:translate(-50%,-50%);border:0;pointer-events:none}
+        .af-video-bg{position:absolute;z-index:2;top:50%;left:50%;width:max(116%,206vh);height:max(116%,65.25vw);transform:translate(-50%,-50%);border:0;pointer-events:none}
         .af-video-shade{position:absolute;z-index:1;inset:0;background:#0002;pointer-events:none}
         .af-video-copy{position:relative;z-index:3;text-align:center}
         .af-video-copy h2{font:500 clamp(42px,6vw,72px)/1 Georgia,serif;margin:0 0 27px}
