@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { serviceImage } from "@/lib/service-images";
 
@@ -39,6 +39,7 @@ const slides = [
 const categories = ["Popular", "SUV", "Sedan", "Pickup", "EV / Hybrid"];
 
 export default function AutosHomepage() {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [slide, setSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [category, setCategory] = useState("Popular");
@@ -49,6 +50,33 @@ export default function AutosHomepage() {
   useEffect(() => {
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    const startPlayback = () => {
+      if (document.visibilityState === "visible") {
+        const attempt = video.play();
+        if (attempt) attempt.catch(() => {});
+      }
+    };
+    video.addEventListener("loadedmetadata", startPlayback);
+    video.addEventListener("loadeddata", startPlayback);
+    video.addEventListener("canplay", startPlayback);
+    document.addEventListener("visibilitychange", startPlayback);
+    window.addEventListener("pageshow", startPlayback);
+    startPlayback();
+    return () => {
+      video.removeEventListener("loadedmetadata", startPlayback);
+      video.removeEventListener("loadeddata", startPlayback);
+      video.removeEventListener("canplay", startPlayback);
+      document.removeEventListener("visibilitychange", startPlayback);
+      window.removeEventListener("pageshow", startPlayback);
+    };
   }, []);
 
   useEffect(() => {
@@ -147,7 +175,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" autoPlay muted loop playsInline controls={false} preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
+        <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
         <div className="af-video-shade" />
       </section>
       <div className="af-video-cta"><a href="#autos-contact">Discover More <span>↗</span></a></div>
