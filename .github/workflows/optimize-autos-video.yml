@@ -1,0 +1,43 @@
+name: Optimize Autos video for preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - autos-media-assets-preview-20261201
+    paths:
+      - "public/autos-media/.transcode-trigger"
+
+permissions:
+  contents: write
+
+jobs:
+  transcode:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: autos-media-assets-preview-20261201
+          fetch-depth: 0
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Convert original MOV to web MP4
+        run: |
+          input="$(find public/autos-media -maxdepth 1 -name '*.mov' -print -quit)"
+          test -n "$input"
+          ffmpeg -y -i "$input" -vf "scale='min(1280,iw)':-2" -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart public/autos-media/autos-showcase-optimized.mp4
+          ls -lh "$input" public/autos-media/autos-showcase-optimized.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 public/autos-media/autos-showcase-optimized.mp4
+
+      - name: Commit optimized copy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/autos-media/autos-showcase-optimized.mp4
+          git commit -m "Add web-optimized Autos showcase video" || exit 0
+          git push origin autos-media-assets-preview-20261201
