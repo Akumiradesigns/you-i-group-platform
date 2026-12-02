@@ -1,0 +1,4 @@
+[build]
+  base = "portals/autos"
+  command = "npm run build"
+  publish = ".next"
