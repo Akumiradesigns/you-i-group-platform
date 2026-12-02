@@ -296,7 +296,7 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
         .af-empty{font-size:13px;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;z-index:2;top:50%;left:50%;width:max(135%,240vh);height:max(135%,76vw);transform:translate(-50%,-52%);border:0;pointer-events:none}
+        .af-video-bg{position:absolute;z-index:2;top:50%;left:50%;width:max(180%,320vh);height:max(180%,101.25vw);transform:translate(-50%,-59%);border:0;pointer-events:none}
         .af-video-shade{position:absolute;z-index:1;inset:0;background:#0002;pointer-events:none}
         .af-video-cta{display:flex;justify-content:center;padding:26px 20px 34px;background:#f6f6f4}
         .af-video-cta a{display:inline-flex;align-items:center;gap:22px;padding:15px 24px;background:#b51f2a;color:#fff!important;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
@@ -349,7 +349,7 @@ export default function AutosHomepage() {
           .af-categories{gap:22px;margin:30px 0 20px}
           .af-vehicle-card{flex-basis:78vw}
           .af-video{height:360px}
-          .af-video-bg{width:max(145%,260vh);height:max(145%,82vw);transform:translate(-50%,-54%)}
+          .af-video-bg{width:max(195%,350vh);height:max(195%,110vw);transform:translate(-50%,-62%)}
           .af-video-cta{padding:22px 18px 28px}
           .af-contact{padding:55px 22px;display:block}
           .af-contact>a{display:inline-flex;margin-top:16px}
