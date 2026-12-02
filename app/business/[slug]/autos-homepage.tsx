@@ -46,7 +46,6 @@ export default function AutosHomepage() {
   const [vehicleSegment, setVehicleSegment] = useState<"all" | "new" | "preowned">("all");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [visibleVehicleCount, setVisibleVehicleCount] = useState(16);
 
   useEffect(() => {
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
@@ -108,8 +107,6 @@ export default function AutosHomepage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
-
-  useEffect(() => { setVisibleVehicleCount(16); }, [category, vehicleSegment]);
 
   const visibleVehicles = useMemo(() => {
     const segmentVehicles = vehicles.filter((vehicle) => {
@@ -186,11 +183,11 @@ export default function AutosHomepage() {
 
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
-          <div className="af-vehicle-row">{visibleVehicles.slice(0, visibleVehicleCount).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
+          <div className="af-vehicle-row">{visibleVehicles.slice(0, 16).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
             <div className="af-vehicle-image">{vehicle.images[0] ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? vehicle.make + " " + vehicle.model} /> : <div className="af-no-image">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
             <div className="af-vehicle-copy"><p>{vehicle.year} · {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><a href="#autos-contact">Enquire about this vehicle ↗</a></div>
           </article>)}</div>
-          {visibleVehicleCount < visibleVehicles.length && <div className="af-see-more-wrap"><button className="af-see-more" type="button" onClick={() => setVisibleVehicleCount((count) => count + 16)}>See More Vehicles <span aria-hidden="true">↓</span></button></div>}
+          {visibleVehicles.length > 16 && <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">See All Vehicles <span aria-hidden="true">↗</span></Link></div>}
         ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
       </section>
 
@@ -316,6 +313,9 @@ export default function AutosHomepage() {
         .af-categories button{border:0;background:none;padding:0 0 17px;font-size:17px;font-weight:600;color:#62676c;cursor:pointer}
         .af-categories button.active{color:#b51f2a;border-bottom:3px solid #b51f2a;font-weight:750}
         .af-vehicle-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;overflow:visible;padding:0}
+        .af-see-more-wrap{display:flex;justify-content:center;margin-top:34px}
+        .af-see-more{display:inline-flex;align-items:center;gap:24px;padding:16px 28px;border:0;background:#b51f2a;color:#fff!important;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
+        .af-see-more span{font-size:18px;line-height:1}
         .af-see-more-wrap{display:flex;justify-content:center;margin-top:34px}
         .af-see-more{display:inline-flex;align-items:center;gap:24px;padding:16px 28px;border:0;background:#b51f2a;color:#fff;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
         .af-see-more span{font-size:18px;line-height:1}
