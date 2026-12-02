@@ -184,15 +184,6 @@ export default function AutosHomepage() {
         <div className="af-finance-image" role="img" aria-label="Vehicle financing concept with a luxury car and finance card" />
       </section>
 
-      <section className="af-services" id="autos-services">
-        <div className="af-section-head"><p className="af-eyebrow dark">THE YOU & I AUTOS DIFFERENCE</p><h2>More than a car.<br/><em>A better way to move.</em></h2></div>
-        <div className="af-service-grid">
-          <article><span>01</span><h3>Vehicle Sourcing</h3><p>Tell us what you are looking for. We help source the right vehicle for your needs.</p></article>
-          <article><span>02</span><h3>Vehicle Supply</h3><p>Enquire about vehicle supply for personal, family or business requirements.</p></article>
-          <article><span>03</span><h3>Vehicle Rental</h3><p>Share your dates and requirements and let our team help arrange your rental.</p></article>
-        </div>
-      </section>
-
       <section className="af-contact" id="autos-contact"><div><p className="af-eyebrow">LET’S FIND YOUR NEXT CAR</p><h2>Ready when you are.</h2><p>Speak with You & I Autos about vehicle sourcing, supply, rental or a car you would like to purchase.</p></div><a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat with our team ↗</a></section>
       <footer className="af-footer"><Link href="/">YOU & I GROUP</Link><span>YOU & I AUTOS</span><span>© {new Date().getFullYear()} You & I Autos</span></footer>
 
@@ -267,13 +258,6 @@ export default function AutosHomepage() {
         .af-finance-cta:hover{background:#b51f2a;border-color:#b51f2a}
         .af-finance-cta b{font-size:19px;font-weight:400}
         .af-finance-image{position:absolute;z-index:-2;inset:0 0 0 35%;background-image:url("https://static.arabwheels.ae/2026/02/12142237/ChatGPTImageFeb12202602_21_53P.jpeg");background-size:cover;background-position:center right;filter:grayscale(1) brightness(.48);opacity:.85}
-        .af-services{padding:145px clamp(22px,8vw,120px) 85px;background:#f5f5f3}
-        .af-section-head h2{font-size:clamp(36px,4.5vw,58px);line-height:1.08;letter-spacing:-1.7px;font-weight:600;margin:0}
-        .af-service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px}
-        .af-service-grid article{border-top:1px solid #b51f2a;padding:23px 20px 15px 0}
-        .af-service-grid article>span{font-size:10px;color:#b51f2a;letter-spacing:2px}
-        .af-service-grid h3{font-size:21px;font-weight:600;margin:26px 0 12px}
-        .af-service-grid p{font-size:13px;line-height:1.8;color:#62656a;max-width:320px;margin:0}
         .af-catalogue{padding:65px clamp(22px,8vw,120px) 90px;background:#f5f5f3}
         .af-catalogue-head{display:flex;justify-content:space-between;align-items:end;gap:30px}
         .af-catalogue-head h2{font-size:clamp(27px,3.4vw,43px);letter-spacing:1px;margin:0 0 10px}
@@ -340,10 +324,6 @@ export default function AutosHomepage() {
           .af-finance-body{font-size:14px;line-height:1.7}
           .af-finance-close{font-size:14px}
           .af-finance-image{inset:42% 0 0;background-position:center bottom}
-          .af-services{padding:85px 22px 65px}
-          .af-service-grid{grid-template-columns:1fr;gap:18px;margin-top:32px}
-          .af-service-grid article{padding:20px 0}
-          .af-service-grid h3{margin:14px 0 8px}
           .af-catalogue{padding:48px 22px 65px;background:#f5f5f3}
           .af-catalogue-head{display:block}
           .af-catalogue-head>a{display:block;margin-top:20px}
