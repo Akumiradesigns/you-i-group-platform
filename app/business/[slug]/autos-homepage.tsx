@@ -305,24 +305,24 @@ export default function AutosHomepage() {
         .af-catalogue{padding:65px clamp(22px,8vw,120px) 90px;background:#f5f5f3}
         .af-catalogue-head{display:flex;justify-content:space-between;align-items:end;gap:30px}
         .af-catalogue-head h2{font-size:clamp(27px,3.4vw,43px);letter-spacing:1px;margin:0 0 10px}
-        .af-catalogue-head p:not(.af-eyebrow){font-size:13px;color:#6d7074;margin:0}
-        .af-catalogue-head>a{font-size:11px;color:#686b70;line-height:1.8}
+        .af-catalogue-head p:not(.af-eyebrow){font-size:16px;line-height:1.6;color:#6d7074;margin:0}
+        .af-catalogue-head>a{font-size:14px;color:#686b70;line-height:1.8}
         .af-catalogue-head>a b{display:block;color:#b51f2a}
         .af-categories{display:flex;gap:26px;overflow-x:auto;border-bottom:1px solid #e6e6e6;margin:38px 0 25px;white-space:nowrap}
-        .af-categories button{border:0;background:none;padding:0 0 15px;font-size:12px;color:#777;cursor:pointer}
+        .af-categories button{border:0;background:none;padding:0 0 15px;font-size:15px;color:#777;cursor:pointer}
         .af-categories button.active{color:#b51f2a;border-bottom:2px solid #b51f2a;font-weight:700}
         .af-vehicle-row{display:flex;gap:18px;overflow-x:auto;padding:0 0 15px;scroll-snap-type:x mandatory}
         .af-vehicle-card{flex:0 0 min(280px,78vw);background:#f7f7f6;scroll-snap-align:start}
         .af-vehicle-image{height:190px;position:relative;background:#e7e7e5}
         .af-vehicle-image img{width:100%;height:100%;object-fit:cover}
-        .af-vehicle-image small{position:absolute;top:12px;left:12px;background:#fff;padding:7px 9px;font-size:9px;text-transform:uppercase}
+        .af-vehicle-image small{position:absolute;top:12px;left:12px;background:#fff;padding:7px 9px;font-size:12px;text-transform:uppercase}
         .af-no-image{height:100%;display:grid;place-items:center;color:#aaa;font-size:11px;letter-spacing:2px}
         .af-vehicle-copy{padding:17px}
-        .af-vehicle-copy p{font-size:10px;color:#777;margin:0 0 8px}
-        .af-vehicle-copy h3{font-size:18px;margin:0 0 10px}
-        .af-vehicle-copy strong{display:block;font-size:15px;margin-bottom:15px}
-        .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
-        .af-empty{font-size:13px;color:#777;padding:25px 0}
+        .af-vehicle-copy p{font-size:13px;line-height:1.5;color:#777;margin:0 0 8px}
+        .af-vehicle-copy h3{font-size:21px;line-height:1.3;margin:0 0 10px}
+        .af-vehicle-copy strong{display:block;font-size:18px;margin-bottom:15px}
+        .af-vehicle-copy a{font-size:13px;line-height:1.5;color:#b51f2a;font-weight:700}
+        .af-empty{font-size:16px;line-height:1.6;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
         .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover}
         .af-video-bg::-webkit-media-controls,.af-video-bg::-webkit-media-controls-enclosure,.af-video-bg::-webkit-media-controls-panel,.af-video-bg::-webkit-media-controls-start-playback-button,.af-video-bg::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important}
