@@ -115,13 +115,13 @@ export default function AutosHomepage() {
       if (vehicleSegment === "preowned") return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned");
       return true;
     });
-    if (category === "Popular") return segmentVehicles.slice(0, 4);
+    if (category === "Popular") return segmentVehicles;
     const key = category === "EV / Hybrid" ? "electric" : category.toLowerCase();
     return segmentVehicles.filter((vehicle) => {
       const type = vehicle.vehicleType.toLowerCase();
       const fuel = (vehicle.fuelType ?? "").toLowerCase();
       return category === "EV / Hybrid" ? fuel.includes("electric") || fuel.includes("hybrid") : type.includes(key);
-    }).slice(0, 4);
+    });
   }, [vehicles, category, vehicleSegment]);
 
   return (
@@ -311,7 +311,7 @@ export default function AutosHomepage() {
         .af-categories{display:flex;gap:32px;overflow-x:auto;border-bottom:1px solid #dedfdf;margin:42px 0 30px;white-space:nowrap}
         .af-categories button{border:0;background:none;padding:0 0 17px;font-size:17px;font-weight:600;color:#62676c;cursor:pointer}
         .af-categories button.active{color:#b51f2a;border-bottom:3px solid #b51f2a;font-weight:750}
-        .af-vehicle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;overflow:visible;padding:0}
+        .af-vehicle-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;overflow:visible;padding:0}
         .af-vehicle-card{min-width:0;background:#fff;border:1px solid #e6e6e3;box-shadow:0 8px 24px #1616160a;scroll-snap-align:unset}
         .af-vehicle-image{height:clamp(210px,20vw,280px);position:relative;background:#e7e7e5;overflow:hidden}
         .af-vehicle-image img{width:100%;height:100%;object-fit:cover;display:block}
