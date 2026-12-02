@@ -147,7 +147,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" autoPlay muted loop playsInline preload="metadata" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
+        <video className="af-video-bg" autoPlay muted loop playsInline controls={false} preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
         <div className="af-video-shade" />
       </section>
       <div className="af-video-cta"><a href="#autos-contact">Discover More <span>↗</span></a></div>
