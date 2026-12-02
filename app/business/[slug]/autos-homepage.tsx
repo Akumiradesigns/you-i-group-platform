@@ -147,7 +147,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <video className="af-video-bg" src={`${MEDIA_BASE}AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpG.mov`} muted loop playsInline preload="metadata" controls controlsList="nodownload"><source src={`${MEDIA_BASE}AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpG.mov`} type="video/quicktime" />Your browser cannot play this video format.</video>
+        <iframe className="af-video-bg" src="https://www.youtube.com/embed/q7RLq7bTrGU?autoplay=1&mute=1&loop=1&playlist=q7RLq7bTrGU&controls=0&modestbranding=1&rel=0&playsinline=1&disablekb=1&fs=0" title="Rolls-Royce Spectre cinematic background film" aria-hidden="true" tabIndex={-1} allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
         <div className="af-video-shade" />
         <div className="af-video-copy"><p className="af-eyebrow">A CLOSER LOOK AT THE DRIVE</p><h2>Discover more.</h2><a href="#autos-contact">Discover More <span>↗</span></a></div>
       </section>
@@ -296,7 +296,7 @@ export default function AutosHomepage() {
         .af-vehicle-copy a{font-size:10px;color:#b51f2a;font-weight:700}
         .af-empty{font-size:13px;color:#777;padding:25px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
-        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;object-fit:cover}
+        .af-video-bg{position:absolute;z-index:2;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);transform:translate(-50%,-50%);border:0;pointer-events:none}
         .af-video-shade{position:absolute;z-index:1;inset:0;background:#0002;pointer-events:none}
         .af-video-copy{position:relative;z-index:3;text-align:center}
         .af-video-copy h2{font:500 clamp(42px,6vw,72px)/1 Georgia,serif;margin:0 0 27px}
