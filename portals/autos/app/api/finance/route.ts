@@ -27,9 +27,9 @@ export async function GET() {
     const c = await context(); if ("error" in c) return c.error;
     const [manual, sales, monthlyManual, monthlySales] = await Promise.all([
       c.sql`SELECT id,entry_type AS "entryType",category,counterparty AS "clientName",description,amount_ngn::text AS amount,"entry_date" AS "entryDate",payment_method AS "paymentMethod",reference,source,vehicle_id AS "vehicleId" FROM public.autos_finance_entries WHERE company_id=${c.companyId} ORDER BY entry_date DESC LIMIT 500`,
-      c.sql`SELECT id,make,model,model_year,sale_date AS "entryDate",COALESCE(sold_price_ngn,price_ngn)::text AS amount,purchase_cost_ngn::text AS "purchaseCost" FROM public.autos_vehicles WHERE company_id=${c.companyId} AND is_active=true AND availability='sold' ORDER BY sale_date DESC NULLS LAST LIMIT 500`,
+      c.sql`SELECT id,make,model,"year" AS model_year,"saleDate" AS "entryDate",COALESCE("soldPriceKobo","priceKobo")::numeric/100 AS amount,"purchaseCostKobo"::numeric/100 AS "purchaseCost" FROM public."Vehicle" WHERE "businessId"=${c.companyId} AND "isActive"=true AND availability='SOLD'::"VehicleAvailability" ORDER BY "saleDate" DESC NULLS LAST LIMIT 500`,
       c.sql`SELECT TO_CHAR(DATE_TRUNC('month',entry_date),'YYYY-MM') AS month,COALESCE(SUM(amount_ngn) FILTER (WHERE entry_type='INCOME'),0)::text AS income,COALESCE(SUM(amount_ngn) FILTER (WHERE entry_type='EXPENSE'),0)::text AS expenses FROM public.autos_finance_entries WHERE company_id=${c.companyId} GROUP BY DATE_TRUNC('month',entry_date)`,
-      c.sql`SELECT TO_CHAR(DATE_TRUNC('month',COALESCE(sale_date,updated_at)),'YYYY-MM') AS month,COALESCE(SUM(COALESCE(sold_price_ngn,price_ngn)),0)::text AS sales,COALESCE(SUM(purchase_cost_ngn),0)::text AS cost FROM public.autos_vehicles WHERE company_id=${c.companyId} AND is_active=true AND availability='sold' GROUP BY DATE_TRUNC('month',COALESCE(sale_date,updated_at))`
+      c.sql`SELECT TO_CHAR(DATE_TRUNC('month',COALESCE("saleDate","updatedAt")),'YYYY-MM') AS month,COALESCE(SUM(COALESCE("soldPriceKobo","priceKobo"))/100,0)::text AS sales,COALESCE(SUM("purchaseCostKobo")/100,0)::text AS cost FROM public."Vehicle" WHERE "businessId"=${c.companyId} AND "isActive"=true AND availability='SOLD'::"VehicleAvailability" GROUP BY DATE_TRUNC('month',COALESCE("saleDate","updatedAt"))`
     ]);
     const months = new Map<string,{month:string;income:string;expenses:string;vehicleSales:string;vehicleCosts:string}>();
     for (const row of monthlyManual) months.set(String(row.month),{month:String(row.month),income:String(row.income),expenses:String(row.expenses),vehicleSales:"0",vehicleCosts:"0"});
@@ -56,8 +56,8 @@ export async function POST(request: Request) {
     const description=clean(body.description); if(!description) throw new Error("Enter a description.");
     const date=body.entryDate?new Date(body.entryDate):new Date(); if(Number.isNaN(date.getTime())) throw new Error("Enter a valid date.");
     const amount=toAmount(body.amountNaira), vehicleId=clean(body.vehicleId)||null;
-    if(vehicleId){const found=await c.sql`SELECT id FROM public.autos_vehicles WHERE id=${vehicleId} AND company_id=${c.companyId} LIMIT 1`;if(!found.length)throw new Error("Selected vehicle was not found.");}
-    const rows=await c.sql`INSERT INTO public.autos_finance_entries(company_id,vehicle_id,entry_type,category,counterparty,description,amount_ngn,entry_date,payment_method,reference) VALUES(${c.companyId},${vehicleId},${entryType},${clean(body.category)||"General"},${clean(body.clientName)||null},${description},${amount},${date},${clean(body.paymentMethod)||null},${clean(body.reference)||null}) RETURNING id`;
+    if(vehicleId){const found=await c.sql`SELECT id FROM public."Vehicle" WHERE id=${vehicleId} AND "businessId"=${c.companyId} LIMIT 1`;if(!found.length)throw new Error("Selected vehicle was not found.");}
+    const rows=await c.sql`INSERT INTO public.autos_finance_entries(id,company_id,vehicle_id,entry_type,category,counterparty,description,amount_ngn,entry_date,payment_method,reference) VALUES(${"autos_"+crypto.randomUUID().replace(/-/g,"")},${c.companyId},${vehicleId},${entryType},${clean(body.category)||"General"},${clean(body.clientName)||null},${description},${amount},${date},${clean(body.paymentMethod)||null},${clean(body.reference)||null}) RETURNING id`;
     return NextResponse.json({id:rows[0].id},{status:201});
   } catch(error) { return NextResponse.json({error:error instanceof Error?error.message:"Unable to save transaction."},{status:400}); }
 }
