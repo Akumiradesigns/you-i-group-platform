@@ -43,9 +43,9 @@ export const businesses: Business[] = [
   {
     slug: "autos",
     name: "YOU & I AUTOS",
-    descriptor: "Vehicle Sourcing · Vehicle Supply · Rental",
+    descriptor: "Pre-Order · Vehicle Sourcing · Car Rentals",
     summary: "Automotive services for customers who need a vehicle sourced, supplied or rented, plus a separate marketplace for customers ready to buy.",
-    services: ["Vehicle Sourcing", "Vehicle Supply", "Rental", "Car Financing"],
+    services: ["Pre-Order", "Vehicle Sourcing", "Car Rentals", "Car Financing"],
     mode: "vehicles",
     accent: "The right vehicle, properly sourced",
     whatsappNumber: "2349162534308"
