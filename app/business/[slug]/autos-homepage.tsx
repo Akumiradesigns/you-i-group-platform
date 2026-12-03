@@ -46,9 +46,9 @@ export default function AutosHomepage() {
   const [vehicleSegment, setVehicleSegment] = useState<"all" | "new" | "preowned">("all");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [vehicleStep, setVehicleStep] = useState(0);
+  const vehicleTrackRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setVehicleStep(0); }, [category, vehicleSegment]);
+  useEffect(() => { vehicleTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" }); }, [category, vehicleSegment]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
@@ -152,8 +152,7 @@ export default function AutosHomepage() {
     });
   }, [vehicles, category, vehicleSegment]);
 
-  const vehicleStepCount = Math.max(1, Math.ceil(visibleVehicles.length / 4));
-  const stepVehicles = visibleVehicles.slice(vehicleStep * 4, vehicleStep * 4 + 4);
+  const hasMoreVehicles = visibleVehicles.length > 4;
 
   return (
     <main className="autos-fresh">
@@ -215,14 +214,14 @@ export default function AutosHomepage() {
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <>
-            <div className="af-vehicle-row" aria-live="polite">{stepVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
+            <div className="af-vehicle-row" ref={vehicleTrackRef} aria-label="Swipe horizontally to explore vehicles" aria-live="polite">{visibleVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
               <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt="" aria-hidden="true" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU & I AUTOS</div></> : <div className="af-no-image is-visible">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
               <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>Vehicle Details <span aria-hidden="true">↗</span></Link></div>
             </article>)}</div>
-            {vehicleStepCount > 1 && <div className="af-carousel-controls" aria-label="Vehicle catalogue pages">
-              <button type="button" className="af-carousel-arrow" onClick={() => setVehicleStep((step) => (step - 1 + vehicleStepCount) % vehicleStepCount)} aria-label="Previous vehicles">←</button>
-              <div className="af-carousel-steps">{Array.from({ length: vehicleStepCount }, (_, index) => <button type="button" key={index} className={vehicleStep === index ? "active" : ""} onClick={() => setVehicleStep(index)} aria-label={`Show vehicle set ${index + 1}`} aria-current={vehicleStep === index ? "step" : undefined}><span>{index + 1}</span></button>)}</div>
-              <button type="button" className="af-carousel-arrow" onClick={() => setVehicleStep((step) => (step + 1) % vehicleStepCount)} aria-label="Next vehicles">→</button>
+            {hasMoreVehicles && <div className="af-carousel-controls" aria-label="Vehicle carousel controls">
+              <button type="button" className="af-carousel-arrow" onClick={() => vehicleTrackRef.current?.scrollBy({ left: -vehicleTrackRef.current.clientWidth * 0.85, behavior: "smooth" })} aria-label="Slide to previous vehicles">←</button>
+              <span className="af-carousel-hint">Swipe or slide to explore more vehicles</span>
+              <button type="button" className="af-carousel-arrow" onClick={() => vehicleTrackRef.current?.scrollBy({ left: vehicleTrackRef.current.clientWidth * 0.85, behavior: "smooth" })} aria-label="Slide to more vehicles">→</button>
             </div>}
             <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View More Vehicles <span aria-hidden="true">↗</span></Link></div>
           </>
@@ -351,8 +350,8 @@ export default function AutosHomepage() {
         .af-categories{display:flex;gap:32px;overflow-x:auto;border-bottom:1px solid #dedfdf;margin:42px 0 30px;white-space:nowrap}
         .af-categories button{border:0;background:none;padding:0 0 17px;font-size:17px;font-weight:600;color:#62676c;cursor:pointer}
         .af-categories button.active{color:#b51f2a;border-bottom:3px solid #b51f2a;font-weight:750}
-        .af-vehicle-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;overflow:visible;padding:0}
-        .af-carousel-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:30px auto 0}
+        .af-vehicle-row{display:flex;gap:20px;overflow-x:auto;overflow-y:hidden;padding:0 0 12px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x}.af-vehicle-row::-webkit-scrollbar{height:6px}.af-vehicle-row::-webkit-scrollbar-thumb{background:#b51f2a;border-radius:8px}
+        .af-carousel-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:22px auto 0}.af-carousel-hint{font-size:13px;color:#777}
         .af-carousel-arrow{width:42px;height:42px;border:1px solid #17191c;background:transparent;border-radius:50%;font-size:22px;cursor:pointer}
         .af-carousel-steps{display:flex;align-items:center;gap:10px}
         .af-carousel-steps button{width:34px;height:34px;border:1px solid #c9c9c5;border-radius:50%;background:transparent;color:#34383c;cursor:pointer;font-size:13px}
@@ -363,7 +362,7 @@ export default function AutosHomepage() {
         .af-see-more-wrap{display:flex;justify-content:center;margin-top:34px}
         .af-see-more{display:inline-flex;align-items:center;gap:24px;padding:16px 28px;border:0;background:#b51f2a;color:#fff;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
         .af-see-more span{font-size:18px;line-height:1}
-        .af-vehicle-card{min-width:0;background:#fff;border:1px solid #e6e6e3;box-shadow:0 8px 24px #1616160a;scroll-snap-align:unset}
+        .af-vehicle-card{flex:0 0 calc((100% - 60px)/4);min-width:0;background:#fff;border:1px solid #e6e6e3;box-shadow:0 8px 24px #1616160a;scroll-snap-align:start}
         .af-vehicle-image{height:clamp(280px,30vw,420px);position:relative;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px}
         .af-vehicle-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
         .af-vehicle-image small{position:absolute;top:14px;left:14px;background:#fff;padding:8px 11px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
@@ -435,8 +434,8 @@ export default function AutosHomepage() {
           .af-catalogue-head>a{display:block;margin-top:20px;font-size:15px}
           .af-categories{gap:24px;margin:32px 0 24px}
           .af-categories button{font-size:16px;padding-bottom:15px}
-          .af-vehicle-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-          .af-vehicle-card{min-width:0}
+          .af-vehicle-row{gap:14px;padding-bottom:10px}
+          .af-vehicle-card{flex:0 0 82%;min-width:0}
           .af-vehicle-image{height:clamp(170px,38vw,230px);padding:10px}
           .af-vehicle-image small{top:8px;left:8px;padding:6px 7px;font-size:10px}
           .af-vehicle-copy{padding:14px;min-height:0}
