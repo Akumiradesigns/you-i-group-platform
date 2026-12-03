@@ -67,6 +67,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </section>
         </div>
       ) : (
+      <>
       <section className="service-detail-hero service-detail-hero-compact" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
         <div className="service-detail-hero-inner">
           <p className="eyebrow"><span /> {business.name}</p>
@@ -105,6 +106,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+      </>
       )}
       <footer className="simple-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
