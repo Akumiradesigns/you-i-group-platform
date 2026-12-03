@@ -216,8 +216,8 @@ export default function AutosHomepage() {
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <>
             <div className="af-vehicle-row" aria-live="polite">{stepVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
-              <div className="af-vehicle-image">{vehicle.images[0] ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? vehicle.make + " " + vehicle.model} /> : <div className="af-no-image">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
-              <div className="af-vehicle-copy"><p>{vehicle.year} · {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><a href="#autos-contact">Enquire about this vehicle ↗</a></div>
+              <div className="af-vehicle-image">{vehicle.images[0] ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? vehicle.make + " " + vehicle.model} loading="lazy" /> : <div className="af-no-image">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
+              <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>Vehicle Details <span aria-hidden="true">↗</span></Link></div>
             </article>)}</div>
             {vehicleStepCount > 1 && <div className="af-carousel-controls" aria-label="Vehicle catalogue pages">
               <button type="button" className="af-carousel-arrow" onClick={() => setVehicleStep((step) => (step - 1 + vehicleStepCount) % vehicleStepCount)} aria-label="Previous vehicles">←</button>
@@ -364,15 +364,18 @@ export default function AutosHomepage() {
         .af-see-more{display:inline-flex;align-items:center;gap:24px;padding:16px 28px;border:0;background:#b51f2a;color:#fff;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
         .af-see-more span{font-size:18px;line-height:1}
         .af-vehicle-card{min-width:0;background:#fff;border:1px solid #e6e6e3;box-shadow:0 8px 24px #1616160a;scroll-snap-align:unset}
-        .af-vehicle-image{height:clamp(210px,20vw,280px);position:relative;background:#e7e7e5;overflow:hidden}
-        .af-vehicle-image img{width:100%;height:100%;object-fit:cover;display:block}
-        .af-vehicle-image small{position:absolute;top:14px;left:14px;background:#fff;padding:8px 11px;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
-        .af-no-image{height:100%;display:grid;place-items:center;color:#888;font-size:14px;font-weight:700;letter-spacing:2px}
-        .af-vehicle-copy{padding:22px}
-        .af-vehicle-copy p{font-size:15px;line-height:1.55;color:#62676c;margin:0 0 10px}
-        .af-vehicle-copy h3{font-size:clamp(22px,2vw,27px);line-height:1.25;margin:0 0 12px;font-weight:700}
-        .af-vehicle-copy strong{display:block;font-size:22px;line-height:1.3;margin-bottom:18px}
-        .af-vehicle-copy a{font-size:15px;line-height:1.5;color:#b51f2a;font-weight:700}
+        .af-vehicle-image{height:clamp(210px,20vw,280px);position:relative;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px}
+        .af-vehicle-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+        .af-vehicle-image small{position:absolute;top:14px;left:14px;background:#fff;padding:8px 11px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+        .af-no-image{height:100%;width:100%;display:grid;place-items:center;color:#888;font-size:14px;font-weight:700;letter-spacing:2px;background:#f2f2f0}
+        .af-vehicle-copy{padding:22px;display:flex;flex-direction:column;align-items:flex-start}
+        .af-vehicle-copy p.af-vehicle-meta{font-size:14px;line-height:1.5;color:#777;margin:0 0 10px}
+        .af-vehicle-meta span{padding:0 4px;color:#b51f2a}
+        .af-vehicle-copy h3{font-size:clamp(21px,2vw,27px);line-height:1.25;margin:0 0 12px;font-weight:700;min-height:2.5em}
+        .af-vehicle-copy strong{display:block;font-size:22px;line-height:1.3;margin:0 0 20px}
+        .af-vehicle-copy .af-vehicle-details{width:100%;min-height:52px;padding:12px 16px;background:#090909;color:#fff!important;display:flex;align-items:center;justify-content:center;gap:16px;font-size:15px;line-height:1.3;font-weight:600;text-align:center;transition:background .2s ease}
+        .af-vehicle-copy .af-vehicle-details:hover{background:#b51f2a}
+        .af-vehicle-details span{font-size:18px}
         .af-empty{font-size:18px;line-height:1.7;color:#555b61;padding:30px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
         .af-video-poster{position:absolute;z-index:1;inset:0;background-image:url("/autos-media/IMG_9850.jpeg");background-size:cover;background-position:center}
@@ -434,13 +437,13 @@ export default function AutosHomepage() {
           .af-categories button{font-size:16px;padding-bottom:15px}
           .af-vehicle-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
           .af-vehicle-card{min-width:0}
-          .af-vehicle-image{height:clamp(130px,34vw,190px)}
+          .af-vehicle-image{height:clamp(150px,38vw,220px);padding:10px}
           .af-vehicle-image small{top:8px;left:8px;padding:6px 7px;font-size:10px}
-          .af-vehicle-copy{padding:13px}
-          .af-vehicle-copy p{font-size:13px}
-          .af-vehicle-copy h3{font-size:18px;line-height:1.25}
-          .af-vehicle-copy strong{font-size:17px;margin-bottom:12px}
-          .af-vehicle-copy a{font-size:13px;line-height:1.45}
+          .af-vehicle-copy{padding:14px;min-height:230px}
+          .af-vehicle-copy p.af-vehicle-meta{font-size:12px}
+          .af-vehicle-copy h3{font-size:18px;line-height:1.25;min-height:2.5em;margin-bottom:10px}
+          .af-vehicle-copy strong{font-size:17px;margin-bottom:14px}
+          .af-vehicle-copy .af-vehicle-details{font-size:13px;min-height:46px;margin-top:auto;padding:10px}
           .af-empty{font-size:16px;line-height:1.65}
           .af-video{height:360px}
           .af-video-bg{inset:0;width:100%;height:100%;transform:none}
