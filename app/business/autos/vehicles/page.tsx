@@ -70,12 +70,16 @@ export default function AutosVehicleGalleryPage() {
       const matchesYear = year === "All years" || String(v.year) === year;
       const conditionKey = v.condition.toLowerCase().replace(/[^a-z0-9]/g, "");
       const requiredCondition = conditionFilter.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const isForeignUsed = conditionKey.includes("foreignused");
+      const isNigerianUsed = conditionKey.includes("nigerianused");
+      const isUsed = isForeignUsed || isNigerianUsed || conditionKey === "used";
+      const isNewOrPreOrder = conditionKey === "new" || conditionKey.includes("brandnew") || conditionKey.includes("preorder") || conditionKey.includes("preordered");
       const matchesCondition = !requiredCondition
         || conditionKey === requiredCondition
-        || (requiredCondition === "foreignused" && conditionKey === "foreignused")
-        || (requiredCondition === "used" && (conditionKey === "foreignused" || conditionKey === "nigerianused"))
-        || (requiredCondition === "brandnew" && (conditionKey === "brandnew" || conditionKey === "preorder"))
-        || (requiredCondition === "new" && (conditionKey === "brandnew" || conditionKey === "preorder"));
+        || (requiredCondition === "foreignused" && isForeignUsed)
+        || (requiredCondition === "used" && isUsed)
+        || (requiredCondition === "brandnew" && isNewOrPreOrder)
+        || (requiredCondition === "new" && isNewOrPreOrder);
       const matchesSearch = !q || `${v.year} ${v.make} ${v.model} ${v.vehicleType} ${v.condition}`.toLowerCase().includes(q);
       return matchesMake && matchesBody && matchesYear && matchesCondition && matchesSearch;
     });
@@ -146,6 +150,7 @@ export default function AutosVehicleGalleryPage() {
                     <p className="amg-meta">{vehicle.year} <span>•</span> {vehicle.vehicleType}</p>
                     <h3><Link className="amg-brand-link" href={`/business/autos/brands/${encodeURIComponent(vehicle.make.toLowerCase().replace(/\s+/g, "-"))}`}>{vehicle.make}</Link> {vehicle.model}</h3>
                     <div className="amg-price">{formatPrice(vehicle.priceKobo)}</div>
+                    <Link className="amg-enquire" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>VIEW VEHICLE DETAILS <span>↗</span></Link>
                     <a className="amg-enquire" href={`https://wa.me/2349162534308?text=${message}`} target="_blank" rel="noreferrer">ENQUIRE ABOUT THIS VEHICLE <span>↗</span></a>
                   </div>
                 </article>
@@ -155,9 +160,9 @@ export default function AutosVehicleGalleryPage() {
         ) : (
           <div className="amg-empty">
             <span className="amg-empty-mark">Y&amp;I</span>
-            <h3>{vehicles.length ? (conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "New arrivals are being prepared." : "No matching vehicles") : "Our collection is being updated."}</h3>
-            <p>{vehicles.length ? (conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Our team can help source a luxury brand-new vehicle or arrange a pre-order." : "Try another search or vehicle type.") : "Contact our team for current availability or vehicle sourcing assistance."}</p>
-            {conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20am%20interested%20in%20a%20luxury%20brand-new%20vehicle%20or%20pre-order." target="_blank" rel="noreferrer">REQUEST A LUXURY VEHICLE ↗</a> : vehicles.length ? <button type="button" onClick={() => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); }}>CLEAR FILTERS</button> : <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20please%20share%20your%20available%20vehicles." target="_blank" rel="noreferrer">CONTACT OUR TEAM ↗</a>}
+            <h3>{vehicles.length ? "No vehicles match these filters yet." : "Vehicle listings are being updated."}</h3>
+            <p>{vehicles.length ? "Try another make, body type or year, or clear your filters to see the collection." : "This is the dedicated vehicle gallery. New listings will appear here as they are published in the Autos inventory."}</p>
+            {vehicles.length > 0 && <button type="button" onClick={() => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); }}>CLEAR FILTERS</button>}
           </div>
         )}
       </section>
