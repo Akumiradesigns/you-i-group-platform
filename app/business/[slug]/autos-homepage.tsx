@@ -20,7 +20,7 @@ const slides = [
     copy: "Find the vehicle that moves you. We make sourcing, buying and renting easier.",
     image: `${MEDIA_BASE}IMG_9850.jpeg`,
     primary: "Book A Test Drive",
-    primaryHref: "#autos-contact",
+    primaryHref: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20book%20a%20test%20drive.",
     secondary: "Explore Vehicles",
     secondaryHref: "#buy-vehicle"
   },
