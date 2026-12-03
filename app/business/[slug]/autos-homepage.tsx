@@ -235,7 +235,7 @@ export default function AutosHomepage() {
             { name: "Pre-Order", slug: "pre-order", label: "ORDER A VEHICLE", copy: "Tell us the car you want, and we will check availability, price and delivery details for you." },
             { name: "Vehicle Sourcing", slug: "vehicle-sourcing", label: "WE FIND IT FOR YOU", copy: "Tell us your preferred car and budget. We will help find options that match what you need." },
             { name: "Car Rentals", slug: "car-rentals", label: "HIRE A CAR", copy: "Choose the type of car and dates you need. We will confirm availability and rental cost." },
-            { name: "Car Financing", slug: "car-financing", label: "FLEXIBLE PAYMENT OPTIONS", copy: "Pay 40% upfront, collect your car after documentation, then pay the remaining 60% monthly." }
+            { name: "Car Financing", slug: "car-financing", label: "YOUR DREAM CAR, MADE EASIER", copy: "Pay just 40% upfront. We process the documents, and you can drive your chosen car home." }
           ].map((service) => {
             const serviceImages: Record<string, { src: string; alt: string }> = {
               "Pre-Order": { src: `${MEDIA_BASE}IMG_0655.jpeg`, alt: "White Range Rover available for pre-order" },
@@ -257,11 +257,11 @@ export default function AutosHomepage() {
       <section className="af-finance" id="car-loan">
         <div className="af-finance-content">
           <p className="af-finance-eyebrow"><span /> YOU &amp; I AUTOS FINANCE</p>
-          <h2>Drive Your Dream Car <em>Sooner.</em></h2>
-          <p className="af-finance-lead">You &amp; I Autos offers you funding and the opportunity to drive home your dream car.</p>
-          <p className="af-finance-body">Funding designed to reduce bank delays and stress, with preliminary audit results within 1 working day and funding targeted within 3 working days after contract signing.</p>
-          <p className="af-finance-close">You can focus on choosing your next car, not stressing about how to pay for it.</p>
-          <Link href="/business/autos/services/car-financing" className="af-finance-cta">Learn More <b>↗</b></Link>
+          <h2>Drive Your <em>Dream Car</em> with Ease.</h2>
+          <p className="af-finance-lead">Your desired car could be closer than you think. You do not have to pay the full price upfront.</p>
+          <p className="af-finance-body">At You &amp; I Autos, you can get started with just 40% of the agreed vehicle price. We will process the necessary documents so you can take your chosen car home.</p>
+          <p className="af-finance-close">Enjoy the freedom and comfort of owning the car you want, with a payment arrangement that makes getting behind the wheel easier.</p>
+          <Link href="/business/autos/services/car-financing" className="af-finance-cta">Explore Car Financing <b>↗</b></Link>
         </div>
         <div className="af-finance-image" role="img" aria-label="Vehicle financing concept with a luxury car and finance card" />
       </section>
