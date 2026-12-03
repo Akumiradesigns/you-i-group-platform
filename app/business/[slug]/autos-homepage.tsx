@@ -151,12 +151,14 @@ export default function AutosHomepage() {
       <section className="af-hero" id="autos-home">
         <div className="af-top">
           <Link href="/business/autos" aria-label="You & I Autos home"><img src="/logos/autos.svg" alt="YOU & I AUTOS" /></Link>
+          <Link className="af-group-home" href="/" aria-label="Go to You & I Group home"><span aria-hidden="true">⌂</span><b>GROUP HOME</b></Link>
           <button className="af-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><span/><span/><span/></button>
           <nav className={menuOpen ? "af-nav is-open" : "af-nav"} aria-label="Main navigation">
             <a href="#autos-home" onClick={() => setMenuOpen(false)}>Home</a>
             <a href="#autos-service-page" onClick={() => setMenuOpen(false)}>Services</a>
             <a href="#buy-vehicle" onClick={() => setMenuOpen(false)}>Vehicles</a>
             <a href="#autos-contact" onClick={() => setMenuOpen(false)}>Contact</a>
+            <Link className="af-nav-group" href="/" onClick={() => setMenuOpen(false)}>You &amp; I Group Home ↗</Link>
           </nav>
         </div>
 
@@ -280,7 +282,11 @@ export default function AutosHomepage() {
         .autos-fresh a{color:inherit;text-decoration:none}
         .af-hero{height:min(900px,92svh);min-height:700px;position:relative;margin-bottom:292px;background:#090b0e;color:#fff}
         .af-top{position:fixed;z-index:100;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:rgba(8,10,13,.94);backdrop-filter:blur(12px)}
-        .af-top img{width:112px;height:64px;object-fit:contain;display:block}
+        .af-top img{width:142px;height:70px;object-fit:contain;display:block;filter:drop-shadow(0 5px 14px #0008)}
+        .af-group-home{display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:clamp(18px,3vw,38px);padding:11px 15px;border:1px solid #c9a65c99;color:#f2d99f!important;background:linear-gradient(135deg,#ffffff0c,#ffffff03);font-size:10px;font-weight:800;letter-spacing:1.4px;white-space:nowrap;transition:background .2s ease,border-color .2s ease}
+        .af-group-home span{font-size:18px;line-height:1}
+        .af-group-home:hover{background:#c9a65c1c;border-color:#d7b86f}
+        .af-nav-group{padding:10px 14px;border:1px solid #c9a65c88;color:#f2d99f!important}
         .af-nav{display:flex;gap:clamp(22px,3.4vw,52px);align-items:center;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
         .af-nav a{color:#fff!important;opacity:.9}
         .af-menu{display:none;background:none;border:0;padding:8px}
@@ -419,7 +425,10 @@ export default function AutosHomepage() {
         @media(max-width:720px){
           .af-hero{height:min(820px,90svh);min-height:700px;margin-bottom:160px}
           .af-top{height:76px;padding:0 20px}
-          .af-top img{width:94px;height:55px}
+          .af-top img{width:118px;height:60px}
+          .af-group-home{margin-left:auto;margin-right:10px;padding:9px 10px;font-size:8px;letter-spacing:.8px;gap:5px}
+          .af-group-home span{font-size:15px}
+          .af-nav-group{width:100%;padding:13px 14px}
           .af-menu{display:block}
           .af-nav{display:none;position:absolute;top:76px;left:0;right:0;background:#101114;padding:24px;flex-direction:column;align-items:flex-start;gap:22px}
           .af-nav.is-open{display:flex}
