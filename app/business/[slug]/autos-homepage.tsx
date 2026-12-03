@@ -351,7 +351,7 @@ export default function AutosHomepage() {
         .af-categories{display:flex;gap:32px;overflow-x:auto;border-bottom:1px solid #dedfdf;margin:42px 0 30px;white-space:nowrap}
         .af-categories button{border:0;background:none;padding:0 0 17px;font-size:17px;font-weight:600;color:#62676c;cursor:pointer}
         .af-categories button.active{color:#b51f2a;border-bottom:3px solid #b51f2a;font-weight:750}
-        .af-vehicle-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;overflow:visible;padding:0}
+        .af-vehicle-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;overflow:visible;padding:0}
         .af-carousel-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:30px auto 0}
         .af-carousel-arrow{width:42px;height:42px;border:1px solid #17191c;background:transparent;border-radius:50%;font-size:22px;cursor:pointer}
         .af-carousel-steps{display:flex;align-items:center;gap:10px}
@@ -364,7 +364,7 @@ export default function AutosHomepage() {
         .af-see-more{display:inline-flex;align-items:center;gap:24px;padding:16px 28px;border:0;background:#b51f2a;color:#fff;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
         .af-see-more span{font-size:18px;line-height:1}
         .af-vehicle-card{min-width:0;background:#fff;border:1px solid #e6e6e3;box-shadow:0 8px 24px #1616160a;scroll-snap-align:unset}
-        .af-vehicle-image{height:clamp(210px,20vw,280px);position:relative;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px}
+        .af-vehicle-image{height:clamp(280px,30vw,420px);position:relative;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px}
         .af-vehicle-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
         .af-vehicle-image small{position:absolute;top:14px;left:14px;background:#fff;padding:8px 11px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
         .af-no-image{height:100%;width:100%;display:grid;place-items:center;color:#888;font-size:14px;font-weight:700;letter-spacing:2px;background:#f2f2f0}
@@ -435,15 +435,15 @@ export default function AutosHomepage() {
           .af-catalogue-head>a{display:block;margin-top:20px;font-size:15px}
           .af-categories{gap:24px;margin:32px 0 24px}
           .af-categories button{font-size:16px;padding-bottom:15px}
-          .af-vehicle-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+          .af-vehicle-row{grid-template-columns:minmax(0,1fr);gap:20px}
           .af-vehicle-card{min-width:0}
-          .af-vehicle-image{height:clamp(150px,38vw,220px);padding:10px}
+          .af-vehicle-image{height:clamp(260px,68vw,360px);padding:14px}
           .af-vehicle-image small{top:8px;left:8px;padding:6px 7px;font-size:10px}
-          .af-vehicle-copy{padding:14px;min-height:230px}
-          .af-vehicle-copy p.af-vehicle-meta{font-size:12px}
-          .af-vehicle-copy h3{font-size:18px;line-height:1.25;min-height:2.5em;margin-bottom:10px}
-          .af-vehicle-copy strong{font-size:17px;margin-bottom:14px}
-          .af-vehicle-copy .af-vehicle-details{font-size:13px;min-height:46px;margin-top:auto;padding:10px}
+          .af-vehicle-copy{padding:20px;min-height:0}
+          .af-vehicle-copy p.af-vehicle-meta{font-size:14px}
+          .af-vehicle-copy h3{font-size:22px;line-height:1.25;min-height:0;margin-bottom:12px}
+          .af-vehicle-copy strong{font-size:21px;margin-bottom:18px}
+          .af-vehicle-copy .af-vehicle-details{font-size:15px;min-height:54px;margin-top:0;padding:12px}
           .af-empty{font-size:16px;line-height:1.65}
           .af-video{height:360px}
           .af-video-bg{inset:0;width:100%;height:100%;transform:none}
