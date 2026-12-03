@@ -2618,3 +2618,47 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .service-detail-bottom-cta>p{color:#d6d6d6;margin-bottom:22px}
 .service-detail-bottom-cta .gold-button{display:inline-flex;align-items:center;justify-content:center;margin-top:20px}
 @media(max-width:720px){.service-detail-information-inner{grid-template-columns:1fr;gap:15px}.service-detail-overview,.service-detail-note,.service-detail-bottom-cta{grid-column:1}.service-detail-overview,.service-detail-includes,.service-detail-process,.service-detail-note,.service-detail-bottom-cta{padding:22px 18px}.service-detail-overview>p:last-child,.service-detail-bottom-cta>p,.service-detail-note p{font-size:14px;line-height:1.8}}
+
+
+/* You & I Autos — compact premium service detail layout */
+.autos-service-short-page{background:#f4f3f0;color:#17191d}
+.autos-service-short-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:390px;padding:58px clamp(22px,7vw,96px);background-position:center 58%;background-size:cover;background-repeat:no-repeat;border-bottom:5px solid #b51f2a;overflow:hidden}
+.autos-service-short-inner{position:relative;z-index:1;width:min(760px,100%)}
+.autos-service-short-eyebrow{margin:0 0 18px;color:#f0c65c;font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.autos-service-short-eyebrow span{padding:0 7px;color:#fff;opacity:.7}
+.autos-service-short-hero h1{max-width:760px;margin:0 0 14px;color:#fff;font:500 clamp(42px,6.5vw,76px)/1.02 var(--serif);letter-spacing:-1.3px;text-wrap:balance}
+.autos-service-short-lead{max-width:590px;margin:0;color:#f0eee9;font-size:clamp(16px,1.7vw,19px);line-height:1.6}
+.autos-service-short-button{display:inline-flex;align-items:center;gap:22px;margin-top:25px;padding:14px 23px;border-radius:40px;background:linear-gradient(120deg,#f3d47b,#d8a329);color:#17130b;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 8px 24px #0003}
+.autos-service-short-button span{font-size:17px}
+.autos-service-short-image-tag{position:absolute;right:clamp(22px,7vw,96px);bottom:25px;color:#fff9;font-size:9px;font-weight:800;letter-spacing:3px}
+.autos-service-short-details{width:min(1120px,calc(100% - 44px));margin:0 auto;padding:46px 0 52px;display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:stretch}
+.autos-service-short-summary,.autos-service-short-steps{background:#fff;border:1px solid #e6e2dc;border-radius:12px;padding:clamp(22px,3vw,34px);box-shadow:0 10px 32px #19191908}
+.autos-service-short-label{margin:0 0 15px;color:#a51f29;font-size:10px;font-weight:900;letter-spacing:2.2px}
+.autos-service-short-summary h2{margin:0 0 16px;color:#17191d;font-size:clamp(25px,3vw,34px);line-height:1.16;letter-spacing:-.6px}
+.autos-service-short-summary>p:not(.autos-service-short-label){margin:0;color:#59606a;font-size:15px;line-height:1.75}
+.autos-service-short-back{display:inline-flex;gap:8px;margin-top:25px;color:#a51f29;font-size:13px;font-weight:800;text-decoration:none}
+.autos-service-short-step{display:grid;grid-template-columns:38px minmax(0,1fr);gap:13px;padding:15px 0;border-top:1px solid #eeeae5}
+.autos-service-short-step>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f8eeee;color:#a51f29;font-size:11px;font-weight:900}
+.autos-service-short-step h3{margin:1px 0 4px;color:#1a1c20;font-size:15px;font-weight:800;text-transform:capitalize}
+.autos-service-short-step p{margin:0;color:#626873;font-size:13px;line-height:1.55}
+.autos-service-short-final{display:flex;flex-wrap:wrap;align-items:center;gap:8px 15px;margin-top:14px;padding:17px;border-radius:9px;background:#17191d;color:#fff}
+.autos-service-short-final strong{width:100%;font-size:15px}
+.autos-service-short-final span{flex:1;color:#d3d3d3;font-size:12px}
+.autos-service-short-final a{color:#f1c85e;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+@media(max-width:720px){
+ .autos-service-short-hero{min-height:330px;padding:42px 22px 38px;background-position:58% center}
+ .autos-service-short-eyebrow{font-size:9px;letter-spacing:2px;margin-bottom:14px}
+ .autos-service-short-hero h1{font-size:clamp(40px,11vw,54px);margin-bottom:12px}
+ .autos-service-short-lead{font-size:15px;line-height:1.5;max-width:340px}
+ .autos-service-short-button{margin-top:20px;padding:13px 20px;font-size:13px}
+ .autos-service-short-image-tag{right:18px;bottom:14px;font-size:8px}
+ .autos-service-short-details{width:calc(100% - 28px);padding:22px 0 30px;grid-template-columns:1fr;gap:12px}
+ .autos-service-short-summary,.autos-service-short-steps{padding:21px 18px;border-radius:10px}
+ .autos-service-short-summary h2{font-size:25px}
+ .autos-service-short-summary>p:not(.autos-service-short-label){font-size:14px;line-height:1.65}
+ .autos-service-short-back{margin-top:18px}
+ .autos-service-short-step{padding:12px 0;gap:11px}
+ .autos-service-short-step h3{font-size:14px}
+ .autos-service-short-step p{font-size:13px;line-height:1.5}
+ .autos-service-short-final{padding:15px}
+}
