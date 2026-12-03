@@ -240,7 +240,7 @@ export default function AutosHomepage() {
             const serviceImages: Record<string, { src: string; alt: string }> = {
               "Pre-Order": { src: `${MEDIA_BASE}IMG_0655.jpeg`, alt: "White Range Rover available for pre-order" },
               "Vehicle Sourcing": { src: `${MEDIA_BASE}IMG_0654.jpeg`, alt: "Premium showroom displaying luxury vehicles for sourcing" },
-              "Rentals": { src: `${MEDIA_BASE}IMG_0653.jpeg`, alt: "Customer receiving a vehicle key at a luxury car rental desk" },
+              "Car Rentals": { src: `${MEDIA_BASE}IMG_0653.jpeg`, alt: "Customer receiving a vehicle key at a luxury car rental desk" },
               "Car Financing": { src: `${MEDIA_BASE}IMG_0656.jpeg`, alt: "Couple reviewing a vehicle financing proposal with a consultant" }
             };
             const image = serviceImages[service.name];
