@@ -270,12 +270,29 @@ export default function AutosHomepage() {
 
       <section className="af-contact" id="autos-contact"><div><p className="af-eyebrow">LET’S FIND YOUR NEXT CAR</p><h2>Ready when you are.</h2><p>Speak with You & I Autos about vehicle sourcing, supply, rental or a car you would like to purchase.</p></div><a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat with our team ↗</a></section>
       <footer className="af-footer" id="autos-footer">
-<div className="af-footer-main">
-<div className="af-footer-brand"><Link href="/business/autos" aria-label="You & I Autos home"><img src="/logos/autos.svg" alt="YOU & I AUTOS" /></Link><p className="af-footer-tagline">YOUR JOURNEY. OUR COMMITMENT.</p><p>More than finding a car. We help you make the right move with confidence.</p><a className="af-footer-whatsapp" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">CHAT WITH OUR TEAM <span>↗</span></a></div>
-<nav className="af-footer-links" aria-label="Explore You & I Autos"><h3>EXPLORE</h3><Link href="/business/autos/vehicles?condition=BRAND_NEW">New &amp; Pre-Order</Link><Link href="/business/autos/vehicles?condition=USED">Foreign &amp; Nigerian Used</Link><Link href="/business/autos/vehicles">All Vehicles</Link><Link href="/business/autos/videos">Vehicle Videos</Link></nav>
-<nav className="af-footer-links" aria-label="You & I Autos services"><h3>OUR SERVICES</h3><Link href="/business/autos/services/pre-order">Pre-Order</Link><Link href="/business/autos/services/vehicle-sourcing">Vehicle Sourcing</Link><Link href="/business/autos/services/car-rentals">Car Rentals</Link><Link href="/business/autos/services/car-financing">Car Financing</Link></nav>
-<div className="af-footer-contact"><h3>LET'S TALK CARS</h3><p>Have a vehicle in mind? Our team is ready to help you take the next step.</p><a className="af-footer-phone" href="tel:+2349162534308">+234 916 253 4308</a><a className="af-footer-contact-link" href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">WhatsApp enquiries <span>↗</span></a></div>
-</div><div className="af-footer-bottom"><span>© {new Date().getFullYear()} YOU &amp; I AUTOS. ALL RIGHTS RESERVED.</span><Link href="/">A MEMBER OF YOU &amp; I GROUP OF COMPANIES</Link><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top">↑</button></div></footer>
+  <div className="af-footer-shell">
+    <div className="af-footer-main">
+      <div className="af-footer-brand">
+        <Link href="/business/autos" aria-label="You & I Autos home"><img src="/logos/autos-dark.svg" alt="YOU & I AUTOS" /></Link>
+        <p className="af-footer-tagline">YOUR JOURNEY. OUR COMMITMENT.</p>
+        <p className="af-footer-intro">More than finding a car. We help you make the right move with confidence.</p>
+        <a className="af-footer-whatsapp" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">SPEAK TO OUR TEAM <span>↗</span></a>
+      </div>
+      <div className="af-footer-directory">
+        <nav className="af-footer-links" aria-label="Explore You & I Autos"><h3>EXPLORE</h3><Link href="/business/autos/vehicles?condition=BRAND_NEW">New &amp; Pre-Order</Link><Link href="/business/autos/vehicles?condition=USED">Foreign &amp; Nigerian Used</Link><Link href="/business/autos/vehicles">All Vehicles</Link><Link href="/business/autos/videos">Vehicle Videos</Link></nav>
+        <nav className="af-footer-links" aria-label="You & I Autos services"><h3>OUR SERVICES</h3><Link href="/business/autos/services/pre-order">Pre-Order</Link><Link href="/business/autos/services/vehicle-sourcing">Vehicle Sourcing</Link><Link href="/business/autos/services/car-rentals">Car Rentals</Link><Link href="/business/autos/services/car-financing">Car Financing</Link></nav>
+      </div>
+      <div className="af-footer-contact">
+        <span className="af-footer-contact-kicker">PERSONAL ASSISTANCE</span>
+        <h3>LET’S TALK CARS.</h3>
+        <p>Have a vehicle in mind? Let’s find the right one for you.</p>
+        <a className="af-footer-phone" href="tel:+2349162534308">+234 916 253 4308</a>
+        <a className="af-footer-contact-link" href="https://wa.me/2349162534308" target="_blank" rel="noreferrer"><span className="af-footer-whatsapp-dot">↗</span> WhatsApp enquiries</a>
+      </div>
+    </div>
+    <div className="af-footer-bottom"><span>© {new Date().getFullYear()} YOU &amp; I AUTOS. ALL RIGHTS RESERVED.</span><Link href="/">PART OF YOU &amp; I GROUP OF COMPANIES</Link><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top">↑</button></div>
+  </div>
+</footer>
 
       <style jsx global>{`
         .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
@@ -405,23 +422,31 @@ export default function AutosHomepage() {
         .af-contact h2{font:500 clamp(34px,4.2vw,52px)/1.08 Georgia,serif;margin:0 0 12px}
         .af-contact p:not(.af-eyebrow){font-size:13px;line-height:1.7;color:#c5c5c5;max-width:540px}
         .af-contact>a{background:#b51f2a;padding:17px 24px;color:#fff;white-space:nowrap;font-size:11px}
-        .af-footer{position:relative;overflow:hidden;padding:76px clamp(22px,6vw,96px) 22px;background:radial-gradient(ellipse at 12% 0%,#3b171b 0%,transparent 38%),linear-gradient(135deg,#111316 0%,#08090b 58%,#17191d 100%);color:#d8d8d8}
-        .af-footer-main{position:relative;max-width:1440px;margin:0 auto;display:grid;grid-template-columns:1.5fr .85fr .95fr 1.1fr;gap:clamp(28px,4.5vw,72px);padding-bottom:58px}
-        .af-footer-brand img{display:block;width:190px;height:76px;object-fit:contain;object-position:left center}
-        .af-footer-brand p,.af-footer-contact p{max-width:320px;color:#bfc1c5;font-size:14px;line-height:1.8;margin:12px 0 22px}
-        .af-footer-brand .af-footer-tagline{margin:13px 0 8px;color:#e4bd6c;font-size:10px;font-weight:800;letter-spacing:2.1px}
-        .af-footer-whatsapp{display:inline-flex;align-items:center;gap:24px;padding:15px 18px;background:linear-gradient(110deg,#c52835,#981923);border:1px solid #e1a5a944;color:#fff!important;font-size:11px;font-weight:800;letter-spacing:1px;box-shadow:0 10px 25px #b51f2a30}
-        .af-footer-links,.af-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
-        .af-footer-links h3,.af-footer-contact h3{margin:8px 0 9px;color:#f0d18a;font-size:11px;font-weight:800;letter-spacing:2px}
-        .af-footer-links a,.af-footer-contact-link{color:#d0d1d3;font-size:13px;line-height:1.5}
-        .af-footer-links a:hover,.af-footer-contact-link:hover{color:#f1d18b}
-        .af-footer-contact p{margin:0}
-        .af-footer-contact .af-footer-phone{margin-top:4px;color:#fff;font-size:22px;font-weight:800}
-        .af-footer-contact-link{display:inline-flex;align-items:center;gap:9px;color:#f0d18a}
-        .af-footer-contact-link span{font-size:17px;color:#f2d58e}
-        .af-footer-bottom{max-width:1440px;margin:0 auto;border-top:1px solid #ffffff24;padding-top:20px;display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:18px;color:#aeb0b4;font-size:10px;letter-spacing:.7px}
-        .af-footer-bottom a{color:#d0d1d3;text-align:center}
-        .af-footer-bottom button{width:46px;height:46px;border:1px solid #d5b56e;border-radius:50%;background:transparent;color:#f0d18a;font-size:24px;cursor:pointer}
+        .af-footer{position:relative;overflow:hidden;padding:76px clamp(22px,6vw,96px) 24px;background:#fff;color:#202329;border-top:1px solid #e9e7e3}
+        .af-footer:before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#a91624 0%,#d94b50 42%,#e9e6e0 100%)}
+        .af-footer-shell{max-width:1440px;margin:0 auto}
+        .af-footer-main{display:grid;grid-template-columns:1.15fr 1.55fr 1fr;gap:clamp(30px,5vw,76px);align-items:start;padding:0 0 58px}
+        .af-footer-brand img{display:block;width:230px;height:94px;object-fit:contain;object-position:left center}
+        .af-footer-brand .af-footer-tagline{margin:15px 0 10px;color:#a91624;font-size:10px;font-weight:800;letter-spacing:2px}
+        .af-footer-brand .af-footer-intro{max-width:340px;color:#656970;font-size:15px;line-height:1.8;margin:0 0 24px}
+        .af-footer-whatsapp{display:inline-flex;align-items:center;gap:28px;padding:15px 19px;background:#a91624;border:1px solid #a91624;color:#fff!important;font-size:11px;font-weight:800;letter-spacing:1.1px;box-shadow:0 8px 20px #a9162422;transition:background .2s ease,transform .2s ease}
+        .af-footer-whatsapp:hover{background:#86131d;transform:translateY(-2px)}
+        .af-footer-directory{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3vw,48px);padding-top:18px}
+        .af-footer-links,.af-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:17px}
+        .af-footer-links h3{margin:0 0 9px;color:#a91624;font-size:11px;font-weight:800;letter-spacing:1.8px}
+        .af-footer-links a{color:#4d5259;font-size:14px;line-height:1.45;transition:color .2s ease}
+        .af-footer-links a:hover{color:#a91624}
+        .af-footer-contact{padding:25px 25px 27px;background:#f7f6f4;border:1px solid #ebe8e3;border-left:3px solid #a91624}
+        .af-footer-contact-kicker{color:#9a9da2;font-size:9px;font-weight:800;letter-spacing:1.7px}
+        .af-footer-contact h3{margin:0;color:#202329;font-size:22px;letter-spacing:-.3px}
+        .af-footer-contact p{max-width:260px;margin:0;color:#666b72;font-size:14px;line-height:1.7}
+        .af-footer-contact .af-footer-phone{margin-top:4px;color:#202329;font-size:21px;font-weight:800;letter-spacing:-.4px}
+        .af-footer-contact-link{display:inline-flex;align-items:center;gap:10px;color:#a91624;font-size:13px;font-weight:700}
+        .af-footer-whatsapp-dot{width:27px;height:27px;display:grid;place-items:center;border:1px solid #a9162466;border-radius:50%;font-size:15px}
+        .af-footer-bottom{border-top:1px solid #e8e6e2;padding-top:20px;display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:18px;color:#8a8d92;font-size:10px;letter-spacing:.7px}
+        .af-footer-bottom a{color:#555a61;text-align:center}
+        .af-footer-bottom button{width:44px;height:44px;border:1px solid #c9c5bd;border-radius:50%;background:#fff;color:#a91624;font-size:23px;cursor:pointer;transition:all .2s ease}
+        .af-footer-bottom button:hover{background:#a91624;border-color:#a91624;color:#fff}
         @media(max-width:720px){
           .af-hero{height:min(820px,90svh);min-height:700px;margin-bottom:160px}
           .af-top{height:76px;padding:0 20px}
@@ -484,21 +509,23 @@ export default function AutosHomepage() {
           .af-video-cta{padding:22px 18px 28px}
           .af-contact{padding:55px 22px;display:block}
           .af-contact>a{display:inline-flex;margin-top:16px}
-          .af-footer{padding:54px 22px 18px}
-          .af-footer-main{grid-template-columns:1fr 1fr;gap:34px 22px;padding-bottom:38px}
-          .af-footer-brand{grid-column:1/-1}
-          .af-footer-brand img{width:170px;height:68px}
-          .af-footer-brand p{font-size:13px}
-          .af-footer-links,.af-footer-contact{gap:13px}
-          .af-footer-links h3,.af-footer-contact h3{font-size:10px;letter-spacing:1.4px}
-          .af-footer-links a,.af-footer-contact-link{font-size:12px}
-          .af-footer-contact p{font-size:12px}
-          .af-footer-contact .af-footer-phone{font-size:18px}
-          .af-footer-whatsapp{padding:13px 14px;font-size:10px;gap:14px}
-          .af-footer-bottom{grid-template-columns:1fr auto;gap:12px;font-size:9px;line-height:1.5}
+          .af-footer{padding:54px 22px 20px}
+          .af-footer-main{grid-template-columns:1fr;gap:34px;padding-bottom:36px}
+          .af-footer-brand img{width:210px;height:84px}
+          .af-footer-brand .af-footer-intro{font-size:14px;margin-bottom:20px}
+          .af-footer-directory{grid-template-columns:1fr 1fr;gap:18px;padding-top:0}
+          .af-footer-links{gap:14px}
+          .af-footer-links h3{font-size:10px;letter-spacing:1.3px;margin-bottom:7px}
+          .af-footer-links a{font-size:13px;line-height:1.5}
+          .af-footer-contact{padding:22px 20px;gap:13px}
+          .af-footer-contact h3{font-size:22px}
+          .af-footer-contact p{font-size:13px}
+          .af-footer-contact .af-footer-phone{font-size:20px}
+          .af-footer-whatsapp{padding:14px 16px;font-size:10px;gap:18px}
+          .af-footer-bottom{grid-template-columns:1fr auto;gap:12px;font-size:9px;line-height:1.6}
           .af-footer-bottom span{grid-column:1/-1}
-          .af-footer-bottom a{grid-column:1;grid-row:2;text-align:left}
-          .af-footer-bottom button{grid-column:2;grid-row:1/3;width:42px;height:42px}
+          .af-footer-bottom a{grid-column:1;grid-row:2;text-align:left;font-size:9px}
+          .af-footer-bottom button{grid-column:2;grid-row:1/3;width:40px;height:40px}
         }
       `}</style>
     </main>
