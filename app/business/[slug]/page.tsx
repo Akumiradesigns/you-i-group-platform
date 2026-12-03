@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
+import AutosHomepage from "./autos-homepage";
 import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
@@ -14,87 +15,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   const business = getBusiness(slug);
   if (!business) notFound();
 
-  if (business.slug === "autos") {
-    return (
-      <main className="autos-site">
-        <div className="autos-topbar">
-          <span>YOU & I GROUP OF COMPANIES</span><Link href="/" className="group-home-link">Group Home</Link>
-        </div>
-        <header className="autos-header">
-          <Link href="/business/autos" className="autos-wordmark" aria-label="YOU & I Autos home">
-            <img src="/logos/autos.svg" alt="YOU & I Autos logo" />
-          </Link>
-        </header>
-
-        <section className="autos-hero" id="autos-home">
-          <div className="autos-hero-image" />
-          <div className="autos-hero-content">
-            <p className="autos-kicker">YOU & I AUTOS · DRIVE WITH CONFIDENCE</p>
-            <h1>Find the right car.<br /><em>Make your next move.</em></h1>
-            <p>Premium automotive support, from finding the right vehicle to sourcing, supply, rental and financing enquiries — with clear guidance at every step.</p><div className="autos-hero-proof"><span>PERSONAL & BUSINESS VEHICLES</span><i /><span>STRAIGHTFORWARD ENQUIRIES</span><i /><span>ASABA, NIGERIA</span></div>
-            <div className="autos-hero-actions"><a href="#autos-services" className="autos-primary-btn">Explore Services <span>→</span></a><a href="#buy-vehicle" className="autos-secondary-btn">Browse Vehicles <span>→</span></a></div>
-          </div>
-          <div className="autos-hero-caption">SALES <i /> SOURCING <i /> RENTAL</div>
-        </section>
-
-        <section className="autos-service-market" id="autos-services">
-          <div className="autos-section-heading">
-            <div><p className="autos-kicker dark">HOW WE CAN HELP</p><h2>Our <em>Services</em></h2></div>
-            <p>Choose the automotive service you need. Each service has its own enquiry and follow-up process.</p>
-          </div>
-          <div className="autos-service-grid">
-            {["Vehicle Sourcing", "Vehicle Supply", "Rental", "Car Financing"].map((service, index) => (
-              <Link className="autos-service-card" href={`/business/autos/services/${serviceSlug(service)}`} key={service}>
-                <img className="service-card-photo" src={serviceImage("autos", service)} alt={`${service} service`} loading="lazy" decoding="async" />
-                <span className="autos-service-icon">{["⌕", "↗", "▣", "₦"][index]}</span>
-                <h3>{service}</h3><p>{["Tell us the vehicle you want, your preferred specifications and budget. We will guide the sourcing process.","Enquire about vehicle supply for personal, corporate or fleet requirements.","Request a vehicle for your intended dates, destination and travel needs.","Explore financing enquiries and understand the information and next steps involved."][index]}</p>
-                <span className="autos-card-link">Explore service <b>↗</b></span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="autos-buy-section" id="buy-vehicle">
-          <div className="autos-buy-intro">
-            <div><p className="autos-kicker">THE VEHICLE MARKETPLACE</p><h2>Buy a <em>Vehicle</em></h2><p>Browse available vehicles, compare key details and send a purchase enquiry for the car you want.</p></div>
-          </div>
-          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} showQuickBooking={false} />
-        </section>
-
-        <section className="autos-finance-feature" id="car-financing"><div className="autos-finance-copy"><p className="autos-kicker">OWNERSHIP, WITH A PLAN</p><h2>Make your next vehicle <em>more attainable.</em></h2><p>Have a vehicle in mind? Talk to our team about financing enquiry requirements, deposit considerations and possible repayment options. Finance terms and approval are determined by the relevant provider.</p><Link className="autos-finance-link" href="/business/autos/services/car-financing">Explore Car Financing <b>↗</b></Link></div><div className="autos-finance-aside"><img className="autos-finance-photo" src="https://media.autoexpress.co.uk/image/private/s--HHP5yUUB--/f_auto,t_primary-image-mobile%401/v1724935605/autoexpress/2024/08/Finance%20contract.jpg" alt="Car finance agreement, car key and calculator on a desk" loading="lazy" decoding="async" /><a className="autos-finance-image-source" href="https://www.autoexpress.co.uk/buying-car/364738/hp-vs-pcp-which-car-finance-format-is-best-you" target="_blank" rel="noreferrer">Image source: Auto Express ↗</a></div></section>
-
-        <section className="autos-about-section" id="autos-about">
-          <div><p className="autos-kicker dark">ABOUT YOU &amp; I AUTOS</p><h2>Automotive support built on <em>trust.</em></h2></div>
-          <p>You &amp; I Autos helps individuals and businesses navigate vehicle sourcing, supply, rental and financing enquiries. We focus on clear communication, dependable support and a straightforward experience from first enquiry to the next step.</p>
-        </section>
-
-        <section className="autos-quick-booking" id="enquiry">
-          <div>
-            <p className="autos-kicker dark">QUICK BOOKING</p>
-            <h2>Ready to get started?</h2>
-            <p>No lengthy forms. Contact the right business team directly on WhatsApp and tell them what you need.</p>
-          </div>
-          <a className="autos-primary-btn" href="https://wa.me/2349162534308?text=Hello%2C%20I%20would%20like%20to%20make%20a%20quick%20booking%20or%20enquiry%20with%20You%20%26%20I%20Autos." target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a>
-        </section>
-
-        <section className="autos-contact-band" id="autos-contact">
-          <div>
-            <p className="autos-kicker">READY FOR YOUR NEXT JOURNEY?</p>
-            <h2>Let’s get you on the road.</h2>
-            <p>Contact the team to discuss a vehicle purchase, sourcing request, supply, rental or car financing enquiry.</p>
-            <div className="autos-trust-strip" aria-label="Our service commitments">
-              <span><b>✓</b> Trusted &amp; Reliable</span>
-              <span><b>✓</b> Secure Transactions</span>
-              <span><b>✓</b> Dedicated Support</span>
-              <span><b>✓</b> Customer Satisfaction</span>
-            </div>
-          </div>
-          <a href="#enquiry" className="autos-primary-btn">Make an Enquiry ↗</a>
-        </section>
-        <footer className="autos-footer"><Link href="/" className="autos-footer-brand">YOU & I <strong>AUTOS</strong></Link><span>Part of YOU & I GROUP OF COMPANIES</span><span>© {new Date().getFullYear()} YOU & I Autos</span></footer>
-      </main>
-    );
-  }
+  if (business.slug === "autos") return <AutosHomepage />;
 
   return (
     <main className={`business-landing business-landing-${business.slug}`}>
