@@ -298,7 +298,7 @@ export default function AutosHomepage() {
         .af-market-card small{font-size:10px;letter-spacing:1.7px;color:#999;font-weight:600}
         .af-market-card strong{font-size:clamp(18px,2vw,24px);font-weight:600;line-height:1.25;color:#17191c}
         .af-market-card button{margin-top:5px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
-        .af-market-card .af-market-action{margin-top:5px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;text-decoration:none;cursor:pointer}
+        .af-market-card .af-market-action{margin-top:12px;padding:14px 20px;border:0;background:#b51f2a;color:#fff;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:.7px;display:inline-flex;align-items:center;justify-content:space-between;gap:22px;text-decoration:none;cursor:pointer;min-width:220px;min-height:48px;box-shadow:0 5px 14px #b51f2a22;transition:background .2s ease,transform .2s ease}.af-market-card .af-market-action:hover{background:#8f1720;transform:translateY(-1px)}.af-market-card .af-market-action b{width:27px;height:27px;border:1px solid #ffffff99;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:400;flex:0 0 auto}
         .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
         .af-market-image{width:min(28%,190px);height:95px;object-fit:contain;flex:0 0 auto}
         .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
