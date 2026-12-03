@@ -115,7 +115,7 @@ export default function AutosVehicleGalleryPage() {
                   </div>
                   <div className="amg-card-body">
                     <p className="amg-meta">{vehicle.year} <span>•</span> {vehicle.vehicleType}</p>
-                    <h3>{vehicle.make} {vehicle.model}</h3>
+                    <h3><Link className="amg-brand-link" href={`/business/autos/brands/${encodeURIComponent(vehicle.make.toLowerCase().replace(/\\s+/g, "-"))}`}>{vehicle.make}</Link> {vehicle.model}</h3>
                     <div className="amg-price">{formatPrice(vehicle.priceKobo)}</div>
                     <a className="amg-enquire" href={`https://wa.me/2349162534308?text=${message}`} target="_blank" rel="noreferrer">ENQUIRE ABOUT THIS VEHICLE <span>↗</span></a>
                   </div>
@@ -187,7 +187,7 @@ export default function AutosVehicleGalleryPage() {
         #autos-marketplace-gallery .amg-card-body{padding:19px 18px 20px}
         #autos-marketplace-gallery .amg-meta{font-size:11px;color:#73777c;margin:0 0 9px}
         #autos-marketplace-gallery .amg-meta span{padding:0 5px;color:#b51f2a}
-        #autos-marketplace-gallery .amg-card h3{font-size:clamp(17px,1.5vw,22px);line-height:1.25;margin:0 0 13px;color:#191b1e}
+        #autos-marketplace-gallery .amg-brand-link{color:inherit;text-decoration:none}\n        #autos-marketplace-gallery .amg-brand-link:hover{color:#b51f2a}\n        #autos-marketplace-gallery .amg-card h3{font-size:clamp(17px,1.5vw,22px);line-height:1.25;margin:0 0 13px;color:#191b1e}
         #autos-marketplace-gallery .amg-price{font-size:19px;font-weight:700;margin-bottom:17px;color:#111820}
         #autos-marketplace-gallery .amg-enquire{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #eceae6;padding-top:14px;color:#b51f2a;text-decoration:none;font-size:9px;font-weight:700;letter-spacing:1px;line-height:1.5}
         #autos-marketplace-gallery .amg-enquire span{font-size:16px}
