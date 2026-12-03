@@ -2594,3 +2594,27 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   }
   .autos-site .autos-service-card h3{font-size:16px}
 }
+
+
+/* You & I Autos service detail pages */
+.service-detail-information{background:#f7f7f6;color:#17191d;padding:clamp(38px,6vw,76px) 22px}
+.service-detail-information-inner{width:min(1080px,100%);margin:0 auto;display:grid;grid-template-columns:1.15fr .85fr;gap:28px}
+.service-detail-overview,.service-detail-includes,.service-detail-process,.service-detail-note,.service-detail-bottom-cta{background:#fff;border:1px solid #e7e5e2;padding:clamp(22px,3vw,34px);border-radius:3px}
+.service-detail-overview{grid-column:1/-1}
+.service-detail-section-kicker{margin:0 0 13px;color:#a51f25;font-size:11px;font-weight:800;letter-spacing:2px}
+.service-detail-overview h2,.service-detail-bottom-cta h2{margin:0 0 15px;color:#17191d;font-size:clamp(25px,3vw,36px);line-height:1.15}
+.service-detail-overview>p:last-child,.service-detail-bottom-cta>p,.service-detail-note p{margin:0;color:#555b63;font-size:15px;line-height:1.85}
+.service-detail-includes ul{list-style:none;padding:0;margin:0;display:grid;gap:13px}
+.service-detail-includes li{position:relative;padding-left:25px;color:#343940;font-size:14px;line-height:1.65}
+.service-detail-includes li:before{content:"✓";position:absolute;left:0;top:0;color:#a51f25;font-weight:900}
+.service-detail-process ol{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.service-detail-process li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.service-detail-process li>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#a51f25;color:white;font-size:11px;font-weight:800}
+.service-detail-process li p{margin:3px 0 0;color:#343940;font-size:14px;line-height:1.65}
+.service-detail-note{grid-column:1/-1;background:#f1eeea}
+.service-detail-note strong{display:block;margin-bottom:8px;color:#202329;font-size:14px}
+.service-detail-bottom-cta{grid-column:1/-1;background:#17191d;color:#fff;text-align:center;padding:clamp(28px,4vw,46px)}
+.service-detail-bottom-cta h2{color:#fff}
+.service-detail-bottom-cta>p{color:#d6d6d6;margin-bottom:22px}
+.service-detail-bottom-cta .gold-button{display:inline-flex;align-items:center;justify-content:center;margin-top:20px}
+@media(max-width:720px){.service-detail-information-inner{grid-template-columns:1fr;gap:15px}.service-detail-overview,.service-detail-note,.service-detail-bottom-cta{grid-column:1}.service-detail-overview,.service-detail-includes,.service-detail-process,.service-detail-note,.service-detail-bottom-cta{padding:22px 18px}.service-detail-overview>p:last-child,.service-detail-bottom-cta>p,.service-detail-note p{font-size:14px;line-height:1.8}}
