@@ -235,7 +235,7 @@ export default function AutosHomepage() {
             { name: "Pre-Order", slug: "pre-order", label: "ORDER A VEHICLE", copy: "Tell us the car you want, and we will check availability, price and delivery details for you." },
             { name: "Vehicle Sourcing", slug: "vehicle-sourcing", label: "WE FIND IT FOR YOU", copy: "Tell us your preferred car and budget. We will help find options that match what you need." },
             { name: "Car Rentals", slug: "car-rentals", label: "HIRE A CAR", copy: "Choose the type of car and dates you need. We will confirm availability and rental cost." },
-            { name: "Car Financing", slug: "car-financing", label: "FLEXIBLE PAYMENT OPTIONS", copy: "Pay 40% upfront, let us process your documents, then take your car and complete the balance as agreed." }
+            { name: "Car Financing", slug: "car-financing", label: "FLEXIBLE PAYMENT OPTIONS", copy: "Pay 40% upfront, collect your car after documentation, then pay the remaining 60% monthly." }
           ].map((service) => {
             const serviceImages: Record<string, { src: string; alt: string }> = {
               "Pre-Order": { src: `${MEDIA_BASE}IMG_0655.jpeg`, alt: "White Range Rover available for pre-order" },
