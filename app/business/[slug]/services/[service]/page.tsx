@@ -32,6 +32,41 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
         <div className="service-detail-header-actions"><MainMenuLink className="service-group-home">⌂ Group Home</MainMenuLink><Link className="header-cta" href={`/business/${business.slug}`}>← Back to {business.name}</Link></div>
       </header>
+      {business.slug === "autos" ? (
+        <div className="autos-service-short-page">
+          <section className="autos-service-short-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.92) 0%,rgba(5,7,10,.68) 54%,rgba(5,7,10,.24) 100%),url("${image}")` }}>
+            <div className="autos-service-short-inner">
+              <p className="autos-service-short-eyebrow">YOU &amp; I AUTOS <span>•</span> {business.accent}</p>
+              <h1>{serviceName}</h1>
+              <p className="autos-service-short-lead">{details.intro}</p>
+              {whatsapp ? <a className="autos-service-short-button" href={whatsapp} target="_blank" rel="noreferrer">Chat with our team <span>↗</span></a> : <Link className="autos-service-short-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry <span>↗</span></Link>}
+            </div>
+            <div className="autos-service-short-image-tag">YOU &amp; I AUTOS</div>
+          </section>
+          <section className="autos-service-short-details">
+            <div className="autos-service-short-summary">
+              <p className="autos-service-short-label">A SIMPLE, CLEAR PROCESS</p>
+              <h2>{details.heading}</h2>
+              <p>{details.body}</p>
+              <Link href={`/business/${business.slug}#business-services`} className="autos-service-short-back">Explore our other services <span>→</span></Link>
+            </div>
+            <div className="autos-service-short-steps">
+              <p className="autos-service-short-label">HOW IT WORKS</p>
+              {details.steps.map((step, index) => {
+                const splitAt = step.indexOf(":");
+                const title = splitAt > -1 ? step.slice(0, splitAt) : `Step ${index + 1}`;
+                const description = splitAt > -1 ? step.slice(splitAt + 1).trim() : step;
+                return <div className="autos-service-short-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{description}</p></div></div>;
+              })}
+              <div className="autos-service-short-final">
+                <strong>Ready to get started?</strong>
+                <span>Talk to You &amp; I Autos about this service.</span>
+                {whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">Chat with us ↗</a> : <Link href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : (
       <section className="service-detail-hero service-detail-hero-compact" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
         <div className="service-detail-hero-inner">
           <p className="eyebrow"><span /> {business.name}</p>
@@ -70,6 +105,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+      )}
       <footer className="simple-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
