@@ -73,7 +73,9 @@ export default function AutosVehicleGalleryPage() {
       const matchesCondition = !requiredCondition
         || conditionKey === requiredCondition
         || (requiredCondition === "foreignused" && conditionKey === "foreignused")
-        || (requiredCondition === "used" && (conditionKey === "foreignused" || conditionKey === "nigerianused"));
+        || (requiredCondition === "used" && (conditionKey === "foreignused" || conditionKey === "nigerianused"))
+        || (requiredCondition === "brandnew" && (conditionKey === "brandnew" || conditionKey === "preorder"))
+        || (requiredCondition === "new" && (conditionKey === "brandnew" || conditionKey === "preorder"));
       const matchesSearch = !q || `${v.year} ${v.make} ${v.model} ${v.vehicleType} ${v.condition}`.toLowerCase().includes(q);
       return matchesMake && matchesBody && matchesYear && matchesCondition && matchesSearch;
     });
@@ -89,9 +91,9 @@ export default function AutosVehicleGalleryPage() {
           <span className="amg-wordmark">YOU &amp; I <b>AUTOS</b></span>
         </div>
         <div className="amg-hero-copy">
-          <p className="amg-eyebrow">THE YOU &amp; I AUTOS COLLECTION</p>
-          <h1>Find your next<br /><em>statement drive.</em></h1>
-          <p>Explore our carefully presented selection of available vehicles. Find the right fit, view the details and speak with our team.</p>
+          <p className="amg-eyebrow">{conditionFilter.toLowerCase().replace(/_/g, " ") === "brand_new" || conditionFilter.toLowerCase() === "brand new" ? "THE LUXURY NEW & PRE-ORDER COLLECTION" : conditionFilter.toLowerCase() === "used" ? "THE FOREIGN & NIGERIAN USED COLLECTION" : "THE YOU & I AUTOS COLLECTION"}</p>
+          <h1>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <>Luxury arrivals<br /><em>worth waiting for.</em></> : conditionFilter.toLowerCase() === "used" ? <>Pre-owned icons<br /><em>ready for the road.</em></> : <>Find your next<br /><em>statement drive.</em></>}</h1>
+          <p>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Discover premium brand-new vehicles and exclusive pre-order opportunities selected for discerning drivers." : conditionFilter.toLowerCase() === "used" ? "Explore our foreign-used and Nigerian-used vehicles, with details and direct enquiries for every listing." : "Explore our carefully presented selection of available vehicles. Find the right fit, view the details and speak with our team."}</p>
           <a href="#amg-inventory" className="amg-hero-cta">EXPLORE THE COLLECTION <span>↓</span></a>
         </div>
         <div className="amg-hero-mark" aria-hidden="true">Y&amp;I</div>
@@ -100,9 +102,9 @@ export default function AutosVehicleGalleryPage() {
       <section className="amg-inventory" id="amg-inventory">
         <div className="amg-heading-row">
           <div>
-            <p className="amg-section-label">AVAILABLE NOW</p>
-            <h2>The vehicle <em>collection</em></h2>
-            <p className="amg-intro">Browse available cars and enquire directly about a vehicle.</p>
+            <p className="amg-section-label">{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "CURATED LUXURY SELECTION" : conditionFilter.toLowerCase() === "used" ? "PRE-OWNED SELECTION" : "AVAILABLE NOW"}</p>
+            <h2>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <>Luxury new &amp; <em>pre-order.</em></> : conditionFilter.toLowerCase() === "used" ? <>Foreign &amp; Nigerian <em>used.</em></> : <>The vehicle <em>collection</em></>}</h2>
+            <p className="amg-intro">{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Browse premium brand-new arrivals and vehicles available to reserve by pre-order." : conditionFilter.toLowerCase() === "used" ? "Browse foreign-used and Nigerian-used vehicles in one dedicated collection." : "Browse available cars and enquire directly about a vehicle."}</p>
           </div>
           <div className="amg-total"><strong>{loading ? "—" : String(filtered.length).padStart(2, "0")}</strong><span>VEHICLES</span></div>
         </div>
@@ -153,9 +155,9 @@ export default function AutosVehicleGalleryPage() {
         ) : (
           <div className="amg-empty">
             <span className="amg-empty-mark">Y&amp;I</span>
-            <h3>{vehicles.length ? "No matching vehicles" : "Our collection is being updated."}</h3>
-            <p>{vehicles.length ? "Try another search or vehicle type." : "Contact our team for current availability or vehicle sourcing assistance."}</p>
-            {vehicles.length ? <button type="button" onClick={() => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); }}>CLEAR FILTERS</button> : <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20please%20share%20your%20available%20vehicles." target="_blank" rel="noreferrer">CONTACT OUR TEAM ↗</a>}
+            <h3>{vehicles.length ? (conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "New arrivals are being prepared." : "No matching vehicles") : "Our collection is being updated."}</h3>
+            <p>{vehicles.length ? (conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Our team can help source a luxury brand-new vehicle or arrange a pre-order." : "Try another search or vehicle type.") : "Contact our team for current availability or vehicle sourcing assistance."}</p>
+            {conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20am%20interested%20in%20a%20luxury%20brand-new%20vehicle%20or%20pre-order." target="_blank" rel="noreferrer">REQUEST A LUXURY VEHICLE ↗</a> : vehicles.length ? <button type="button" onClick={() => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); }}>CLEAR FILTERS</button> : <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20please%20share%20your%20available%20vehicles." target="_blank" rel="noreferrer">CONTACT OUR TEAM ↗</a>}
           </div>
         )}
       </section>
