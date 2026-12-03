@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { serviceImage } from "@/lib/service-images";
 
 const MEDIA_BASE = "/autos-media/";
 
@@ -237,12 +236,16 @@ export default function AutosHomepage() {
             { name: "Vehicle Sourcing", label: "FIND THE RIGHT VEHICLE", copy: "Share your preferred make, model and budget so we can help source the right car." },
             { name: "Rentals", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
             { name: "Car Financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss vehicle financing enquiries and possible payment arrangements, subject to approval." }
-          ].map((service) => (
-            <Link className="af-service-page-card" href="/business/autos/services" key={service.name}>
-              <div className="af-service-page-image"><img src={serviceImage("autos", service.name)} alt={service.name} /><span>{service.label}</span></div>
-              <div className="af-service-page-copy"><h3>{service.name}</h3><p>{service.copy}</p><b>Explore service ↗</b></div>
-            </Link>
-          ))}
+          ].map((service, index) => {
+            const inventoryImage = vehicles[index]?.images?.find((image) => image.url)?.url;
+            const fallbackImage = index % 2 === 0 ? `${MEDIA_BASE}IMG_9850.jpeg` : `${MEDIA_BASE}F3A58424-632E-4F62-B7BD-EF1CBA684F42.png`;
+            return (
+              <Link className="af-service-page-card" href="/business/autos/services" key={service.name}>
+                <div className="af-service-page-image"><img src={inventoryImage || fallbackImage} alt={inventoryImage ? `${service.name} — vehicle from You & I Autos inventory` : `You & I Autos vehicle for ${service.name}`} loading="lazy" /></div>
+                <div className="af-service-page-copy"><span className="af-service-kicker">{service.label}</span><h3>{service.name}</h3><p>{service.copy}</p><b>Explore service <span aria-hidden="true">↗</span></b></div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -302,23 +305,24 @@ export default function AutosHomepage() {
         .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
         .af-market-image{width:min(28%,190px);height:95px;object-fit:contain;flex:0 0 auto}
         .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
-        .af-service-page{padding:78px clamp(22px,8vw,120px) 82px;background:#fff}
-        .af-service-page-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:30px}
-        .af-service-page-head h2{font-size:clamp(34px,4.4vw,54px);line-height:1.05;letter-spacing:-1.5px;margin:0}
+        .af-service-page{padding:88px clamp(22px,8vw,120px) 92px;background:#f3f2ef}
+        .af-service-page-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:34px}
+        .af-service-page-head h2{font-size:clamp(36px,4.6vw,58px);line-height:1.02;letter-spacing:-1.8px;margin:0;max-width:520px}
         .af-service-page-head h2 em{font-family:Georgia,serif;font-weight:400}
-        .af-service-page-head>a{font-size:11px;font-weight:700;color:#b51f2a;white-space:nowrap}
+        .af-service-page-head>a{font-size:12px;font-weight:700;color:#a91e29;white-space:nowrap;border-bottom:1px solid #a91e29;padding-bottom:8px}
         .af-service-page-head>a b{font-size:16px;margin-left:10px}
-        .af-service-page-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-        .af-service-page-card{display:flex;flex-direction:column;min-width:0;background:#f6f6f4;border:1px solid #ececea;transition:transform .2s ease,box-shadow .2s ease}
-        .af-service-page-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #00000012}
-        .af-service-page-image{height:205px;position:relative;overflow:hidden;background:#17191c}
-        .af-service-page-image:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0009)}
-        .af-service-page-image img{width:100%;height:100%;object-fit:cover;display:block}
-        .af-service-page-image span{position:absolute;z-index:1;left:15px;right:12px;bottom:15px;color:#fff;font-size:9px;font-weight:700;letter-spacing:1.2px}
-        .af-service-page-copy{padding:19px 17px 20px}
-        .af-service-page-copy h3{font-size:19px;margin:0 0 9px}
-        .af-service-page-copy p{font-size:12px;line-height:1.7;color:#666b70;min-height:62px;margin:0 0 16px}
-        .af-service-page-copy>b{font-size:10px;color:#b51f2a}
+        .af-service-page-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+        .af-service-page-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #e5e2dd;transition:transform .25s ease,box-shadow .25s ease}
+        .af-service-page-card:hover{transform:translateY(-5px);box-shadow:0 18px 36px #17191c16}
+        .af-service-page-image{height:218px;position:relative;overflow:hidden;background:#111}
+        .af-service-page-image img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transition:transform .5s ease}
+        .af-service-page-card:hover .af-service-page-image img{transform:scale(1.045)}
+        .af-service-page-copy{padding:22px 19px 23px;display:flex;flex:1;flex-direction:column;align-items:flex-start}
+        .af-service-kicker{font-size:9px;line-height:1.5;letter-spacing:1.35px;font-weight:700;color:#a91e29;margin-bottom:12px}
+        .af-service-page-copy h3{font-size:20px;line-height:1.2;letter-spacing:-.35px;margin:0 0 11px}
+        .af-service-page-copy p{font-size:13px;line-height:1.7;color:#666b70;min-height:88px;margin:0 0 20px}
+        .af-service-page-copy>b{margin-top:auto;display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.35px;color:#a91e29}
+        .af-service-page-copy>b span{font-size:16px}
         .af-finance{min-height:640px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;background:#090909;color:#fff;padding:88px clamp(24px,8vw,120px)}
         .af-finance:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#050505f7 0%,#101010ed 48%,#1010109c 76%,#10101050 100%)}
         .af-finance-content{position:relative;z-index:2;width:min(58%,690px)}
@@ -403,13 +407,17 @@ export default function AutosHomepage() {
           .af-market-card button{font-size:13px;gap:12px;margin-top:3px}
           .af-market-card button b{width:34px;height:34px}
           .af-market-image{width:30%;height:78px}
-          .af-service-page{padding:65px 18px 60px}
-          .af-service-page-head{align-items:flex-start}
-          .af-service-page-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-          .af-service-page-image{height:155px}
-          .af-service-page-copy{padding:15px 13px}
-          .af-service-page-copy h3{font-size:17px}
-          .af-service-page-copy p{font-size:11px;min-height:74px}
+          .af-service-page{padding:66px 20px 68px}
+          .af-service-page-head{align-items:flex-start;margin-bottom:25px}
+          .af-service-page-head h2{font-size:clamp(36px,9vw,48px)}
+          .af-service-page-grid{grid-template-columns:1fr;gap:14px}
+          .af-service-page-card{display:grid;grid-template-columns:40% minmax(0,1fr);min-height:174px}
+          .af-service-page-image{height:100%;min-height:174px}
+          .af-service-page-copy{padding:16px 15px;min-width:0}
+          .af-service-kicker{font-size:8px;letter-spacing:1px;margin-bottom:8px}
+          .af-service-page-copy h3{font-size:17px;margin-bottom:7px}
+          .af-service-page-copy p{font-size:11px;line-height:1.55;min-height:0;margin-bottom:12px}
+          .af-service-page-copy>b{font-size:10px}
           .af-finance{min-height:790px;align-items:flex-start;padding:68px 24px 360px}
           .af-finance:before{background:linear-gradient(180deg,#050505fa 0%,#101010f0 48%,#10101075 76%,#10101035 100%)}
           .af-finance-content{width:100%}
