@@ -25,8 +25,10 @@ const photos: Record<string, string> = {
 
   "autos|vehicle-sourcing": "https://www.ukcarsource.com/images/arrivals-page-hero.webp",
   "autos|vehicle-supply": "https://moveconnector.com/images/articles/exporting-car-from-uae.jpg",
+  "autos|pre-order": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=90",
+  "autos|rentals": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1400&q=90",
+  "autos|car-financing": "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1400&q=90",
   "autos|rental": "https://www.aroojcarrental.ae/admin/image/daily-weekly-monthly-car-rentals-uae.webp",
-  "autos|car-financing": "https://media.autoexpress.co.uk/image/private/s--HHP5yUUB--/f_auto,t_primary-image-mobile%401/v1724935605/autoexpress/2024/08/Finance%20contract.jpg",
 
   "structural|civil-engineering": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1000&q=85",
   "structural|building-and-construction": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85",
