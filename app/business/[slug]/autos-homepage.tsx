@@ -46,6 +46,9 @@ export default function AutosHomepage() {
   const [vehicleSegment, setVehicleSegment] = useState<"all" | "new" | "preowned">("all");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [vehicleStep, setVehicleStep] = useState(0);
+
+  useEffect(() => { setVehicleStep(0); }, [category, vehicleSegment]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
@@ -149,6 +152,9 @@ export default function AutosHomepage() {
     });
   }, [vehicles, category, vehicleSegment]);
 
+  const vehicleStepCount = Math.max(1, Math.ceil(visibleVehicles.length / 4));
+  const stepVehicles = visibleVehicles.slice(vehicleStep * 4, vehicleStep * 4 + 4);
+
   return (
     <main className="autos-fresh">
       <section className="af-hero" id="autos-home">
@@ -209,11 +215,16 @@ export default function AutosHomepage() {
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <>
-            <div className="af-vehicle-row">{visibleVehicles.slice(0, 16).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
+            <div className="af-vehicle-row" aria-live="polite">{stepVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
               <div className="af-vehicle-image">{vehicle.images[0] ? <img src={vehicle.images[0].url} alt={vehicle.images[0].altText ?? vehicle.make + " " + vehicle.model} /> : <div className="af-no-image">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
               <div className="af-vehicle-copy"><p>{vehicle.year} · {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><a href="#autos-contact">Enquire about this vehicle ↗</a></div>
             </article>)}</div>
-            {visibleVehicles.length > 16 && <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">See All Vehicles <span aria-hidden="true">↗</span></Link></div>}
+            {vehicleStepCount > 1 && <div className="af-carousel-controls" aria-label="Vehicle catalogue pages">
+              <button type="button" className="af-carousel-arrow" onClick={() => setVehicleStep((step) => (step - 1 + vehicleStepCount) % vehicleStepCount)} aria-label="Previous vehicles">←</button>
+              <div className="af-carousel-steps">{Array.from({ length: vehicleStepCount }, (_, index) => <button type="button" key={index} className={vehicleStep === index ? "active" : ""} onClick={() => setVehicleStep(index)} aria-label={`Show vehicle set ${index + 1}`} aria-current={vehicleStep === index ? "step" : undefined}><span>{index + 1}</span></button>)}</div>
+              <button type="button" className="af-carousel-arrow" onClick={() => setVehicleStep((step) => (step + 1) % vehicleStepCount)} aria-label="Next vehicles">→</button>
+            </div>}
+            <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View More Vehicles <span aria-hidden="true">↗</span></Link></div>
           </>
         ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
       </section>
@@ -341,6 +352,11 @@ export default function AutosHomepage() {
         .af-categories button{border:0;background:none;padding:0 0 17px;font-size:17px;font-weight:600;color:#62676c;cursor:pointer}
         .af-categories button.active{color:#b51f2a;border-bottom:3px solid #b51f2a;font-weight:750}
         .af-vehicle-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;overflow:visible;padding:0}
+        .af-carousel-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:30px auto 0}
+        .af-carousel-arrow{width:42px;height:42px;border:1px solid #17191c;background:transparent;border-radius:50%;font-size:22px;cursor:pointer}
+        .af-carousel-steps{display:flex;align-items:center;gap:10px}
+        .af-carousel-steps button{width:34px;height:34px;border:1px solid #c9c9c5;border-radius:50%;background:transparent;color:#34383c;cursor:pointer;font-size:13px}
+        .af-carousel-steps button.active{background:#17191c;border-color:#17191c;color:#fff}
         .af-see-more-wrap{display:flex;justify-content:center;margin-top:34px}
         .af-see-more{display:inline-flex;align-items:center;gap:24px;padding:16px 28px;border:0;background:#b51f2a;color:#fff!important;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer}
         .af-see-more span{font-size:18px;line-height:1}
