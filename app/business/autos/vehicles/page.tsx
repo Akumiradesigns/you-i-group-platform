@@ -29,6 +29,7 @@ export default function AutosVehicleGalleryPage() {
   const [make, setMake] = useState("All makes");
   const [bodyType, setBodyType] = useState("All body types");
   const [year, setYear] = useState("All years");
+  const [conditionFilter, setConditionFilter] = useState("");
 
   const popularMakes = ["Acura", "Audi", "Bentley", "BMW", "Buick", "Cadillac", "Changan", "Chevrolet", "Chrysler", "Dodge", "Ford", "GAC", "Geely", "GMC", "Honda", "Hyundai", "Infiniti", "Isuzu", "Jaguar", "Jeep", "Kia", "Land Rover", "Lexus", "Lincoln", "Maserati", "Mazda", "Mercedes-Benz", "MG", "Mini", "Mitsubishi", "Nissan", "Peugeot", "Porsche", "Range Rover", "Renault", "Rolls-Royce", "Subaru", "Suzuki", "Tesla", "Toyota", "Volkswagen", "Volvo"];
   const makes = useMemo(() => {
@@ -40,6 +41,11 @@ export default function AutosVehicleGalleryPage() {
     return ["All body types", ...Array.from(new Map(values.map((value) => [value.toLowerCase().replace(/[^a-z0-9]/g, ""), value])).values()).sort((a, b) => a.localeCompare(b))];
   }, [vehicles]);
   const years = useMemo(() => ["All years", ...Array.from(new Set(vehicles.map((v) => String(v.year)).filter(Boolean))).sort((a, b) => Number(b) - Number(a))], [vehicles]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setConditionFilter(params.get("condition") ?? "");
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -62,10 +68,13 @@ export default function AutosVehicleGalleryPage() {
       const matchesMake = make === "All makes" || v.make.toLowerCase().replace(/[^a-z0-9]/g, "") === makeKey;
       const matchesBody = bodyType === "All body types" || v.vehicleType.toLowerCase().replace(/[^a-z0-9]/g, "") === bodyKey;
       const matchesYear = year === "All years" || String(v.year) === year;
+      const conditionKey = v.condition.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const requiredCondition = conditionFilter.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const matchesCondition = !requiredCondition || conditionKey === requiredCondition || (requiredCondition === "foreignused" && conditionKey.includes("foreign") && conditionKey.includes("used"));
       const matchesSearch = !q || `${v.year} ${v.make} ${v.model} ${v.vehicleType} ${v.condition}`.toLowerCase().includes(q);
-      return matchesMake && matchesBody && matchesYear && matchesSearch;
+      return matchesMake && matchesBody && matchesYear && matchesCondition && matchesSearch;
     });
-  }, [vehicles, search, make, bodyType, year]);
+  }, [vehicles, search, make, bodyType, year, conditionFilter]);
 
   const markImageFailed = (id: string) => setFailedImages((current) => current.includes(id) ? current : [...current, id]);
 

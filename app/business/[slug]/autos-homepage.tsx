@@ -198,9 +198,9 @@ export default function AutosHomepage() {
             <div className="af-market-text">
               <small>SHOP PRE-OWNED CARS</small>
               <strong>Certified quality, ready to drive</strong>
-              <button type="button" onClick={() => { setVehicleSegment("preowned"); setCategory("Popular"); document.getElementById("buy-vehicle")?.scrollIntoView({ behavior: "smooth" }); }}>View Used Cars <b aria-hidden="true">→</b></button>
+              <a className="af-market-action" href="/business/autos/vehicles?condition=FOREIGN_USED">View Used Cars <b aria-hidden="true">→</b></a>
             </div>
-            {vehicles.find((vehicle) => { const condition = vehicle.condition.toLowerCase(); return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned"); })?.images?.[0]?.url && <img className="af-market-image" src={vehicles.find((vehicle) => { const condition = vehicle.condition.toLowerCase(); return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned"); })!.images[0].url} alt="Pre-owned vehicle" />}
+            
           </article>
         </div>
   
@@ -307,6 +307,7 @@ export default function AutosHomepage() {
         .af-market-card small{font-size:10px;letter-spacing:1.7px;color:#999;font-weight:600}
         .af-market-card strong{font-size:clamp(18px,2vw,24px);font-weight:600;line-height:1.25;color:#17191c}
         .af-market-card button{margin-top:5px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
+        .af-market-card .af-market-action{margin-top:5px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;text-decoration:none;cursor:pointer}
         .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
         .af-market-image{width:min(28%,190px);height:95px;object-fit:contain;flex:0 0 auto}
         .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
