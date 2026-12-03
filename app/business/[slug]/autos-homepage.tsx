@@ -236,12 +236,17 @@ export default function AutosHomepage() {
             { name: "Vehicle Sourcing", label: "FIND THE RIGHT VEHICLE", copy: "Share your preferred make, model and budget so we can help source the right car." },
             { name: "Rentals", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
             { name: "Car Financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss vehicle financing enquiries and possible payment arrangements, subject to approval." }
-          ].map((service, index) => {
-            const inventoryImage = vehicles[index]?.images?.find((image) => image.url)?.url;
-            const fallbackImage = index % 2 === 0 ? `${MEDIA_BASE}IMG_9850.jpeg` : `${MEDIA_BASE}F3A58424-632E-4F62-B7BD-EF1CBA684F42.png`;
+          ].map((service) => {
+            const serviceImages: Record<string, { src: string; alt: string }> = {
+              "Pre-Order": { src: `${MEDIA_BASE}IMG_0655.jpeg`, alt: "White Range Rover available for pre-order" },
+              "Vehicle Sourcing": { src: `${MEDIA_BASE}IMG_0654.jpeg`, alt: "Premium showroom displaying luxury vehicles for sourcing" },
+              "Rentals": { src: `${MEDIA_BASE}IMG_0653.jpeg`, alt: "Customer receiving a vehicle key at a luxury car rental desk" },
+              "Car Financing": { src: `${MEDIA_BASE}IMG_0656.jpeg`, alt: "Couple reviewing a vehicle financing proposal with a consultant" }
+            };
+            const image = serviceImages[service.name];
             return (
               <Link className="af-service-page-card" href="/business/autos/services" key={service.name}>
-                <div className="af-service-page-image"><img src={inventoryImage || fallbackImage} alt={inventoryImage ? `${service.name} — vehicle from You & I Autos inventory` : `You & I Autos vehicle for ${service.name}`} loading="lazy" /></div>
+                <div className="af-service-page-image"><img src={image.src} alt={image.alt} loading="lazy" /></div>
                 <div className="af-service-page-copy"><span className="af-service-kicker">{service.label}</span><h3>{service.name}</h3><p>{service.copy}</p><b>Explore service <span aria-hidden="true">↗</span></b></div>
               </Link>
             );
