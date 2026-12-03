@@ -68,7 +68,7 @@ export default function AutosVideoGalleryPage() {
         <Link href="/business/autos#autos-vehicles">BROWSE AVAILABLE VEHICLES <span>↗</span></Link>
       </section>
 
-      <style jsx global>{`
+      <style>{`
         .autos-film-page{background:#f4f3f0;color:#17191c;min-height:100vh;font-family:Arial,Helvetica,sans-serif}
         .autos-film-page *{box-sizing:border-box}
         .av-hero{position:relative;min-height:530px;background:#090b0e;color:#fff;overflow:hidden;display:flex;flex-direction:column}
