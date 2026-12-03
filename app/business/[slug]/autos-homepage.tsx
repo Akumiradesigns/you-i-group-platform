@@ -291,7 +291,7 @@ export default function AutosHomepage() {
         .af-indicators{position:absolute;z-index:4;left:clamp(24px,10vw,150px);bottom:120px;display:flex;gap:9px}
         .af-indicators button{width:34px;height:3px;padding:0;border:0;background:#ffffff70}
         .af-indicators button.selected{background:#c52631;width:58px}
-        .af-market-panels{position:absolute;z-index:8;left:50%;top:calc(100% + 20px);bottom:auto;transform:translateX(-50%);width:min(760px,calc(100% - 44px));display:grid;grid-template-columns:1fr;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 12px 28px #00000012}
+        .af-market-panels{position:absolute;z-index:8;left:50%;top:auto;bottom:-132px;transform:translateX(-50%);width:min(760px,calc(100% - 44px));display:grid;grid-template-columns:1fr;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 12px 28px #00000012}
         .af-market-card{min-height:116px;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff}
         .af-market-card+.af-market-card{border-top:1px solid #e9e9e9}
         .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
@@ -387,7 +387,7 @@ export default function AutosHomepage() {
         .af-footer{display:flex;justify-content:space-between;gap:15px;padding:25px clamp(22px,5vw,76px);background:#090a0c;color:#bfc0c2;font-size:10px;letter-spacing:1px}
         .af-footer a{color:#fff;font-weight:700}
         @media(max-width:720px){
-          .af-hero{height:min(820px,90svh);min-height:700px;margin-bottom:282px}
+          .af-hero{height:min(820px,90svh);min-height:700px;margin-bottom:160px}
           .af-top{height:76px;padding:0 20px}
           .af-top img{width:94px;height:55px}
           .af-menu{display:block}
@@ -397,7 +397,7 @@ export default function AutosHomepage() {
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
-          .af-market-panels{top:calc(100% + 16px);bottom:auto;width:calc(100% - 28px);border-radius:14px}
+          .af-market-panels{top:auto;bottom:-132px;width:calc(100% - 28px);border-radius:14px}
           .af-market-card{min-height:112px;padding:14px 18px;gap:8px}
           .af-market-card strong{font-size:15px;line-height:1.28;max-width:290px}
           .af-market-card button{font-size:13px;gap:12px;margin-top:3px}
