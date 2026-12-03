@@ -70,7 +70,10 @@ export default function AutosVehicleGalleryPage() {
       const matchesYear = year === "All years" || String(v.year) === year;
       const conditionKey = v.condition.toLowerCase().replace(/[^a-z0-9]/g, "");
       const requiredCondition = conditionFilter.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const matchesCondition = !requiredCondition || conditionKey === requiredCondition || (requiredCondition === "foreignused" && conditionKey.includes("foreign") && conditionKey.includes("used"));
+      const matchesCondition = !requiredCondition
+        || conditionKey === requiredCondition
+        || (requiredCondition === "foreignused" && conditionKey === "foreignused")
+        || (requiredCondition === "used" && (conditionKey === "foreignused" || conditionKey === "nigerianused"));
       const matchesSearch = !q || `${v.year} ${v.make} ${v.model} ${v.vehicleType} ${v.condition}`.toLowerCase().includes(q);
       return matchesMake && matchesBody && matchesYear && matchesCondition && matchesSearch;
     });

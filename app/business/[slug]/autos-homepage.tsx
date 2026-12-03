@@ -43,12 +43,11 @@ export default function AutosHomepage() {
   const [slide, setSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [category, setCategory] = useState("Popular");
-  const [vehicleSegment, setVehicleSegment] = useState<"all" | "new" | "preowned">("all");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const vehicleTrackRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { vehicleTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" }); }, [category, vehicleSegment]);
+  useEffect(() => { vehicleTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" }); }, [category]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
@@ -137,20 +136,14 @@ export default function AutosHomepage() {
   }, []);
 
   const visibleVehicles = useMemo(() => {
-    const segmentVehicles = vehicles.filter((vehicle) => {
-      const condition = vehicle.condition.toLowerCase();
-      if (vehicleSegment === "new") return condition.includes("new");
-      if (vehicleSegment === "preowned") return condition.includes("used") || condition.includes("pre-owned") || condition.includes("preowned");
-      return true;
-    });
-    if (category === "Popular") return segmentVehicles;
+    if (category === "Popular") return vehicles;
     const key = category === "EV / Hybrid" ? "electric" : category.toLowerCase();
-    return segmentVehicles.filter((vehicle) => {
+    return vehicles.filter((vehicle) => {
       const type = vehicle.vehicleType.toLowerCase();
       const fuel = (vehicle.fuelType ?? "").toLowerCase();
       return category === "EV / Hybrid" ? fuel.includes("electric") || fuel.includes("hybrid") : type.includes(key);
     });
-  }, [vehicles, category, vehicleSegment]);
+  }, [vehicles, category]);
 
   const hasMoreVehicles = visibleVehicles.length > 4;
 
@@ -188,19 +181,17 @@ export default function AutosHomepage() {
         <div className="af-market-panels">
           <article className="af-market-card">
             <div className="af-market-text">
-              <small>EXPLORE BRAND NEW CARS</small>
-              <strong>Explore the full range, prices and offers</strong>
-              <button type="button" onClick={() => { setVehicleSegment("new"); setCategory("Popular"); document.getElementById("buy-vehicle")?.scrollIntoView({ behavior: "smooth" }); }}>Explore New Cars <b aria-hidden="true">→</b></button>
+              <small>BRAND NEW &amp; PRE-ORDER</small>
+              <strong>Be first to discover the latest arrivals and reserve your next drive</strong>
+              <a className="af-market-action" href="/business/autos/vehicles?condition=BRAND_NEW">Explore New Arrivals <b aria-hidden="true">→</b></a>
             </div>
-            {vehicles.find((vehicle) => vehicle.condition.toLowerCase().includes("new"))?.images?.[0]?.url && <img className="af-market-image" src={vehicles.find((vehicle) => vehicle.condition.toLowerCase().includes("new"))!.images[0].url} alt="New vehicle" />}
           </article>
           <article className="af-market-card">
             <div className="af-market-text">
-              <small>SHOP PRE-OWNED CARS</small>
-              <strong>Certified quality, ready to drive</strong>
-              <a className="af-market-action" href="/business/autos/vehicles?condition=FOREIGN_USED">View Used Cars <b aria-hidden="true">→</b></a>
+              <small>FOREIGN &amp; NIGERIAN USED</small>
+              <strong>Explore carefully selected vehicles, ready for the road</strong>
+              <a className="af-market-action" href="/business/autos/vehicles?condition=USED">Explore Used Collection <b aria-hidden="true">→</b></a>
             </div>
-            
           </article>
         </div>
   
@@ -209,7 +200,7 @@ export default function AutosHomepage() {
 
 
       <section className="af-catalogue" id="buy-vehicle">
-        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE NEW CARS</h2><p>Explore vehicles designed for every journey and lifestyle.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
+        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE OUR FULL COLLECTION</h2><p>Browse every available vehicle — brand new, pre-order, foreign-used and Nigerian-used — all in one place.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
 
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
