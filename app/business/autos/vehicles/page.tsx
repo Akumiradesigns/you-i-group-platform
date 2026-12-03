@@ -26,7 +26,20 @@ export default function AutosVehicleGalleryPage() {
   const [loading, setLoading] = useState(true);
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [search, setSearch] = useState("");
-  const [type, setType] = useState("All vehicles");
+  const [make, setMake] = useState("All makes");
+  const [bodyType, setBodyType] = useState("All body types");
+  const [year, setYear] = useState("All years");
+
+  const popularMakes = ["Acura", "Audi", "Bentley", "BMW", "Buick", "Cadillac", "Changan", "Chevrolet", "Chrysler", "Dodge", "Ford", "GAC", "Geely", "GMC", "Honda", "Hyundai", "Infiniti", "Isuzu", "Jaguar", "Jeep", "Kia", "Land Rover", "Lexus", "Lincoln", "Maserati", "Mazda", "Mercedes-Benz", "MG", "Mini", "Mitsubishi", "Nissan", "Peugeot", "Porsche", "Range Rover", "Renault", "Rolls-Royce", "Subaru", "Suzuki", "Tesla", "Toyota", "Volkswagen", "Volvo"];
+  const makes = useMemo(() => {
+    const values = [...popularMakes, ...vehicles.map((v) => v.make)].filter(Boolean);
+    return ["All makes", ...Array.from(new Map(values.map((value) => [value.toLowerCase().replace(/[^a-z0-9]/g, ""), value])).values()).sort((a, b) => a.localeCompare(b))];
+  }, [vehicles]);
+  const bodyTypes = useMemo(() => {
+    const values = ["SUV", "Sedan", "Mini Van", "Minivan", "Pickup", "Pickup Truck", "Hatchback", "Coupe", "Wagon", "Convertible", "Van", "Bus", ...vehicles.map((v) => v.vehicleType)].filter(Boolean);
+    return ["All body types", ...Array.from(new Map(values.map((value) => [value.toLowerCase().replace(/[^a-z0-9]/g, ""), value])).values()).sort((a, b) => a.localeCompare(b))];
+  }, [vehicles]);
+  const years = useMemo(() => ["All years", ...Array.from(new Set(vehicles.map((v) => String(v.year)).filter(Boolean))).sort((a, b) => Number(b) - Number(a))], [vehicles]);
 
   useEffect(() => {
     let active = true;
@@ -41,15 +54,18 @@ export default function AutosVehicleGalleryPage() {
     return () => { active = false; };
   }, []);
 
-  const types = useMemo(() => ["All vehicles", ...Array.from(new Set(vehicles.map((v) => v.vehicleType).filter(Boolean)))], [vehicles]);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const makeKey = make.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const bodyKey = bodyType.toLowerCase().replace(/[^a-z0-9]/g, "");
     return vehicles.filter((v) => {
-      const matchesType = type === "All vehicles" || v.vehicleType === type;
+      const matchesMake = make === "All makes" || v.make.toLowerCase().replace(/[^a-z0-9]/g, "") === makeKey;
+      const matchesBody = bodyType === "All body types" || v.vehicleType.toLowerCase().replace(/[^a-z0-9]/g, "") === bodyKey;
+      const matchesYear = year === "All years" || String(v.year) === year;
       const matchesSearch = !q || `${v.year} ${v.make} ${v.model} ${v.vehicleType} ${v.condition}`.toLowerCase().includes(q);
-      return matchesType && matchesSearch;
+      return matchesMake && matchesBody && matchesYear && matchesSearch;
     });
-  }, [vehicles, search, type]);
+  }, [vehicles, search, make, bodyType, year]);
 
   const markImageFailed = (id: string) => setFailedImages((current) => current.includes(id) ? current : [...current, id]);
 
@@ -82,14 +98,13 @@ export default function AutosVehicleGalleryPage() {
         <div className="amg-toolbar">
           <label className="amg-search">
             <span aria-hidden="true">⌕</span>
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make or model" aria-label="Search vehicles" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search model or keyword" aria-label="Search vehicle model or keyword" />
           </label>
-          <label className="amg-filter">
-            <span>VEHICLE TYPE</span>
-            <select value={type} onChange={(event) => setType(event.target.value)} aria-label="Filter by vehicle type">
-              {types.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-          </label>
+          <div className="amg-filter-grid">
+            <label className="amg-filter"><span>MAKE</span><select value={make} onChange={(event) => setMake(event.target.value)} aria-label="Filter by vehicle make">{makes.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            <label className="amg-filter"><span>BODY TYPE</span><select value={bodyType} onChange={(event) => setBodyType(event.target.value)} aria-label="Filter by body type">{bodyTypes.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            <label className="amg-filter"><span>YEAR</span><select value={year} onChange={(event) => setYear(event.target.value)} aria-label="Filter by year">{years.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+          </div>
         </div>
 
         {loading ? (
@@ -128,7 +143,7 @@ export default function AutosVehicleGalleryPage() {
             <span className="amg-empty-mark">Y&amp;I</span>
             <h3>{vehicles.length ? "No matching vehicles" : "Our collection is being updated."}</h3>
             <p>{vehicles.length ? "Try another search or vehicle type." : "Contact our team for current availability or vehicle sourcing assistance."}</p>
-            {vehicles.length ? <button type="button" onClick={() => { setSearch(""); setType("All vehicles"); }}>CLEAR FILTERS</button> : <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20please%20share%20your%20available%20vehicles." target="_blank" rel="noreferrer">CONTACT OUR TEAM ↗</a>}
+            {vehicles.length ? <button type="button" onClick={() => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); }}>CLEAR FILTERS</button> : <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20please%20share%20your%20available%20vehicles." target="_blank" rel="noreferrer">CONTACT OUR TEAM ↗</a>}
           </div>
         )}
       </section>
@@ -166,7 +181,10 @@ export default function AutosVehicleGalleryPage() {
         #autos-marketplace-gallery .amg-total{display:flex;flex-direction:column;align-items:flex-end;border-bottom:1px solid #b51f2a;padding-bottom:8px;min-width:85px}
         #autos-marketplace-gallery .amg-total strong{font-size:30px;line-height:1}
         #autos-marketplace-gallery .amg-total span{font-size:9px;letter-spacing:2px;color:#777;margin-top:7px}
-        #autos-marketplace-gallery .amg-toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:15px 0;border-top:1px solid #deddd9;border-bottom:1px solid #deddd9;margin-bottom:25px}
+        #autos-marketplace-gallery .amg-toolbar{display:flex;flex-direction:column;gap:14px;align-items:stretch;padding:15px 0;border-top:1px solid #deddd9;border-bottom:1px solid #deddd9;margin-bottom:25px}
+        #autos-marketplace-gallery .amg-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+        #autos-marketplace-gallery .amg-filter{display:flex;align-items:center;gap:10px;min-width:0}
+        #autos-marketplace-gallery .amg-filter select{width:100%;max-width:none;min-width:0}
         #autos-marketplace-gallery .amg-search{display:flex;align-items:center;gap:10px;flex:1;max-width:460px}
         #autos-marketplace-gallery .amg-search>span{font-size:27px;color:#a1a1a1}
         #autos-marketplace-gallery .amg-search input{width:100%;border:0;outline:0;background:transparent;font-size:14px;color:#202226;padding:10px 0}
@@ -219,9 +237,11 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-intro{font-size:12px;max-width:260px}
           #autos-marketplace-gallery .amg-total{min-width:55px}
           #autos-marketplace-gallery .amg-total strong{font-size:24px}
-          #autos-marketplace-gallery .amg-toolbar{align-items:stretch;flex-direction:column;gap:10px}
+          #autos-marketplace-gallery .amg-toolbar{align-items:stretch;flex-direction:column;gap:12px}
           #autos-marketplace-gallery .amg-search{max-width:none}
+          #autos-marketplace-gallery .amg-filter-grid{grid-template-columns:1fr;gap:9px}
           #autos-marketplace-gallery .amg-filter{justify-content:space-between}
+          #autos-marketplace-gallery .amg-filter>span{min-width:82px}
           #autos-marketplace-gallery .amg-filter select{flex:1;max-width:none}
           #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
           #autos-marketplace-gallery .amg-card-body{padding:13px 11px 14px}
