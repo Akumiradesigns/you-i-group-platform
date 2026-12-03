@@ -274,7 +274,7 @@ export default function AutosHomepage() {
           <div className="af-footer-topline"><span>THE YOU &amp; I AUTOS EXPERIENCE</span><span>DRIVE WITH CONFIDENCE <i>—</i> ARRIVE IN STYLE</span></div>
           <div className="af-footer-main">
             <div className="af-footer-brand">
-              <Link className="af-footer-wordmark" href="/business/autos" aria-label="You & I Autos home"><span>YOU <i>&amp;</i> I</span><b>AUTOS <em>•</em> LUXURY MOTORS</b></Link>
+              <p className="af-footer-editorial">A MORE CONSIDERED WAY TO DRIVE.</p>
               <p className="af-footer-tagline">YOUR JOURNEY. OUR COMMITMENT.</p>
               <p className="af-footer-intro">A considered approach to finding, sourcing and owning the right vehicle. Personal service, every step of the way.</p>
               <a className="af-footer-whatsapp" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">SPEAK TO OUR TEAM <span>↗</span></a>
@@ -540,11 +540,7 @@ export default function AutosHomepage() {
         .af-footer-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 18px;border-bottom:1px solid #e8e4dd;color:#85817a;font-size:9px;font-weight:700;letter-spacing:2px}
         .af-footer-topline i{font-style:normal;color:#a91624;padding:0 5px}
         .af-footer-main{grid-template-columns:minmax(230px,1.05fr) minmax(320px,1.35fr) minmax(240px,.9fr);gap:clamp(28px,4vw,64px);padding:38px 0 48px}
-        .af-footer-wordmark{display:inline-flex;flex-direction:column;gap:8px;color:#17191c!important;text-decoration:none}
-        .af-footer-wordmark>span{font-family:Georgia,'Times New Roman',serif;font-size:42px;line-height:.9;font-weight:500;letter-spacing:1.3px}
-        .af-footer-wordmark>span i{font-style:normal;color:#a91624}
-        .af-footer-wordmark>b{font-size:9px;letter-spacing:2.2px;color:#66615a}
-        .af-footer-wordmark>b em{font-style:normal;color:#a91624}
+        .af-footer-editorial{max-width:300px;margin:0 0 22px;color:#202329;font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,2.5vw,34px);line-height:1.2;letter-spacing:-.4px}
         .af-footer-brand .af-footer-tagline{margin:23px 0 11px;font-size:9px;letter-spacing:2.1px}
         .af-footer-brand .af-footer-intro{max-width:315px;font-size:14px;line-height:1.85}
         .af-footer-directory{padding-top:12px;gap:clamp(20px,2.7vw,42px)}
@@ -564,8 +560,6 @@ export default function AutosHomepage() {
           .af-footer{padding:45px 22px 20px}
           .af-footer-topline{align-items:flex-start;flex-direction:column;gap:8px;font-size:8px;letter-spacing:1.5px}
           .af-footer-main{gap:32px;padding:30px 0 34px}
-          .af-footer-wordmark>span{font-size:38px}
-          .af-footer-wordmark>b{font-size:8px;letter-spacing:1.8px}
           .af-footer-brand .af-footer-tagline{margin-top:18px}
           .af-footer-directory{padding-top:0;gap:16px}
           .af-footer-links{gap:13px}
