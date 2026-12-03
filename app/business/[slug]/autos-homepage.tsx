@@ -30,7 +30,7 @@ const slides = [
     copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
     image: `${MEDIA_BASE}F3A58424-632E-4F62-B7BD-EF1CBA684F42.png`,
     primary: "Explore Services",
-    primaryHref: "/business/autos/services",
+    primaryHref: "#autos-service-page",
     secondary: "Browse Vehicles",
     secondaryHref: "#buy-vehicle"
   }
