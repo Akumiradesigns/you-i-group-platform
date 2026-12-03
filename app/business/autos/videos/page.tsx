@@ -94,8 +94,8 @@ export default function AutosVideoGalleryPage() {
         .av-count{font-size:11px;letter-spacing:1.8px;color:#73777b;border-bottom:1px solid #b51f2a;padding-bottom:8px;white-space:nowrap}
         .av-film-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
         .av-film-card{background:#fff;border:1px solid #e4e2de;min-width:0;box-shadow:0 12px 34px rgba(20,20,20,.055)}
-        .av-film-player{position:relative;background:#08090b;aspect-ratio:16/9;overflow:hidden}
-        .av-film-player video{display:block;width:100%;height:100%;object-fit:cover;background:#08090b}
+        .av-film-player{position:relative;background:#08090b;overflow:hidden}
+        .av-film-player video{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:#08090b}
         .av-film-index{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.68);color:#fff;padding:8px 10px;font-size:10px;letter-spacing:1.8px;pointer-events:none}
         .av-film-info{padding:23px 25px 26px}
         .av-film-info>p{font-size:10px;font-weight:700;letter-spacing:2.2px;color:#b51f2a;margin:0 0 10px}
