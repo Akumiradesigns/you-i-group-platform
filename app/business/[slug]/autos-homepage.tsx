@@ -232,10 +232,10 @@ export default function AutosHomepage() {
         </div>
         <div className="af-service-page-grid">
           {[
-            { name: "Pre-Order", slug: "vehicle-supply", label: "ORDER YOUR PREFERRED VEHICLE", copy: "Request a specific vehicle that is not yet in our available inventory. We will review your specifications, availability, price and proposed supply terms before confirming an order." },
-            { name: "Vehicle Sourcing", slug: "vehicle-sourcing", label: "FIND THE RIGHT VEHICLE", copy: "We help locate vehicles to match your preferred make, model, year, condition and budget, then discuss suitable options and inspection arrangements." },
-            { name: "Rentals", slug: "rental", label: "HIRE A VEHICLE", copy: "Enquire about hiring a vehicle for your required dates. We will confirm availability, rental charges, documentation and the applicable booking conditions." },
-            { name: "Car Financing", slug: "car-financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss your vehicle budget, proposed deposit and repayment preference. Any financing offer is subject to the relevant provider’s assessment and approval." }
+            { name: "Pre-Order", slug: "pre-order", label: "ORDER A VEHICLE", copy: "Tell us the car you want, and we will check availability, price and delivery details for you." },
+            { name: "Vehicle Sourcing", slug: "vehicle-sourcing", label: "WE FIND IT FOR YOU", copy: "Tell us your preferred car and budget. We will help find options that match what you need." },
+            { name: "Car Rentals", slug: "car-rentals", label: "HIRE A CAR", copy: "Choose the type of car and dates you need. We will confirm availability and rental cost." },
+            { name: "Car Financing", slug: "car-financing", label: "FLEXIBLE PAYMENT OPTIONS", copy: "Want to pay over time? Talk to us about possible payment plans, subject to approval." }
           ].map((service) => {
             const serviceImages: Record<string, { src: string; alt: string }> = {
               "Pre-Order": { src: `${MEDIA_BASE}IMG_0655.jpeg`, alt: "White Range Rover available for pre-order" },
