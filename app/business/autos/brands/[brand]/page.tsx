@@ -9,7 +9,7 @@ type Vehicle = {
   condition: string; priceKobo: string; images: { url: string; altText: string | null }[];
 };
 
-function slug(value: string) { return value.toLowerCase().trim().replace(/\\s+/g, "-"); }
+function slug(value: string) { return value.toLowerCase().trim().replace(/\s+/g, "-"); }
 function price(value: string) {
   const amount = Number(value) / 100;
   return Number.isFinite(amount) ? "₦" + amount.toLocaleString("en-NG", { maximumFractionDigits: 0 }) : "Contact for price";

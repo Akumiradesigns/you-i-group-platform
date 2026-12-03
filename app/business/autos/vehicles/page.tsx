@@ -115,7 +115,7 @@ export default function AutosVehicleGalleryPage() {
                   </div>
                   <div className="amg-card-body">
                     <p className="amg-meta">{vehicle.year} <span>•</span> {vehicle.vehicleType}</p>
-                    <h3><Link className="amg-brand-link" href={`/business/autos/brands/${encodeURIComponent(vehicle.make.toLowerCase().replace(/\\s+/g, "-"))}`}>{vehicle.make}</Link> {vehicle.model}</h3>
+                    <h3><Link className="amg-brand-link" href={`/business/autos/brands/${encodeURIComponent(vehicle.make.toLowerCase().replace(/\s+/g, "-"))}`}>{vehicle.make}</Link> {vehicle.model}</h3>
                     <div className="amg-price">{formatPrice(vehicle.priceKobo)}</div>
                     <a className="amg-enquire" href={`https://wa.me/2349162534308?text=${message}`} target="_blank" rel="noreferrer">ENQUIRE ABOUT THIS VEHICLE <span>↗</span></a>
                   </div>
