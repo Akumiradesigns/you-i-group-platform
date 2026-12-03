@@ -234,7 +234,7 @@ export default function AutosHomepage() {
         <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
         <div className="af-video-shade" />
       </section>
-      <div className="af-video-cta"><a href="#autos-contact">Discover More <span>↗</span></a></div>
+      <div className="af-video-cta"><a href="#vehicle-videos">Discover More <span>↗</span></a></div>
 
       <section className="af-service-page" id="autos-service-page">
         <div className="af-service-page-head">
