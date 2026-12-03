@@ -44,6 +44,32 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+      <section className="service-detail-information" aria-label="Service details">
+        <div className="service-detail-information-inner">
+          <div className="service-detail-overview">
+            <p className="service-detail-section-kicker">SERVICE OVERVIEW</p>
+            <h2>{details.heading}</h2>
+            <p>{details.body}</p>
+          </div>
+          <div className="service-detail-includes">
+            <p className="service-detail-section-kicker">WHAT THIS SERVICE COVERS</p>
+            <ul>{details.includes.map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>
+          <div className="service-detail-process">
+            <p className="service-detail-section-kicker">HOW IT WORKS</p>
+            <ol>{details.steps.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></li>)}</ol>
+          </div>
+          <div className="service-detail-note">
+            <strong>Before you proceed</strong>
+            <p>Specific availability, pricing, timelines and service conditions are confirmed with the You &amp; I Autos team for each enquiry. No booking, order or financing arrangement is final until the applicable terms have been agreed and confirmed.</p>
+          </div>
+          <div className="service-detail-bottom-cta">
+            <h2>Ready to discuss your requirements?</h2>
+            <p>Send our team your enquiry and we will guide you through the relevant next steps.</p>
+            {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Enquire about {serviceName} ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
+          </div>
+        </div>
+      </section>
       <footer className="simple-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
