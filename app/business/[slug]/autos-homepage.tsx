@@ -154,7 +154,7 @@ export default function AutosHomepage() {
           <button className="af-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}><span/><span/><span/></button>
           <nav className={menuOpen ? "af-nav is-open" : "af-nav"} aria-label="Main navigation">
             <a href="#autos-home" onClick={() => setMenuOpen(false)}>Home</a>
-            <Link href="/business/autos/services" onClick={() => setMenuOpen(false)}>Services</Link>
+            <a href="#autos-service-page" onClick={() => setMenuOpen(false)}>Services</a>
             <a href="#buy-vehicle" onClick={() => setMenuOpen(false)}>Vehicles</a>
             <a href="#autos-contact" onClick={() => setMenuOpen(false)}>Contact</a>
           </nav>
@@ -228,14 +228,14 @@ export default function AutosHomepage() {
       <section className="af-service-page" id="autos-service-page">
         <div className="af-service-page-head">
           <div><p className="af-eyebrow dark">HOW WE CAN HELP</p><h2>Explore our <em>services.</em></h2></div>
-          <Link href="/business/autos/services">View all services <b>↗</b></Link>
+          <a href="#autos-service-page">View all services <b>↗</b></a>
         </div>
         <div className="af-service-page-grid">
           {[
-            { name: "Pre-Order", label: "ORDER YOUR PREFERRED VEHICLE", copy: "Tell us the car you want and let us guide you through the pre-order enquiry." },
-            { name: "Vehicle Sourcing", label: "FIND THE RIGHT VEHICLE", copy: "Share your preferred make, model and budget so we can help source the right car." },
-            { name: "Rentals", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
-            { name: "Car Financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss vehicle financing enquiries and possible payment arrangements, subject to approval." }
+            { name: "Pre-Order", slug: "vehicle-supply", label: "ORDER YOUR PREFERRED VEHICLE", copy: "Tell us the car you want and let us guide you through the pre-order enquiry." },
+            { name: "Vehicle Sourcing", slug: "vehicle-sourcing", label: "FIND THE RIGHT VEHICLE", copy: "Share your preferred make, model and budget so we can help source the right car." },
+            { name: "Rentals", slug: "rental", label: "HIRE A VEHICLE", copy: "Tell us your dates and vehicle preference to enquire about a rental." },
+            { name: "Car Financing", slug: "car-financing", label: "EXPLORE PAYMENT OPTIONS", copy: "Discuss vehicle financing enquiries and possible payment arrangements, subject to approval." }
           ].map((service) => {
             const serviceImages: Record<string, { src: string; alt: string }> = {
               "Pre-Order": { src: `${MEDIA_BASE}IMG_0655.jpeg`, alt: "White Range Rover available for pre-order" },
@@ -245,7 +245,7 @@ export default function AutosHomepage() {
             };
             const image = serviceImages[service.name];
             return (
-              <Link className="af-service-page-card" href="/business/autos/services" key={service.name}>
+              <Link className="af-service-page-card" href={`/business/autos/services/${service.slug}`} key={service.name}>
                 <div className="af-service-page-image"><img src={image.src} alt={image.alt} loading="lazy" /></div>
                 <div className="af-service-page-copy"><span className="af-service-kicker">{service.label}</span><h3>{service.name}</h3><p>{service.copy}</p><b>Explore service <span aria-hidden="true">↗</span></b></div>
               </Link>
