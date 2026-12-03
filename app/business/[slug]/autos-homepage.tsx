@@ -416,13 +416,13 @@ export default function AutosHomepage() {
           .af-service-page-head{align-items:flex-start;margin-bottom:25px}
           .af-service-page-head h2{font-size:clamp(36px,9vw,48px)}
           .af-service-page-grid{grid-template-columns:1fr;gap:14px}
-          .af-service-page-card{display:grid;grid-template-columns:40% minmax(0,1fr);min-height:174px}
-          .af-service-page-image{height:100%;min-height:174px}
-          .af-service-page-copy{padding:16px 15px;min-width:0}
-          .af-service-kicker{font-size:8px;letter-spacing:1px;margin-bottom:8px}
-          .af-service-page-copy h3{font-size:17px;margin-bottom:7px}
-          .af-service-page-copy p{font-size:11px;line-height:1.55;min-height:0;margin-bottom:12px}
-          .af-service-page-copy>b{font-size:10px}
+          .af-service-page-card{display:grid;grid-template-columns:40% minmax(0,1fr);min-height:230px}
+          .af-service-page-image{height:100%;min-height:230px}
+          .af-service-page-copy{padding:20px 18px;min-width:0}
+          .af-service-kicker{font-size:10px;line-height:1.4;letter-spacing:1px;margin-bottom:10px}
+          .af-service-page-copy h3{font-size:22px;line-height:1.2;margin-bottom:10px}
+          .af-service-page-copy p{font-size:16px;line-height:1.55;min-height:0;margin-bottom:16px}
+          .af-service-page-copy>b{font-size:14px;line-height:1.4}
           .af-finance{min-height:790px;align-items:flex-start;padding:68px 24px 360px}
           .af-finance:before{background:linear-gradient(180deg,#050505fa 0%,#101010f0 48%,#10101075 76%,#10101035 100%)}
           .af-finance-content{width:100%}
