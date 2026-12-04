@@ -83,6 +83,10 @@ model Business {
   categories      Category[]
   products        Product[]
   vehicles        Vehicle[]
+  autosCustomers  AutosCustomer[]
+  autosSales      AutosSale[]
+  autosSalePayments AutosSalePayment[]
+  autosVehicleCosts AutosVehicleCost[]
   orders          Order[]
   serviceRequests ServiceRequest[]
   conversations   Conversation[]
@@ -196,12 +200,83 @@ model Vehicle {
   isActive    Boolean             @default(true)
   business    Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
   images      VehicleImage[]
+  autosSales  AutosSale[]
+  autosCosts  AutosVehicleCost[]
+  purchaseCostKobo BigInt @default(0)
+  soldPriceKobo BigInt?
+  saleDate DateTime?
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
 
   @@index([businessId, availability, isActive])
   @@index([make, model, year])
   @@index([priceKobo])
+}
+
+model AutosCustomer {
+  id         String   @id @default(cuid())
+  businessId String
+  fullName   String
+  phone      String
+  address    String?  @db.Text
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  sales      AutosSale[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@index([businessId, phone])
+  @@index([businessId, fullName])
+}
+
+model AutosSale {
+  id            String   @id @default(cuid())
+  businessId    String
+  vehicleId     String
+  customerId    String
+  salePriceKobo BigInt
+  status        String   @default("PENDING")
+  notes         String?  @db.Text
+  saleDate      DateTime @default(now())
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  vehicle       Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  customer      AutosCustomer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  payments      AutosSalePayment[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([businessId, status, saleDate])
+  @@index([vehicleId, status])
+  @@index([customerId, saleDate])
+}
+
+model AutosSalePayment {
+  id            String   @id @default(cuid())
+  businessId    String
+  saleId        String
+  amountKobo    BigInt
+  paymentMethod String?
+  reference     String?
+  notes         String?  @db.Text
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  sale          AutosSale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  @@index([businessId, createdAt])
+  @@index([saleId, createdAt])
+}
+
+model AutosVehicleCost {
+  id          String   @id @default(cuid())
+  businessId  String
+  vehicleId   String
+  costType    String
+  supplier    String?
+  description String
+  amountKobo  BigInt
+  costDate    DateTime @default(now())
+  reference   String?
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  @@index([businessId, costDate])
+  @@index([vehicleId, costDate])
 }
 
 model VehicleImage {
