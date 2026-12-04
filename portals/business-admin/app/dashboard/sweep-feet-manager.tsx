@@ -11,7 +11,7 @@ const inputStyle: CSSProperties = {width:"100%",boxSizing:"border-box",padding:1
 const buttonStyle: CSSProperties = {padding:"11px 15px",border:0,borderRadius:8,background:"#20251f",color:"#fff",fontWeight:700,cursor:"pointer"};
 const labelStyle: CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:650,color:"#444"};
 const sweepCategories = ["Cleaning Chemicals","Cleaning Machines","Cleaning Equipment"];
-const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",categoryName:"Cleaning Chemicals",imagesText:"",variants:[] as Array<{sku:string;size:string;priceNaira:string;stock:string}>,isActive:true};
+const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",categoryName:"Cleaning Chemicals",imagesText:"",variants:[] as Array<{id?:string;sku:string;size:string;priceNaira:string;stock:string}>,isActive:true};
 
 export default function SweepFeetManager({section}:{section:Section}) {
   const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[]}>({services:[],products:[],orders:[],customers:[]});
@@ -22,7 +22,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
   useEffect(()=>{const category=new URLSearchParams(window.location.search).get("category");if(category&&sweepCategories.includes(category))setCategoryFilter(category);},[]);
   function begin(item?:RecordItem){setEditing(item||null);setError("");setMessage("");
     if(section==="services"||section==="inspections")setForm(item?{...blank,...item,inspectionAt:item.inspectionAt?new Date(item.inspectionAt).toISOString().slice(0,16):"",quotationNaira:item.quotationKobo?String(Number(item.quotationKobo)/100):""}:{...blank});
-    else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock),categoryName:item.categoryName||"Cleaning Chemicals",imagesText:(item.images||[]).map((image:RecordItem)=>image.url).join("\n"),variants:(item.variants||[]).map((variant:RecordItem)=>({sku:variant.sku||"",size:variant.size||"",priceNaira:String(Number(variant.priceKobo||0)/100),stock:String(variant.stock??0)}))}:{...blank});
+    else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock),categoryName:item.categoryName||"Cleaning Chemicals",imagesText:(item.images||[]).map((image:RecordItem)=>image.url).join("\n"),variants:(item.variants||[]).map((variant:RecordItem)=>({id:variant.id,sku:variant.sku||"",size:variant.size||"",priceNaira:String(Number(variant.priceKobo||0)/100),stock:String(variant.stock??0)}))}:{...blank});
     setShowForm(true);
   }
   async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");
