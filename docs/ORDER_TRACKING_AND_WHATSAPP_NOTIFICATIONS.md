@@ -152,3 +152,14 @@ The customer checkout now includes a dedicated **Payment** section marked **Comi
 - Gateway selection, credentials, fees, production activation and live transactions require the user's explicit approval at that later stage.
 
 Do not treat the placeholder as a functioning payment method.
+
+
+### Customer tracking abuse protection
+
+The public tracking endpoint now applies a database-backed attempt limit using a one-way hash of the request IP address:
+- Five lookup attempts are allowed in a rolling 15-minute window per IP.
+- Further attempts receive HTTP 429 with a 15-minute retry hint.
+- The stored key is a SHA-256 hash; raw IP addresses are not written to this rate-limit table.
+- The migration `20261204220000_customer_tracking_rate_limit` must be applied before this endpoint change can run successfully.
+- This is an abuse-throttling layer, not identity verification. Phone-number matching remains the current customer check; stronger OTP verification can be added if a no-cost, reliable delivery method is selected.
+- Expired hashed-IP rows currently require periodic cleanup as an operational maintenance task.
