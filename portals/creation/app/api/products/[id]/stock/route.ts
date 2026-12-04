@@ -25,7 +25,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     const sql = neon(databaseUrl);
-    const productRows = await sql`SELECT "id" FROM public."Product" WHERE "id" = ${id} AND "businessId" = 'cuid_creation' AND "isActive" = true LIMIT 1`;
+    const businessRows = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'creation' AND "isActive" = true LIMIT 1`;
+    if (!businessRows.length) return NextResponse.json({ error: "You & I Creation is not configured in the shared database." }, { status: 409 });
+    const businessId = String(businessRows[0].id);
+    const productRows = await sql`SELECT "id" FROM public."Product" WHERE "id" = ${id} AND "businessId" = ${businessId} AND "isActive" = true LIMIT 1`;
     if (!productRows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
 
     const existingRows = await sql`SELECT "id" FROM public."ProductVariant" WHERE "productId" = ${id} AND "isActive" = true`;
@@ -45,7 +48,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           FROM public."ProductVariant" v
           INNER JOIN public."Product" p ON p."id" = v."productId"
           WHERE v."id" = ${String(variant.id)} AND v."productId" = ${id}
-            AND p."businessId" = 'cuid_creation' AND v."isActive" = true
+            AND p."businessId" = ${businessId} AND v."isActive" = true
             AND p."stock" + (${quantity} - v."stock") >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
           FOR UPDATE OF v, p
         ),
@@ -60,13 +63,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           UPDATE public."Product" p
           SET "stock" = p."stock" + ( ${quantity} - (SELECT cv."oldStock" FROM current_variant cv) ), "updatedAt" = NOW()
           FROM changed_variant cv
-          WHERE p."id" = cv."productId" AND p."businessId" = 'cuid_creation'
+          WHERE p."id" = cv."productId" AND p."businessId" = ${businessId}
           RETURNING p."id"
         ),
         logged AS (
           INSERT INTO public."InventoryMovement"
             ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt")
-          SELECT ${movementId}, 'cuid_creation', ${id}, cv."id",
+          SELECT ${movementId}, ${businessId}, ${id}, cv."id",
             CASE WHEN current_variant."delta" >= 0 THEN 'ADJUSTMENT_INCREASE'::"InventoryMovementType" ELSE 'ADJUSTMENT_DECREASE'::"InventoryMovementType" END,
             current_variant."delta", 'Legacy Creation stock editor',
             'Quantity changed through the existing product stock editor; logged automatically.',
