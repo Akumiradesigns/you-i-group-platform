@@ -27,7 +27,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       <div className="landing-topline">
         <span>YOU & I GROUP OF COMPANIES</span>
         <div className="landing-topline-actions">
-          {business.slug === "structural" && <Link href="/business/structural" className="structural-home-link" aria-label="Return to Structural homepage">← STRUCTURAL HOME</Link>}
           <Link href="/" className="group-home-link" aria-label="Return to You & I Group homepage">← GROUP HOME</Link>
         </div>
       </div>
