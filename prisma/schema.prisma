@@ -94,8 +94,29 @@ model Business {
   managementPayments ManagementPayment[]
   financeEntries    FinanceEntry[]
   inventoryMovements InventoryMovement[]
+  businessNotifications BusinessNotification[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
+}
+
+model BusinessNotification {
+  id                String   @id @default(cuid())
+  businessId        String
+  eventType         String
+  recipientNumber   String?
+  payload           Json
+  status            String   @default("PENDING_CONFIGURATION")
+  attempts          Int      @default(0)
+  providerMessageId String?
+  lastError         String?  @db.Text
+  nextAttemptAt     DateTime?
+  sentAt            DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  business          Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, status, createdAt])
+  @@index([status, nextAttemptAt])
 }
 
 model User {
