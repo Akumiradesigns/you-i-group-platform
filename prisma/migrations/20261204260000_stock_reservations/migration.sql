@@ -51,6 +51,7 @@ BEGIN
   FROM public."Order" o WHERE o."businessId"=p_business_id AND o."reference"=p_reference FOR UPDATE;
   IF NOT FOUND THEN RETURN; END IF;
   IF v_order."status" IN ('CANCELLED','REFUNDED') AND p_status<>v_order."status" THEN RAISE EXCEPTION 'ORDER_CLOSED'; END IF;
+  IF v_order."status"<>'PENDING_PAYMENT' AND p_status='PENDING_PAYMENT' THEN RAISE EXCEPTION 'ORDER_STATUS_ROLLBACK_NOT_ALLOWED'; END IF;
   IF v_order."status"='PENDING_PAYMENT' AND p_status IN ('PROCESSING','DISPATCHED','DELIVERED') THEN RAISE EXCEPTION 'PAYMENT_CONFIRMATION_REQUIRED'; END IF;
 
   IF v_order."status"='PENDING_PAYMENT' AND p_status='PAID' THEN
@@ -103,7 +104,7 @@ BEGIN
     END IF;
   END IF;
 
-  IF v_order."status"='PENDING_PAYMENT' AND p_status='CANCELLED' THEN
+  IF v_order."status"='PENDING_PAYMENT' AND p_status IN ('CANCELLED','REFUND_PENDING','REFUNDED') THEN
     UPDATE public."InventoryReservation" SET "status"='RELEASED',"resolvedAt"=NOW()
     WHERE "orderId"=v_order."id" AND "status"='ACTIVE';
     v_released:=FOUND;
