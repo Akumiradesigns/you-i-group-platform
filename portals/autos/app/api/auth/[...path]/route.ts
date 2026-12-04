@@ -1,19 +1,7 @@
-import { getAuthHandler } from "@/lib/auth/server";
-
-// Resolve Neon Auth inside the request handler, never during build-time
-// route analysis or module evaluation.
-type RouteContext = {
-  params: Promise<{ path: string[] }>;
-};
-
-const createHandler = (method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH") =>
-  async (request: Request, context: RouteContext) => {
-    const handlers = getAuthHandler();
-    return handlers[method](request, context);
-  };
-
-export const GET = createHandler("GET");
-export const POST = createHandler("POST");
-export const PUT = createHandler("PUT");
-export const DELETE = createHandler("DELETE");
-export const PATCH = createHandler("PATCH");
+import { NextResponse } from "next/server";
+const unavailable = () => NextResponse.json({error:"Administrator authentication is temporarily unavailable while the provider is being replaced."},{status:503});
+export const GET = unavailable;
+export const POST = unavailable;
+export const PUT = unavailable;
+export const DELETE = unavailable;
+export const PATCH = unavailable;
