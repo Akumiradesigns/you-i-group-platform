@@ -105,8 +105,8 @@ export async function POST(request: Request) {
             AND p."id" = ${productId}
             AND p."businessId" = ${ctx.business.id}
             AND v."isActive" = true
-            AND v."stock" + ${delta} >= 0
-            AND p."stock" + ${delta} >= 0
+            AND v."stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productVariantId"=v."id" AND r."status"='ACTIVE')
+            AND p."stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
           RETURNING v."id", v."productId"
         ),
         changed_product AS (
@@ -135,7 +135,7 @@ export async function POST(request: Request) {
         SET "stock" = "stock" + ${delta}, "updatedAt" = NOW()
         WHERE "id" = ${productId}
           AND "businessId" = ${ctx.business.id}
-          AND "stock" + ${delta} >= 0
+          AND "stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=public."Product"."id" AND r."status"='ACTIVE')
         RETURNING "id"
       ),
       inserted AS (
