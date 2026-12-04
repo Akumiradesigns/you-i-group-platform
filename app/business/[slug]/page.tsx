@@ -17,6 +17,10 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
   if (business.slug === "autos") return <AutosHomepage />;
 
+  const teamContactHref = business.whatsappNumber
+    ? `https://wa.me/${business.whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I would like to contact the ${business.name} team. Please assist me.`)}`
+    : "#enquiry";
+
   return (
     <main className={`business-landing business-landing-${business.slug}`}>
       <div className="landing-topline">
@@ -82,7 +86,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
       <section className="landing-contact">
         <div><p className="landing-eyebrow">LET’S GET STARTED</p><h2>Tell us what you have in mind.</h2><p>Our team will guide you through the right next step. Where an inspection or assessment is needed, the quotation follows that assessment.</p></div>
-        <a href="#enquiry" className="landing-primary">Contact the Team ↗</a>
+        <a href={teamContactHref} target={business.whatsappNumber ? "_blank" : undefined} rel={business.whatsappNumber ? "noreferrer" : undefined} className="landing-primary">Contact the Team ↗</a>
       </section>
       <footer className="landing-footer"><a href="/">YOU & I GROUP OF COMPANIES</a><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
