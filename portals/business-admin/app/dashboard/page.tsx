@@ -223,8 +223,9 @@ export default async function DashboardPage({
               <Link href="/dashboard/autos-vehicles" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Vehicle inventory</Link>
               <Link href="/dashboard/autos-sales" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Sales &amp; payments</Link>
               {selected.role !== "STAFF" && <Link href="/dashboard/autos-costs" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Acquisition &amp; vehicle costs</Link>}
+              {selected.role !== "STAFF" && <Link href="/dashboard/autos-profitability" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Vehicle profitability</Link>}
             </div>
-            <p style={{ color: "#777", fontSize: 12, lineHeight: 1.6, marginTop: 12 }}>Vehicle sales and payment records are maintained in the Autos register. Consolidation into the Group finance ledger and automated profitability reporting remain pending.</p>
+            <p style={{ color: "#777", fontSize: 12, lineHeight: 1.6, marginTop: 12 }}>Vehicle sales and payment records are maintained in the Autos register. The vehicle profitability report compares recorded sales and costs. Group finance ledger reconciliation remains pending.</p>
           </section>}
           {selected.slug === "structural" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Civil engineering &amp; construction projects</h3>
