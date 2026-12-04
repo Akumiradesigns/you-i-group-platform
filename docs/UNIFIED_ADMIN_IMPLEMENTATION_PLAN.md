@@ -54,6 +54,16 @@ Civil engineering, construction, building projects, project management, and prop
 - One shared upload service with business-scoped permissions, record links, previews, metadata, and deletion/replacement audit history. All five workspaces support images, video, and documents according to business needs.
 - Mobile-first responsive interface suitable for use from a phone.
 
+## Customer orders, tracking, and WhatsApp alerts
+
+- New order/service submissions require exactly three customer details: full name, phone number, and address. Email and a separate WhatsApp number are not required.
+- Each business has its own customer-visible order/service status workflow and tracking view. Internal notes and financial/admin data are never exposed to customers.
+- On successful order/service creation, enqueue an automatic WhatsApp alert to that specific business's configured WhatsApp notification number. Include customer name, phone, address, reference, and order/service summary.
+- Use an idempotent transactional outbox and the official WhatsApp Business Platform or approved provider. Keep delivery state and retries visible in admin.
+- Configure and verify each business number separately. Do not activate provider credentials or paid messaging until the Group Owner approves the provider and charges.
+- The existing Business.whatsappNumber field is only a configuration starting point, not proof of provider connectivity.
+- Detailed behavior and acceptance criteria: docs/ORDER_TRACKING_AND_WHATSAPP_NOTIFICATIONS.md.
+
 ## Implementation sequence
 
 1. **Foundation and safety:** preserve current public website and original branches; create this work on a dedicated development branch. Inventory current schemas, APIs, auth, storage, and route behavior. Do not run production migrations or alter production data.
