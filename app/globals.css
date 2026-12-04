@@ -5049,3 +5049,36 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing-structural .landing-nav > .landing-nav-group-home{padding-inline:9px;font-size:9px}
   .business-landing-structural .structural-wordmark-name{font-size:25px}
 }
+
+
+/* Mobile header correction for Creation and Management only.
+   Keep the brand/Group Home row distinct from the navigation and prevent
+   the hero's introductory line from sitting underneath the navigation. */
+@media (max-width:760px){
+  .business-landing-creation .landing-nav,
+  .business-landing-management .landing-nav{
+    grid-template-rows:72px 44px;
+    min-height:142px;
+    row-gap:6px;
+    padding:8px 14px 10px;
+  }
+  .business-landing-creation .landing-nav > nav,
+  .business-landing-management .landing-nav > nav{
+    min-height:44px;
+    padding:0 0 2px;
+    align-items:center;
+    border-top:1px solid rgba(25,25,25,.14);
+  }
+  .business-landing-creation .landing-nav > nav a,
+  .business-landing-management .landing-nav > nav a{
+    line-height:1.35;
+  }
+}
+@media (max-width:390px){
+  .business-landing-creation .landing-nav,
+  .business-landing-management .landing-nav{
+    grid-template-rows:68px 44px;
+    min-height:138px;
+    padding-inline:12px;
+  }
+}
