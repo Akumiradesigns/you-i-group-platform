@@ -80,3 +80,21 @@ Not yet implemented or verified:
 - Build/typecheck, automated tests, migration execution, and live deployment.
 
 The outbox is a durable queued record only; it does not send a WhatsApp message by itself. Do not enable live sending until provider setup and owner approval are complete.
+
+
+### No-cost Group Owner recipient settings (development only)
+
+Committed to the isolated development branch:
+- Added a Group Owner-only settings page at `/dashboard/notifications`, linked from the group overview.
+- The Group Owner can save a separate notification recipient number for each active business using the existing `Business.whatsappNumber` field.
+- Nigerian local mobile numbers beginning with 0 are normalized to +234; international numbers in E.164-style format are accepted.
+- Updates are recorded in the existing AuditLog with the signed-in Group Owner email in metadata.
+- Both the page and API enforce Group Owner access server-side. Business users cannot view or change the group-wide recipient list.
+- The page explicitly displays **Not connected**. Saving a number does not connect WhatsApp, send messages, or activate a paid service.
+
+Still outstanding:
+- No WhatsApp provider, credentials, worker, approved template, delivery/retry processing, or message sending is configured.
+- The current service-request outbox remains queued; this settings work does not dispatch it.
+- Product/vehicle checkout and order-created notification enqueue remain unimplemented.
+- Tracking rate limiting/OTP remains outstanding.
+- Build/typecheck, automated tests, migration execution, and live deployment have not been performed.
