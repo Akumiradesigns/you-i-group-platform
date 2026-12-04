@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
         COALESCE(jsonb_agg(jsonb_build_object(
           'id',i."id",'description',i."description",'unit',i."unit",'quantityMilli',i."quantityMilli",
           'unitRateKobo',CAST(i."unitRateKobo" AS TEXT),'lineTotalKobo',CAST(i."lineTotalKobo" AS TEXT),
-          'receivedQuantityMilli',i."receivedQuantityMilli"
+          'receivedQuantityMilli',i."receivedQuantityMilli",'acceptedQuantityMilli',i."acceptedQuantityMilli"
         ) ORDER BY i."createdAt") FILTER (WHERE i."id" IS NOT NULL),'[]'::jsonb) AS items
       FROM public."ProjectPurchaseOrder" po
       LEFT JOIN public."ProjectPurchaseOrderItem" i ON i."purchaseOrderId"=po."id"
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     const receipts = await ctx.sql`
       SELECT gr."id",gr."receiptReference",gr."deliveryNoteNumber",gr."receivedByEmail",gr."notes",gr."receivedAt",
         COALESCE(jsonb_agg(jsonb_build_object('id',gri."id",'purchaseOrderItemId',gri."purchaseOrderItemId",
-          'quantityMilli',gri."quantityMilli",'condition',gri."condition",'notes',gri."notes") ORDER BY gri."createdAt")
+          'quantityMilli',gri."quantityMilli",'acceptedQuantityMilli',gri."acceptedQuantityMilli",'condition',gri."condition",'notes',gri."notes") ORDER BY gri."createdAt")
           FILTER (WHERE gri."id" IS NOT NULL),'[]'::jsonb) AS items
       FROM public."ProjectGoodsReceipt" gr
       LEFT JOIN public."ProjectGoodsReceiptItem" gri ON gri."goodsReceiptId"=gr."id"
