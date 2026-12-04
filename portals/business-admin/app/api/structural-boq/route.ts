@@ -35,7 +35,7 @@ async function projectExists(sql: any, projectId: string, businessId: string) {
   const rows = await sql`SELECT "id" FROM public."ServiceRequest" WHERE "id"=${projectId} AND "businessId"=${businessId} LIMIT 1`;
   return rows.length > 0;
 }
-async function ensureDraftBoq(sql: ReturnType<typeof neon>, projectId: string) {
+async function ensureDraftBoq(sql: any, projectId: string) {
   const id = "boq_" + randomUUID();
   await sql`INSERT INTO public."ProjectBillOfQuantities" ("id","serviceRequestId","revision","status","totalKobo","createdAt","updatedAt")
     VALUES (${id},${projectId},1,'DRAFT',0,NOW(),NOW()) ON CONFLICT ("serviceRequestId","revision") DO NOTHING`;
