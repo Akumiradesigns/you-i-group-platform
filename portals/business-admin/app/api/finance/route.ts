@@ -63,10 +63,36 @@ export async function POST(request: Request) {
     if (!description) throw new Error("A transaction description is required.");
     const occurredAt = dateValue(body.occurredAt);
     const dueAt = body.dueAt ? dateValue(body.dueAt) : null;
-    const rows = await ctx.sql`INSERT INTO public."FinanceEntry"
-      ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","supplierName","reference","paymentMethod","status","occurredAt","dueAt","relatedEntityType","relatedEntityId","notes")
-      VALUES (${"fin_"+randomUUID()},${ctx.business.id},${entryType},${amountKobo(body.amount)},${currency},${description},${clean(body.customerName)||null},${clean(body.customerPhone)||null},${clean(body.supplierName)||null},${clean(body.reference)||null},${clean(body.paymentMethod)||null},${clean(body.status)||"RECORDED"},${occurredAt},${dueAt},${clean(body.relatedEntityType)||null},${clean(body.relatedEntityId)||null},${clean(body.notes)||null})
-      RETURNING "id","entryType",CAST("amountKobo" AS TEXT) AS "amountKobo","currency","description","occurredAt"`;
+    const id = "fin_" + randomUUID();
+    const auditId = randomUUID();
+    const customerName = clean(body.customerName).slice(0, 160) || null;
+    const customerPhone = clean(body.customerPhone).slice(0, 40) || null;
+    const supplierName = clean(body.supplierName).slice(0, 160) || null;
+    const reference = clean(body.reference).slice(0, 120) || null;
+    const paymentMethod = clean(body.paymentMethod).slice(0, 80) || null;
+    const status = clean(body.status).slice(0, 40) || "RECORDED";
+    const relatedEntityType = clean(body.relatedEntityType).slice(0, 80) || null;
+    const relatedEntityId = clean(body.relatedEntityId).slice(0, 120) || null;
+    const notes = clean(body.notes).slice(0, 4000) || null;
+    const rows = await ctx.sql`
+      WITH saved AS (
+        INSERT INTO public."FinanceEntry"
+          ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","supplierName","reference","paymentMethod","status","occurredAt","dueAt","relatedEntityType","relatedEntityId","notes")
+        VALUES (${id},${ctx.business.id},${entryType},${amountKobo(body.amount)},${currency},${description.slice(0, 240)},${customerName},${customerPhone},${supplierName},${reference},${paymentMethod},${status},${occurredAt},${dueAt},${relatedEntityType},${relatedEntityId},${notes})
+        RETURNING "id","businessId","entryType",CAST("amountKobo" AS TEXT) AS "amountKobo","currency","description","occurredAt"
+      ),
+      logged AS (
+        INSERT INTO public."AuditLog"
+          ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+        SELECT ${auditId},s."businessId",NULL,'FINANCE_ENTRY_CREATED','FinanceEntry',s."id",
+          jsonb_build_object('entryType',s."entryType",'amountKobo',s."amountKobo",'description',s."description",'createdBy',${ctx.email}),NOW()
+        FROM saved s
+        RETURNING "entityId"
+      )
+      SELECT s."id",s."entryType",s."amountKobo",s."currency",s."description",s."occurredAt"
+      FROM saved s INNER JOIN logged l ON l."entityId"=s."id"
+    `;
+    if (!rows.length) throw new Error("Unable to record the finance audit event.");
     return NextResponse.json({ entry: rows[0] }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to save financial entry.";
