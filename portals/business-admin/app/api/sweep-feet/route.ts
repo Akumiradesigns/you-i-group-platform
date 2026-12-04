@@ -62,12 +62,21 @@ export async function POST(request:Request) {
       const rows=await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive","createdAt","updatedAt") VALUES (${id},${businessId},${categoryId},${sku},${name},${str(b.description)},${nairaToKobo(b.priceNaira)},${stockValue(b.stock)},true,NOW(),NOW()) RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive"`;
       for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
       const variants=Array.isArray(b.variants)?b.variants as Body[]:[];
-      for(const variant of variants){
-        const variantSku=str(variant.sku),size=str(variant.size);
-        if(!variantSku||!size)throw new Error("Every size needs a size label and its own SKU.");
-        await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive") VALUES (${"sf_var_"+randomUUID()},${id},${variantSku},${size},${nairaToKobo(variant.priceNaira)},${stockValue(variant.stock)},true)`;
+      if (variants.length) {
+        let variantsTotal = 0;
+        for(const variant of variants){
+          const variantSku=str(variant.sku),size=str(variant.size),variantStock=stockValue(variant.stock);
+          if(!variantSku||!size)throw new Error("Every size needs a size label and its own SKU.");
+          const variantId="sf_var_"+randomUUID();
+          variantsTotal += variantStock;
+          await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive","updatedAt") VALUES (${variantId},${id},${variantSku},${size},${nairaToKobo(variant.priceNaira)},${variantStock},true,NOW())`;
+          if (variantStock > 0) await sql`INSERT INTO public."InventoryMovement" ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt") VALUES (${"sf_mov_"+randomUUID()},${businessId},${id},${variantId},'OPENING_BALANCE'::"InventoryMovementType",${variantStock},'New Sweep Feet product option','Initial stock entered when creating this product option.',NOW(),NOW())`;
+        }
+        await sql`UPDATE public."Product" SET "stock"=${variantsTotal},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId}`;
+      } else if (stockValue(b.stock) > 0) {
+        await sql`INSERT INTO public."InventoryMovement" ("id","businessId","productId","movementType","quantityDelta","reference","notes","occurredAt","createdAt") VALUES (${"sf_mov_"+randomUUID()},${businessId},${id},'OPENING_BALANCE'::"InventoryMovementType",${stockValue(b.stock)},'New Sweep Feet product','Initial stock entered when creating this product.',NOW(),NOW())`;
       }
-      return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}},{status:201});
+      return NextResponse.json({record:{...rows[0],stock:variants.length?variants.reduce((sum,variant)=>sum+stockValue(variant.stock),0):stockValue(b.stock),categoryName,images:images.map(url=>({url,altText:name}))}},{status:201});
     }
     return NextResponse.json({error:"Unknown Sweep Feet record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to create record.";return NextResponse.json({error:message},{status:400});}
