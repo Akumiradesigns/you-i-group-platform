@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, Lora, Playfair_Display } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Lora, Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/cart-provider";
 
 const playfair = Playfair_Display({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-playfair", display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm-sans", display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-cormorant", display: "swap" });
 const lora = Lora({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-lora", display: "swap" });
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={[
         playfair.variable,
         dmSans.variable,
+        manrope.variable,
         cormorant.variable,
         lora.variable
       ].join(" ")}><CartProvider>{children}</CartProvider></body>
