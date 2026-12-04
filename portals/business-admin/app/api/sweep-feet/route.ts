@@ -90,13 +90,27 @@ export async function PATCH(request:Request) {
       const rows=await sql`UPDATE public."Product" SET "categoryId"=${categoryId},"sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"stock"=${stockValue(b.stock)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"`;
       if(!rows.length)throw new Error("Product not found.");
       await sql`DELETE FROM public."ProductImage" WHERE "productId"=${id}`;
-      await sql`DELETE FROM public."ProductVariant" WHERE "productId"=${id}`;
       for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
+      // Preserve variant IDs and history. Variants omitted from the edit are archived,
+      // not deleted; submitted variants are updated in place or inserted when new.
       const variants=Array.isArray(b.variants)?b.variants as Body[]:[];
+      const existingVariants=await sql`SELECT "id" FROM public."ProductVariant" WHERE "productId"=${id}`;
+      const submittedIds=new Set(variants.map((variant)=>str(variant.id)).filter(Boolean));
+      for(const existing of existingVariants){
+        if(!submittedIds.has(String(existing.id))){
+          await sql`UPDATE public."ProductVariant" SET "isActive"=false,"updatedAt"=NOW() WHERE "id"=${String(existing.id)} AND "productId"=${id}`;
+        }
+      }
       for(const variant of variants){
-        const variantSku=str(variant.sku),size=str(variant.size);
+        const variantSku=str(variant.sku),size=str(variant.size),variantId=str(variant.id);
         if(!variantSku||!size)throw new Error("Every size needs a size label and its own SKU.");
-        await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive") VALUES (${"sf_var_"+randomUUID()},${id},${variantSku},${size},${nairaToKobo(variant.priceNaira)},${stockValue(variant.stock)},true)`;
+        const variantPrice=nairaToKobo(variant.priceNaira),variantStock=stockValue(variant.stock);
+        if(variantId){
+          const updated=await sql`UPDATE public."ProductVariant" SET "sku"=${variantSku},"size"=${size},"priceKobo"=${variantPrice},"stock"=${variantStock},"isActive"=true,"updatedAt"=NOW() WHERE "id"=${variantId} AND "productId"=${id} RETURNING "id"`;
+          if(!updated.length)throw new Error("A selected product size does not belong to this product.");
+        }else{
+          await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive") VALUES (${"sf_var_"+randomUUID()},${id},${variantSku},${size},${variantPrice},${variantStock},true)`;
+        }
       }
       return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}});
     }
