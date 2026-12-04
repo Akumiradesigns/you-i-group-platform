@@ -236,7 +236,7 @@ export default function AutosHomepage() {
           {[
             { name: "Pre-Order", slug: "pre-order", label: "ORDER A VEHICLE", copy: "Tell us the car you want, and we will check availability, price and delivery details for you." },
             { name: "Vehicle Sourcing", slug: "vehicle-sourcing", label: "WE FIND IT FOR YOU", copy: "Tell us your preferred car and budget. We will help find options that match what you need." },
-            { name: "Car Rentals", slug: "car-rentals", label: "HIRE A CAR", copy: "Choose the type of car and dates you need. We will confirm availability and rental cost." },
+            { name: "Car Rentals", slug: "rentals", label: "HIRE A CAR", copy: "Choose the type of car and dates you need. We will confirm availability and rental cost." },
             { name: "Car Financing", slug: "car-financing", label: "YOUR DREAM CAR, MADE EASIER", copy: "Pay just 40% upfront. We process the documents, and you can drive your chosen car home." }
           ].map((service) => {
             const serviceImages: Record<string, { src: string; alt: string }> = {
