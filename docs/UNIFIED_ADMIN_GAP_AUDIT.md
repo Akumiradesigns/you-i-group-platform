@@ -208,3 +208,15 @@ The user has confirmed that file and media handling must cover every business, n
 - Supporting receipts can be uploaded separately through the private project attachment area. The UI/API still depend on the shared private storage configuration.
 - Outstanding: itemised bill of quantities, formal milestone/schedule management, procurement/stock issue workflows for Structural, subcontractor commitments, payment certificates, cost approvals/reversals, and validated project profitability.
 - Static source readback only; no build, tests, database migration or deployment has been run.
+
+
+### Structural project milestones and scheduling — initial phase
+
+- Added a dedicated `ProjectMilestone` table linked to Structural service/project records, with a database check preventing an end date earlier than its start date.
+- Structural administrators can add milestones with title, deliverable description, planned start and planned finish dates.
+- Milestones can be updated through PLANNED, IN_PROGRESS, COMPLETED, ON_HOLD and CANCELLED states. Completion timestamps are recorded when a milestone is marked complete.
+- Milestone list/create/update APIs resolve the Structural business from the authenticated server session, verify each project belongs to that business and write audit records. STAFF cannot manage milestones.
+- The Structural workspace now shows milestone scheduling alongside project quotations, progress, costs and private attachments. Milestones are internal only; they are not published to customer tracking automatically.
+- Existing projects are not automatically populated with guessed milestones.
+- Outstanding: dependency links between milestones, Gantt/calendar view, baseline-versus-actual schedule variance, reminders, resource assignment, procurement and itemised BOQs.
+- New migration `20261204280000_structural_project_milestones` has been committed but not applied. No build, automated tests or deployment have been run.
