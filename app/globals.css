@@ -4530,3 +4530,40 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .editorial-service-cta{display:flex;align-items:center;justify-content:space-between;gap:35px;padding:clamp(65px,8vw,100px) 0}.editorial-service-cta>div{max-width:680px}.editorial-service-cta>div>p:last-child{font-size:14px;line-height:1.7;color:#625d54}.editorial-service-cta .gold-button{flex-shrink:0}
 .editorial-service-detail .simple-footer{background:#090b0e;padding:28px clamp(22px,8vw,120px);color:#d5c9b4}
 @media(max-width:700px){.editorial-service-detail .service-detail-header{height:72px;padding:0 18px}.editorial-service-detail .service-brand-logo img{width:100px;max-height:48px}.editorial-service-detail .service-detail-nav{gap:12px}.editorial-service-detail .service-detail-nav a{font-size:8px;letter-spacing:1px}.editorial-service-detail .service-detail-hero.editorial-service-hero{min-height:720px;min-height:86svh;padding:130px 23px 90px;background-position:58% center}.editorial-service-detail .service-detail-hero h1{font-size:clamp(48px,13vw,72px);letter-spacing:-1.5px}.editorial-service-detail .service-detail-lead{font-size:15px;line-height:1.6}.editorial-service-detail .service-detail-actions{align-items:flex-start;flex-direction:column;gap:20px}.editorial-service-detail .service-detail-hero:after{left:23px;right:auto;bottom:24px;font-size:8px}.editorial-service-content{padding:0 23px}.editorial-service-intro{grid-template-columns:1fr;gap:22px;padding:64px 0}.editorial-service-index{flex-direction:row;align-items:center;gap:14px}.editorial-service-index span{font-size:32px}.editorial-service-intro h2,.editorial-service-heading h2,.editorial-service-process h2,.editorial-service-cta h2{font-size:36px}.editorial-service-list{grid-template-columns:1fr}.editorial-service-list article:nth-child(odd){margin-right:0}.editorial-service-list article{min-height:84px}.editorial-service-process{grid-template-columns:1fr;gap:24px;padding:64px 0}.editorial-service-cta{align-items:flex-start;flex-direction:column;padding:64px 0}.editorial-service-cta .gold-button{width:100%;justify-content:center}.editorial-service-detail .simple-footer{padding:24px;gap:12px;flex-wrap:wrap}}
+
+
+/* Readability correction: white typography on the dark service-detail panels. */
+.service-detail-page .service-detail-overview,
+.service-detail-page .service-detail-includes,
+.service-detail-page .service-detail-process,
+.service-detail-page .service-detail-cta{
+  color:#fff;
+}
+.service-detail-page .service-detail-overview h1,
+.service-detail-page .service-detail-overview h2,
+.service-detail-page .service-detail-overview h3,
+.service-detail-page .service-detail-overview p,
+.service-detail-page .service-detail-includes h1,
+.service-detail-page .service-detail-includes h2,
+.service-detail-page .service-detail-includes h3,
+.service-detail-page .service-detail-includes p,
+.service-detail-page .service-detail-process h1,
+.service-detail-page .service-detail-process h2,
+.service-detail-page .service-detail-process h3,
+.service-detail-page .service-detail-process p,
+.service-detail-page .service-detail-cta h1,
+.service-detail-page .service-detail-cta h2,
+.service-detail-page .service-detail-cta h3,
+.service-detail-page .service-detail-cta p{
+  color:#fff;
+}
+.service-detail-page .service-detail-overview .eyebrow,
+.service-detail-page .service-detail-includes .eyebrow,
+.service-detail-page .service-detail-process .eyebrow,
+.service-detail-page .service-detail-cta .eyebrow,
+.service-detail-page .service-includes-grid article span,
+.service-detail-page .service-process-steps article span{
+  color:var(--service-accent);
+}
+/* Keep the light editorial content panels dark-on-light for legibility. */
+.editorial-service-content{color:#171714;}
