@@ -142,7 +142,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           `Address: ${payload.customerAddress}`,
           `Service: ${payload.serviceName}`,
           payload.description ? `Details: ${payload.description}` : ""
-        ].filter(Boolean).join("\\n");
+        ].filter(Boolean).join("\n");
         setRequestWhatsAppHref(`https://wa.me/${recipient}?text=${encodeURIComponent(message)}`);
       }
       setNotice({ kind: "success", text: data.message });
