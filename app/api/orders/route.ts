@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "We could not submit your order.";
-    const status = /invalid|provide|valid contact|select|available|only \d|cart must/i.test(message) ? 400 : 503;
+    const status = /insufficient_available_stock|insufficient_available_variant_stock|product_unavailable|product_option_unavailable/i.test(message) ? 409 : /invalid|provide|valid contact|select|available|only \d|cart must/i.test(message) ? 400 : 503;
     console.error("Customer order submission failed", error);
     return NextResponse.json({ error: status === 400 || status === 409 ? (status === 409 ? "Some items have just been reserved by another customer or are no longer available. Please refresh your cart and try again." : message) : "We could not submit your order right now. Please try again later." }, { status });
   }
