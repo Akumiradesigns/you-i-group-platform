@@ -232,3 +232,14 @@ The user has confirmed that file and media handling must cover every business, n
 - BOQ estimates are not automatically converted into supplier purchase orders, inventory reservations, actual costs, customer invoices or payment requests. Approved estimate totals must not be treated as money spent or received.
 - Outstanding: BOQ PDF/export, revision history, new revision workflow, supplier quotations/comparisons, procurement orders, material receipts/stock issue integration, labour resource costing, tax/contingency/overhead rules and BOQ-to-actual variance reporting.
 - Migration `20261204290000_structural_bill_of_quantities` is committed but not applied. No build, automated tests or deployment have been run.
+
+
+### Structural supplier quotation comparison — initial phase
+
+- Added project-linked supplier quotation records. A quote can be attached to a specific BOQ item or entered as a general project requirement.
+- Records supplier name and phone, quote reference, description, unit, quantity, unit rate, calculated total, quote date, validity date and commercial notes.
+- Supports comparing multiple supplier quotations for the same BOQ line and marking a quote RECEIVED, UNDER_REVIEW, SELECTED, NOT_SELECTED or EXPIRED.
+- Quote values are calculated server-side and stored in integer kobo. The API verifies the project belongs to the authenticated Structural business and, when linked, verifies the BOQ item belongs to that same project. STAFF cannot manage quotes.
+- Each quote creation and status change is audited. A selected quotation is only a procurement decision record; it does not create a purchase order, commit spend, update stock or trigger a payment.
+- Outstanding: supplier master directory, quote attachment uploads, purchase orders, approval limits, delivery tracking, goods receipt, stock/material issue integration, supplier invoice matching and payment reconciliation.
+- Migration `20261204300000_structural_supplier_quotes` is committed but not applied. No build, automated tests or deployment have been run.
