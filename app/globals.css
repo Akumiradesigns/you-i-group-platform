@@ -4423,3 +4423,10 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 
 /* Local font fallbacks: keep builds independent of Google Fonts availability. */
 :root{--font-playfair:Georgia;--font-dm-sans:Arial;--font-manrope:Arial;--font-cormorant:Georgia;--font-lora:Georgia;--font-bodoni-moda:Georgia;--font-bodoni:Georgia;--font-barlow-condensed:"Arial Narrow",Arial;--font-space-grotesk:Arial;--font-luxury-display:Georgia;--font-luxury-heading:Georgia;--font-luxury-body:Arial;}
+
+
+/* Structural landing-page navigation: show both return links together. */
+.landing-topline-actions{position:fixed;top:12px;right:14px;z-index:9999;display:flex;align-items:center;gap:8px;}
+.landing-topline .group-home-link{position:static;min-height:44px;padding:10px 16px;color:#08090b;background:#fff;border:2px solid #08090b;font-size:13px;font-weight:900;letter-spacing:.6px;box-shadow:0 3px 12px rgba(0,0,0,.28);border-radius:6px;}
+.structural-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;color:#fff;background:#8f2924;border:2px solid #fff;font-size:13px;font-weight:900;letter-spacing:.6px;box-shadow:0 3px 12px rgba(0,0,0,.28);border-radius:6px;white-space:nowrap;}
+@media(max-width:600px){.landing-topline-actions{top:8px;right:8px;gap:5px}.landing-topline .group-home-link,.structural-home-link{min-height:38px;padding:7px 9px;font-size:10px;letter-spacing:.2px}.landing-topline{padding-right:8px}}
