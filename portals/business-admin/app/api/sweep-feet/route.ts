@@ -144,10 +144,11 @@ export async function PATCH(request:Request) {
           const movementId="sf_mov_"+randomUUID();
           const updated=await sql`
             WITH current_variant AS (
-              SELECT v."id", v."stock" AS "oldStock", (${variantStock} - v."stock")::integer AS "delta"
+              SELECT v."id", v."stock" AS "oldStock", p."stock" AS "parentStock", (${variantStock} - v."stock")::integer AS "delta"
               FROM public."ProductVariant" v
               INNER JOIN public."Product" p ON p."id"=v."productId"
               WHERE v."id"=${variantId} AND v."productId"=${id} AND p."businessId"=${businessId}
+                AND p."stock"+(${variantStock}-v."stock")>=0
               FOR UPDATE OF v,p
             ),
             changed_variant AS (
