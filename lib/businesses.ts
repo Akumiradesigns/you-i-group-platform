@@ -82,7 +82,7 @@ export const businesses: Business[] = [
     slug: "structural",
     name: "STRUCTURAL",
     descriptor: "Civil Engineering · Construction · Project Delivery",
-    summary: "Engineering and construction services grounded in planning, assessment and disciplined project delivery.",
+    summary: "We have a team of experienced and qualified professionals who can help you manage your construction project from start to finish. We also ensure that your project meets all safety and quality standards.",
     services: ["Civil Engineering", "Building and Construction", "Project Management", "Property Development", "Site Assessment and Consultation"],
     mode: "projects",
     accent: "Built on sound foundations",
