@@ -73,13 +73,12 @@ model Business {
   serviceRequests ServiceRequest[]
   conversations   Conversation[]
   auditLogs       AuditLog[]
-  financeEntries  FinanceEntry[]
   managementTalents ManagementTalent[]
   managementClients ManagementClient[]
   managementBookings ManagementBooking[]
   managementContracts ManagementContract[]
   managementPayments ManagementPayment[]
-  financeEntries FinanceEntry[]
+  financeEntries    FinanceEntry[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
@@ -95,6 +94,7 @@ model User {
   assignedChats   Conversation[]       @relation("ChatAssignee")
   sentMessages    ChatMessage[]        @relation("StaffMessages")
   auditLogs       AuditLog[]
+  financeEntries  FinanceEntry[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
