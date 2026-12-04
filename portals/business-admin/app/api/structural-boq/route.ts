@@ -135,7 +135,7 @@ export async function PATCH(request: NextRequest) {
         )
         SELECT saved.* FROM saved JOIN audited ON TRUE
       `;
-      if (!rows.length) return NextResponse.json({ error: "Only draft bills can be submitted or approved. Rejected bills can be returned to draft." }, { status: 409 });
+      if (!rows.length) return NextResponse.json({ error: "A draft bill can be submitted; submitted bills can be approved or rejected; rejected bills can be returned to draft." }, { status: 409 });
       return NextResponse.json({ bill: rows[0] });
     }
 
