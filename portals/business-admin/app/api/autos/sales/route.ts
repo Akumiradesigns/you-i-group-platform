@@ -1,140 +1,64 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest,NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
-export const runtime="nodejs";
-export const dynamic="force-dynamic";
+export const runtime="nodejs";export const dynamic="force-dynamic";
 async function context(){
  const access=await getBusinessForSlug("autos");
  if(!access.ok)return {response:NextResponse.json({error:access.error},{status:access.status})} as const;
  if(!process.env.DATABASE_URL)return {response:NextResponse.json({error:"Database is not configured."},{status:500})} as const;
- const sql=neon(process.env.DATABASE_URL),rows=await sql`SELECT id FROM public.companies WHERE slug='you-and-i-autos' AND is_active=true LIMIT 1`;
- if(!rows.length)return {response:NextResponse.json({error:"Autos data source is not provisioned."},{status:503})} as const;
- return {sql,companyId:String(rows[0].id),businessId:access.business.id,email:access.access.email,role:access.business.role} as const;
+ return {sql:neon(process.env.DATABASE_URL),businessId:access.business.id,email:access.access.email,role:access.business.role} as const;
 }
-const clean=(v:unknown,max=1000)=>typeof v==="string"?v.trim().slice(0,max):"";
 const fail=(error:string,status=400)=>NextResponse.json({error},{status});
-const validMoney=(v:unknown,allowZero=false)=>{
- const raw=String(v??"").trim();
- if(!/^\d+(?:\.\d{1,2})?$/.test(raw))return null;
- const n=Number(raw);return Number.isFinite(n)&&(allowZero?n>=0:n>0)?raw:null;
-};
+const clean=(v:unknown,max=1000)=>typeof v==="string"?v.trim().slice(0,max):"";
+function money(v:unknown,allowZero=false):string|null{const raw=String(v??"").trim();if(!/^\d+(?:\.\d{1,2})?$/.test(raw))return null;const [a,b=""]=raw.split(".");const n=BigInt(a)*100n+BigInt((b+"00").slice(0,2));return allowZero?n>=0n?n.toString():null:n>0n?n.toString():null;}
 export async function GET(){
- try{
-  const c=await context();if("response" in c)return c.response;
-  const rows=await c.sql`SELECT s.id,s.vehicle_id AS "vehicleId",s.customer_id AS "customerId",s.sale_price_ngn::text AS "salePrice",s.deposit_ngn::text AS deposit,s.sale_date AS "saleDate",s.status,s.notes,cu.full_name AS "customerName",cu.phone,v.make,v.model,v.model_year AS "modelYear",COALESCE(SUM(p.amount_ngn),0)::text AS "paidAmount"
-   FROM public.autos_sales s JOIN public.autos_customers cu ON cu.id=s.customer_id AND cu.company_id=s.company_id
-   JOIN public.autos_vehicles v ON v.id=s.vehicle_id AND v.company_id=s.company_id
-   LEFT JOIN public.autos_sale_payments p ON p.sale_id=s.id AND p.company_id=s.company_id
-   WHERE s.company_id=${c.companyId}
-   GROUP BY s.id,cu.full_name,cu.phone,v.make,v.model,v.model_year ORDER BY s.sale_date DESC LIMIT 500`;
-  return NextResponse.json({sales:rows.map((x:any)=>({...x,balance:String(Math.max(0,Number(x.salePrice)-Number(x.paidAmount)))}))});
- }catch(e){console.error("Unified Autos sales GET",e);return fail("Could not load sales.",500);}
+ try{const c=await context();if("response" in c)return c.response;
+ const rows=await c.sql`SELECT s."id",s."vehicleId",s."customerId",(s."salePriceKobo"::numeric/100)::text AS "salePrice",s."saleDate",s."status",s."notes",cu."fullName" AS "customerName",cu."phone",cu."address",v."make",v."model",v."year" AS "modelYear",COALESCE(SUM(p."amountKobo"),0)::text AS "paidKobo" FROM public."AutosSale" s JOIN public."AutosCustomer" cu ON cu."id"=s."customerId" AND cu."businessId"=s."businessId" JOIN public."Vehicle" v ON v."id"=s."vehicleId" AND v."businessId"=s."businessId" LEFT JOIN public."AutosSalePayment" p ON p."saleId"=s."id" AND p."businessId"=s."businessId" WHERE s."businessId"=${c.businessId} GROUP BY s."id",cu."fullName",cu."phone",cu."address",v."make",v."model",v."year" ORDER BY s."saleDate" DESC LIMIT 500`;
+ return NextResponse.json({sales:rows.map((x:any)=>({...x,paidAmount:(Number(x.paidKobo)/100).toFixed(2),balance:((Number(x.salePrice)*100-Number(x.paidKobo))/100).toFixed(2)}))});
+ }catch(e){console.error("Autos sales GET",e);return fail("Could not load vehicle sales.",500);}
 }
 export async function POST(req:NextRequest){
- try{
-  const c=await context();if("response" in c)return c.response;
-  if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can record vehicle sales.",403);
-  const b=await req.json(),vehicleId=clean(b.vehicleId,128),customerId=clean(b.customerId,128),price=validMoney(b.salePrice),deposit=validMoney(b.deposit??"0",true);
-  const status=b.status==="completed"?"completed":"pending";
-  if(!vehicleId||!customerId||!price||deposit===null||Number(deposit)>Number(price))return fail("Choose a vehicle and customer, and enter a valid sale price and deposit.");
-  const customer=await c.sql`SELECT id FROM public.autos_customers WHERE id=${customerId} AND company_id=${c.companyId} LIMIT 1`;
-  if(!customer.length)return fail("Customer not found.",404);
-  const saleFinanceId="fin_"+randomUUID(),cashFinanceId="fin_"+randomUUID(),auditId=randomUUID();
-  const rows=await c.sql`
-   WITH locked_vehicle AS MATERIALIZED (
-    SELECT id FROM public.autos_vehicles WHERE id=${vehicleId} AND company_id=${c.companyId} AND is_active=true AND availability<>'sold' FOR UPDATE
-   ),
-   saved_sale AS (
-    INSERT INTO public.autos_sales(company_id,vehicle_id,customer_id,sale_price_ngn,deposit_ngn,status,notes)
-    SELECT ${c.companyId},v.id,${customerId},${price},${deposit},${status},${clean(b.notes,2000)||null}
-    FROM locked_vehicle v RETURNING id,vehicle_id
-   ),
-   saved_payment AS (
-    INSERT INTO public.autos_sale_payments(company_id,sale_id,amount_ngn,payment_method,reference,notes)
-    SELECT ${c.companyId},s.id,${deposit},${clean(b.paymentMethod,60)||null},${clean(b.reference,120)||null},'Initial deposit'
-    FROM saved_sale s WHERE ${Number(deposit)}>0 RETURNING id,sale_id
-   ),
-   updated_vehicle AS (
-    UPDATE public.autos_vehicles v SET availability=CASE WHEN ${status}='completed' THEN 'sold' ELSE 'reserved' END,
-     sold_price_ngn=CASE WHEN ${status}='completed' THEN ${price} ELSE v.sold_price_ngn END,
-     sale_date=CASE WHEN ${status}='completed' THEN now() ELSE v.sale_date END,updated_at=now()
-    FROM saved_sale s WHERE v.id=s.vehicle_id AND v.company_id=${c.companyId} RETURNING v.id
-   ),
-   finance_revenue AS (
-    INSERT INTO public."FinanceEntry"
-     ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt")
-    SELECT ${saleFinanceId},${c.businessId},'REVENUE_RECOGNIZED',((${price})::numeric*100)::bigint,'NGN',
-     'Vehicle sale: '||v.make||' '||v.model||' ('||v.model_year||')',cu.full_name,cu.phone,
-     'AUTOS-SALE-'||s.id,'RECORDED',now(),'AutosSale',s.id,now(),now()
-    FROM saved_sale s JOIN public.autos_vehicles v ON v.id=s.vehicle_id AND v.company_id=${c.companyId}
-    JOIN public.autos_customers cu ON cu.id=${customerId} AND cu.company_id=${c.companyId}
-    WHERE ${status}='completed'
-    ON CONFLICT ("businessId","entryType","relatedEntityType","relatedEntityId")
-     WHERE "relatedEntityType" IN ('AutosSale','AutosSalePayment','AutosVehicleCost') DO NOTHING
-    RETURNING "id","businessId"
-   ),
-   finance_cash AS (
-    INSERT INTO public."FinanceEntry"
-     ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","paymentMethod","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt")
-    SELECT ${cashFinanceId},${c.businessId},'CASH_RECEIPT',((${deposit})::numeric*100)::bigint,'NGN',
-     'Vehicle sale deposit: '||v.make||' '||v.model,cu.full_name,cu.phone,
-     COALESCE(${clean(b.reference,120)||null},'AUTOS-DEPOSIT-'||p.id),${clean(b.paymentMethod,60)||null},'RECORDED',now(),'AutosSalePayment',p.id,now(),now()
-    FROM saved_payment p JOIN saved_sale ss ON ss.id=p.sale_id
-    JOIN public.autos_vehicles v ON v.id=ss.vehicle_id AND v.company_id=${c.companyId}
-    JOIN public.autos_customers cu ON cu.id=${customerId} AND cu.company_id=${c.companyId}
-    ON CONFLICT ("businessId","entryType","relatedEntityType","relatedEntityId")
-     WHERE "relatedEntityType" IN ('AutosSale','AutosSalePayment','AutosVehicleCost') DO NOTHING
-    RETURNING "id","businessId"
-   ),
-   audit AS (
-    INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
-    SELECT ${auditId},f."businessId",NULL,'AUTOS_SALE_POSTED_TO_FINANCE','FinanceEntry',f."id",
-     jsonb_build_object('createdBy',${c.email},'source','Autos sale'),now()
-    FROM (SELECT "id","businessId" FROM finance_revenue UNION ALL SELECT "id","businessId" FROM finance_cash) f
-    RETURNING "entityId"
-   )
-   SELECT s.id FROM saved_sale s JOIN updated_vehicle v ON v.id=s.vehicle_id
-  `;
-  if(!rows.length)return fail("This vehicle is unavailable or already sold.",409);
-  return NextResponse.json({id:String(rows[0].id)},{status:201});
- }catch(e){console.error("Unified Autos sale create failed",e);return fail("Could not record sale.",500);}
+ try{const c=await context();if("response" in c)return c.response;if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can record vehicle sales.",403);
+ const b=await req.json(),vehicleId=clean(b.vehicleId,128),customerId=clean(b.customerId,128),fullName=clean(b.customerName,180),phone=clean(b.customerPhone,40),address=clean(b.customerAddress,1000),price=money(b.salePrice),deposit=money(b.deposit??"0",true),status=b.status==="COMPLETED"?"COMPLETED":"PENDING";
+ if(!vehicleId||!price||deposit===null||BigInt(deposit)>BigInt(price))return fail("Choose a vehicle and enter a valid sale price and deposit.");
+ if(!customerId&&(!fullName||!phone))return fail("Customer full name and phone number are required.");
+ const saleId=randomUUID(),newCustomerId=randomUUID(),paymentId=randomUUID(),revenueId="fin_"+randomUUID(),cashId="fin_"+randomUUID(),auditId=randomUUID();
+ const rows=await c.sql`
+ WITH vehicle AS MATERIALIZED (SELECT "id","make","model","year" FROM public."Vehicle" WHERE "id"=${vehicleId} AND "businessId"=${c.businessId} AND "isActive"=true AND "availability"<>'SOLD' FOR UPDATE),
+ existing_customer AS MATERIALIZED (SELECT "id","fullName","phone" FROM public."AutosCustomer" WHERE "id"=${customerId||"__new__"} AND "businessId"=${c.businessId}),
+ new_customer AS (INSERT INTO public."AutosCustomer" ("id","businessId","fullName","phone","address","createdAt","updatedAt") SELECT ${newCustomerId},${c.businessId},${fullName},${phone},${address||null},now(),now() WHERE ${!customerId} RETURNING "id","fullName","phone"),
+ customer AS (SELECT * FROM existing_customer UNION ALL SELECT * FROM new_customer),
+ sale AS (INSERT INTO public."AutosSale" ("id","businessId","vehicleId","customerId","salePriceKobo","status","notes","saleDate","createdAt","updatedAt") SELECT ${saleId},${c.businessId},v."id",cu."id",${price}::bigint,${status},${clean(b.notes,2000)||null},now(),now(),now() FROM vehicle v CROSS JOIN customer cu RETURNING "id","vehicleId","customerId","salePriceKobo","status"),
+ payment AS (INSERT INTO public."AutosSalePayment" ("id","businessId","saleId","amountKobo","paymentMethod","reference","notes","createdAt") SELECT ${paymentId},${c.businessId},s."id",${deposit}::bigint,${clean(b.paymentMethod,60)||null},${clean(b.reference,120)||null},'Initial deposit',now() FROM sale s WHERE ${BigInt(deposit)>0n} RETURNING "id","saleId","amountKobo"),
+ update_vehicle AS (UPDATE public."Vehicle" v SET "availability"=CASE WHEN s."status"='COMPLETED' THEN 'SOLD'::public."VehicleAvailability" ELSE 'RESERVED'::public."VehicleAvailability" END,"soldPriceKobo"=CASE WHEN s."status"='COMPLETED' THEN s."salePriceKobo" ELSE v."soldPriceKobo" END,"saleDate"=CASE WHEN s."status"='COMPLETED' THEN now() ELSE v."saleDate" END,"updatedAt"=now() FROM sale s WHERE v."id"=s."vehicleId" AND v."businessId"=${c.businessId} RETURNING v."id"),
+ revenue AS (INSERT INTO public."FinanceEntry" ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt") SELECT ${revenueId},${c.businessId},'REVENUE_RECOGNIZED',s."salePriceKobo",'NGN','Vehicle sale: '||v."make"||' '||v."model||' ('||v."year"||')',cu."fullName",cu."phone",'AUTOS-SALE-'||s."id",'RECORDED',now(),'AutosSale',s."id",now(),now() FROM sale s JOIN vehicle v ON true JOIN customer cu ON true WHERE s."status"='COMPLETED' ON CONFLICT DO NOTHING RETURNING "id"),
+ cash AS (INSERT INTO public."FinanceEntry" ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","paymentMethod","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt") SELECT ${cashId},${c.businessId},'CASH_RECEIPT',p."amountKobo",'NGN','Vehicle sale deposit: '||v."make"||' '||v."model,cu."fullName",cu."phone",COALESCE(${clean(b.reference,120)||null},'AUTOS-DEPOSIT-'||p."id"),${clean(b.paymentMethod,60)||null},'RECORDED',now(),'AutosSalePayment',p."id",now(),now() FROM payment p JOIN sale s ON s."id"=p."saleId" JOIN vehicle v ON true JOIN customer cu ON true ON CONFLICT DO NOTHING RETURNING "id"),
+ audit AS (INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt") SELECT ${auditId},${c.businessId},NULL,'AUTOS_SALE_RECORDED','AutosSale',s."id",jsonb_build_object('createdBy',${c.email}),now() FROM sale s RETURNING "id")
+ SELECT s."id" FROM sale s JOIN update_vehicle v ON true
+ `;
+ if(!rows.length)return fail("Vehicle unavailable or customer not found. Check the details and try again.",409);
+ return NextResponse.json({id:rows[0].id},{status:201});
+ }catch(e){console.error("Autos sales POST",e);return fail("Could not record vehicle sale.",500);}
 }
 export async function PATCH(req:NextRequest){
- try{
-  const c=await context();if("response" in c)return c.response;
-  if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can update sales or record payments.",403);
-  const b=await req.json(),saleId=clean(b.saleId,128),action=clean(b.action,40);
-  if(!saleId)return fail("Sale ID is required.");
-  if(action==="complete"||action==="cancel"){
-   const rows=action==="complete"?await c.sql`
-    WITH locked_sale AS MATERIALIZED (SELECT id,vehicle_id,sale_price_ngn,status FROM public.autos_sales WHERE id=${saleId} AND company_id=${c.companyId} FOR UPDATE),
-    changed AS (UPDATE public.autos_sales s SET status='completed',updated_at=now() FROM locked_sale l WHERE s.id=l.id AND l.status<>'cancelled' RETURNING s.id,s.vehicle_id,s.sale_price_ngn),
-    vehicle AS (UPDATE public.autos_vehicles v SET availability='sold',sold_price_ngn=c.sale_price_ngn,sale_date=now(),updated_at=now() FROM changed c WHERE v.id=c.vehicle_id AND v.company_id=${c.companyId} RETURNING v.id)
-    SELECT c.id FROM changed c JOIN vehicle v ON v.id=c.vehicle_id
-   `:await c.sql`
-    WITH locked_sale AS MATERIALIZED (SELECT id,vehicle_id,status FROM public.autos_sales WHERE id=${saleId} AND company_id=${c.companyId} FOR UPDATE),
-    changed AS (UPDATE public.autos_sales s SET status='cancelled',updated_at=now() FROM locked_sale l WHERE s.id=l.id AND l.status<>'completed' AND l.status<>'cancelled' RETURNING s.id,s.vehicle_id),
-    vehicle AS (UPDATE public.autos_vehicles v SET availability='available',updated_at=now() FROM changed c WHERE v.id=c.vehicle_id AND v.company_id=${c.companyId} AND v.availability='reserved' RETURNING v.id)
-    SELECT c.id FROM changed c
-   `;
-   if(!rows.length)return fail("Sale not found or its current status does not allow this action.",409);
-   return NextResponse.json({success:true});
-  }
-  const amount=validMoney(b.amount);
-  if(!amount)return fail("Enter a valid payment amount greater than zero.");
-  const method=clean(b.paymentMethod,60),reference=clean(b.reference,120),notes=clean(b.notes,1000);
-  const locked=await c.sql.transaction([
-   c.sql`SELECT id FROM public.autos_sales WHERE id=${saleId} AND company_id=${c.companyId} AND status<>'cancelled' FOR UPDATE`,
-   c.sql`INSERT INTO public.autos_sale_payments(company_id,sale_id,amount_ngn,payment_method,reference,notes)
-    SELECT ${c.companyId},s.id,${amount},${method||null},${reference||null},${notes||null}
-    FROM public.autos_sales s
-    WHERE s.id=${saleId} AND s.company_id=${c.companyId} AND s.status<>'cancelled'
-     AND (SELECT COALESCE(SUM(p.amount_ngn),0) FROM public.autos_sale_payments p WHERE p.sale_id=s.id AND p.company_id=s.company_id)+${amount}<=s.sale_price_ngn
-    RETURNING id`
-  ]);
-  const paymentRows=locked[1] as Array<Record<string,unknown>>;
-  if(!paymentRows?.length)return fail("Sale not found, cancelled, or payment exceeds the outstanding balance.",409);
-  return NextResponse.json({success:true});
- }catch(e){console.error("Unified Autos sale update failed",e);return fail("Could not update sale or record payment.",500);}
+ try{const c=await context();if("response" in c)return c.response;if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can update sales or record payments.",403);
+ const b=await req.json(),saleId=clean(b.saleId,128),action=clean(b.action,40);if(!saleId)return fail("Sale ID is required.");
+ if(action==="payment"){
+  const amount=money(b.amount),method=clean(b.paymentMethod,60),reference=clean(b.reference,120),notes=clean(b.notes,1000);if(!amount)return fail("Enter a valid payment amount.");
+  const paymentId=randomUUID(),financeId="fin_"+randomUUID(),auditId=randomUUID();
+  const rows=await c.sql`WITH sale AS MATERIALIZED (SELECT s."id",s."salePriceKobo",cu."fullName",cu."phone",v."make",v."model" FROM public."AutosSale" s JOIN public."AutosCustomer" cu ON cu."id"=s."customerId" AND cu."businessId"=s."businessId" JOIN public."Vehicle" v ON v."id"=s."vehicleId" AND v."businessId"=s."businessId" WHERE s."id"=${saleId} AND s."businessId"=${c.businessId} AND s."status"<>'CANCELLED' FOR UPDATE OF s), payment AS (INSERT INTO public."AutosSalePayment" ("id","businessId","saleId","amountKobo","paymentMethod","reference","notes","createdAt") SELECT ${paymentId},${c.businessId},s."id",${amount}::bigint,${method||null},${reference||null},${notes||null},now() FROM sale s WHERE (SELECT COALESCE(SUM(p."amountKobo"),0) FROM public."AutosSalePayment" p WHERE p."saleId"=s."id" AND p."businessId"=${c.businessId})+${amount}::bigint<=s."salePriceKobo" RETURNING "id","saleId","amountKobo"),finance AS (INSERT INTO public."FinanceEntry" ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","paymentMethod","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt") SELECT ${financeId},${c.businessId},'CASH_RECEIPT',p."amountKobo",'NGN','Vehicle sale payment: '||s."make"||' '||s."model,s."fullName",s."phone",COALESCE(${reference||null},'AUTOS-PAYMENT-'||p."id"),${method||null},'RECORDED',now(),'AutosSalePayment',p."id",now(),now() FROM payment p JOIN sale s ON true ON CONFLICT DO NOTHING RETURNING "id"),audit AS (INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt") SELECT ${auditId},${c.businessId},NULL,'AUTOS_SALE_PAYMENT_RECORDED','AutosSalePayment',p."id",jsonb_build_object('createdBy',${c.email}),now() FROM payment p RETURNING "id") SELECT p."id" FROM payment p JOIN finance f ON true`;
+  if(!rows.length)return fail("Sale not found, cancelled, or payment exceeds the outstanding balance.",409);return NextResponse.json({success:true,paymentId:rows[0].id});
+ }
+ if(action==="complete"){
+  const financeId="fin_"+randomUUID(),auditId=randomUUID();
+  const rows=await c.sql`WITH sale AS MATERIALIZED (SELECT s."id",s."vehicleId",s."salePriceKobo",s."status",cu."fullName",cu."phone",v."make",v."model",v."year" FROM public."AutosSale" s JOIN public."AutosCustomer" cu ON cu."id"=s."customerId" AND cu."businessId"=s."businessId" JOIN public."Vehicle" v ON v."id"=s."vehicleId" AND v."businessId"=s."businessId" WHERE s."id"=${saleId} AND s."businessId"=${c.businessId} FOR UPDATE OF s),changed AS (UPDATE public."AutosSale" s SET "status"='COMPLETED',"updatedAt"=now() FROM sale x WHERE s."id"=x."id" AND x."status"='PENDING' RETURNING s."id",s."vehicleId",s."salePriceKobo"),vehicle AS (UPDATE public."Vehicle" v SET "availability"='SOLD',"soldPriceKobo"=x."salePriceKobo","saleDate"=now(),"updatedAt"=now() FROM changed x WHERE v."id"=x."vehicleId" AND v."businessId"=${c.businessId} RETURNING v."id"),revenue AS (INSERT INTO public."FinanceEntry" ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt") SELECT ${financeId},${c.businessId},'REVENUE_RECOGNIZED',x."salePriceKobo",'NGN','Vehicle sale: '||x."make"||' '||x."model"||' ('||x."year"||')',x."fullName",x."phone",'AUTOS-SALE-'||x."id",'RECORDED',now(),'AutosSale',x."id",now(),now() FROM sale x JOIN changed y ON y."id"=x."id" ON CONFLICT DO NOTHING RETURNING "id"),audit AS (INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt") SELECT ${auditId},${c.businessId},NULL,'AUTOS_SALE_COMPLETED','AutosSale',x."id",jsonb_build_object('completedBy',${c.email}),now() FROM changed x RETURNING "id") SELECT x."id" FROM changed x JOIN vehicle v ON true JOIN revenue f ON true`;
+  if(!rows.length)return fail("Sale not found or is no longer pending.",409);return NextResponse.json({success:true});
+ }
+ if(action==="cancel"){
+  const rows=await c.sql`WITH sale AS MATERIALIZED (SELECT "id","vehicleId","status" FROM public."AutosSale" WHERE "id"=${saleId} AND "businessId"=${c.businessId} FOR UPDATE),changed AS (UPDATE public."AutosSale" s SET "status"='CANCELLED',"updatedAt"=now() FROM sale x WHERE s."id"=x."id" AND x."status"='PENDING' AND NOT EXISTS (SELECT 1 FROM public."AutosSalePayment" p WHERE p."saleId"=s."id" AND p."businessId"=s."businessId") RETURNING s."id",s."vehicleId"),vehicle AS (UPDATE public."Vehicle" v SET "availability"='AVAILABLE',"updatedAt"=now() FROM changed x WHERE v."id"=x."vehicleId" AND v."businessId"=${c.businessId} AND v."availability"='RESERVED' RETURNING v."id") SELECT x."id" FROM changed x JOIN vehicle v ON true`;
+  if(!rows.length)return fail("Only unpaid pending sales can be cancelled. Record a refund separately if money was received.",409);return NextResponse.json({success:true});
+ }
+ return fail("Unsupported sales action.");
+ }catch(e){console.error("Autos sales PATCH",e);return fail("Could not update vehicle sale.",500);}
 }
