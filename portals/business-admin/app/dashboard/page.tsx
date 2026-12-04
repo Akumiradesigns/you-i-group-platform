@@ -38,7 +38,7 @@ const labels: Record<string, string> = {
   structural: "STRUCTURAL",
 };
 
-async function loadStats(sql: ReturnType<typeof neon>, businessId: string): Promise<Stats> {
+async function loadStats(sql: any, businessId: string): Promise<Stats> {
   const rows = await sql`
     SELECT
       (SELECT COUNT(*)::int FROM public."ServiceRequest" WHERE "businessId" = ${businessId}) AS enquiries,
@@ -191,7 +191,32 @@ export default async function DashboardPage({
               <span style={{ color: "#777", fontSize: 13 }}>{label}</span><strong style={{ display: "block", fontSize: 25, marginTop: 6 }}>{value}</strong>
             </div>)}
           </section>
-          <p style={{ color: "#777", fontSize: 12, marginTop: 22, lineHeight: 1.6 }}>This overview shows records currently available in the shared database. Detailed operational modules are being consolidated and will only be enabled once their business-specific access checks and workflows are verified.</p>
+          {selected.slug === "management" && <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Management operations</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              {[
+                ["Talent & Representation", "/dashboard/talent"],
+                ["Clients & Brands", "/dashboard/clients"],
+                ["Bookings & Campaigns", "/dashboard/bookings"],
+                ["Contracts", "/dashboard/contracts"],
+                ["Payments", "/dashboard/payments"],
+              ].map(([label, href]) => <Link key={href} href={href} style={{ background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>{label}</Link>)}
+            </div>
+          </section>}
+          {selected.slug === "sweep-feet" && <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Cleaning operations</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              {[
+                ["Service enquiries", "/dashboard/services"],
+                ["Cleaning products & stock", "/dashboard/products"],
+                ["Orders", "/dashboard/orders"],
+                ["Customers", "/dashboard/customers"],
+                ["Inspections & scheduling", "/dashboard/inspections"],
+                ["Money & profit", "/dashboard/finance"],
+              ].map(([label, href]) => <Link key={href} href={href} style={{ background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>{label}</Link>)}
+            </div>
+          </section>}
+          <p style={{ color: "#777", fontSize: 12, marginTop: 22, lineHeight: 1.6 }}>This overview shows records currently available in the shared database. Business modules are exposed only where the existing workflows have been connected to the shared membership checks; other business modules remain under consolidation.</p>
         </>
       )}
 
