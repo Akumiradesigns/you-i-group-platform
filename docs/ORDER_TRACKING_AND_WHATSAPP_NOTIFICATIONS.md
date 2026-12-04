@@ -1,0 +1,65 @@
+# Customer Orders, Tracking, and Business WhatsApp Notifications
+
+## Required customer information
+
+Every customer order or service request captures exactly these three required customer details:
+- Full name
+- Phone number
+- Address
+
+Do not require customer email or a separate WhatsApp number. The supplied phone number is the contact number. The address is the delivery or service location. Existing historical records with a missing address remain readable; require it for new submissions without destructive backfills.
+
+## Order and service tracking
+
+Each order or service request receives a unique business-scoped reference. Customers retrieve status using the reference and phone number with verification and rate limiting. Never expose private admin notes, internal costs, or another customer's information.
+
+Each business manages its own workflow:
+- You & I Creation: received, confirmed, processing, in production/preparation, ready, dispatched, delivered, cancelled/refunded as applicable.
+- You & I Management: enquiry received, booking confirmed, agreement, campaign in progress, deliverables submitted, completed.
+- Sweep Feet: request received, inspection, quotation, booking confirmed, team assigned, job in progress, completed.
+- You & I Autos: enquiry received, vehicle selected/reserved, payment/processing, documentation, ready for collection/delivery, delivered.
+- Structural: project enquiry, inspection, quotation, agreement, project started, progress update, completed.
+
+These are business-specific workflows, not one forced shared sequence. Admins publish customer-visible status updates; internal notes remain private.
+
+## Automatic WhatsApp alert to the responsible business
+
+When a new order or service request is successfully committed, enqueue an alert for its owning business. Resolve the recipient from that business's configured WhatsApp notification number; never accept the recipient from the browser or customer.
+
+The alert includes business name, order/service reference, customer full name, phone number, address, order/service summary and item details, and submission date/time. A private admin link may be included only if access-controlled.
+
+Recipient mapping is one-to-one: You & I Creation -> Creation number; You & I Management -> Management number; Sweep Feet -> Sweep Feet number; You & I Autos -> Autos number; Structural -> Structural number.
+
+The Group Owner configures and verifies each business number. Do not assume the public contact number is the notification number until configured.
+
+## Delivery architecture and safeguards
+
+- Use the official WhatsApp Business Platform / Cloud API or an approved provider.
+- Use a transactional outbox: commit the order and enqueue the notification atomically; send asynchronously with retries and idempotency.
+- Store message status, provider message ID, attempts, last error, and timestamps. Keep API tokens server-side only.
+- Confirm each recipient is registered and permitted to receive operational notifications; use approved templates where required.
+- Handle rate limits, invalid numbers, template rejection, retryable errors, and permanent failures. Show delivery state in admin and allow permitted retries.
+- Keep customer-facing order confirmation/tracking separate from business WhatsApp alerts.
+- Never activate a paid provider or incur messaging charges without explicit owner approval. Until configured, show pending/not-configured rather than silently discarding alerts.
+
+## Configuration and rollout
+
+1. Group Owner configures the five business WhatsApp notification numbers.
+2. Owner approves the provider and any charges.
+3. Provider credentials and approved templates are configured securely server-side.
+4. Verify each recipient and test one controlled notification per business.
+5. Enable live notifications only after successful tests.
+6. Monitor delivery and retry failures in admin.
+
+The existing Business.whatsappNumber field is a starting point for per-business recipient mapping, not proof that a number is verified or connected to WhatsApp Business Platform.
+
+## Acceptance criteria
+
+- New submissions require only full name, phone number, and address as customer details.
+- The responsible business receives its own alert, not another business's alert.
+- Alerts contain all three customer details and the order/service summary.
+- Notification enqueue is atomic with order/request creation; provider downtime cannot lose the event.
+- Retries do not send duplicate messages.
+- Provider credentials are never exposed in frontend code or repository files.
+- Customer tracking uses reference plus phone verification and reveals only customer-visible information.
+- No paid integration is activated without owner approval.
