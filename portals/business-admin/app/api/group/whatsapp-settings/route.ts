@@ -9,11 +9,11 @@ function normalizeNumber(value: unknown): string | null {
   if (typeof value !== "string") throw new Error("Enter a WhatsApp number or leave it blank to clear it.");
   const raw = value.trim();
   if (!raw) return null;
-  const compact = raw.replace(/[\\s()-]/g, "");
+  const compact = raw.replace(/[\s()-]/g, "");
   let normalized = compact;
-  if (/^0\\d{10}$/.test(compact)) normalized = "+234" + compact.slice(1);
-  else if (/^234\\d{10}$/.test(compact)) normalized = "+" + compact;
-  else if (/^\\+\\d{8,15}$/.test(compact)) normalized = compact;
+  if (/^0\d{10}$/.test(compact)) normalized = "+234" + compact.slice(1);
+  else if (/^234\d{10}$/.test(compact)) normalized = "+" + compact;
+  else if (/^\+\d{8,15}$/.test(compact)) normalized = compact;
   else throw new Error("Enter an international number, for example +2348012345678. Nigerian numbers beginning with 0 are also accepted.");
   const digits = normalized.slice(1);
   if (digits.length < 8 || digits.length > 15) throw new Error("The WhatsApp number must contain 8 to 15 digits.");
