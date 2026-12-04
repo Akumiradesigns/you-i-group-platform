@@ -31,22 +31,44 @@ export async function POST(request: NextRequest) {
 
     const business = await prisma.business.findUnique({
       where: { slug: businessSlug, isActive: true },
-      select: { id: true, name: true }
+      select: { id: true, name: true, whatsappNumber: true }
     });
     if (!business) return NextResponse.json({ error: "Business not found." }, { status: 404 });
 
     const reference = `YI-SRV-${randomBytes(4).toString("hex").toUpperCase()}`;
-    const serviceRequest = await prisma.serviceRequest.create({
-      data: {
-        businessId: business.id,
-        reference,
-        customerName,
-        customerPhone,
-        customerAddress,
-        serviceName,
-        description: description || "Customer requested a follow-up to discuss this service."
-      },
-      select: { reference: true, status: true, createdAt: true }
+    const serviceRequest = await prisma.$transaction(async (tx) => {
+      const created = await tx.serviceRequest.create({
+        data: {
+          businessId: business.id,
+          reference,
+          customerName,
+          customerPhone,
+          customerAddress,
+          serviceName,
+          description: description || "Customer requested a follow-up to discuss this service."
+        },
+        select: { reference: true, status: true, createdAt: true }
+      });
+      // Persist the business alert in the same transaction as the request.
+      // A provider worker is deliberately not enabled until WhatsApp is approved and configured.
+      await tx.businessNotification.create({
+        data: {
+          businessId: business.id,
+          eventType: "SERVICE_REQUEST_CREATED",
+          recipientNumber: business.whatsappNumber,
+          status: "PENDING_PROVIDER_SETUP",
+          payload: {
+            businessName: business.name,
+            reference,
+            customerName,
+            customerPhone,
+            customerAddress,
+            serviceName,
+            description: description || "Customer requested a follow-up to discuss this service."
+          }
+        }
+      });
+      return created;
     });
 
     return NextResponse.json({
