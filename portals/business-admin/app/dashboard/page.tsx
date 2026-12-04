@@ -218,8 +218,13 @@ export default async function DashboardPage({
           </section>}
           {selected.slug === "autos" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Vehicle sourcing &amp; sales</h3>
-            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Review existing vehicle inventory in the unified portal. Vehicle editing, sales and cost workflows are still being connected. Ownership documents remain Group Owner-only.</p>
-            <Link href="/dashboard/autos-vehicles" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View vehicle inventory</Link>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Manage vehicle listings, customer sales, deposits, instalments and vehicle-specific acquisition and preparation costs. Ownership documents remain Group Owner-only.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <Link href="/dashboard/autos-vehicles" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Vehicle inventory</Link>
+              <Link href="/dashboard/autos-sales" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Sales &amp; payments</Link>
+              {selected.role !== "STAFF" && <Link href="/dashboard/autos-costs" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Acquisition &amp; vehicle costs</Link>}
+            </div>
+            <p style={{ color: "#777", fontSize: 12, lineHeight: 1.6, marginTop: 12 }}>Vehicle sales and payment records are maintained in the Autos register. Consolidation into the Group finance ledger and automated profitability reporting remain pending.</p>
           </section>}
           {selected.slug === "structural" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Civil engineering &amp; construction projects</h3>
