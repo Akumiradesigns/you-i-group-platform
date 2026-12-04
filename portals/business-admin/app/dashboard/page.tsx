@@ -216,6 +216,11 @@ export default async function DashboardPage({
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Upload private room photos, design concepts, before-and-after pictures and renovation walkthrough videos against each service record.</p>
             <Link href="/dashboard/creation-media" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage interior photos &amp; videos</Link>
           </section>}
+          {selected.slug === "autos" && <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Vehicle sourcing &amp; sales</h3>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Review existing vehicle inventory in the unified portal. Vehicle editing, sales and cost workflows are still being connected. Ownership documents remain Group Owner-only.</p>
+            <Link href="/dashboard/autos-vehicles" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View vehicle inventory</Link>
+          </section>}
           {selected.slug === "structural" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Civil engineering &amp; construction projects</h3>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Manage project enquiries, client-visible progress updates, internal site notes, drawings, plans, reports, photos and videos.</p>
