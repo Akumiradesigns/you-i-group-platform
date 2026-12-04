@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Lora:wght@400;500&display=swap");
+
 :root{--black:#080a0d;--navy:#101a2a;--gold:#d9a936;--gold-light:#f3d27a;--cream:#f4ead7;--white:#fff;--serif:var(--font-playfair),Georgia,serif;--sans:var(--font-dm-sans),Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:var(--black);color:#fff;font-family:var(--sans)}a{color:inherit;text-decoration:none}.container{width:min(1440px,100% - 64px);margin:auto}
 header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:linear-gradient(180deg,#080b11dc,#080b1160);border-bottom:1px solid #d7ad4a30}.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:28px}.brand{display:flex;align-items:center;gap:18px;flex-shrink:0}.brand-icon{width:76px;height:66px;display:grid;place-items:center;color:var(--gold-light);font:700 37px var(--serif);position:relative}.brand-icon:before{content:"";position:absolute;inset:9px 8px 2px;border:3px solid var(--gold-light);border-bottom:0;transform:perspective(50px) rotateX(10deg);clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%)}.brand-icon span{position:relative;text-shadow:0 2px 8px #000}.brand-title{font:700 24px/.98 var(--serif);letter-spacing:.3px}.brand-title small{display:block;font-size:17px;margin-top:5px}.nav-links{display:flex;align-items:center;gap:clamp(14px,2.4vw,36px);font-size:12px}.nav-links a{white-space:nowrap;color:#f3f3f3}.nav-links a:first-child{color:var(--gold-light);border-bottom:2px solid var(--gold);padding-bottom:10px}.nav-cta,.gold-btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#f5d57e,#d89e22);color:#17120a;border-radius:30px;padding:14px 23px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 15px #0005}.menu{display:none;background:none;color:white;border:1px solid #ffffff60;border-radius:5px;padding:8px 12px;font-size:22px}
@@ -4739,4 +4741,44 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .service-theme-sweep-feet .editorial-process-steps p{font-size:16px;line-height:1.8}
  .service-theme-sweep-feet .editorial-service-cta>div>p:last-child{font-size:16px;line-height:1.8}
  .service-theme-sweep-feet .service-detail-nav{justify-content:flex-start}
+}
+
+
+/* Group homepage hero — restrained luxury typography only. */
+.hero h1{
+  font-family:"Bodoni Moda",Didot,"Bodoni MT","Times New Roman",serif!important;
+  font-size:clamp(48px,6.1vw,76px)!important;
+  font-weight:400!important;
+  letter-spacing:.012em!important;
+  line-height:1.02!important;
+}
+.hero h1 .ampersand{
+  font-family:"Bodoni Moda",Didot,serif!important;
+  font-weight:400!important;
+  font-style:italic!important;
+}
+.hero h2{
+  font-family:"Cormorant Garamond","Times New Roman",serif!important;
+  font-size:clamp(31px,3.7vw,46px)!important;
+  font-weight:500!important;
+  letter-spacing:.018em!important;
+  line-height:1.04!important;
+}
+.hero .tagline{
+  font-family:"Cormorant Garamond",Georgia,serif!important;
+  font-size:clamp(25px,3vw,36px)!important;
+  font-weight:500!important;
+  font-style:italic!important;
+  letter-spacing:.01em!important;
+}
+.hero-copy>p:not(.eyebrow){
+  font-family:"Lora",Georgia,serif;
+  font-size:15px;
+  line-height:1.7;
+}
+@media(max-width:720px){
+  .hero h1{font-size:clamp(48px,13vw,58px)!important;letter-spacing:0!important}
+  .hero h2{font-size:clamp(29px,7.2vw,34px)!important;line-height:1.08!important}
+  .hero .tagline{font-size:26px!important}
+  .hero-copy>p:not(.eyebrow){font-size:14px;line-height:1.72}
 }
