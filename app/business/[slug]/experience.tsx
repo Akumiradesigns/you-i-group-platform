@@ -62,6 +62,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [reference, setReference] = useState("");
+  const [requestWhatsAppHref, setRequestWhatsAppHref] = useState("");
 
   useEffect(() => {
     if (mode !== "commerce-and-services") {
@@ -111,6 +112,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
     const formElement = event.currentTarget;
     setSubmitting(true);
     setNotice(null);
+    setRequestWhatsAppHref("");
     const form = new FormData(event.currentTarget);
     const payload = {
       businessSlug: slug,
@@ -130,6 +132,19 @@ export default function BusinessExperience({ slug, businessName, mode, services,
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Unable to submit your enquiry.");
       setReference(data.request.reference);
+      if (typeof data.whatsappNumber === "string" && data.whatsappNumber.trim()) {
+        const recipient = data.whatsappNumber.replace(/[^0-9]/g, "");
+        const message = [
+          `New customer enquiry for ${businessName}`,
+          `Reference: ${data.request.reference}`,
+          `Customer: ${payload.customerName}`,
+          `Phone: ${payload.customerPhone}`,
+          `Address: ${payload.customerAddress}`,
+          `Service: ${payload.serviceName}`,
+          payload.description ? `Details: ${payload.description}` : ""
+        ].filter(Boolean).join("\\n");
+        setRequestWhatsAppHref(`https://wa.me/${recipient}?text=${encodeURIComponent(message)}`);
+      }
       setNotice({ kind: "success", text: data.message });
       formElement.reset();
     } catch (error) {
@@ -398,6 +413,8 @@ export default function BusinessExperience({ slug, businessName, mode, services,
             <button className="gold-btn" type="submit" disabled={submitting}>{submitting ? "Submitting…" : "Submit Enquiry"}</button>
             {notice && <p role="status" className={notice.kind === "success" ? "enquiry-success" : "enquiry-error"}>{notice.text}{reference && notice.kind === "success" ? ` Reference: ${reference}` : ""}</p>}
             {reference && notice?.kind === "success" && <Link href={`/customer?reference=${encodeURIComponent(reference)}`}>Track your request ↗</Link>}
+            {requestWhatsAppHref && notice?.kind === "success" && <a href={requestWhatsAppHref} target="_blank" rel="noopener noreferrer" className="gold-btn" style={{ display: "inline-block", marginTop: 12, textDecoration: "none" }}>Send enquiry to {businessName} on WhatsApp ↗</a>}
+            {requestWhatsAppHref && notice?.kind === "success" && <small style={{ display: "block", marginTop: 7 }}>Your WhatsApp message is prepared with your enquiry details. Tap Send in WhatsApp to notify the business.</small>}
           </form>
         </div>
       </div>}
