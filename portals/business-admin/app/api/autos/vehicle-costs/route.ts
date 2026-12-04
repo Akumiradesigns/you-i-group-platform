@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
 export const runtime="nodejs";
@@ -9,7 +10,7 @@ async function context(){
  if(!process.env.DATABASE_URL)return {response:NextResponse.json({error:"Database is not configured."},{status:500})} as const;
  const sql=neon(process.env.DATABASE_URL),rows=await sql`SELECT id FROM public.companies WHERE slug='you-and-i-autos' AND is_active=true LIMIT 1`;
  if(!rows.length)return {response:NextResponse.json({error:"Autos data source is not provisioned."},{status:503})} as const;
- return {sql,companyId:String(rows[0].id),role:access.business.role} as const;
+ return {sql,companyId:String(rows[0].id),businessId:access.business.id,email:access.access.email,role:access.business.role} as const;
 }
 const clean=(v:unknown,max=500)=>typeof v==="string"?v.trim().slice(0,max):"";
 const kinds=["purchase","clearing","transport","repairs","inspection","documentation","commission","other"];
@@ -34,8 +35,34 @@ export async function POST(req:NextRequest){
   if(Number.isNaN(date.getTime()))return NextResponse.json({error:"Enter a valid cost date."},{status:400});
   const vehicle=await c.sql`SELECT id FROM public.autos_vehicles WHERE id=${vehicleId} AND company_id=${c.companyId} LIMIT 1`;
   if(!vehicle.length)return NextResponse.json({error:"Vehicle not found."},{status:404});
-  const rows=await c.sql`INSERT INTO public.autos_vehicle_costs(company_id,vehicle_id,cost_type,supplier,description,amount_ngn,cost_date,reference)
-    VALUES(${c.companyId},${vehicleId},${costType},${supplier||null},${description},${raw},${date},${reference||null}) RETURNING id`;
-  return NextResponse.json({id:String(rows[0].id)},{status:201});
+  const costId=randomUUID(),financeId='fin_'+randomUUID(),auditId=randomUUID();
+  const parts=raw.split('.'),amountKobo=(BigInt(parts[0])*100n+BigInt(((parts[1]||'')+'00').slice(0,2))).toString();
+  const rows=await c.sql`
+   WITH saved_cost AS (
+    INSERT INTO public.autos_vehicle_costs(id,company_id,vehicle_id,cost_type,supplier,description,amount_ngn,cost_date,reference)
+    VALUES(${costId},${c.companyId},${vehicleId},${costType},${supplier||null},${description},${raw},${date},${reference||null})
+    RETURNING id,vehicle_id,amount_ngn,cost_type,description,supplier,cost_date,reference
+   ),
+   finance AS (
+    INSERT INTO public."FinanceEntry"
+     ("id","businessId","entryType","amountKobo","currency","description","supplierName","reference","status","occurredAt","relatedEntityType","relatedEntityId","notes","createdAt","updatedAt")
+    SELECT ${financeId},${c.businessId},'DIRECT_COST',${amountKobo}::bigint,'NGN',
+     'Autos vehicle cost: '||v.make||' '||v.model||' — '||x.description,
+     x.supplier,COALESCE(x.reference,'AUTOS-COST-'||x.id),'RECORDED',x.cost_date,'AutosVehicleCost',x.id,
+     jsonb_build_object('costType',x.cost_type,'vehicleId',x.vehicle_id)::text,NOW(),NOW()
+    FROM saved_cost x JOIN public.autos_vehicles v ON v.id=x.vehicle_id AND v.company_id=${c.companyId}
+    ON CONFLICT ("businessId","entryType","relatedEntityType","relatedEntityId")
+     WHERE "relatedEntityType" IN ('AutosSale','AutosSalePayment','AutosVehicleCost') DO NOTHING
+    RETURNING "id","businessId"
+   ),
+   audit AS (
+    INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+    SELECT ${auditId},f."businessId",NULL,'AUTOS_COST_POSTED_TO_FINANCE','FinanceEntry',f."id",
+     jsonb_build_object('createdBy',${c.email},'source','AutosVehicleCost','costId',${costId}),NOW()
+    FROM finance f RETURNING "entityId"
+   )
+   SELECT x.id FROM saved_cost x
+  `;
+  return NextResponse.json({id:String(rows[0].id),financePosted:true},{status:201});
  }catch(e){console.error("Unified Autos vehicle cost create failed",e);return NextResponse.json({error:"Vehicle cost could not be saved."},{status:500});}
 }
