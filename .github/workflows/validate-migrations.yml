@@ -30,6 +30,7 @@ jobs:
           --health-retries 20
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/you_i_group?schema=public
+      PSQL_URL: postgresql://ci:ci@localhost:5432/you_i_group
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +42,7 @@ jobs:
         run: npx --yes prisma@6.19.0 migrate deploy
       - name: Verify critical database functions and integrity constraints
         run: |
-          function_count="$(psql "$DATABASE_URL" -Atqc "SELECT COUNT(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname IN ('allocate_finance_credit','reserve_order_item_stock','update_order_status_with_inventory')")"
+          function_count="$(psql "$PSQL_URL" -Atqc "SELECT COUNT(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname IN ('allocate_finance_credit','reserve_order_item_stock','update_order_status_with_inventory')")"
           test "$function_count" = "3"
-          constraint_count="$(psql "$DATABASE_URL" -Atqc "SELECT COUNT(*) FROM pg_constraint WHERE contype = 'c' AND connamespace = 'public'::regnamespace")"
+          constraint_count="$(psql "$PSQL_URL" -Atqc "SELECT COUNT(*) FROM pg_constraint WHERE contype = 'c' AND connamespace = 'public'::regnamespace")"
           test "$constraint_count" -ge 32
