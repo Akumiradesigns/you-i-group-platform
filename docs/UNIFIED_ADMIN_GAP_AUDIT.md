@@ -67,6 +67,26 @@ Still required:
 - Payment schedules, receivables, expenses and project profitability.
 - Uploads for drawings, plans, reports, site photos/videos and contracts.
 
+## Customer order tracking and WhatsApp notification audit
+
+Existing foundation discovered:
+- Core Order records already store customer name, phone, and optional delivery address. ServiceRequest stores customer name and phone but currently has no address column.
+- A public customer tracking endpoint already supports matching an order/service reference with the customer's phone number. It currently returns basic status and record details; rate limiting/stronger verification and customer-visible progress history need review.
+- Sweep Feet admin already lists orders and allows order status changes within its business scope.
+- Business has an optional whatsappNumber field, but there is no verified Group Owner configuration workflow, WhatsApp provider integration, notification outbox, delivery status, or retry interface.
+- The public service-request POST endpoint currently accepts an optional email and does not require or save an address. This conflicts with the agreed three-field-only customer requirement and must be corrected before release.
+- No claim is made that WhatsApp alerts are currently being sent.
+
+Required implementation work:
+- Require only full name, phone number, and address for new customer order/service submissions; preserve historical records without destructive backfills.
+- Add a customer address field for service requests and ensure the order delivery/service address is required for new submissions.
+- Build customer-visible, business-specific status/progress updates while keeping internal notes private.
+- Add per-business Group Owner WhatsApp number configuration and verification.
+- Add an idempotent transactional notification outbox, official WhatsApp Business provider adapter, secure server-side credentials, delivery status, and retry handling.
+- Enable live sending only after the owner approves the provider/costs and each business recipient/template is tested.
+
+Detailed acceptance criteria: docs/ORDER_TRACKING_AND_WHATSAPP_NOTIFICATIONS.md.
+
 ## Cross-business gaps
 
 - Customer records are currently global in the Prisma schema. The admin UI derives business-specific customers through linked orders and service requests; a durable customer/business relationship and deduplication policy are still needed.
