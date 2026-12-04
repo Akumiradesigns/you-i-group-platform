@@ -610,6 +610,8 @@ model FinanceEntry {
   createdBy         User?    @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+  creditAllocationsAsInvoice FinanceCreditAllocation[] @relation("CreditInvoiceAllocations")
+  creditAllocationsAsRepayment FinanceCreditAllocation[] @relation("CreditRepaymentAllocations")
 
   @@index([businessId, entryType, occurredAt])
   @@index([businessId, status, dueAt])
