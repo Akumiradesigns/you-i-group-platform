@@ -12,6 +12,7 @@ export function generateStaticParams() {
   })));
 }
 
+
 export default async function ServicePage({ params }: { params: Promise<{ slug: string; service: string }> }) {
   const { slug, service } = await params;
   const business = getBusiness(slug);
@@ -24,95 +25,62 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     ? `https://wa.me/${phone}?text=${encodeURIComponent(`Hello, I would like to discuss ${serviceName} with ${business.name}.`)}`
     : null;
   const image = serviceImage(business.slug, serviceName);
-  const isAutos = business.slug === "autos";
 
   return (
     <main className={`service-detail-page service-theme-${business.slug}`}>
-      <header className="site-header inner-header service-detail-header">
-        <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
-        <div className="service-detail-header-actions"><MainMenuLink className="service-group-home">⌂ Group Home</MainMenuLink><Link className="header-cta" href={`/business/${business.slug}`}>← Back to {business.name}</Link></div>
-      </header>
-
-      <section className={isAutos ? "service-detail-hero service-detail-hero-compact autos-service-hero" : "service-detail-hero service-detail-hero-compact"} style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
-        <div className="service-detail-hero-inner">
-          <p className="eyebrow"><span /> {business.name}</p>
-          <p className="service-detail-kicker">{business.accent}</p>
-          <h1>{serviceName}</h1>
-          <p className="service-detail-lead">{details.intro}</p>
-          <div className="service-detail-actions">
-            {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Chat with us ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
-            <Link className="service-text-link" href={`/business/${business.slug}#business-services`}>View other services →</Link>
-          </div>
-        </div>
-      </section>
-
-      {isAutos ? (
-        <>
-          <section className="autos-service-summary">
-            <p className="eyebrow"><span /> SERVICE OVERVIEW</p>
-            <h2>{details.heading}</h2>
-            <p>{details.body}</p>
-          </section>
-          <section className="autos-service-process">
-            <div className="autos-service-process-heading">
-              <p className="eyebrow"><span /> SIMPLE STEPS</p>
-              <h2>How It Works</h2>
+      {business.slug === "autos" ? (
+        <div className="autos-luxury-service">
+          <section className="autos-luxury-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.90) 0%,rgba(5,7,10,.72) 48%,rgba(5,7,10,.34) 100%),url("${image}")` }}>
+            <header className="autos-luxury-nav">
+              <Link href="/business/autos" className="autos-luxury-wordmark" aria-label="You & I Autos home">YOU <i>&amp;</i> I <span>AUTOS</span></Link>
+              <nav aria-label="Autos page navigation">
+                <MainMenuLink className="autos-luxury-nav-link">Group Home</MainMenuLink>
+                <Link className="autos-luxury-nav-link" href="/business/autos">Autos Home</Link>
+              </nav>
+            </header>
+            <div className="autos-luxury-hero-copy">
+              <p className="autos-luxury-eyebrow">YOU &amp; I AUTOS <span>—</span> {serviceName}</p>
+              <h1>{serviceName}</h1>
+              <p className="autos-luxury-lead">{details.intro}</p>
+              {whatsapp ? <a className="autos-luxury-button" href={whatsapp} target="_blank" rel="noreferrer">Speak with our team <span>↗</span></a> : <Link className="autos-luxury-button" href={`/business/${business.slug}#enquiry`}>Make an enquiry <span>↗</span></Link>}
             </div>
-            <ol>
-              {details.steps.map((step) => <li key={step}>{step}</li>)}
-            </ol>
+            <span className="autos-luxury-hero-index">01 / YOU &amp; I AUTOS</span>
           </section>
-          <section className="autos-service-enquiry">
-            <div>
-              <p className="eyebrow"><span /> PERSONAL ASSISTANCE</p>
-              <h2>Let’s talk cars.</h2>
-              <p>Tell us what you have in mind. Our team will help you with the next step.</p>
-            </div>
-            {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Enquire on WhatsApp ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
-          </section>
-        </>
-      ) : (
-        <>
-          <section className="service-detail-overview" style={{ maxWidth: 1180, margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
-            <div className="service-overview-heading">
-              <p className="eyebrow"><span /> UNDERSTANDING THE SERVICE</p>
-              <h2>What This Service Covers</h2>
-            </div>
-            <div className="service-overview-copy">
-              <p>{details.heading}</p>
+          <section className="autos-luxury-content">
+            <div className="autos-luxury-overview">
+              <p className="autos-luxury-kicker">THE SERVICE</p>
+              <h2>{details.heading}</h2>
               <p>{details.body}</p>
+              <Link href="/business/autos#autos-service-page" className="autos-luxury-text-link">Explore all Autos services <span>→</span></Link>
             </div>
-          </section>
-          <section className="service-detail-includes">
-            <div style={{ maxWidth: 1180, margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
-              <p className="eyebrow"><span /> THE SERVICE, EXPLAINED</p>
-              <h2>What’s Included</h2>
-              <div className="service-includes-grid">
-                {details.includes.map((item, index) => (
-                  <article key={item}><span>{String(index + 1).padStart(2, "0")}</span><h3>{item}</h3></article>
-                ))}
+            <div className="autos-luxury-process">
+              <p className="autos-luxury-kicker">HOW IT WORKS</p>
+              {details.steps.map((step, index) => {
+                const splitAt = step.indexOf(":");
+                const title = splitAt > -1 ? step.slice(0, splitAt) : `Step ${index + 1}`;
+                const description = splitAt > -1 ? step.slice(splitAt + 1).trim() : step;
+                return <article className="autos-luxury-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{description}</p></div></article>;
+              })}
+              <div className="autos-luxury-contact">
+                <div><strong>Let’s get you moving.</strong><p>Our team is ready to help with your enquiry.</p></div>
+                {whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">Enquire now ↗</a> : <Link href={`/business/${business.slug}#enquiry`}>Enquire now ↗</Link>}
               </div>
             </div>
           </section>
-          <section className="service-detail-process" style={{ maxWidth: 1180, margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
-            <div>
-              <p className="eyebrow"><span /> YOUR NEXT STEPS</p>
-              <h2>How It Works</h2>
-            </div>
-            <div className="service-process-steps">
-              {details.steps.map((step, index) => (
-                <article key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></article>
-              ))}
-            </div>
-          </section>
-          <section className="service-detail-cta">
-            <div className="service-cta-inner" style={{ margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
-              <p className="eyebrow"><span /> READY TO GET STARTED?</p>
-              <h2>Let’s discuss your {serviceName.toLowerCase()} needs.</h2>
-              <p>Tell our team what you need. We’ll discuss the details, answer your questions and guide you through the next steps.</p>
-              {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Enquire about {serviceName} ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
+        </div>
+      ) : (
+        <>
+          <header className="site-header inner-header service-detail-header">
+            <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
+            <div className="service-detail-header-actions"><MainMenuLink className="service-group-home">⌂ Group Home</MainMenuLink><Link className="header-cta" href={`/business/${business.slug}`}>← Back to {business.name}</Link></div>
+          </header>
+          <section className="service-detail-hero service-detail-hero-compact" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
+            <div className="service-detail-hero-inner">
+              <p className="eyebrow"><span /> {business.name}</p><p className="service-detail-kicker">{business.accent}</p><h1>{serviceName}</h1><p className="service-detail-lead">{details.intro}</p>
+              <div className="service-detail-actions">{whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Chat with us ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}<Link className="service-text-link" href={`/business/${business.slug}#business-services`}>View other services →</Link></div>
             </div>
           </section>
+          <section className="service-detail-information" aria-label="Service details"><div className="service-detail-information-inner"><div className="service-detail-overview"><p className="service-detail-section-kicker">SERVICE OVERVIEW</p><h2>{details.heading}</h2><p>{details.body}</p></div><div className="service-detail-includes"><p className="service-detail-section-kicker">WHAT THIS SERVICE COVERS</p><ul>{details.includes.map((item) => <li key={item}>{item}</li>)}</ul></div><div className="service-detail-process"><p className="service-detail-section-kicker">HOW IT WORKS</p><ol>{details.steps.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></li>)}</ol></div></div></section>
         </>
       )}
       <footer className="simple-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
