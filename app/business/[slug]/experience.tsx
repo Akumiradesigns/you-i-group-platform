@@ -51,6 +51,16 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   const [detailQuantity, setDetailQuantity] = useState(1);
   const [addedMessage, setAddedMessage] = useState("");
   const [savedProductIds, setSavedProductIds] = useState<string[]>([]);
+  const creationCategoryDefaults: Category[] = [
+    { id: "creation-curtains", name: "Curtains & Soft Furnishings", slug: "curtains-soft-furnishings" },
+    { id: "creation-lighting", name: "Lighting & Chandeliers", slug: "lighting-chandeliers" },
+    { id: "creation-fluted", name: "Wall Features & Fluted Panels", slug: "fluted-walls-panels" },
+    { id: "creation-furniture", name: "Furniture", slug: "furniture" },
+    { id: "creation-decor", name: "Decor Pieces", slug: "decor-pieces" },
+    { id: "creation-sculptures", name: "Sculptures", slug: "sculptures" },
+    { id: "creation-appliances", name: "Home Appliances", slug: "home-appliances" }
+  ];
+  const creationDisplayCategories = creationCategoryDefaults.map((fallback) => categories.find((category) => category.slug === fallback.slug) ?? fallback);
 
   useEffect(() => { setDetailQuantity(1); }, [activeProduct?.id]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -152,10 +162,9 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <h2>Explore our products.</h2>
           {catalogState === "loading" && <p className="experience-muted">Loading available products…</p>}
           {catalogState === "error" && <p className="experience-muted">The product catalogue is temporarily unavailable. Please try again shortly.</p>}
-          {catalogState === "empty" && slug !== "sweep-feet" && <p className="experience-muted">Products will appear here as they are added to this business catalogue.</p>}
-          {(catalogState === "ready" || (slug === "sweep-feet" && catalogState === "empty")) && (
-            <div className="creation-home-collections">
-              {(slug === "sweep-feet" ? ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].map((categorySlug) => categories.find((item) => item.slug === categorySlug) ?? ({ id: categorySlug, name: categorySlug === "cleaning-chemicals" ? "Cleaning Chemicals" : categorySlug === "cleaning-machines" ? "Cleaning Machines" : "Cleaning Equipment", slug: categorySlug })) : categories).map((category, index) => {
+          {(slug === "creation" || catalogState === "ready" || (slug === "sweep-feet" && catalogState === "empty")) && (
+            <div className={slug === "creation" ? "creation-home-collections creation-home-collections-restored" : "creation-home-collections"}>
+              {(slug === "sweep-feet" ? ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].map((categorySlug) => categories.find((item) => item.slug === categorySlug) ?? ({ id: categorySlug, name: categorySlug === "cleaning-chemicals" ? "Cleaning Chemicals" : categorySlug === "cleaning-machines" ? "Cleaning Machines" : "Cleaning Equipment", slug: categorySlug })) : slug === "creation" ? creationDisplayCategories : categories).map((category, index) => {
                 const categoryProducts = products.filter((product) => product.category?.slug === category.slug);
                 if (slug === "sweep-feet") {
                   const actionLabel = category.slug === "cleaning-chemicals"
@@ -212,7 +221,21 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                     </section>
                   );
                 }
-                const featured = index === 1 || index === 2 || index === 5;
+                if (slug === "creation" && index >= 3) {
+                  const categoryTileImages: Record<string, string> = {
+                    furniture: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=85",
+                    "decor-pieces": featureFallbacks["decor-pieces"],
+                    sculptures: featureFallbacks.sculptures,
+                    "home-appliances": "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=85"
+                  };
+                  return (
+                    <Link className="creation-category-tile" href={`/business/${slug}/category/${category.slug}`} key={category.id}>
+                      <span className="creation-category-tile-image"><img src={categoryTileImages[category.slug]} alt={category.name} loading="lazy" decoding="async" /></span>
+                      <span className="creation-category-tile-copy"><strong>{category.name}</strong><small>SHOP MORE <b>→</b></small></span>
+                    </Link>
+                  );
+                }
+                const featured = slug === "creation" ? index < 3 : index === 1 || index === 2 || index === 5;
                 const featureFallbacks: Record<string, string> = {
                   "decor-pieces": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1700570944216-RY4TD9M42TZUH7KI9NIG/LOUNGE_SCHEME%2B2.jpg",
                     "lighting-chandeliers": "https://www.costantinidesign.com/cdn/shop/files/Nebula_60_Pendant_Natural_by_Mirei_Monticelli_00_WBG.jpg?v=1784208258&width=3840",
