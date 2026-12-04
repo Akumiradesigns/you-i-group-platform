@@ -304,7 +304,7 @@ model ServiceRequest {
   reference       String
   customerName    String
   customerPhone   String
-  customerEmail   String?
+  customerAddress String  @db.Text
   serviceName     String
   description     String               @db.Text
   status          ServiceRequestStatus @default(ENQUIRY)
