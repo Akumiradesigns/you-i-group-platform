@@ -3031,3 +3031,60 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .partnership-page .partnership-contact .partnership-actions a{width:100%}
  .partnership-page .partnership-contact-footer{margin-top:55px;gap:15px;font-size:7px;letter-spacing:1px}
 }
+
+
+/* Partnership page typography: lighter, refined editorial treatment */
+.partnership-page{
+  font-family:var(--font-lora),Georgia,serif;
+  font-weight:400;
+}
+.partnership-page .partnership-kicker{
+  font-family:var(--font-manrope),Arial,sans-serif;
+  font-weight:500;
+  letter-spacing:2.4px;
+}
+.partnership-page .partnership-hero h1{
+  font-family:var(--font-playfair),Georgia,serif;
+  font-weight:400;
+  letter-spacing:-1.8px;
+}
+.partnership-page .partnership-hero p,
+.partnership-page .partnership-section-heading>p,
+.partnership-page .partnership-benefits p,
+.partnership-page .partnership-companies p,
+.partnership-page .partnership-contact p{
+  font-family:var(--font-lora),Georgia,serif;
+  font-weight:400;
+}
+.partnership-page .partnership-section h2,
+.partnership-page .partnership-contact h2{
+  font-family:var(--font-playfair),Georgia,serif;
+  font-weight:400;
+  letter-spacing:-.8px;
+}
+.partnership-page .partnership-benefits h3,
+.partnership-page .partnership-companies h3{
+  font-family:var(--font-manrope),Arial,sans-serif;
+  font-weight:500;
+  letter-spacing:0;
+}
+.partnership-page .partnership-hero-note b{
+  font-family:var(--font-playfair),Georgia,serif;
+  font-weight:400;
+}
+.partnership-page .partnership-primary,
+.partnership-page .partnership-secondary{
+  font-family:var(--font-manrope),Arial,sans-serif;
+  font-weight:500;
+  letter-spacing:.7px;
+}
+.partnership-page .partnership-number,
+.partnership-page .partnership-company-index{
+  font-family:var(--font-manrope),Arial,sans-serif;
+  font-weight:500;
+}
+@media(max-width:600px){
+  .partnership-page .partnership-hero h1{font-weight:400;letter-spacing:-1.2px}
+  .partnership-page .partnership-section h2,
+  .partnership-page .partnership-contact h2{font-weight:400;letter-spacing:-.6px}
+}
