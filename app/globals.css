@@ -3982,3 +3982,20 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing-structural .impact-home .impact-stat{background:rgba(14,15,16,.93)!important}
   .business-landing-structural .enquiry-block.quick-contact-block{background:rgba(12,13,14,.96)!important}
 }
+
+
+/* Group Home navigation: clear high-contrast white button for client return navigation. */
+.business-landing .landing-topline .group-home-link{
+  background:#fff!important;
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  border:1px solid #111!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.3)!important;
+}
+.business-landing .landing-topline .group-home-link:hover,
+.business-landing .landing-topline .group-home-link:focus-visible{
+  background:#f1f1f1!important;
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  border-color:#000!important;
+}
