@@ -19,13 +19,13 @@ function kobo(v:unknown,zero=true):string|null{
 }
 function validate(b:any){
  const make=str(b.make,100),model=str(b.model,100),description=str(b.description,5000),year=Number(b.model_year);
- const price=kobo(b.price_ngn),purchase=kobo(b.purchase_cost_ngn??"0"),sold=b.sold_price_ngn==null||b.sold_price_ngn===""?null:kobo(b.sold_price_ngn);
+ const price=kobo(b.price_ngn),purchase=kobo(b.purchase_cost_ngn??"0");
  const mileage=b.mileage_km==null||b.mileage_km===""?null:Number(b.mileage_km);
  const conditions:any={brand_new:"BRAND_NEW",foreign_used:"FOREIGN_USED",nigerian_used:"NIGERIAN_USED"};
  const statuses:any={available:"AVAILABLE",reserved:"RESERVED",sold:"SOLD"};
  if(!make||!model||!description||!Number.isInteger(year)||year<1900||year>2100)return {error:"Enter the make, model, description and a valid model year."};
- if(price===null||purchase===null||(b.sold_price_ngn!=null&&b.sold_price_ngn!==""&&sold===null)||(mileage!==null&&(!Number.isInteger(mileage)||mileage<0)))return {error:"Enter valid prices and mileage."};
- return {value:{make,model,description,year,price,purchase,sold,mileage,trim:str(b.trim,100)||null,vehicleType:str(b.vehicle_type,60)||"Car",condition:conditions[b.condition]||"FOREIGN_USED",availability:statuses[b.availability]||"AVAILABLE",transmission:str(b.transmission,60)||null,fuelType:str(b.fuel_type,60)||null,exteriorColor:str(b.exterior_color,60)||null}};
+ if(price===null||purchase===null||(mileage!==null&&(!Number.isInteger(mileage)||mileage<0)))return {error:"Enter valid prices and mileage."};
+ return {value:{make,model,description,year,price,purchase,mileage,trim:str(b.trim,100)||null,vehicleType:str(b.vehicle_type,60)||"Car",condition:conditions[b.condition]||"FOREIGN_USED",availability:"AVAILABLE",transmission:str(b.transmission,60)||null,fuelType:str(b.fuel_type,60)||null,exteriorColor:str(b.exterior_color,60)||null}};
 }
 export async function GET(){
  try{const c=await context();if("response" in c)return c.response;
@@ -36,14 +36,14 @@ export async function GET(){
 export async function POST(req:NextRequest){
  try{const c=await context();if("response" in c)return c.response;if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can add vehicles.",403);
  const checked=validate(await req.json());if("error" in checked)return fail(checked.error);const v=checked.value,id=randomUUID();
- await c.sql`INSERT INTO public."Vehicle" ("id","businessId","make","model","year","trim","vehicleType","mileageKm","condition","priceKobo","purchaseCostKobo","soldPriceKobo","saleDate","description","transmission","fuelType","exteriorColor","availability","isActive","createdAt","updatedAt") VALUES (${id},${c.businessId},${v.make},${v.model},${v.year},${v.trim},${v.vehicleType},${v.mileage},${v.condition},${v.price},${v.purchase},${v.sold},CASE WHEN ${v.availability}='SOLD' THEN now() ELSE NULL END,${v.description},${v.transmission},${v.fuelType},${v.exteriorColor},${v.availability}::public."VehicleAvailability",true,now(),now())`;
+ await c.sql`INSERT INTO public."Vehicle" ("id","businessId","make","model","year","trim","vehicleType","mileageKm","condition","priceKobo","purchaseCostKobo","soldPriceKobo","saleDate","description","transmission","fuelType","exteriorColor","availability","isActive","createdAt","updatedAt") VALUES (${id},${c.businessId},${v.make},${v.model},${v.year},${v.trim},${v.vehicleType},${v.mileage},${v.condition},${v.price},${v.purchase},NULL,NULL,${v.description},${v.transmission},${v.fuelType},${v.exteriorColor},${v.availability}::public."VehicleAvailability",true,now(),now())`;
  return NextResponse.json({id},{status:201});
  }catch(e){console.error("Autos inventory POST",e);return fail("Vehicle could not be saved.",500);}
 }
 export async function PATCH(req:NextRequest){
  try{const c=await context();if("response" in c)return c.response;if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can edit vehicles.",403);
  const b=await req.json(),id=str(b.id,128);if(!id)return fail("Vehicle ID is required.");const checked=validate(b);if("error" in checked)return fail(checked.error);const v=checked.value;
- const rows=await c.sql`UPDATE public."Vehicle" SET "make"=${v.make},"model"=${v.model},"year"=${v.year},"trim"=${v.trim},"vehicleType"=${v.vehicleType},"mileageKm"=${v.mileage},"condition"=${v.condition}::public."VehicleCondition","priceKobo"=${v.price},"purchaseCostKobo"=${v.purchase},"soldPriceKobo"=${v.sold},"saleDate"=CASE WHEN ${v.availability}='SOLD' THEN COALESCE("saleDate",now()) ELSE NULL END,"description"=${v.description},"transmission"=${v.transmission},"fuelType"=${v.fuelType},"exteriorColor"=${v.exteriorColor},"availability"=${v.availability}::public."VehicleAvailability","updatedAt"=now() WHERE "id"=${id} AND "businessId"=${c.businessId} RETURNING "id"`;
+ const rows=await c.sql`UPDATE public."Vehicle" SET "make"=${v.make},"model"=${v.model},"year"=${v.year},"trim"=${v.trim},"vehicleType"=${v.vehicleType},"mileageKm"=${v.mileage},"condition"=${v.condition}::public."VehicleCondition","priceKobo"=${v.price},"purchaseCostKobo"=${v.purchase}  "description"=${v.description},"transmission"=${v.transmission},"fuelType"=${v.fuelType},"exteriorColor"=${v.exteriorColor} ,"updatedAt"=now() WHERE "id"=${id} AND "businessId"=${c.businessId} RETURNING "id"`;
  if(!rows.length)return fail("Vehicle not found.",404);return NextResponse.json({success:true});
  }catch(e){console.error("Autos inventory PATCH",e);return fail("Vehicle could not be updated.",500);}
 }
