@@ -768,6 +768,7 @@ model ProjectBillOfQuantityItem {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   billOfQuantities ProjectBillOfQuantities @relation(fields: [billOfQuantitiesId], references: [id], onDelete: Cascade)
+  supplierQuotes ProjectSupplierQuote[]
 
   @@index([billOfQuantitiesId, sortOrder, createdAt])
 }
