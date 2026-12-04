@@ -96,6 +96,7 @@ model Business {
   financeCreditAllocations FinanceCreditAllocation[]
   inventoryMovements InventoryMovement[]
   businessNotifications BusinessNotification[]
+  inventoryReservations InventoryReservation[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
@@ -274,7 +275,9 @@ model ProductVariant {
   isActive  Boolean  @default(true)
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   inventoryMovements InventoryMovement[]
+  inventoryReservations InventoryReservation[]
   orderItems OrderItem[]
+  reservations InventoryReservation[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -311,6 +314,7 @@ model Order {
   createdBy       User?        @relation("OrderCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   items           OrderItem[]
   statusUpdates   OrderStatusUpdate[]
+  inventoryReservations InventoryReservation[]
   payments        Payment[]
   conversations   Conversation[]
   createdAt       DateTime     @default(now())
@@ -347,6 +351,7 @@ model OrderItem {
   order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   productVariant ProductVariant? @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+  inventoryReservation InventoryReservation?
 }
 
 model ServiceRequest {
@@ -639,6 +644,29 @@ model FinanceCreditAllocation {
 
   @@index([businessId, creditEntryId, createdAt])
   @@index([businessId, repaymentEntryId, createdAt])
+}
+
+model InventoryReservation {
+  id               String   @id
+  businessId       String
+  orderId          String
+  orderItemId      String   @unique
+  productId        String
+  productVariantId String?
+  quantity         Int
+  status           String   @default("ACTIVE")
+  reservedAt       DateTime @default(now())
+  resolvedAt       DateTime?
+  business         Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem        OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productVariant   ProductVariant? @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, status, reservedAt])
+  @@index([productId, status])
+  @@index([productVariantId, status])
+  @@index([orderId, status])
 }
 
 model InventoryMovement {
