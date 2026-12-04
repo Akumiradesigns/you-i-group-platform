@@ -77,7 +77,7 @@ async function relatedRecordExists(sql: ReturnType<typeof neon>, businessId: str
     return rows.length > 0;
   }
   if (entityType === "Vehicle") {
-    const rows = await sql`SELECT v.id FROM public.autos_vehicles v JOIN public.companies c ON c.id=v.company_id WHERE v.id=${entityId} AND c.slug='you-and-i-autos' AND c.is_active=true LIMIT 1`;
+    const rows = await sql`SELECT "id" FROM public."Vehicle" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
     return rows.length > 0;
   }
   return false;
