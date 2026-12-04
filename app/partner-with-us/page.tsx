@@ -1,26 +1,18 @@
 import Link from "next/link";
 import GroupHeader from "@/components/group-header";
 
-const pillars = [
-  { number: "01", title: "A connected group of capabilities", text: "Bring together complementary expertise across interiors, media, cleaning, automobiles and construction." },
-  { number: "02", title: "Solutions shaped around you", text: "Every collaboration starts with your objectives, then takes shape around the right people, services and scope." },
-  { number: "03", title: "Professional delivery", text: "We value clear communication, dependable service, quality standards and accountability at every stage." },
-  { number: "04", title: "Relationships built for value", text: "We focus on meaningful partnerships that support sustainable growth and long-term opportunity." },
-];
-
-const opportunities = [
-  ["Strategic & Corporate Partnerships", "Work with our group on initiatives that combine expertise, resources and shared business goals."],
-  ["Business & Project Collaboration", "Collaborate with our companies on projects, service delivery, expansion and practical solutions."],
-  ["Brand & Marketing Partnerships", "Create meaningful visibility through relevant campaigns, brand activations, media and promotional opportunities."],
-  ["Investment & Growth Partnerships", "Explore responsible opportunities to support innovation, sustainable growth and long-term value."],
+const reasons = [
+  ["MULTI-INDUSTRY EXPERTISE", "Access capabilities across five specialist businesses."],
+  ["COLLABORATIVE APPROACH", "Work with a team focused on your goals and practical solutions."],
+  ["LONG-TERM VALUE", "Build relationships grounded in professionalism and shared growth."],
 ];
 
 const companies = [
-  ["You & I Creation", "Interior design, decoration, renovation and interior products.", "INTERIORS & RENOVATION"],
-  ["You & I Management", "Talent management, public relations, marketing, branding and digital media.", "TALENT, PR & MEDIA"],
-  ["Sweep Feet Cleaning Services", "Professional cleaning, post-construction cleaning, chair washing and fumigation.", "CLEANING & FACILITY CARE"],
-  ["You & I Autos", "Automobile sales and customer-focused vehicle solutions.", "AUTOMOTIVE"],
-  ["Structural", "Civil engineering, structural works and construction solutions.", "ENGINEERING & CONSTRUCTION"],
+  ["You & I Creation", "Interiors, decoration & renovation"],
+  ["You & I Management", "Talent, PR, marketing & digital media"],
+  ["Sweep Feet Cleaning Services", "Cleaning, chair washing & fumigation"],
+  ["You & I Autos", "Automobile sales"],
+  ["Structural", "Civil engineering & construction"],
 ];
 
 export default function PartnerWithUsPage() {
@@ -32,10 +24,10 @@ export default function PartnerWithUsPage() {
         <div className="partnership-wrap partnership-hero-inner">
           <div className="partnership-hero-copy">
             <span className="partnership-kicker">PARTNERSHIPS · COLLABORATION · GROWTH</span>
-            <h1>Great things happen when we <em>build together.</em></h1>
-            <p>Partner with YOU &amp; I GROUP OF COMPANIES to turn shared ambition into practical solutions, meaningful opportunities and lasting value.</p>
+            <h1>Let’s build <em>something exceptional.</em></h1>
+            <p>Partner with YOU &amp; I GROUP OF COMPANIES for expertise, fresh opportunities and lasting value.</p>
             <div className="partnership-actions partnership-hero-actions">
-              <a className="partnership-primary" href="#opportunities">Explore opportunities <span>↘</span></a>
+              <a className="partnership-primary" href="#contact">Start a conversation <span>↘</span></a>
               <a className="partnership-text-link" href="#why-partner">Why partner with us</a>
             </div>
           </div>
@@ -47,40 +39,30 @@ export default function PartnerWithUsPage() {
       <section className="partnership-section partnership-why" id="why-partner">
         <div className="partnership-wrap">
           <div className="partnership-section-heading">
-            <div><span className="partnership-kicker">THE VALUE OF WORKING TOGETHER</span><h2>More than a partnership.<br /><em>A shared direction.</em></h2></div>
-            <p>Our group brings together businesses across multiple industries. That breadth creates room for coordinated services, fresh ideas and partnerships designed around real objectives.</p>
+            <div><span className="partnership-kicker">WHY WORK WITH US</span><h2>Good partnerships<br /><em>create better outcomes.</em></h2></div>
+            <p>We bring complementary services and a collaborative mindset together to help turn shared goals into meaningful results.</p>
           </div>
           <div className="partnership-benefits">
-            {pillars.map((item) => <article key={item.number}><span className="partnership-number">{item.number}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="partnership-section partnership-opportunity-section" id="opportunities">
-        <div className="partnership-wrap">
-          <span className="partnership-kicker">WAYS WE CAN WORK TOGETHER</span>
-          <div className="partnership-section-heading"><h2>Different goals.<br /><em>Room to collaborate.</em></h2><p>Whether you represent an established organisation, an emerging brand or an ambitious project, we are open to exploring the right fit.</p></div>
-          <div className="partnership-opportunities">
-            {opportunities.map(([title, text], index) => <article key={title}><span className="partnership-number">0{index + 1}</span><div><h3>{title}</h3><p>{text}</p></div><span className="partnership-arrow">↗</span></article>)}
+            {reasons.map(([title, text], index) => <article key={title}><span className="partnership-number">0{index + 1}</span><div><h3>{title}</h3><p>{text}</p></div></article>)}
           </div>
         </div>
       </section>
 
       <section className="partnership-section partnership-businesses">
         <div className="partnership-wrap">
-          <span className="partnership-kicker">THE GROUP PORTFOLIO</span>
-          <div className="partnership-section-heading"><h2>Five businesses.<br /><em>Connected by purpose.</em></h2><p>Our specialist companies bring distinct capabilities to the group, creating multiple ways to build a valuable working relationship.</p></div>
+          <span className="partnership-kicker">OUR BUSINESSES</span>
+          <div className="partnership-section-heading"><h2>Five specialist businesses.<br /><em>One connected group.</em></h2><p>Explore the areas where we can work together.</p></div>
           <div className="partnership-companies">
-            {companies.map(([name, description, category], index) => <article key={name}><span className="partnership-company-index">0{index + 1} / 05</span><span className="partnership-company-rule" /><span className="partnership-company-category">{category}</span><h3>{name}</h3><p>{description}</p></article>)}
+            {companies.map(([name, description], index) => <article key={name}><span className="partnership-company-index">0{index + 1} / 05</span><span className="partnership-company-rule" /><h3>{name}</h3><p>{description}</p></article>)}
           </div>
         </div>
       </section>
 
       <section className="partnership-contact" id="contact">
         <div className="partnership-wrap partnership-contact-inner">
-          <span className="partnership-kicker">LET’S START A CONVERSATION</span>
-          <h2>Have an opportunity<br /><em>worth exploring?</em></h2>
-          <p>Tell us about your organisation, idea or project. Our team will be glad to understand your objectives and discuss a suitable way forward.</p>
+          <span className="partnership-kicker">LET’S WORK TOGETHER</span>
+          <h2>Have a partnership<br /><em>in mind?</em></h2>
+          <p>Tell us about your organisation, idea or project. Let’s explore what we can achieve together.</p>
           <div className="partnership-actions">
             <a className="partnership-primary" href="mailto:youandigroupofcompanies@gmail.com?subject=Partnership%20Enquiry">Email our team <span>↗</span></a>
             <a className="partnership-secondary" href="https://wa.me/2349162534308?text=Hello%2C%20I%20would%20like%20to%20discuss%20a%20partnership%20with%20YOU%20%26%20I%20GROUP%20OF%20COMPANIES." target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
