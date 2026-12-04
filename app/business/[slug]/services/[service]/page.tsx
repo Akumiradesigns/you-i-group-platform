@@ -69,6 +69,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </section>
         </div>
 ) : (
+      <>
       <header className="site-header inner-header service-detail-header">
         <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
         <div className="service-detail-nav">
