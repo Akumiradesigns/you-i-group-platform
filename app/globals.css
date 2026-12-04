@@ -5082,3 +5082,55 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     padding-inline:12px;
   }
 }
+
+
+/* Final mobile business header: compact brand row + dedicated navigation row.
+   Group Home is a plain text navigation link, not a boxed button. */
+@media (max-width:760px){
+  .business-landing .landing-nav{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:0!important;
+    min-height:0!important;
+    padding:8px 14px 0!important;
+  }
+  .business-landing .landing-brand{
+    min-height:68px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+  }
+  .business-landing .landing-nav nav{
+    display:flex!important;
+    flex:0 0 42px!important;
+    width:100%;
+    min-height:42px;
+    justify-content:space-between!important;
+    align-items:center!important;
+    gap:6px!important;
+    padding:0 0 1px!important;
+    border-top:1px solid rgba(25,25,25,.13);
+    flex-wrap:nowrap!important;
+  }
+  .business-landing .landing-nav nav a{
+    flex:0 1 auto;
+    white-space:nowrap;
+    font-size:9px!important;
+    line-height:1.2;
+  }
+  .business-landing .landing-nav nav .landing-nav-group-link{
+    color:#8b7040!important;
+    font-size:9px!important;
+    font-weight:700!important;
+    letter-spacing:.02em;
+  }
+}
+@media (max-width:390px){
+  .business-landing .landing-nav{padding-inline:11px!important}
+  .business-landing .landing-business-logo{width:100px!important;max-width:100px!important}
+  .business-landing .landing-nav nav{gap:4px!important}
+  .business-landing .landing-nav nav a{font-size:8px!important}
+  .business-landing .landing-nav nav .landing-nav-group-link{font-size:8px!important}
+}
