@@ -19,8 +19,17 @@ function getAuth(): NeonAuth {
   return authInstance;
 }
 
-// Create the auth handler only when an auth request arrives.
-// Public pages and build-time route analysis do not need Neon credentials.
+// Keep existing API route imports compatible. Neon is initialized only when
+// an auth method is actually called during a request, not at build time.
+export const auth = new Proxy({} as NeonAuth, {
+  get(_target, property) {
+    const instance = getAuth();
+    const value = Reflect.get(instance, property, instance);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
+
+// Resolve the framework handler only inside an incoming auth request.
 export function getAuthHandler() {
   return getAuth().handler();
 }
