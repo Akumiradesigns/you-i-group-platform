@@ -374,6 +374,7 @@ model ServiceRequest {
   payments        Payment[]
   projectUpdates  ProjectUpdate[]
   milestones      ProjectMilestone[]
+  billOfQuantities ProjectBillOfQuantities[]
   conversations   Conversation[]
   inventoryMovements InventoryMovement[]
   createdAt       DateTime             @default(now())
@@ -733,4 +734,39 @@ model ProjectMilestone {
 
   @@index([serviceRequestId, sortOrder, plannedStartAt])
   @@index([serviceRequestId, status])
+}
+
+
+model ProjectBillOfQuantities {
+  id               String   @id
+  serviceRequestId String
+  revision         Int      @default(1)
+  status           String   @default("DRAFT")
+  notes            String?  @db.Text
+  totalKobo        BigInt   @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  items            ProjectBillOfQuantityItem[]
+
+  @@unique([serviceRequestId, revision])
+  @@index([serviceRequestId, status])
+}
+
+model ProjectBillOfQuantityItem {
+  id              String   @id
+  billOfQuantitiesId String
+  itemCode        String?
+  description     String
+  unit            String
+  quantityMilli   Int
+  unitRateKobo    BigInt
+  lineTotalKobo   BigInt
+  sortOrder       Int      @default(0)
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  billOfQuantities ProjectBillOfQuantities @relation(fields: [billOfQuantitiesId], references: [id], onDelete: Cascade)
+
+  @@index([billOfQuantitiesId, sortOrder, createdAt])
 }
