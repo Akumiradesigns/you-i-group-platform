@@ -22,7 +22,6 @@ function validate(b:any){
  const price=kobo(b.price_ngn),purchase=kobo(b.purchase_cost_ngn??"0");
  const mileage=b.mileage_km==null||b.mileage_km===""?null:Number(b.mileage_km);
  const conditions:any={brand_new:"BRAND_NEW",foreign_used:"FOREIGN_USED",nigerian_used:"NIGERIAN_USED"};
- const statuses:any={available:"AVAILABLE",reserved:"RESERVED",sold:"SOLD"};
  if(!make||!model||!description||!Number.isInteger(year)||year<1900||year>2100)return {error:"Enter the make, model, description and a valid model year."};
  if(price===null||purchase===null||(mileage!==null&&(!Number.isInteger(mileage)||mileage<0)))return {error:"Enter valid prices and mileage."};
  return {value:{make,model,description,year,price,purchase,mileage,trim:str(b.trim,100)||null,vehicleType:str(b.vehicle_type,60)||"Car",condition:conditions[b.condition]||"FOREIGN_USED",availability:"AVAILABLE",transmission:str(b.transmission,60)||null,fuelType:str(b.fuel_type,60)||null,exteriorColor:str(b.exterior_color,60)||null}};
