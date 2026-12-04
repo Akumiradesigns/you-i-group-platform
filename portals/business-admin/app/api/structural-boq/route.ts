@@ -29,7 +29,7 @@ async function context() {
   if (!access.ok) return { error: NextResponse.json({ error: access.error }, { status: access.status }) };
   if (access.business.role === "STAFF") return { error: NextResponse.json({ error: "Only Structural administrators can manage bills of quantities." }, { status: 403 }) };
   if (!process.env.DATABASE_URL) return { error: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
-  return { business: access.business, email: access.access.email, sql: neon(process.env.DATABASE_URL) };
+  return { business: access.business, email: access.access.email, sql: neon(process.env.DATABASE_URL) as any };
 }
 async function projectExists(sql: any, projectId: string, businessId: string) {
   const rows = await sql`SELECT "id" FROM public."ServiceRequest" WHERE "id"=${projectId} AND "businessId"=${businessId} LIMIT 1`;
@@ -39,7 +39,7 @@ async function ensureDraftBoq(sql: any, projectId: string) {
   const id = "boq_" + randomUUID();
   await sql`INSERT INTO public."ProjectBillOfQuantities" ("id","serviceRequestId","revision","status","totalKobo","createdAt","updatedAt")
     VALUES (${id},${projectId},1,'DRAFT',0,NOW(),NOW()) ON CONFLICT ("serviceRequestId","revision") DO NOTHING`;
-  const rows = await sql`SELECT "id","status" FROM public."ProjectBillOfQuantities" WHERE "serviceRequestId"=${projectId} AND "revision"=1 LIMIT 1`;
+  const rows = (await sql`SELECT "id","status" FROM public."ProjectBillOfQuantities" WHERE "serviceRequestId"=${projectId} AND "revision"=1 LIMIT 1`) as any[];
   return rows[0] || null;
 }
 
