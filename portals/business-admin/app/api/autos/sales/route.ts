@@ -22,7 +22,7 @@ export async function POST(req:NextRequest){
  try{const c=await context();if("response" in c)return c.response;if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can record vehicle sales.",403);
  const b=await req.json(),vehicleId=clean(b.vehicleId,128),customerId=clean(b.customerId,128),fullName=clean(b.customerName,180),phone=clean(b.customerPhone,40),address=clean(b.customerAddress,1000),price=money(b.salePrice),deposit=money(b.deposit??"0",true),status=String(b.status||"").toLowerCase()==="completed"?"COMPLETED":"PENDING";
  if(!vehicleId||!price||deposit===null||BigInt(deposit)>BigInt(price))return fail("Choose a vehicle and enter a valid sale price and deposit.");
- if(!customerId&&(!fullName||!phone))return fail("Customer full name and phone number are required.");
+ if(!customerId&&(!fullName||!phone||!address))return fail("Customer full name, phone number and address are required.");
  const saleId=randomUUID(),newCustomerId=randomUUID(),paymentId=randomUUID(),revenueId="fin_"+randomUUID(),cashId="fin_"+randomUUID(),auditId=randomUUID();
  const rows=await c.sql`
  WITH vehicle AS MATERIALIZED (SELECT "id","make","model","year" FROM public."Vehicle" WHERE "id"=${vehicleId} AND "businessId"=${c.businessId} AND "isActive"=true AND "availability"<>'SOLD' FOR UPDATE),
