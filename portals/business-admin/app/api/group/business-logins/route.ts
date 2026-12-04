@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessAccess } from "@/lib/auth/business-access";
+import { auth } from "@/lib/auth/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,34 +71,16 @@ export async function POST(request: NextRequest) {
 
     if (!existingAuth.length) {
       if (!password) return NextResponse.json({ error: "This email has no login account yet. Enter an initial password to create it." }, { status: 400 });
-      const authBase = process.env.NEON_AUTH_BASE_URL;
-      const cookie = request.headers.get("cookie");
-      if (!authBase || !cookie) {
-        return NextResponse.json({ error: "The secure authentication administration session is unavailable. No account was created." }, { status: 503 });
-      }
-
-      // Managed Neon Auth keeps public registration disabled. Only the authenticated
-      // Group Owner can create a user through the managed Admin plugin endpoint.
-      const authResponse = await fetch((authBase.endsWith("/") ? authBase.slice(0, -1) : authBase) + "/admin/create-user", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          cookie,
-          origin: request.headers.get("origin") || new URL(request.url).origin,
-        },
-        body: JSON.stringify({ email, password, name, role: "user" }),
-        cache: "no-store",
-      });
-      if (!authResponse.ok) {
-        const providerMessage = await authResponse.text().catch(() => "");
-        console.error("Managed Auth admin user creation rejected", { status: authResponse.status, message: providerMessage.slice(0, 250) });
+      try {
+        await auth.api.createUser({
+          body: { email, password, name, role: "user" },
+          headers: request.headers,
+        });
+      } catch (providerError) {
+        console.error("Managed Auth admin user creation rejected", providerError);
         return NextResponse.json({
-          error: authResponse.status === 401 || authResponse.status === 403
-            ? "The Group Owner authentication session does not have permission to create accounts."
-            : authResponse.status === 409
-              ? "A login already exists for this email. Refresh the assignments and link the existing account."
-              : "The authentication provider could not create this account. No business access was assigned.",
-        }, { status: authResponse.status === 401 || authResponse.status === 403 ? 403 : 409 });
+          error: "The authentication provider could not create this account. No business access was assigned.",
+        }, { status: 409 });
       }
     }
 
