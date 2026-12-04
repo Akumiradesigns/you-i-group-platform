@@ -1,0 +1,73 @@
+import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { neon } from "@neondatabase/serverless";
+import { getBusinessAccess } from "@/lib/auth/business-access";
+
+export const runtime = "nodejs";
+type EntryType = "REVENUE_RECOGNIZED" | "CASH_RECEIPT" | "CREDIT_ISSUED" | "CREDIT_REPAYMENT" | "DIRECT_COST" | "EXPENSE" | "SUPPLIER_PAYMENT" | "TALENT_PAYOUT";
+const allowed = new Set<EntryType>(["REVENUE_RECOGNIZED","CASH_RECEIPT","CREDIT_ISSUED","CREDIT_REPAYMENT","DIRECT_COST","EXPENSE","SUPPLIER_PAYMENT","TALENT_PAYOUT"]);
+const clean = (value: unknown) => typeof value === "string" ? value.trim() : "";
+function amountKobo(value: unknown) {
+  const raw = clean(value);
+  if (!raw || !/^\\d+(?:\\.\\d{1,2})?$/.test(raw)) throw new Error("Enter a valid amount with no more than two decimal places.");
+  const [whole, fraction = ""] = raw.split(".");
+  const amount = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
+  if (amount <= 0n) throw new Error("Amount must be greater than zero.");
+  return amount.toString();
+}
+function dateValue(value: unknown) {
+  if (value === undefined || value === null || value === "") return new Date();
+  const date = new Date(String(value));
+  if (Number.isNaN(date.getTime())) throw new Error("Enter a valid transaction date.");
+  return date;
+}
+async function context(request: Request) {
+  const access = await getBusinessAccess();
+  if (!access.ok) return { response: NextResponse.json({ error: access.error }, { status: access.status }) };
+  const slug = clean(new URL(request.url).searchParams.get("business"));
+  if (!slug) return { response: NextResponse.json({ error: "Select a business workspace." }, { status: 400 }) };
+  const business = access.access.businesses.find(item => item.slug === slug);
+  if (!business) return { response: NextResponse.json({ error: "You do not have access to this business." }, { status: 403 }) };
+  if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
+  return { sql: neon(process.env.DATABASE_URL), business, email: access.access.email };
+}
+export async function GET(request: Request) {
+  try {
+    const ctx = await context(request);
+    if ("response" in ctx) return ctx.response;
+    const entries = await ctx.sql`SELECT "id","entryType",CAST("amountKobo" AS TEXT) AS "amountKobo","currency","description","customerName","customerPhone","supplierName","reference","paymentMethod","status","occurredAt","dueAt","relatedEntityType","relatedEntityId","notes" FROM public."FinanceEntry" WHERE "businessId"=${ctx.business.id} ORDER BY "occurredAt" DESC,"createdAt" DESC LIMIT 500`;
+    const monthly = await ctx.sql`SELECT TO_CHAR(DATE_TRUNC('month',"occurredAt"),'YYYY-MM') AS month,
+      COALESCE(SUM("amountKobo") FILTER (WHERE "entryType"='REVENUE_RECOGNIZED'),0)::text AS revenue,
+      COALESCE(SUM("amountKobo") FILTER (WHERE "entryType" IN ('CASH_RECEIPT','CREDIT_REPAYMENT')),0)::text AS cashReceived,
+      COALESCE(SUM("amountKobo") FILTER (WHERE "entryType"='CREDIT_ISSUED'),0)::text AS creditIssued,
+      COALESCE(SUM("amountKobo") FILTER (WHERE "entryType" IN ('DIRECT_COST','EXPENSE','SUPPLIER_PAYMENT','TALENT_PAYOUT')),0)::text AS outflows
+      FROM public."FinanceEntry" WHERE "businessId"=${ctx.business.id}
+      GROUP BY DATE_TRUNC('month',"occurredAt") ORDER BY DATE_TRUNC('month',"occurredAt") DESC LIMIT 24`;
+    return NextResponse.json({ business: { slug: ctx.business.slug, name: ctx.business.name }, entries, monthly });
+  } catch (error) {
+    console.error("Finance ledger read failed", error);
+    return NextResponse.json({ error: "Unable to load financial records." }, { status: 500 });
+  }
+}
+export async function POST(request: Request) {
+  try {
+    const ctx = await context(request);
+    if ("response" in ctx) return ctx.response;
+    if (ctx.business.role === "STAFF") return NextResponse.json({ error: "Only a business administrator or group administrator can record financial entries." }, { status: 403 });
+    const body = await request.json() as Record<string, unknown>;
+    const entryType = clean(body.entryType) as EntryType;
+    if (!allowed.has(entryType)) throw new Error("Choose a valid finance transaction type.");
+    const description = clean(body.description);
+    if (!description) throw new Error("A transaction description is required.");
+    const occurredAt = dateValue(body.occurredAt);
+    const dueAt = body.dueAt ? dateValue(body.dueAt) : null;
+    const rows = await ctx.sql`INSERT INTO public."FinanceEntry"
+      ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","supplierName","reference","paymentMethod","status","occurredAt","dueAt","relatedEntityType","relatedEntityId","notes")
+      VALUES (${"fin_"+randomUUID()},${ctx.business.id},${entryType},${amountKobo(body.amount)},${clean(body.currency)||"NGN"},${description},${clean(body.customerName)||null},${clean(body.customerPhone)||null},${clean(body.supplierName)||null},${clean(body.reference)||null},${clean(body.paymentMethod)||null},${clean(body.status)||"RECORDED"},${occurredAt},${dueAt},${clean(body.relatedEntityType)||null},${clean(body.relatedEntityId)||null},${clean(body.notes)||null})
+      RETURNING "id","entryType",CAST("amountKobo" AS TEXT) AS "amountKobo","currency","description","occurredAt"`;
+    return NextResponse.json({ entry: rows[0] }, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to save financial entry.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
