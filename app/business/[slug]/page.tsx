@@ -66,21 +66,33 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       </section>
 
       {business.slug === "structural" && (
-        <section className="impact-home" id="business-impact"><div className="impact-wrap">
-          <div className="impact-principles-head">
-            <div><p className="impact-kicker">OUR IMPACT / THE NUMBERS BEHIND THE WORK</p><h2>Progress you can count.<br/><em>Purpose you can trust.</em></h2></div>
-            <p>Behind every completed project is a team of people, decisions and determined effort. These figures reflect the people at the heart of Structural and the work we have delivered together.</p>
+        <section className="impact-home impact-editorial" id="business-impact">
+          <div className="impact-editorial-head">
+            <div><p className="impact-kicker">STRUCTURAL / OUR IMPACT</p><h2>Built through people.<br/><em>Measured in progress.</em></h2></div>
+            <p>Every project is a collective effort. Our numbers tell a story of people, delivery and an ambition to build with purpose.</p>
+            <span className="impact-edition">IMPACT REPORT <b>01 — 04</b></span>
           </div>
-          <div className="impact-stats-grid"><div className="impact-stat impact-stat-featured"><span className="impact-stat-label">OUR PEOPLE</span><strong>50</strong><h2>Employed Staff</h2><p>A team working together to bring knowledge, commitment and care to every assignment.</p><span className="impact-stat-index">01 / PEOPLE</span></div>
-          <div className="impact-stat"><span className="impact-stat-label">OUR TRACK RECORD</span><strong>50</strong><h2>Projects Completed</h2><p>Projects delivered with a focus on planning, coordination and quality at every stage.</p><span className="impact-stat-index">02 / DELIVERY</span></div>
-          <div className="impact-stat"><span className="impact-stat-label">OUR EXPERIENCE</span><strong>2022</strong><h2>Established</h2><p>Built on a clear purpose: to approach engineering and construction with care and responsibility.</p><span className="impact-stat-index">03 / EXPERIENCE</span></div>
-          <div className="impact-stat"><span className="impact-stat-label">OUR EXPERTISE</span><strong>06</strong><h2>Core Capabilities</h2><p>From civil engineering and construction to project management, development, assessment and consultation.</p><span className="impact-stat-index">04 / EXPERTISE</span></div></div>
-          <div className="impact-home-belief">
-            <p className="impact-kicker">MORE THAN THE NUMBERS</p>
-            <h2>Every figure represents<br/><em>people, effort and progress.</em></h2>
-            <p>Our focus remains on responsible decisions, clear communication and work that reflects the trust placed in us.</p>
+          <div className="impact-feature">
+            <div className="impact-feature-image">
+              <img src={serviceImage("structural","Building and Construction")} alt="Modern building and construction project" loading="lazy" />
+              <span className="impact-image-index">STRUCTURAL / BUILT ENVIRONMENT</span>
+              <div className="impact-feature-number"><span>OUR PEOPLE</span><strong>50</strong><b>EMPLOYED STAFF</b></div>
+            </div>
+            <div className="impact-feature-copy">
+              <span className="impact-red-rule"></span>
+              <p className="impact-kicker">THE PEOPLE BEHIND THE WORK</p>
+              <h3>Good work begins with the right people.</h3>
+              <p>A committed team brings the knowledge, coordination and care required to move each assignment forward.</p>
+              <span className="impact-copy-foot">01 <i></i> PEOPLE &amp; PURPOSE</span>
+            </div>
           </div>
+          <div className="impact-data-band">
+            <div className="impact-data-intro"><span>THE RECORD SO FAR</span><p>Experience in motion.<br/>Progress you can see.</p></div>
+            <div className="impact-data-item"><strong>50</strong><span>PROJECTS COMPLETED</span><p>Planned and delivered with care.</p></div>
+            <div className="impact-data-item"><strong>2022</strong><span>YEAR ESTABLISHED</span><p>Built on a clear sense of purpose.</p></div>
+            <div className="impact-data-item"><strong>06</strong><span>CORE CAPABILITIES</span><p>Expertise across the project journey.</p></div>
           </div>
+          <div className="impact-editorial-close"><span>OUR COMMITMENT</span><p>Every figure represents <em>people, effort and progress.</em></p><a href="#business-services">EXPLORE OUR EXPERTISE <b>↗</b></a></div>
         </section>
       )}
 
