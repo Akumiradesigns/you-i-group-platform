@@ -4,7 +4,7 @@ CREATE TABLE public."InventoryReservation" (
   "orderId" TEXT NOT NULL REFERENCES public."Order"("id") ON DELETE CASCADE,
   "orderItemId" TEXT NOT NULL UNIQUE REFERENCES public."OrderItem"("id") ON DELETE CASCADE,
   "productId" TEXT NOT NULL REFERENCES public."Product"("id") ON DELETE RESTRICT,
-  "productVariantId" TEXT REFERENCES public."ProductVariant"("id") ON DELETE SET NULL,
+  "productVariantId" TEXT REFERENCES public."ProductVariant"("id") ON DELETE RESTRICT,
   "quantity" INTEGER NOT NULL CHECK ("quantity" > 0),
   "status" TEXT NOT NULL DEFAULT 'ACTIVE' CHECK ("status" IN ('ACTIVE','CONSUMED','RELEASED')),
   "reservedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
