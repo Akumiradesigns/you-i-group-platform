@@ -131,11 +131,11 @@ export async function POST(request: Request) {
 
     const rows = await ctx.sql`
       WITH changed_product AS (
-        UPDATE public."Product"
-        SET "stock" = "stock" + ${delta}, "updatedAt" = NOW()
-        WHERE "id" = ${productId}
-          AND "businessId" = ${ctx.business.id}
-          AND "stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=public."Product"."id" AND r."status"='ACTIVE')
+        UPDATE public."Product" p
+        SET "stock" = p."stock" + ${delta}, "updatedAt" = NOW()
+        WHERE p."id" = ${productId}
+          AND p."businessId" = ${ctx.business.id}
+          AND p."stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
         RETURNING "id"
       ),
       inserted AS (
