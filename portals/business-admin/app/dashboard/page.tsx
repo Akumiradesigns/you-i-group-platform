@@ -169,6 +169,7 @@ export default async function DashboardPage({
             <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer notification settings</h2>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Set a separate WhatsApp recipient for each business. This saves the numbers only; WhatsApp sending is not connected.</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <Link href="/dashboard/access" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Set up business logins</Link>
               <Link href="/dashboard/notifications" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage business WhatsApp numbers</Link>
               <Link href="/dashboard/notifications/outbox" style={{ display: "inline-block", background: "#fff", color: "#171717", border: "1px solid #ccc", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View notification queue</Link>
             </div>
