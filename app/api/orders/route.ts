@@ -46,7 +46,8 @@ export async function POST(request: NextRequest) {
         items: Array<{ name: string; quantity: number; unitPriceKobo: string }>;
       }> = [];
 
-      for (const group of requested) {
+      const orderedGroups = [...requested].sort((a, b) => clean(a.businessSlug, 50).localeCompare(clean(b.businessSlug, 50)));
+      for (const group of orderedGroups) {
         const businessSlug = clean(group.businessSlug, 50);
         const inputItems = Array.isArray(group.items) ? group.items as RequestedItem[] : [];
         if (!businessSlug || !inputItems.length || inputItems.length > 50 || seenBusinesses.has(businessSlug)) {
