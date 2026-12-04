@@ -457,7 +457,7 @@ export default function AutosHomepage() {
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
-          .af-market-panels{top:auto;bottom:-132px;width:calc(100% - 28px);border-radius:14px}
+          .af-market-panels{top:auto;bottom:-148px;width:min(560px,calc(100% - 52px));border-radius:14px}
           .af-market-card{min-height:112px;padding:14px 18px;gap:8px}
           .af-market-card strong{font-size:15px;line-height:1.28;max-width:290px}
           .af-market-card button{font-size:13px;gap:12px;margin-top:3px}
@@ -635,6 +635,23 @@ export default function AutosHomepage() {
           font-weight:500!important;letter-spacing:.16em!important;
         }
         .autos-fresh .af-contact h2{font-size:clamp(36px,4.2vw,52px)!important}
+
+        /* Refined service-card titles: understated luxury serif, lighter and smaller. */
+        .autos-fresh .af-service-page-copy h3{
+          font-family:"Bodoni Moda",Didot,"Bodoni MT",serif!important;
+          font-size:clamp(19px,1.55vw,23px)!important;
+          font-weight:400!important;
+          letter-spacing:.005em!important;
+          line-height:1.16!important;
+          text-transform:none!important;
+        }
+        @media(max-width:720px){
+          .autos-fresh .af-service-page-copy h3{
+            font-size:20px!important;
+            line-height:1.18!important;
+            font-weight:400!important;
+          }
+        }
         @media(max-width:720px){
           .autos-fresh .af-copy h1{font-size:clamp(44px,10.5vw,60px)!important}
           .autos-fresh .af-catalogue-head h2{font-size:clamp(34px,8vw,44px)!important}
