@@ -132,3 +132,17 @@ This is a source-code audit only. It does not claim that the database is reachab
 - Storage configuration and bucket CORS are not yet verified. If shared storage is not configured, the interface will show the API error and no file can be uploaded. No paid storage was enabled.
 - The attachment UI currently covers Sweep Feet service enquiries/inspections. Creation project records, Management campaigns/talents, Autos vehicles and Structural projects still need their own business-specific attachment panels.
 - No migration was applied, no build/test was run, and no deployment occurred.
+
+
+## Cross-business attachment coverage — scope confirmed for all five businesses
+
+The user has confirmed that file and media handling must cover every business, not Sweep Feet alone.
+
+- Shared private attachment API supports tenant-scoped ServiceRequest, Product, Order, ManagementTalent, ManagementClient, ManagementBooking and ManagementContract records. It also has a tenant-specific Vehicle ownership check for the legacy Autos vehicle table.
+- Sweep Feet service enquiries/inspection records now have a multiple-file upload panel.
+- Management client, campaign/booking, contract and talent records now have multiple-file attachment panels.
+- Autos already has a vehicle/customer document register and supports multiple vehicle photos/videos in its vehicle editor. Those existing workflows remain in place; migration to the shared attachment store is not yet completed.
+- Creation already supports up to ten product pictures. A project/site media panel and a shared-store integration for its separate portal remain outstanding.
+- Structural still needs its own admin-side project/inspection record UI and attachment panel. ServiceRequest is an allowed shared attachment record type, but this alone does not mean Structural's admin workflow is complete.
+- The shared attachment store requires credentials, bucket CORS, deployment and upload/download verification. No paid storage has been enabled.
+- This work is not yet deployed; no migrations or builds/tests have been run.
