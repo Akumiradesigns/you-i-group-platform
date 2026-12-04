@@ -32,12 +32,13 @@ export async function GET(request: Request) {
     const [rows, products, variants] = await Promise.all([
       ctx.sql`
         SELECT m."id", m."productId", m."productVariantId", m."movementType",
-          m."quantityDelta", m."reference", m."notes", m."occurredAt",
-          p."name" AS "productName", p."sku" AS "productSku",
+          m."quantityDelta", m."reference", m."notes", m."occurredAt", m."serviceRequestId",
+          sr."reference" AS "serviceRequestReference", p."name" AS "productName", p."sku" AS "productSku",
           v."sku" AS "variantSku", v."size" AS "variantSize", v."color" AS "variantColor"
         FROM public."InventoryMovement" m
         INNER JOIN public."Product" p ON p."id" = m."productId" AND p."businessId" = ${ctx.business.id}
         LEFT JOIN public."ProductVariant" v ON v."id" = m."productVariantId"
+        LEFT JOIN public."ServiceRequest" sr ON sr."id" = m."serviceRequestId" AND sr."businessId" = m."businessId"
         WHERE m."businessId" = ${ctx.business.id}
         ORDER BY m."occurredAt" DESC, m."createdAt" DESC
         LIMIT 250
@@ -67,12 +68,25 @@ export async function POST(request: Request) {
     const quantity = Number(body.quantity);
     const reference = str(body.reference) || null;
     const notes = str(body.notes) || null;
+    let serviceRequestId: string | null = null;
 
     if (!productId) return NextResponse.json({ error: "Select a product." }, { status: 400 });
     if (!movementTypes.includes(movementType)) return NextResponse.json({ error: "Choose a valid stock movement type." }, { status: 400 });
     if (!Number.isSafeInteger(quantity) || quantity <= 0) return NextResponse.json({ error: "Quantity must be a positive whole number." }, { status: 400 });
     if (reference && reference.length > 120) return NextResponse.json({ error: "Reference must be 120 characters or fewer." }, { status: 400 });
     if (notes && notes.length > 4000) return NextResponse.json({ error: "Notes must be 4,000 characters or fewer." }, { status: 400 });
+
+    if (movementType === "JOB_USAGE") {
+      if (!reference) return NextResponse.json({ error: "Enter the service request reference for this job usage." }, { status: 400 });
+      const jobs = await ctx.sql`
+        SELECT "id" FROM public."ServiceRequest"
+        WHERE "businessId" = ${ctx.business.id} AND "reference" = ${reference}
+          AND "status" <> 'CANCELLED'::"ServiceRequestStatus"
+        LIMIT 1
+      `;
+      if (!jobs.length) return NextResponse.json({ error: "That service request was not found in this business or has been cancelled." }, { status: 404 });
+      serviceRequestId = String(jobs[0].id);
+    }
 
     const delta = increaseTypes.has(movementType) ? quantity : decreaseTypes.has(movementType) ? -quantity : 0;
     if (!delta) return NextResponse.json({ error: "Unsupported stock movement." }, { status: 400 });
@@ -104,8 +118,8 @@ export async function POST(request: Request) {
         ),
         inserted AS (
           INSERT INTO public."InventoryMovement"
-            ("id", "businessId", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt", "createdAt")
-          SELECT ${id}, ${ctx.business.id}, ${productId}, cv."id", ${movementType}::"InventoryMovementType", ${delta}, ${reference}, ${notes}, ${occurredAt}, NOW()
+            ("id", "businessId", "productId", "productVariantId", "serviceRequestId", "movementType", "quantityDelta", "reference", "notes", "occurredAt", "createdAt")
+          SELECT ${id}, ${ctx.business.id}, ${productId}, cv."id", ${serviceRequestId}, ${movementType}::"InventoryMovementType", ${delta}, ${reference}, ${notes}, ${occurredAt}, NOW()
           FROM changed_variant cv INNER JOIN changed_product cp ON cp."id" = cv."productId"
           RETURNING "id", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt"
         )
@@ -126,8 +140,8 @@ export async function POST(request: Request) {
       ),
       inserted AS (
         INSERT INTO public."InventoryMovement"
-          ("id", "businessId", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt", "createdAt")
-        SELECT ${id}, ${ctx.business.id}, cp."id", NULL, ${movementType}::"InventoryMovementType", ${delta}, ${reference}, ${notes}, ${occurredAt}, NOW()
+          ("id", "businessId", "productId", "productVariantId", "serviceRequestId", "movementType", "quantityDelta", "reference", "notes", "occurredAt", "createdAt")
+        SELECT ${id}, ${ctx.business.id}, cp."id", NULL, ${serviceRequestId}, ${movementType}::"InventoryMovementType", ${delta}, ${reference}, ${notes}, ${occurredAt}, NOW()
         FROM changed_product cp
         RETURNING "id", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt"
       )
