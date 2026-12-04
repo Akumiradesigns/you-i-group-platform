@@ -1,10 +1,10 @@
-import { auth } from "@/lib/auth/server";
+import { getAuthHandler } from "@/lib/auth/server";
 
-// Resolve Neon Auth inside the request handler, not during Next.js build-time
-// module evaluation. Public pages can therefore build without Neon credentials.
+// Resolve Neon Auth inside the request handler, never during build-time
+// route analysis or module evaluation.
 const createHandler = (method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH") =>
   async (request: Request) => {
-    const handlers = auth.handler();
+    const handlers = getAuthHandler();
     return handlers[method](request);
   };
 
