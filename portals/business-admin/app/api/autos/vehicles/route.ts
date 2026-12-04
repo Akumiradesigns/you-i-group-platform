@@ -17,7 +17,9 @@ function kobo(v:unknown,zero=true):string|null{
  const [whole,frac=""]=raw.split(".");const n=BigInt(whole)*100n+BigInt((frac+"00").slice(0,2));
  return zero?n>=0n?n.toString():null:n>0n?n.toString():null;
 }
-function validate(b:any){
+type VehicleInput = { make:string; model:string; description:string; year:number; price:string; purchase:string; mileage:number|null; trim:string|null; vehicleType:string; condition:string; availability:string; transmission:string|null; fuelType:string|null; exteriorColor:string|null };
+type VehicleValidation = { error:string; value?:never } | { value:VehicleInput; error?:never };
+function validate(b:any):VehicleValidation{
  const make=str(b.make,100),model=str(b.model,100),description=str(b.description,5000),year=Number(b.model_year);
  const price=kobo(b.price_ngn),purchase=kobo(b.purchase_cost_ngn??"0");
  const mileage=b.mileage_km==null||b.mileage_km===""?null:Number(b.mileage_km);
@@ -34,7 +36,7 @@ export async function GET(){
 }
 export async function POST(req:NextRequest){
  try{const c=await context();if("response" in c)return c.response;if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can add vehicles.",403);
- const checked=validate(await req.json());if("error" in checked && checked.error)return fail(checked.error);const v=checked.value,id=randomUUID();
+ const checked=validate(await req.json());if(checked.error)return fail(checked.error);if(!checked.value)return fail("Vehicle details are incomplete.");const v=checked.value,id=randomUUID();
  const financeId="fin_autos_purchase_"+id;
  const rows=await c.sql`WITH vehicle AS (INSERT INTO public."Vehicle" ("id","businessId","make","model","year","trim","vehicleType","mileageKm","condition","priceKobo","purchaseCostKobo","soldPriceKobo","saleDate","description","transmission","fuelType","exteriorColor","availability","isActive","createdAt","updatedAt") VALUES (${id},${c.businessId},${v.make},${v.model},${v.year},${v.trim},${v.vehicleType},${v.mileage},${v.condition},${v.price},${v.purchase},NULL,NULL,${v.description},${v.transmission},${v.fuelType},${v.exteriorColor},${v.availability}::public."VehicleAvailability",true,now(),now()) RETURNING "id","make","model","purchaseCostKobo"),finance AS (INSERT INTO public."FinanceEntry" ("id","businessId","entryType","amountKobo","currency","description","status","occurredAt","relatedEntityType","relatedEntityId","notes","createdAt","updatedAt") SELECT ${financeId},${c.businessId},'DIRECT_COST',v."purchaseCostKobo",'NGN','Vehicle acquisition: '||v."make"||' '||v."model",'RECORDED',now(),'AutosVehiclePurchase',v."id",'Initial vehicle acquisition cost',now(),now() FROM vehicle v WHERE v."purchaseCostKobo">0 ON CONFLICT DO NOTHING RETURNING "id") SELECT v."id" FROM vehicle v`;
  if(!rows.length)return fail("Vehicle could not be saved.",500);
