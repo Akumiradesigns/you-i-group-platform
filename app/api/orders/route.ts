@@ -132,8 +132,23 @@ export async function POST(request: NextRequest) {
             totalKobo: subtotal,
             items: { create: orderLines }
           },
-          select: { reference: true, totalKobo: true }
+          select: { id: true, reference: true, totalKobo: true }
         });
+
+        const reservationItems = await tx.orderItem.findMany({
+          where: { orderId: order.id },
+          select: { id: true, productId: true, productVariantId: true, quantity: true },
+          orderBy: [{ productId: "asc" }, { productVariantId: "asc" }]
+        });
+        for (const line of reservationItems) {
+          if (!line.productId) continue;
+          await tx.$queryRaw`
+            SELECT public.reserve_order_item_stock(
+              ${business.id}, ${order.id}, ${line.id}, ${line.productId},
+              ${line.productVariantId}, ${line.quantity}
+            )
+          `;
+        }
 
         await tx.businessNotification.create({
           data: {
@@ -179,6 +194,6 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : "We could not submit your order.";
     const status = /invalid|provide|valid contact|select|available|only \d|cart must/i.test(message) ? 400 : 503;
     console.error("Customer order submission failed", error);
-    return NextResponse.json({ error: status === 400 ? message : "We could not submit your order right now. Please try again later." }, { status });
+    return NextResponse.json({ error: status === 400 || status === 409 ? (status === 409 ? "Some items have just been reserved by another customer or are no longer available. Please refresh your cart and try again." : message) : "We could not submit your order right now. Please try again later." }, { status });
   }
 }
