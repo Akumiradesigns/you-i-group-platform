@@ -21,7 +21,7 @@ export default function StructuralAboutPage() {
       <div className="about-topline"><span>YOU & I GROUP OF COMPANIES</span><Link href="/">RETURN TO GROUP</Link></div>
       <header className="about-nav">
         <Link href="/business/structural" className="about-logo">STRUCTURAL<small>CIVIL ENGINEERING</small></Link>
-        <nav className="about-nav-links"><Link href="/business/structural">Home</Link><a href="#our-story">Our Story</a><a href="#expertise">Expertise</a></nav>
+        <nav className="about-nav-links"><Link href="/business/structural">Home</Link><a href="#our-story">Our Story</a><a href="#expertise">Expertise</a><Link href="/business/structural/impact">Our Impact</Link></nav>
         <Link className="about-nav-cta" href="/business/structural#enquiry">START A PROJECT ↗</Link>
       </header>
 
