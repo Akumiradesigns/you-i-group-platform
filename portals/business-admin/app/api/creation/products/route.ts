@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const categoryName = String(body.category || "").trim().slice(0,100);
     const variants = Array.isArray(body.variants) ? body.variants : [];
     if (!name || !description || !sku || !variants.length || variants.length>100) return NextResponse.json({ error: "Enter a product name, description, SKU and at least one option." }, { status: 400 });
-    const valid = variants.map((v:any)=>({size:String(v.size||"").trim().slice(0,80)||null,color:String(v.color||"").trim().slice(0,80)||null,price:Math.round(Number(v.price)*100),stock:Number(v.stock)}));
+    const valid: Array<{ size: string | null; color: string | null; price: number; stock: number }> = variants.map((v: any)=>({size:String(v.size||"").trim().slice(0,80)||null,color:String(v.color||"").trim().slice(0,80)||null,price:Math.round(Number(v.price)*100),stock:Number(v.stock)}));
     if (valid.some(v=>!Number.isSafeInteger(v.price)||v.price<1||!Number.isSafeInteger(v.stock)||v.stock<0)) return NextResponse.json({ error: "Each option needs a valid price and non-negative whole-number stock." }, { status: 400 });
     const sql = neon(process.env.DATABASE_URL);
     let categoryId: string | null = null;
