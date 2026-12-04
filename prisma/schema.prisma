@@ -375,6 +375,7 @@ model ServiceRequest {
   projectUpdates  ProjectUpdate[]
   milestones      ProjectMilestone[]
   billOfQuantities ProjectBillOfQuantities[]
+  supplierQuotes ProjectSupplierQuote[]
   conversations   Conversation[]
   inventoryMovements InventoryMovement[]
   createdAt       DateTime             @default(now())
@@ -769,4 +770,31 @@ model ProjectBillOfQuantityItem {
   billOfQuantities ProjectBillOfQuantities @relation(fields: [billOfQuantitiesId], references: [id], onDelete: Cascade)
 
   @@index([billOfQuantitiesId, sortOrder, createdAt])
+}
+
+
+model ProjectSupplierQuote {
+  id               String   @id
+  serviceRequestId String
+  billItemId       String?
+  supplierName     String
+  supplierPhone    String?
+  quoteReference   String?
+  description      String
+  unit             String
+  quantityMilli    Int
+  unitRateKobo     BigInt
+  totalKobo        BigInt
+  status           String   @default("RECEIVED")
+  quotedAt         DateTime @default(now())
+  validUntil       DateTime?
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  billItem         ProjectBillOfQuantityItem? @relation(fields: [billItemId], references: [id], onDelete: SetNull)
+
+  @@index([serviceRequestId, status, quotedAt])
+  @@index([billItemId, status])
+  @@index([serviceRequestId, supplierName])
 }
