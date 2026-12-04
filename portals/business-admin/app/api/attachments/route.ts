@@ -60,6 +60,15 @@ async function relatedRecordExists(sql: ReturnType<typeof neon>, businessId: str
     const rows = await sql`SELECT "id" FROM public."Order" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
     return rows.length > 0;
   }
+  if (entityType === "ManagementTalent" || entityType === "ManagementClient" || entityType === "ManagementBooking" || entityType === "ManagementContract") {
+    const table = ({ ManagementTalent: '"ManagementTalent"', ManagementClient: '"ManagementClient"', ManagementBooking: '"ManagementBooking"', ManagementContract: '"ManagementContract"' } as Record<string,string>)[entityType];
+    const rows = await sql`SELECT "id" FROM public.${sql.unsafe(table)} WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return rows.length > 0;
+  }
+  if (entityType === "Vehicle") {
+    const rows = await sql`SELECT v.id FROM public.autos_vehicles v JOIN public.companies c ON c.id=v.company_id WHERE v.id=${entityId} AND c.slug='you-and-i-autos' AND c.is_active=true LIMIT 1`;
+    return rows.length > 0;
+  }
   return false;
 }
 
