@@ -86,8 +86,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
       <section className="landing-services" id="business-services">
         <div className="landing-section-head">
-          <div><p className="landing-eyebrow">WHAT WE OFFER</p><h2>Our <em>Services</em></h2></div>
-          <p>Choose the service you need. Send an enquiry or start a conversation with the relevant team.</p>
+          <div><p className="landing-eyebrow">{business.slug === "structural" ? "WHAT WE OFFER" : "WHAT WE OFFER"}</p><h2>Our <em>{business.slug === "structural" ? "Expertise" : "Services"}</em></h2></div>
+          <p>{business.slug === "structural" ? "Explore the technical capabilities and professional expertise we bring to every project." : "Choose the service you need. Send an enquiry or start a conversation with the relevant team."}</p>
         </div>
         {business.slug === "structural" ? (
           <StructuralServices services={business.services.map((service) => ({
