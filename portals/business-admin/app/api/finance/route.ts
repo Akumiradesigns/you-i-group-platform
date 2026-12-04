@@ -55,6 +55,8 @@ export async function POST(request: Request) {
     if ("response" in ctx) return ctx.response;
     if (ctx.business.role === "STAFF") return NextResponse.json({ error: "Only a business administrator or group administrator can record financial entries." }, { status: 403 });
     const body = await request.json() as Record<string, unknown>;
+    const currency = clean(body.currency) || "NGN";
+    if (currency !== "NGN") throw new Error("This ledger currently records Nigerian naira only. Other currencies must be converted and recorded separately.");
     const entryType = clean(body.entryType) as EntryType;
     if (!allowed.has(entryType)) throw new Error("Choose a valid finance transaction type.");
     const description = clean(body.description);
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
     const dueAt = body.dueAt ? dateValue(body.dueAt) : null;
     const rows = await ctx.sql`INSERT INTO public."FinanceEntry"
       ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","supplierName","reference","paymentMethod","status","occurredAt","dueAt","relatedEntityType","relatedEntityId","notes")
-      VALUES (${"fin_"+randomUUID()},${ctx.business.id},${entryType},${amountKobo(body.amount)},${clean(body.currency)||"NGN"},${description},${clean(body.customerName)||null},${clean(body.customerPhone)||null},${clean(body.supplierName)||null},${clean(body.reference)||null},${clean(body.paymentMethod)||null},${clean(body.status)||"RECORDED"},${occurredAt},${dueAt},${clean(body.relatedEntityType)||null},${clean(body.relatedEntityId)||null},${clean(body.notes)||null})
+      VALUES (${"fin_"+randomUUID()},${ctx.business.id},${entryType},${amountKobo(body.amount)},${currency},${description},${clean(body.customerName)||null},${clean(body.customerPhone)||null},${clean(body.supplierName)||null},${clean(body.reference)||null},${clean(body.paymentMethod)||null},${clean(body.status)||"RECORDED"},${occurredAt},${dueAt},${clean(body.relatedEntityType)||null},${clean(body.relatedEntityId)||null},${clean(body.notes)||null})
       RETURNING "id","entryType",CAST("amountKobo" AS TEXT) AS "amountKobo","currency","description","occurredAt"`;
     return NextResponse.json({ entry: rows[0] }, { status: 201 });
   } catch (error) {
