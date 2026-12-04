@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     const email = clean(body.email, 254).toLowerCase();
     const name = clean(body.name, 120);
     const password = typeof body.password === "string" ? body.password : "";
-    if (!businesses.some(item => item.slug === slug) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !name) {
+    if (!businesses.some(item => item.slug === slug) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) {
       return NextResponse.json({ error: "Choose a business and enter a valid login email and account name." }, { status: 400 });
     }
     if (password && (password.length < 12 || password.length > 128)) {
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
 
       // Managed Neon Auth keeps public registration disabled. Only the authenticated
       // Group Owner can create a user through the managed Admin plugin endpoint.
-      const authResponse = await fetch(authBase.replace(/\\/$/, "") + "/admin/create-user", {
+      const authResponse = await fetch((authBase.endsWith("/") ? authBase.slice(0, -1) : authBase) + "/admin/create-user", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
