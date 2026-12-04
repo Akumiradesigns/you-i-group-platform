@@ -276,3 +276,14 @@ The user has confirmed that file and media handling must cover every business, n
 - Purchase-order completion still follows delivered quantity, not accepted quantity. A fully delivered order can therefore be RECEIVED while some quantity remains unaccepted and requires supplier resolution.
 - No automatic inventory increase or expense posting is made. Material acceptance, project allocation, supplier returns/replacements and cost reconciliation remain separate controlled steps.
 - Migration `20261204330000_structural_goods_acceptance` is committed but not applied. No build, automated tests or deployment have been run.
+
+
+### Structural supplier returns and replacement tracking — initial phase
+
+- Added supplier return records against a Structural purchase order. A return captures supplier, affected lines, quantities, reason, creator and resolution notes.
+- Returnable quantity is limited to goods delivered but not accepted as usable, less quantities already included in other non-cancelled returns. The server locks the purchase order and affected lines before checking the remaining eligible quantity.
+- Workflow: DRAFT → SENT → ACKNOWLEDGED → REPLACEMENT_PENDING or CREDIT_PENDING → CLOSED. Draft returns can be sent or cancelled; sent returns can be acknowledged or cancelled.
+- Return creation and line items are committed together with an audit event. Status changes are audited and restricted to the Structural business.
+- A return record does not automatically increase inventory, create a supplier credit note, create a replacement purchase order or record a refund. Replacement goods must be received and accepted through a separately recorded receipt; supplier credit must be reconciled manually in finance.
+- Outstanding: attach photos/delivery evidence, supplier credit note matching, replacement order linkage, transport costs and supplier performance reporting.
+- Migration `20261204340000_structural_supplier_returns` is committed but not applied. No build, automated tests or deployment have been run.
