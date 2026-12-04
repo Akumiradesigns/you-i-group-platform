@@ -19,10 +19,7 @@ export default function SignInPage() {
   const [message,setMessage] = useState(""); const [error,setError] = useState("");
 
   async function startVerification(address: string) {
-    const sent = await authClient.emailOtp.sendVerificationOtp({
-      email: address,
-      type: "email-verification",
-    });
+    const sent = await authClient.emailOtp.sendVerificationOtp({ email: address, type: "email-verification" });
     if (sent.error) throw new Error(sent.error.message || "Unable to send a verification code.");
     setOtpMode(true);
     setMessage("A fresh 6-digit verification code has been sent. Enter the newest code below.");
@@ -35,10 +32,7 @@ export default function SignInPage() {
       const result = await authClient.signIn.email({ email: address, password });
       if (result.error) {
         const reason = result.error.message || "";
-        if (isVerificationError(reason)) {
-          await startVerification(address);
-          return;
-        }
+        if (isVerificationError(reason)) { await startVerification(address); return; }
         throw new Error(reason || "Sign-in failed. Check your details.");
       }
       router.replace("/dashboard"); router.refresh();
@@ -48,6 +42,22 @@ export default function SignInPage() {
         try { await startVerification(address); }
         catch(sendErr) { setError(sendErr instanceof Error ? sendErr.message : "Unable to send verification code."); }
       } else setError(reason);
+    } finally { setBusy(false); }
+  }
+
+  async function sendMagicLink() {
+    const address = email.trim();
+    if (!address) { setError("Enter your login email first."); return; }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const result = await authClient.signIn.magicLink({
+        email: address,
+        callbackURL: `${window.location.origin}/dashboard`,
+      });
+      if (result.error) throw new Error(result.error.message || "Unable to send a secure sign-in link.");
+      setMessage("If this email belongs to an existing account, a secure sign-in link has been sent. Check your inbox.");
+    } catch(err) {
+      setError(err instanceof Error ? err.message : "Unable to send a secure sign-in link.");
     } finally { setBusy(false); }
   }
 
@@ -86,6 +96,7 @@ export default function SignInPage() {
       {message && <p role="status" style={{color:"#18794e",fontSize:14}}>{message}</p>}{error && <p role="alert" style={{color:"#b42318",fontSize:14}}>{error}</p>}
       <button disabled={busy} style={button}>{busy?(otpMode?"Verifying…":resetMode?"Sending…":"Signing in…"):(otpMode?"Verify email":resetMode?"Send password-reset email":"Sign in securely")}</button>
     </form>
+    {!resetMode && !otpMode && <button type="button" disabled={busy} onClick={()=>void sendMagicLink()} style={{display:"block",width:"100%",marginTop:12,padding:12,border:"1px solid #d5d5d5",borderRadius:8,background:"#fff",fontWeight:600,color:"#222"}}>Email me a secure sign-in link</button>}
     <button type="button" onClick={()=>{setResetMode(v=>!v);setOtpMode(false);setOtp("");setError("");setMessage("");}} style={{display:"block",margin:"16px auto 0",border:0,background:"transparent",textDecoration:"underline",fontSize:13,color:"#333"}}>{resetMode || otpMode?"Back to sign in":"Forgot password?"}</button>
     <p style={{color:"#777",fontSize:12,lineHeight:1.5,marginTop:20}}>Public registration is disabled. Only provisioned accounts with active group or business permissions can access the portal.</p>
   </section></main>;
