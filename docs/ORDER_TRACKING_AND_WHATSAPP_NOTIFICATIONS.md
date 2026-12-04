@@ -119,3 +119,23 @@ Implemented on the isolated development branch:
 - If a business has no recipient number configured, the enquiry still saves and the WhatsApp handoff link is not shown.
 - This covers the current service-enquiry form. Product/vehicle cart checkout is still disabled and has not been connected to order creation or WhatsApp handoff.
 - The existing database notification outbox remains a queued record for future provider integration; it is not dispatched by this click-to-chat path.
+
+
+### Product order checkout and free WhatsApp handoff
+
+Committed to the isolated development branch:
+- Replaced the disabled cart checkout control with a customer order-request form requiring only full name, phone number and delivery address.
+- Added `POST /api/orders`. It ignores client-supplied prices and business names, resolves each active business by slug, reloads product/variant prices and availability from the database, validates quantities, and creates one order per business.
+- When the cart contains products from more than one business, all business orders and their notification outbox records are created inside one database transaction. If any business order fails validation, the transaction is rolled back.
+- Order lines preserve the product/variant name, SKU, quantity and server-calculated price. The order total is calculated in kobo on the server. Delivery charges remain zero until the relevant business confirms them.
+- Each order is created as `PENDING_PAYMENT`. The website does not collect payment, mark an order as paid, or activate a payment provider.
+- A matching `ORDER_CREATED` notification record is written to the responsible business's outbox in the same transaction.
+- After successful submission, the customer receives a separate reference for each business and a free WhatsApp Click to Chat link for each configured recipient. The customer must tap Send in WhatsApp.
+- Replaced the Sweep Feet-only admin orders page with a shared, access-scoped order manager. Group Owner can see all businesses; a business login sees only its own orders. Business administrators can update order status, with audit records.
+- Vehicle cart items are not accepted by this product checkout; You & I Autos vehicle purchases continue through the Autos enquiry process until a dedicated vehicle reservation workflow is built.
+
+Important limitations before production:
+- Product stock is checked at order submission but is not reserved or deducted yet. Concurrent orders can therefore exceed stock before the business confirms them. Do not treat this as final stock-control integration.
+- Payment confirmation, stock deduction through the inventory movement ledger, cancellation/restock reconciliation, delivery pricing, order expiry, duplicate-submission idempotency and abuse/rate limiting remain to be implemented.
+- The order tracking endpoint still needs durable rate limiting or OTP protection.
+- Build/typecheck, automated tests, database migration execution and live deployment have not been performed.
