@@ -5,7 +5,7 @@ import { getBusinessForSlug } from "@/lib/auth/business-access";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 async function context(){const a=await getBusinessForSlug("autos");if(!a.ok)return {response:NextResponse.json({error:a.error},{status:a.status})} as const;if(!process.env.DATABASE_URL)return {response:NextResponse.json({error:"Database is not configured."},{status:500})} as const;return {sql:neon(process.env.DATABASE_URL),businessId:a.business.id,role:a.business.role,email:a.access.email} as const;}
 const clean=(v:unknown,max=500)=>typeof v==="string"?v.trim().slice(0,max):"";
-const kinds=["purchase","clearing","transport","repairs","inspection","documentation","commission","other"];
+const kinds=["clearing","transport","repairs","inspection","documentation","commission","other"];
 function money(v:unknown):string|null{const raw=String(v??"").trim();if(!/^\d+(?:\.\d{1,2})?$/.test(raw))return null;const [a,b=""]=raw.split(".");const n=BigInt(a)*100n+BigInt((b+"00").slice(0,2));return n>0n?n.toString():null;}
 export async function GET(req:NextRequest){
  try{const c=await context();if("response" in c)return c.response;const vehicleId=clean(req.nextUrl.searchParams.get("vehicleId"),128);
