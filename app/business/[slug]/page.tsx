@@ -59,6 +59,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <a className="landing-primary" href="#business-services">{business.slug === "structural" ? "EXPLORE SERVICES" : "Explore Services"} <span>→</span></a>
             {business.mode === "commerce-and-services" && <a className="landing-secondary" href="#business-products">Explore Products <span>→</span></a>}
             {business.mode === "vehicles" && <a className="landing-secondary" href="#business-products">Buy a Vehicle <span>→</span></a>}
+            {business.slug === "structural" && <Link className="landing-secondary" href="/business/structural/impact">OUR IMPACT <span>↗</span></Link>}
           </div>
         </div>
         <div className="landing-hero-caption">{business.descriptor}</div>
