@@ -25,7 +25,7 @@ export async function POST(req:NextRequest){
  if(!customerId&&(!fullName||!phone||!address))return fail("Customer full name, phone number and address are required.");
  const saleId=randomUUID(),newCustomerId=randomUUID(),paymentId=randomUUID(),revenueId="fin_"+randomUUID(),cashId="fin_"+randomUUID(),auditId=randomUUID();
  const rows=await c.sql`
- WITH vehicle AS MATERIALIZED (SELECT "id","make","model","year" FROM public."Vehicle" WHERE "id"=${vehicleId} AND "businessId"=${c.businessId} AND "isActive"=true AND "availability"<>'SOLD' FOR UPDATE),
+ WITH vehicle AS MATERIALIZED (SELECT "id","make","model","year" FROM public."Vehicle" WHERE "id"=${vehicleId} AND "businessId"=${c.businessId} AND "isActive"=true AND "availability"='AVAILABLE' FOR UPDATE),
  existing_customer AS MATERIALIZED (SELECT "id","fullName","phone" FROM public."AutosCustomer" WHERE "id"=${customerId||"__new__"} AND "businessId"=${c.businessId}),
  new_customer AS (INSERT INTO public."AutosCustomer" ("id","businessId","fullName","phone","address","createdAt","updatedAt") SELECT ${newCustomerId},${c.businessId},${fullName},${phone},${address||null},now(),now() WHERE ${!customerId} RETURNING "id","fullName","phone"),
  customer AS (SELECT * FROM existing_customer UNION ALL SELECT * FROM new_customer),
