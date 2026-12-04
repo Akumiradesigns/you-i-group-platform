@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessAccess } from "@/lib/auth/business-access";
-import { auth } from "@/lib/auth/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,16 +70,28 @@ export async function POST(request: NextRequest) {
 
     if (!existingAuth.length) {
       if (!password) return NextResponse.json({ error: "This email has no login account yet. Enter an initial password to create it." }, { status: 400 });
-      try {
-        await auth.api.createUser({
-          body: { email, password, name, role: "user" },
-          headers: request.headers,
-        });
-      } catch (providerError) {
-        console.error("Managed Auth admin user creation rejected", providerError);
+      const authBase = process.env.NEON_AUTH_BASE_URL;
+      if (!authBase) {
+        return NextResponse.json({ error: "Authentication service is not configured." }, { status: 503 });
+      }
+      const authUrl = `${authBase.replace(/\\/+$/, "")}/admin/create-user`;
+      const authHeaders = new Headers({ "content-type": "application/json" });
+      const sessionCookie = request.headers.get("cookie");
+      const requestOrigin = request.headers.get("origin");
+      if (sessionCookie) authHeaders.set("cookie", sessionCookie);
+      if (requestOrigin) authHeaders.set("origin", requestOrigin);
+      const authResponse = await fetch(authUrl, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({ email, password, name, role: "user" }),
+        cache: "no-store",
+      });
+      if (!authResponse.ok) {
+        const detail = await authResponse.text().catch(() => "");
+        console.error("Managed Auth admin user creation rejected", authResponse.status, detail.slice(0, 500));
         return NextResponse.json({
           error: "The authentication provider could not create this account. No business access was assigned.",
-        }, { status: 409 });
+        }, { status: authResponse.status === 401 || authResponse.status === 403 ? 403 : 409 });
       }
     }
 
