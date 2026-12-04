@@ -79,7 +79,7 @@ export default function StructuralProjectsManager() {
       const response = await fetch("/api/structural-purchase-orders", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: order.id, receiptReference: draft.receiptReference, deliveryNoteNumber: draft.deliveryNoteNumber, receivedAt: draft.receivedAt, notes: draft.notes, items }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to record goods receipt.");
-      setReceiptDrafts(current => ({ ...current, [order.id]: { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, conditions: {}, lineNotes: {} } }));
+      setReceiptDrafts(current => ({ ...current, [order.id]: { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, acceptedQuantities: {}, conditions: {}, lineNotes: {} } }));
       await refreshPurchaseOrders(project.id);
       setNotice("Goods receipt recorded for " + order.purchaseOrderNumber + ".");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to record goods receipt."); }
@@ -599,7 +599,7 @@ export default function StructuralProjectsManager() {
                 {order.expectedAt && <span style={{ fontSize: 12, color: "#666" }}>Expected delivery: {new Date(order.expectedAt).toLocaleDateString("en-NG")}</span>}
                 {order.items.map(item => <span key={item.id} style={{ fontSize: 12 }}>{item.description} — {item.receivedQuantityMilli/1000} / {item.quantityMilli/1000} {item.unit} received · {item.acceptedQuantityMilli/1000} accepted</span>)}
                 {["SENT","PARTIALLY_RECEIVED"].includes(order.status) && (() => {
-                  const receipt = receiptDrafts[order.id] || { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, conditions: {}, lineNotes: {} };
+                  const receipt = receiptDrafts[order.id] || { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, acceptedQuantities: {}, conditions: {}, lineNotes: {} };
                   return <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 10, display: "grid", gap: 8 }}>
                     <strong style={{ fontSize: 13 }}>Record goods received</strong>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
