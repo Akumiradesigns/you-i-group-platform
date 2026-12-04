@@ -2594,3 +2594,31 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   }
   .autos-site .autos-service-card h3{font-size:16px}
 }
+
+
+/* Compact, mobile-first service explanation pages for You & I Autos only. */
+.autos-service-hero{min-height:390px;padding-top:72px;padding-bottom:72px}
+.autos-service-summary{width:min(940px,calc(100% - 44px));margin:0 auto;padding:54px 0 42px}
+.autos-service-summary h2,.autos-service-process h2{margin:8px 0 14px;color:#171719;font-size:clamp(27px,3.5vw,39px);line-height:1.15;letter-spacing:-.8px}
+.autos-service-summary>p:last-child{max-width:820px;margin:0;color:#55565b;font-size:16px;line-height:1.8}
+.autos-service-process{width:min(940px,calc(100% - 44px));margin:0 auto;padding:30px 0 54px;border-top:1px solid #e7e7e9}
+.autos-service-process ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 28px;margin:20px 0 0;padding:0;list-style:none;counter-reset:autos-step}
+.autos-service-process li{position:relative;min-height:54px;padding:12px 12px 12px 48px;border:1px solid #e7e7e9;border-radius:5px;color:#3c3d42;font-size:14px;line-height:1.6;counter-increment:autos-step}
+.autos-service-process li:before{content:counter(autos-step);position:absolute;left:13px;top:13px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#a51f25;color:#fff;font-size:11px;font-weight:800}
+.autos-service-enquiry{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:35px max(22px,calc((100% - 940px)/2));background:#101114;color:#fff}
+.autos-service-enquiry h2{margin:8px 0;font-size:clamp(27px,3.5vw,38px);line-height:1.1}
+.autos-service-enquiry>div>p:last-child{margin:0;color:#d0d0d2;font-size:14px;line-height:1.65}
+.autos-service-enquiry .eyebrow{color:#f2f2f2}
+.autos-service-enquiry .gold-button{flex-shrink:0}
+@media(max-width:640px){
+ .autos-service-hero{min-height:330px;padding-top:55px;padding-bottom:55px}
+ .autos-service-summary{width:calc(100% - 36px);padding:36px 0 30px}
+ .autos-service-summary h2,.autos-service-process h2{font-size:27px}
+ .autos-service-summary>p:last-child{font-size:14px;line-height:1.7}
+ .autos-service-process{width:calc(100% - 36px);padding:25px 0 34px}
+ .autos-service-process ol{grid-template-columns:1fr;gap:9px;margin-top:15px}
+ .autos-service-process li{min-height:48px;font-size:13px;padding-top:10px;padding-bottom:10px}
+ .autos-service-process li:before{top:11px}
+ .autos-service-enquiry{display:block;padding:30px 18px}
+ .autos-service-enquiry .gold-button{display:inline-flex;margin-top:18px}
+}
