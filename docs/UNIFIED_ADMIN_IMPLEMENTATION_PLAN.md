@@ -163,3 +163,33 @@ The following development changes have now been committed on `unified-admin-enha
 - Storage configuration and bucket CORS are not yet verified. If shared storage is not configured, the interface will show the API error and no file can be uploaded. No paid storage was enabled.
 - The attachment UI currently covers Sweep Feet service enquiries/inspections. Creation project records, Management campaigns/talents, Autos vehicles and Structural projects still need their own business-specific attachment panels.
 - No migration was applied, no build/test was run, and no deployment occurred.
+
+
+## Login provisioning and first-owner setup
+
+The unified admin uses the existing Neon Managed Auth integration (`@neondatabase/auth`) for email/password sign-in. The app's internal `User` and `BusinessMembership` records are an authorization mapping only; they do not hold or authenticate the actual password.
+
+### Required account arrangement
+
+- One Group Owner identity, explicitly allowlisted through `PORTAL_GROUP_ADMIN_EMAILS`.
+- One separate email/password identity assigned to each of the five businesses.
+- Each business identity receives exactly one `BUSINESS_ADMIN` membership. The Group Owner receives cross-business access only through the server-side allowlist.
+- Public self-registration is blocked at the app's same-origin auth proxy. Accounts are created or linked through the Group Owner provisioning workflow.
+- The Group Owner page is `/dashboard/access`. It can create a new Neon Auth email/password identity or link an existing Neon Auth identity to one business. New passwords are submitted directly to Neon Auth and are not stored in the app's internal User table or returned to the browser after provisioning.
+- The internal `User.passwordHash` field is populated with an opaque non-password marker for compatibility with the legacy schema. Neon Auth remains the only password verifier for the unified portal.
+- Existing Neon Auth accounts can be linked only by the Group Owner. A user already assigned to any business cannot be assigned a second business login.
+
+### First-owner bootstrap dependency
+
+The Group Owner must exist before the Group Owner provisioning page can be used. First create the Group Owner identity in the correct Neon Auth branch, then set `PORTAL_GROUP_ADMIN_EMAILS` to that exact email on the unified admin deployment. Set `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, and the matching `DATABASE_URL` for the same branch. After the Group Owner signs in, use `/dashboard/access` to provision the five business identities.
+
+Do not bootstrap the first owner through an unauthenticated public setup page. Do not put passwords or provider secrets in chat, source control, logs, or the business database. The Group Owner should enter each new business password directly into the private provisioning page; if an email already has a Neon Auth account, leave the password field blank and link it.
+
+### Current readiness and limitations
+
+- Sign-in UI, server-side membership checks, a Group Owner-only login setup page, and a Group Owner-only provisioning API are present on `unified-admin-enhancement`.
+- The auth proxy rejects same-origin public email/anonymous sign-up requests. The managed provider's own direct API configuration must also be checked before production cutover; no claim is made that provider-level sign-up has been disabled.
+- Actual Group Owner and five business identities have **not** been created or assigned yet.
+- Neon project auth settings could not be read during this development pass because the connected Neon project returned a quota-exceeded response. No upgrade was requested or performed.
+- The production database branch and auth configuration have not been modified. The deployment environment variables have not been set or verified.
+- The login setup API and page have not been built or runtime-tested. No database migration, build, automated test, or deployment has been run.
