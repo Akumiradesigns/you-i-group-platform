@@ -4657,3 +4657,67 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .service-theme-management .service-detail-nav .service-back-group,
  .service-theme-sweep-feet .service-detail-nav .service-back-group{white-space:nowrap}
 }
+
+
+/* Refined, understated navigation for Management and Sweep Feet service pages. */
+.service-theme-management .service-detail-header,
+.service-theme-sweep-feet .service-detail-header{
+  padding-inline:clamp(20px,6vw,82px);
+  background:linear-gradient(180deg,rgba(5,7,10,.92),rgba(5,7,10,.12));
+}
+.service-theme-management .service-detail-nav,
+.service-theme-sweep-feet .service-detail-nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  gap:24px;
+}
+.service-theme-management .service-detail-nav .service-back-creation,
+.service-theme-sweep-feet .service-detail-nav .service-back-creation{
+  width:fit-content;
+  max-width:75%;
+  padding:10px 0 9px;
+  border-bottom:1px solid rgba(232,196,124,.65);
+  color:#f7f2e8;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:1.45px;
+  line-height:1.5;
+  text-align:left;
+}
+.service-theme-management .service-detail-nav .service-back-group,
+.service-theme-sweep-feet .service-detail-nav .service-back-group{
+  min-height:0;
+  padding:10px 0 10px 22px;
+  border:0;
+  border-left:1px solid rgba(232,196,124,.5);
+  color:#e8c47c;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:1.45px;
+  white-space:nowrap;
+}
+.service-theme-management .service-detail-nav a:hover,
+.service-theme-sweep-feet .service-detail-nav a:hover{
+  color:#f2d99e;
+  opacity:1;
+}
+@media(max-width:700px){
+  .service-theme-management .service-detail-header,
+  .service-theme-sweep-feet .service-detail-header{padding:0 18px}
+  .service-theme-management .service-detail-nav,
+  .service-theme-sweep-feet .service-detail-nav{display:flex;gap:12px}
+  .service-theme-management .service-detail-nav .service-back-creation,
+  .service-theme-sweep-feet .service-detail-nav .service-back-creation{
+    max-width:calc(100% - 118px);
+    font-size:9px;
+    letter-spacing:.85px;
+  }
+  .service-theme-management .service-detail-nav .service-back-group,
+  .service-theme-sweep-feet .service-detail-nav .service-back-group{
+    padding-left:12px;
+    font-size:9px;
+    letter-spacing:.85px;
+  }
+}
