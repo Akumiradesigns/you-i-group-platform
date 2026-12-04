@@ -41,11 +41,7 @@ jobs:
         run: npx --yes prisma@6.19.0 migrate deploy
       - name: Verify critical database functions and integrity constraints
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT
-            to_regprocedure('public.allocate_finance_credit(text,text,text,text,bigint,text)') IS NOT NULL AS finance_credit_function,
-            to_regprocedure('public.reserve_order_item_stock(text,text,text,text,text,integer)') IS NOT NULL AS stock_reservation_function,
-            to_regprocedure('public.update_order_status_with_inventory(text,text,\"OrderStatus\",text,boolean,text)') IS NOT NULL AS order_inventory_function
-          " | tee /tmp/function-check.txt
-          grep -q 't' /tmp/function-check.txt
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT COUNT(*) >= 32 AS all_integrity_checks_present FROM pg_constraint WHERE contype = 'c' AND connamespace = 'public'::regnamespace" | tee /tmp/check-constraints.txt
-          grep -q 't' /tmp/check-constraints.txt
+          function_count="$(psql "$DATABASE_URL" -Atqc "SELECT COUNT(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname IN ('allocate_finance_credit','reserve_order_item_stock','update_order_status_with_inventory')")"
+          test "$function_count" = "3"
+          constraint_count="$(psql "$DATABASE_URL" -Atqc "SELECT COUNT(*) FROM pg_constraint WHERE contype = 'c' AND connamespace = 'public'::regnamespace")"
+          test "$constraint_count" -ge 32
