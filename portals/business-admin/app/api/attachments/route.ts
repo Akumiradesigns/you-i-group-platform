@@ -60,9 +60,20 @@ async function relatedRecordExists(sql: ReturnType<typeof neon>, businessId: str
     const rows = await sql`SELECT "id" FROM public."Order" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
     return rows.length > 0;
   }
-  if (entityType === "ManagementTalent" || entityType === "ManagementClient" || entityType === "ManagementBooking" || entityType === "ManagementContract") {
-    const table = ({ ManagementTalent: '"ManagementTalent"', ManagementClient: '"ManagementClient"', ManagementBooking: '"ManagementBooking"', ManagementContract: '"ManagementContract"' } as Record<string,string>)[entityType];
-    const rows = await sql`SELECT "id" FROM public.${sql.unsafe(table)} WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+  if (entityType === "ManagementTalent") {
+    const rows = await sql`SELECT "id" FROM public."ManagementTalent" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return rows.length > 0;
+  }
+  if (entityType === "ManagementClient") {
+    const rows = await sql`SELECT "id" FROM public."ManagementClient" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return rows.length > 0;
+  }
+  if (entityType === "ManagementBooking") {
+    const rows = await sql`SELECT "id" FROM public."ManagementBooking" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return rows.length > 0;
+  }
+  if (entityType === "ManagementContract") {
+    const rows = await sql`SELECT "id" FROM public."ManagementContract" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
     return rows.length > 0;
   }
   if (entityType === "Vehicle") {
