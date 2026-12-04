@@ -18,7 +18,7 @@ const capabilities = [
 export default function StructuralAboutPage() {
   return (
     <main className="structural-about">
-      <div className="about-topline"><span>YOU & I GROUP OF COMPANIES</span><Link href="/">RETURN TO GROUP</Link></div>
+      <div className="about-topline"><span>YOU & I GROUP OF COMPANIES</span><div className="about-topline-actions"><Link href="/business/structural">← STRUCTURAL HOME</Link><Link href="/">← GROUP HOME</Link></div></div>
       <header className="about-nav">
         <Link href="/business/structural" className="about-logo">STRUCTURAL<small>CIVIL ENGINEERING</small></Link>
         <nav className="about-nav-links"><Link href="/business/structural">Home</Link><a href="#our-story">Our Story</a><a href="#expertise">Expertise</a><Link href="/business/structural/impact">Our Impact</Link></nav>
