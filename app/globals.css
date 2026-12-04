@@ -3105,3 +3105,12 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  }
  .business-landing-structural .landing-business-logo{max-width:148px;max-height:48px}
 }
+
+
+/* Structural brand mark: preserve the original artwork ratio and give it enough room */
+.business-landing-structural .landing-brand{min-width:190px;min-height:74px}
+.business-landing-structural .landing-business-logo{display:block;width:150px;height:74px;max-width:150px;object-fit:contain;object-position:left center}
+@media(max-width:760px){
+ .business-landing-structural .landing-brand{min-width:135px;min-height:64px}
+ .business-landing-structural .landing-business-logo{width:130px;height:64px;max-width:130px}
+}
