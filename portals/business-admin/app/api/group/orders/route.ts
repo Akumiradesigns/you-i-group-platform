@@ -91,7 +91,17 @@ export async function PATCH(request: Request) {
       stockDeducted: Boolean(rows[0].stock_deducted)
     });
   } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Customer order update failed", error);
+    if (message.includes("INSUFFICIENT_STOCK")) {
+      return NextResponse.json({ error: "There is not enough stock to confirm this order. Update stock or contact the customer before confirming." }, { status: 409 });
+    }
+    if (message.includes("PAYMENT_CONFIRMATION_REQUIRED")) {
+      return NextResponse.json({ error: "Confirm the order as paid before moving it to processing or delivery." }, { status: 409 });
+    }
+    if (message.includes("ORDER_CLOSED")) {
+      return NextResponse.json({ error: "A cancelled or refunded order cannot be reopened through this status update." }, { status: 409 });
+    }
     return NextResponse.json({ error: "Unable to update this order." }, { status: 500 });
   }
 }
