@@ -111,6 +111,7 @@ export async function PATCH(request:Request) {
           WITH current_product AS (
             SELECT "id", "stock", (${targetStock} - "stock")::integer AS "delta"
             FROM public."Product" WHERE "id"=${id} AND "businessId"=${businessId}
+              AND ${targetStock}>=(SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=public."Product"."id" AND r."status"='ACTIVE')
             FOR UPDATE
           ),
           changed AS (
@@ -148,7 +149,7 @@ export async function PATCH(request:Request) {
               FROM public."ProductVariant" v
               INNER JOIN public."Product" p ON p."id"=v."productId"
               WHERE v."id"=${variantId} AND v."productId"=${id} AND p."businessId"=${businessId}
-                AND p."stock"+(${variantStock}-v."stock")>=0
+                AND p."stock"+(${variantStock}-v."stock")>=(SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
               FOR UPDATE OF v,p
             ),
             changed_variant AS (
