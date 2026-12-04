@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
 export const runtime="nodejs";
@@ -9,7 +10,7 @@ async function context(){
  if(!process.env.DATABASE_URL)return {response:NextResponse.json({error:"Database is not configured."},{status:500})} as const;
  const sql=neon(process.env.DATABASE_URL),rows=await sql`SELECT id FROM public.companies WHERE slug='you-and-i-autos' AND is_active=true LIMIT 1`;
  if(!rows.length)return {response:NextResponse.json({error:"Autos data source is not provisioned."},{status:503})} as const;
- return {sql,companyId:String(rows[0].id),role:access.business.role} as const;
+ return {sql,companyId:String(rows[0].id),businessId:access.business.id,email:access.access.email,role:access.business.role} as const;
 }
 const clean=(v:unknown,max=1000)=>typeof v==="string"?v.trim().slice(0,max):"";
 const fail=(error:string,status=400)=>NextResponse.json({error},{status});
@@ -39,6 +40,7 @@ export async function POST(req:NextRequest){
   if(!vehicleId||!customerId||!price||deposit===null||Number(deposit)>Number(price))return fail("Choose a vehicle and customer, and enter a valid sale price and deposit.");
   const customer=await c.sql`SELECT id FROM public.autos_customers WHERE id=${customerId} AND company_id=${c.companyId} LIMIT 1`;
   if(!customer.length)return fail("Customer not found.",404);
+  const saleFinanceId="fin_"+randomUUID(),cashFinanceId="fin_"+randomUUID(),auditId=randomUUID();
   const rows=await c.sql`
    WITH locked_vehicle AS MATERIALIZED (
     SELECT id FROM public.autos_vehicles WHERE id=${vehicleId} AND company_id=${c.companyId} AND is_active=true AND availability<>'sold' FOR UPDATE
@@ -51,13 +53,46 @@ export async function POST(req:NextRequest){
    saved_payment AS (
     INSERT INTO public.autos_sale_payments(company_id,sale_id,amount_ngn,payment_method,reference,notes)
     SELECT ${c.companyId},s.id,${deposit},${clean(b.paymentMethod,60)||null},${clean(b.reference,120)||null},'Initial deposit'
-    FROM saved_sale s WHERE ${Number(deposit)}>0 RETURNING id
+    FROM saved_sale s WHERE ${Number(deposit)}>0 RETURNING id,sale_id
    ),
    updated_vehicle AS (
     UPDATE public.autos_vehicles v SET availability=CASE WHEN ${status}='completed' THEN 'sold' ELSE 'reserved' END,
      sold_price_ngn=CASE WHEN ${status}='completed' THEN ${price} ELSE v.sold_price_ngn END,
      sale_date=CASE WHEN ${status}='completed' THEN now() ELSE v.sale_date END,updated_at=now()
     FROM saved_sale s WHERE v.id=s.vehicle_id AND v.company_id=${c.companyId} RETURNING v.id
+   ),
+   finance_revenue AS (
+    INSERT INTO public."FinanceEntry"
+     ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt")
+    SELECT ${saleFinanceId},${c.businessId},'REVENUE_RECOGNIZED',((${price})::numeric*100)::bigint,'NGN',
+     'Vehicle sale: '||v.make||' '||v.model||' ('||v.model_year||')',cu.full_name,cu.phone,
+     'AUTOS-SALE-'||s.id,'RECORDED',now(),'AutosSale',s.id,now(),now()
+    FROM saved_sale s JOIN public.autos_vehicles v ON v.id=s.vehicle_id AND v.company_id=${c.companyId}
+    JOIN public.autos_customers cu ON cu.id=${customerId} AND cu.company_id=${c.companyId}
+    WHERE ${status}='completed'
+    ON CONFLICT ("businessId","entryType","relatedEntityType","relatedEntityId")
+     WHERE "relatedEntityType" IN ('AutosSale','AutosSalePayment','AutosVehicleCost') DO NOTHING
+    RETURNING "id","businessId"
+   ),
+   finance_cash AS (
+    INSERT INTO public."FinanceEntry"
+     ("id","businessId","entryType","amountKobo","currency","description","customerName","customerPhone","reference","paymentMethod","status","occurredAt","relatedEntityType","relatedEntityId","createdAt","updatedAt")
+    SELECT ${cashFinanceId},${c.businessId},'CASH_RECEIPT',((${deposit})::numeric*100)::bigint,'NGN',
+     'Vehicle sale deposit: '||v.make||' '||v.model,cu.full_name,cu.phone,
+     COALESCE(${clean(b.reference,120)||null},'AUTOS-DEPOSIT-'||p.id),${clean(b.paymentMethod,60)||null},'RECORDED',now(),'AutosSalePayment',p.id,now(),now()
+    FROM saved_payment p JOIN saved_sale ss ON ss.id=p.sale_id
+    JOIN public.autos_vehicles v ON v.id=ss.vehicle_id AND v.company_id=${c.companyId}
+    JOIN public.autos_customers cu ON cu.id=${customerId} AND cu.company_id=${c.companyId}
+    ON CONFLICT ("businessId","entryType","relatedEntityType","relatedEntityId")
+     WHERE "relatedEntityType" IN ('AutosSale','AutosSalePayment','AutosVehicleCost') DO NOTHING
+    RETURNING "id","businessId"
+   ),
+   audit AS (
+    INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+    SELECT ${auditId},f."businessId",NULL,'AUTOS_SALE_POSTED_TO_FINANCE','FinanceEntry',f."id",
+     jsonb_build_object('createdBy',${c.email},'source','Autos sale'),now()
+    FROM (SELECT "id","businessId" FROM finance_revenue UNION ALL SELECT "id","businessId" FROM finance_cash) f
+    RETURNING "entityId"
    )
    SELECT s.id FROM saved_sale s JOIN updated_vehicle v ON v.id=s.vehicle_id
   `;
