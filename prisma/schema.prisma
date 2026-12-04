@@ -73,11 +73,13 @@ model Business {
   serviceRequests ServiceRequest[]
   conversations   Conversation[]
   auditLogs       AuditLog[]
+  financeEntries  FinanceEntry[]
   managementTalents ManagementTalent[]
   managementClients ManagementClient[]
   managementBookings ManagementBooking[]
   managementContracts ManagementContract[]
   managementPayments ManagementPayment[]
+  financeEntries FinanceEntry[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
@@ -516,4 +518,36 @@ model ManagementPayment {
 
   @@index([businessId, status])
   @@index([businessId, bookingId])
+}
+
+/// Unified business finance ledger. Each row represents one financial event;
+/// credit issued is kept separate from cash collected to avoid overstating receipts.
+model FinanceEntry {
+  id                String   @id @default(cuid())
+  businessId        String
+  createdByUserId   String?
+  entryType         String
+  amountKobo        BigInt
+  currency          String   @default("NGN")
+  description       String
+  customerName      String?
+  customerPhone     String?
+  supplierName      String?
+  reference         String?
+  paymentMethod     String?
+  status            String   @default("RECORDED")
+  occurredAt        DateTime @default(now())
+  dueAt             DateTime?
+  relatedEntityType String?
+  relatedEntityId   String?
+  notes             String?  @db.Text
+  business          Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdBy         User?    @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([businessId, entryType, occurredAt])
+  @@index([businessId, status, dueAt])
+  @@index([businessId, customerPhone, occurredAt])
+  @@index([businessId, relatedEntityType, relatedEntityId])
 }
