@@ -1,0 +1,174 @@
+import { randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+type RequestedItem = { itemId?: unknown; variantId?: unknown; quantity?: unknown };
+type RequestedBusiness = { businessSlug?: unknown; items?: unknown };
+
+const clean = (value: unknown, max: number) =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
+
+function phoneDigits(value: string) {
+  return value.replace(/[^0-9]/g, "");
+}
+
+function makeReference() {
+  return "YI-ORD-" + randomBytes(5).toString("hex").toUpperCase();
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const customerName = clean(body.customerName, 100);
+    const customerPhone = clean(body.customerPhone, 25);
+    const deliveryAddress = clean(body.deliveryAddress, 1000);
+    const digits = phoneDigits(customerPhone);
+    const requested = Array.isArray(body.orders) ? body.orders as RequestedBusiness[] : [];
+
+    if (!customerName || !customerPhone || !deliveryAddress) {
+      return NextResponse.json({ error: "Please provide your full name, phone number and delivery address." }, { status: 400 });
+    }
+    if (digits.length < 7 || digits.length > 15) {
+      return NextResponse.json({ error: "Enter a valid contact phone number." }, { status: 400 });
+    }
+    if (!requested.length || requested.length > 5) {
+      return NextResponse.json({ error: "Your cart must contain items from one or more active group businesses." }, { status: 400 });
+    }
+
+    const created = await prisma.$transaction(async (tx) => {
+      const results: Array<{
+        reference: string; businessSlug: string; businessName: string;
+        whatsappNumber: string | null; totalKobo: string;
+        items: Array<{ name: string; quantity: number; unitPriceKobo: string }>;
+      }> = [];
+
+      for (const group of requested) {
+        const businessSlug = clean(group.businessSlug, 50);
+        const inputItems = Array.isArray(group.items) ? group.items as RequestedItem[] : [];
+        if (!businessSlug || !inputItems.length || inputItems.length > 50) {
+          throw new Error("One of the business orders has invalid items.");
+        }
+        const business = await tx.business.findUnique({
+          where: { slug: businessSlug, isActive: true },
+          select: { id: true, slug: true, name: true, whatsappNumber: true }
+        });
+        if (!business) throw new Error("A business in your cart is no longer available.");
+
+        const orderLines: Array<{
+          productId: string; productName: string; sku: string;
+          quantity: number; unitPriceKobo: bigint; lineTotalKobo: bigint;
+        }> = [];
+        let subtotal = 0n;
+
+        for (const item of inputItems) {
+          const productId = clean(item.itemId, 100);
+          const variantId = clean(item.variantId, 100);
+          const quantity = Number(item.quantity);
+          if (!productId || !Number.isSafeInteger(quantity) || quantity < 1) {
+            throw new Error("A cart item has an invalid product or quantity.");
+          }
+          const product = await tx.product.findFirst({
+            where: { id: productId, businessId: business.id, isActive: true },
+            select: {
+              id: true, sku: true, name: true, priceKobo: true, stock: true,
+              variants: { where: { isActive: true }, select: { id: true, sku: true, size: true, color: true, priceKobo: true, stock: true } }
+            }
+          });
+          if (!product) throw new Error("A product in your cart is no longer available. Please refresh your cart.");
+
+          let sku = product.sku;
+          let name = product.name;
+          let price = product.priceKobo;
+          let availableStock = product.stock;
+
+          if (product.variants.length) {
+            if (!variantId) throw new Error(`Please select a size or option for ${product.name}.`);
+            const variant = product.variants.find((entry) => entry.id === variantId);
+            if (!variant) throw new Error(`The selected option for ${product.name} is no longer available.`);
+            sku = variant.sku;
+            price = variant.priceKobo;
+            availableStock = variant.stock;
+            const labels = [variant.size, variant.color].filter(Boolean);
+            if (labels.length) name += " (" + labels.join(" / ") + ")";
+          } else if (variantId) {
+            throw new Error(`The selected option for ${product.name} is no longer available.`);
+          }
+
+          if (quantity > availableStock) {
+            throw new Error(`${name} has only ${availableStock} available. Please update your cart.`);
+          }
+          const lineTotal = price * BigInt(quantity);
+          subtotal += lineTotal;
+          orderLines.push({
+            productId: product.id, productName: name, sku,
+            quantity, unitPriceKobo: price, lineTotalKobo: lineTotal
+          });
+        }
+
+        const reference = makeReference();
+        const order = await tx.order.create({
+          data: {
+            businessId: business.id,
+            reference,
+            customerName,
+            customerPhone,
+            deliveryAddress,
+            status: "PENDING_PAYMENT",
+            currency: "NGN",
+            subtotalKobo: subtotal,
+            deliveryKobo: 0n,
+            totalKobo: subtotal,
+            items: { create: orderLines }
+          },
+          select: { reference: true, totalKobo: true }
+        });
+
+        await tx.businessNotification.create({
+          data: {
+            businessId: business.id,
+            eventType: "ORDER_CREATED",
+            recipientNumber: business.whatsappNumber,
+            status: "PENDING_PROVIDER_SETUP",
+            payload: {
+              businessName: business.name,
+              reference: order.reference,
+              customerName,
+              customerPhone,
+              customerAddress: deliveryAddress,
+              totalKobo: subtotal.toString(),
+              items: orderLines.map((line) => ({
+                name: line.productName, sku: line.sku,
+                quantity: line.quantity, lineTotalKobo: line.lineTotalKobo.toString()
+              }))
+            }
+          }
+        });
+
+        results.push({
+          reference: order.reference,
+          businessSlug: business.slug,
+          businessName: business.name,
+          whatsappNumber: business.whatsappNumber,
+          totalKobo: order.totalKobo.toString(),
+          items: orderLines.map((line) => ({
+            name: line.productName, quantity: line.quantity,
+            unitPriceKobo: line.unitPriceKobo.toString()
+          }))
+        });
+      }
+      return results;
+    });
+
+    return NextResponse.json({
+      message: "Your order request has been received. Each business will confirm availability and payment details.",
+      orders: created
+    }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "We could not submit your order.";
+    const status = /invalid|provide|valid contact|select|available|only \d|cart must/i.test(message) ? 400 : 503;
+    console.error("Customer order submission failed", error);
+    return NextResponse.json({ error: status === 400 ? message : "We could not submit your order right now. Please try again later." }, { status });
+  }
+}
