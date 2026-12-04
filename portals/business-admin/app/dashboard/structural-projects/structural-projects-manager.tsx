@@ -10,6 +10,7 @@ type Milestone = { id: string; title: string; description: string | null; status
 type BoqItem = { id: string; itemCode: string | null; description: string; unit: string; quantityMilli: number; unitRateKobo: string; lineTotalKobo: string; sortOrder: number; notes: string | null };
 type Boq = { id: string; revision: number; status: string; notes: string | null; totalKobo: string };
 type SupplierQuote = { id: string; billItemId: string | null; supplierName: string; supplierPhone: string | null; quoteReference: string | null; description: string; unit: string; quantityMilli: number; unitRateKobo: string; totalKobo: string; status: string; quotedAt: string; validUntil: string | null; notes: string | null; billItemDescription: string | null };
+type PurchaseOrder = { id: string; purchaseOrderNumber: string; supplierName: string; supplierPhone: string | null; status: string; totalKobo: string; notes: string | null; orderedAt: string | null; expectedAt: string | null; createdAt: string; items: Array<{ id: string; description: string; unit: string; quantityMilli: number; unitRateKobo: string; lineTotalKobo: string; receivedQuantityMilli: number }> };
 
 export default function StructuralProjectsManager() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -24,6 +25,9 @@ export default function StructuralProjectsManager() {
   const [boqNotes, setBoqNotes] = useState<Record<string, string>>({});
   const [supplierQuotes, setSupplierQuotes] = useState<Record<string, SupplierQuote[]>>({});
   const [quoteDrafts, setQuoteDrafts] = useState<Record<string, { billItemId: string; supplierName: string; supplierPhone: string; quoteReference: string; description: string; unit: string; quantity: string; unitRateNaira: string; quotedAt: string; validUntil: string; notes: string }>>({});
+  const [purchaseOrders, setPurchaseOrders] = useState<Record<string, PurchaseOrder[]>>({});
+  const [selectedQuoteIds, setSelectedQuoteIds] = useState<Record<string, string[]>>({});
+  const [poExpectedDates, setPoExpectedDates] = useState<Record<string, string>>({});
   const [milestoneDrafts, setMilestoneDrafts] = useState<Record<string, { title: string; description: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [milestoneEdits, setMilestoneEdits] = useState<Record<string, { title: string; description: string; status: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [costDrafts, setCostDrafts] = useState<Record<string, { entryType: string; amountNaira: string; description: string; supplierName: string; reference: string; notes: string; occurredAt: string }>>({});
@@ -38,6 +42,40 @@ export default function StructuralProjectsManager() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Unable to load projects.");
     setProjects((result.projects || []).map((project: Project) => ({ ...project, updates: project.updates || [] })));
+  }
+
+  async function refreshPurchaseOrders(projectId: string) {
+    const response = await fetch("/api/structural-purchase-orders?projectId=" + encodeURIComponent(projectId), { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load purchase orders.");
+    setPurchaseOrders(current => ({ ...current, [projectId]: result.orders || [] }));
+  }
+
+  async function createPurchaseOrder(project: Project) {
+    const quoteIds = selectedQuoteIds[project.id] || [];
+    if (!quoteIds.length) { setError("Select supplier quotations marked SELECTED first."); return; }
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-purchase-orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quoteIds, expectedAt: poExpectedDates[project.id] || "" }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to create purchase order.");
+      setSelectedQuoteIds(current => ({ ...current, [project.id]: [] }));
+      await refreshPurchaseOrders(project.id);
+      setNotice("Purchase order " + result.purchaseOrder.purchaseOrderNumber + " created as a draft.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create purchase order."); }
+    finally { setBusy(null); }
+  }
+
+  async function updatePurchaseOrder(project: Project, order: PurchaseOrder, status: string) {
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-purchase-orders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: order.id, status }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update purchase order.");
+      await refreshPurchaseOrders(project.id);
+      setNotice(order.purchaseOrderNumber + " updated to " + status.toLowerCase() + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update purchase order."); }
+    finally { setBusy(null); }
   }
 
   async function refreshSupplierQuotes(projectId: string) {
@@ -228,6 +266,7 @@ export default function StructuralProjectsManager() {
       refreshMilestones(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load milestones."));
       refreshBoq(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load BOQ."));
       refreshSupplierQuotes(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load supplier quotations."));
+      refreshPurchaseOrders(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load purchase orders."));
     }
   }, [expanded]);
 
@@ -312,6 +351,9 @@ export default function StructuralProjectsManager() {
       const items = boqItems[project.id] || [];
       const boqDraft = boqDrafts[project.id] || { itemCode: "", description: "", unit: "", quantity: "1", unitRateNaira: "", notes: "" };
       const quotes = supplierQuotes[project.id] || [];
+      const orders = purchaseOrders[project.id] || [];
+      const selectedQuotes = selectedQuoteIds[project.id] || [];
+      const selectedQuoteRecords = quotes.filter(q => selectedQuotes.includes(q.id));
       const quoteDraft = quoteDrafts[project.id] || { billItemId: "", supplierName: "", supplierPhone: "", quoteReference: "", description: "", unit: "", quantity: "1", unitRateNaira: "", quotedAt: new Date().toISOString().slice(0,16), validUntil: "", notes: "" };
       const milestoneDraft = milestoneDrafts[project.id] || { title: "", description: "", plannedStartAt: "", plannedEndAt: "" };
       const costDraft = costDrafts[project.id] || { entryType: "DIRECT_COST", amountNaira: "", description: "", supplierName: "", reference: "", notes: "", occurredAt: new Date().toISOString().slice(0,16) };
@@ -513,8 +555,36 @@ export default function StructuralProjectsManager() {
                 <select value={quote.status} onChange={e => updateSupplierQuote(quote, project.id, e.target.value)} disabled={busy === project.id} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }}>
                   {["RECEIVED","UNDER_REVIEW","SELECTED","NOT_SELECTED","EXPIRED"].map(status => <option key={status} value={status}>{status.replaceAll("_"," ")}</option>)}
                 </select>
+                {quote.status === "SELECTED" && <label style={{ display: "flex", gap: 7, alignItems: "center", fontSize: 12 }}>
+                  <input type="checkbox" checked={selectedQuotes.includes(quote.id)} onChange={e => setSelectedQuoteIds(v => ({ ...v, [project.id]: e.target.checked ? [...(v[project.id] || []), quote.id] : (v[project.id] || []).filter(id => id !== quote.id) }))} />
+                  Include in purchase order
+                </label>}
               </div>)}
               {!quotes.length && <p style={{ color: "#777", fontSize: 12 }}>No supplier quotations recorded for this project yet.</p>}
+              {selectedQuotes.length > 0 && <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 10, display: "grid", gap: 8 }}>
+                <strong style={{ fontSize: 13 }}>Create purchase order from selected quotations</strong>
+                <span style={{ fontSize: 12, color: "#666" }}>{selectedQuotes.length} quotation(s) selected. All must belong to the same supplier and project.</span>
+                <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Expected delivery date (optional)
+                  <input type="date" value={poExpectedDates[project.id] || ""} onChange={e => setPoExpectedDates(v => ({ ...v, [project.id]: e.target.value }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+                </label>
+                {selectedQuoteRecords.length > 0 && <span style={{ fontSize: 12 }}>Supplier: {selectedQuoteRecords[0].supplierName} · Estimate: ₦{(selectedQuoteRecords.reduce((sum,q) => sum + Number(q.totalKobo),0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}</span>}
+                <button type="button" disabled={busy === project.id} onClick={() => createPurchaseOrder(project)} style={{ justifySelf: "start", background: "#171717", color: "#fff", border: 0, borderRadius: 7, padding: "9px 12px" }}>Create draft purchase order</button>
+              </div>}
+            </div>
+            <div style={{ borderTop: "1px solid #eee", paddingTop: 10, display: "grid", gap: 8 }}>
+              <strong style={{ fontSize: 13 }}>Purchase orders</strong>
+              {orders.map(order => <div key={order.id} style={{ border: "1px solid #e3e3df", borderRadius: 8, padding: 10, display: "grid", gap: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>{order.purchaseOrderNumber}</strong><strong>₦{(Number(order.totalKobo)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}</strong></div>
+                <span style={{ fontSize: 12, color: "#666" }}>{order.supplierName} · {order.status.replaceAll("_"," ")} · {order.items.length} line(s)</span>
+                {order.expectedAt && <span style={{ fontSize: 12, color: "#666" }}>Expected delivery: {new Date(order.expectedAt).toLocaleDateString("en-NG")}</span>}
+                {order.items.map(item => <span key={item.id} style={{ fontSize: 12 }}>{item.description} — {item.quantityMilli/1000} {item.unit}</span>)}
+                <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                  {order.status === "DRAFT" && <button type="button" disabled={busy === project.id} onClick={() => updatePurchaseOrder(project, order, "APPROVED")} style={{ border: 0, borderRadius: 7, background: "#176b3a", color: "#fff", padding: "8px 10px" }}>Approve</button>}
+                  {order.status === "APPROVED" && <button type="button" disabled={busy === project.id} onClick={() => updatePurchaseOrder(project, order, "SENT")} style={{ border: 0, borderRadius: 7, background: "#171717", color: "#fff", padding: "8px 10px" }}>Mark sent to supplier</button>}
+                  {["DRAFT","APPROVED"].includes(order.status) && <button type="button" disabled={busy === project.id} onClick={() => updatePurchaseOrder(project, order, "CANCELLED")} style={{ border: "1px solid #d99", borderRadius: 7, color: "#a22", background: "#fff", padding: "8px 10px" }}>Cancel</button>}
+                </div>
+              </div>)}
+              {!orders.length && <p style={{ color: "#777", fontSize: 12 }}>No purchase orders created for this project yet.</p>}
             </div>
           </section>
           <section style={{ display: "grid", gap: 8, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
