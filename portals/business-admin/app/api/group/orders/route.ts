@@ -101,6 +101,9 @@ export async function PATCH(request: Request) {
     if (message.includes("PAYMENT_CONFIRMATION_REQUIRED")) {
       return NextResponse.json({ error: "Confirm the order as paid before moving it to processing or delivery." }, { status: 409 });
     }
+    if (message.includes("ORDER_STATUS_ROLLBACK_NOT_ALLOWED")) {
+      return NextResponse.json({ error: "An order cannot be moved back to pending payment after it has advanced. Use the appropriate cancellation or refund status." }, { status: 409 });
+    }
     if (message.includes("ORDER_CLOSED")) {
       return NextResponse.json({ error: "A cancelled or refunded order cannot be reopened through this status update." }, { status: 409 });
     }
