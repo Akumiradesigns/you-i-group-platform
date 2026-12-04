@@ -42,7 +42,7 @@ async function context(request: Request) {
   if (!process.env.DATABASE_URL) return { error: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
   const bucket = storage();
   if (!bucket) return { error: NextResponse.json({ error: "Shared private file storage is not configured yet. No upload has been made." }, { status: 503 }) };
-  return { business: access.business, email: access.access.email, sql: neon(process.env.DATABASE_URL), bucket };
+  return { business: access.business, email: access.access.email, isGroupAdmin: access.access.isGroupAdmin, sql: neon(process.env.DATABASE_URL), bucket };
 }
 
 async function relatedRecordExists(sql: ReturnType<typeof neon>, businessId: string, entityType: string | null, entityId: string | null) {
@@ -99,6 +99,7 @@ export async function GET(request: Request) {
       WHERE "businessId"=${ctx.business.id}
         AND (${id}='' OR "id"=${id})
         AND (${entityType}='' OR ("relatedEntityType"=${entityType} AND "relatedEntityId"=${entityId}))
+        AND (${ctx.isGroupAdmin} OR ${ctx.business.slug !== "you-and-i-autos"} OR "category" <> 'document')
       ORDER BY "createdAt" DESC LIMIT 200
     `;
     if (id && !rows.length) return NextResponse.json({ error: "File not found." }, { status: 404 });
@@ -129,6 +130,9 @@ export async function POST(request: Request) {
       if (!spec || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || !fileName) {
         return NextResponse.json({ error: "Choose a supported image, video or PDF within the file-size limit." }, { status: 400 });
       }
+      if (ctx.business.slug === "you-and-i-autos" && spec.category === "document" && !ctx.isGroupAdmin) {
+        return NextResponse.json({ error: "Vehicle ownership and other Autos documents are restricted to the Group Owner." }, { status: 403 });
+      }
       if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
       if (!(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
       const key = `businesses/${ctx.business.id}/attachments/${randomUUID()}.${spec.ext}`;
@@ -150,6 +154,9 @@ export async function POST(request: Request) {
       const prefix = `businesses/${ctx.business.id}/attachments/`;
       if (!key.startsWith(prefix) || !spec || !fileName || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || category !== spec.category || Boolean(entityType) !== Boolean(entityId)) {
         return NextResponse.json({ error: "Invalid file details." }, { status: 400 });
+      }
+      if (ctx.business.slug === "you-and-i-autos" && spec.category === "document" && !ctx.isGroupAdmin) {
+        return NextResponse.json({ error: "Vehicle ownership and other Autos documents are restricted to the Group Owner." }, { status: 403 });
       }
       if (!(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
       const head = await ctx.bucket.client.send(new HeadObjectCommand({ Bucket: ctx.bucket.bucket, Key: key }));
