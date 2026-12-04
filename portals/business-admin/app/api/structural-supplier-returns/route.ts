@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const projectId=clean(request.nextUrl.searchParams.get("projectId"),120);
     if(!projectId) return NextResponse.json({error:"Project is required."},{status:400});
     const rows=await ctx.sql`
-      SELECT r."id",r."returnReference",r."supplierName",r."status",r."reason",r."resolution",r."notes",r."createdByEmail",r."createdAt",
+      SELECT r."id",r."purchaseOrderId",r."returnReference",r."supplierName",r."status",r."reason",r."resolution",r."notes",r."createdByEmail",r."createdAt",
         po."purchaseOrderNumber",
         COALESCE(jsonb_agg(jsonb_build_object('id',i."id",'description',poi."description",'unit',poi."unit",'quantityMilli',i."quantityMilli",'notes',i."notes") ORDER BY i."createdAt")
           FILTER (WHERE i."id" IS NOT NULL),'[]'::jsonb) AS items
