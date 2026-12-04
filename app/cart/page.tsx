@@ -39,6 +39,7 @@ export default function CartPage() {
     setSubmitting(true);
     setError("");
     setSuccess([]);
+    const website = String(new FormData(event.currentTarget).get("website") ?? "");
     try {
       const orders = groups.map(([businessSlug, businessItems]) => ({
         businessSlug,
@@ -52,7 +53,7 @@ export default function CartPage() {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerName, customerPhone, deliveryAddress, orders })
+        body: JSON.stringify({ customerName, customerPhone, deliveryAddress, website, orders })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to submit your order.");
