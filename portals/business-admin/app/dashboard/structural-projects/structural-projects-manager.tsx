@@ -7,6 +7,8 @@ type Project = { id: string; reference: string; serviceName: string; description
 type Attachment = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
 type ProjectCost = { id: string; entryType: string; description: string; supplierName: string | null; reference: string | null; status: string; occurredAt: string; notes: string | null; amountKobo: string };
 type Milestone = { id: string; title: string; description: string | null; status: string; plannedStartAt: string | null; plannedEndAt: string | null; completedAt: string | null; sortOrder: number };
+type BoqItem = { id: string; itemCode: string | null; description: string; unit: string; quantityMilli: number; unitRateKobo: string; lineTotalKobo: string; sortOrder: number; notes: string | null };
+type Boq = { id: string; revision: number; status: string; notes: string | null; totalKobo: string };
 
 export default function StructuralProjectsManager() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -14,6 +16,11 @@ export default function StructuralProjectsManager() {
   const [files, setFiles] = useState<Record<string, Attachment[]>>({});
   const [costs, setCosts] = useState<Record<string, ProjectCost[]>>({});
   const [milestones, setMilestones] = useState<Record<string, Milestone[]>>({});
+  const [boqs, setBoqs] = useState<Record<string, Boq | null>>({});
+  const [boqItems, setBoqItems] = useState<Record<string, BoqItem[]>>({});
+  const [boqDrafts, setBoqDrafts] = useState<Record<string, { itemCode: string; description: string; unit: string; quantity: string; unitRateNaira: string; notes: string }>>({});
+  const [boqEdits, setBoqEdits] = useState<Record<string, { itemCode: string; description: string; unit: string; quantity: string; unitRateNaira: string; notes: string }>>({});
+  const [boqNotes, setBoqNotes] = useState<Record<string, string>>({});
   const [milestoneDrafts, setMilestoneDrafts] = useState<Record<string, { title: string; description: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [milestoneEdits, setMilestoneEdits] = useState<Record<string, { title: string; description: string; status: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [costDrafts, setCostDrafts] = useState<Record<string, { entryType: string; amountNaira: string; description: string; supplierName: string; reference: string; notes: string; occurredAt: string }>>({});
@@ -28,6 +35,68 @@ export default function StructuralProjectsManager() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Unable to load projects.");
     setProjects((result.projects || []).map((project: Project) => ({ ...project, updates: project.updates || [] })));
+  }
+
+  async function refreshBoq(projectId: string) {
+    const response = await fetch("/api/structural-boq?projectId=" + encodeURIComponent(projectId), { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load the bill of quantities.");
+    setBoqs(current => ({ ...current, [projectId]: result.bill || null }));
+    setBoqItems(current => ({ ...current, [projectId]: result.items || [] }));
+    if (result.bill) setBoqNotes(current => ({ ...current, [projectId]: result.bill.notes || "" }));
+  }
+
+  async function addBoqItem(project: Project) {
+    const draft = boqDrafts[project.id] || { itemCode: "", description: "", unit: "", quantity: "1", unitRateNaira: "", notes: "" };
+    if (!draft.description.trim() || !draft.unit.trim() || !draft.quantity || !draft.unitRateNaira) { setError("Complete the BOQ item description, unit, quantity and unit rate."); return; }
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-boq", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectId: project.id, ...draft }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to add BOQ item.");
+      setBoqDrafts(current => ({ ...current, [project.id]: { itemCode: "", description: "", unit: "", quantity: "1", unitRateNaira: "", notes: "" } }));
+      await refreshBoq(project.id);
+      setNotice("BOQ item added to " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to add BOQ item."); }
+    finally { setBusy(null); }
+  }
+
+  async function updateBoqItem(project: Project, item: BoqItem) {
+    const draft = boqEdits[item.id] || { itemCode: item.itemCode || "", description: item.description, unit: item.unit, quantity: (item.quantityMilli / 1000).toString(), unitRateNaira: (Number(item.unitRateKobo) / 100).toFixed(2), notes: item.notes || "" };
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-boq", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itemId: item.id, ...draft }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update BOQ item.");
+      await refreshBoq(project.id);
+      setNotice("BOQ item updated.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update BOQ item."); }
+    finally { setBusy(null); }
+  }
+
+  async function deleteBoqItem(project: Project, item: BoqItem) {
+    if (!window.confirm("Remove this item from the draft bill of quantities?")) return;
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-boq?itemId=" + encodeURIComponent(item.id), { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to remove BOQ item.");
+      await refreshBoq(project.id);
+      setNotice("BOQ item removed.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to remove BOQ item."); }
+    finally { setBusy(null); }
+  }
+
+  async function changeBoqStatus(project: Project, status: string) {
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-boq", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "status", projectId: project.id, status, notes: boqNotes[project.id] || "" }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to change BOQ status.");
+      await refreshBoq(project.id);
+      setNotice("Bill status changed to " + status.toLowerCase() + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to change BOQ status."); }
+    finally { setBusy(null); }
   }
 
   async function refreshMilestones(projectId: string) {
@@ -120,6 +189,7 @@ export default function StructuralProjectsManager() {
       refreshFiles(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load files."));
       refreshCosts(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load project costs."));
       refreshMilestones(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load milestones."));
+      refreshBoq(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load BOQ."));
     }
   }, [expanded]);
 
@@ -200,6 +270,9 @@ export default function StructuralProjectsManager() {
       const attachments = files[project.id] || [];
       const projectCosts = costs[project.id] || [];
       const projectMilestones = milestones[project.id] || [];
+      const boq = boqs[project.id] || null;
+      const items = boqItems[project.id] || [];
+      const boqDraft = boqDrafts[project.id] || { itemCode: "", description: "", unit: "", quantity: "1", unitRateNaira: "", notes: "" };
       const milestoneDraft = milestoneDrafts[project.id] || { title: "", description: "", plannedStartAt: "", plannedEndAt: "" };
       const costDraft = costDrafts[project.id] || { entryType: "DIRECT_COST", amountNaira: "", description: "", supplierName: "", reference: "", notes: "", occurredAt: new Date().toISOString().slice(0,16) };
       const recordedCostKobo = projectCosts.reduce((sum, cost) => sum + BigInt(cost.amountKobo || "0"), 0n).toString();
@@ -289,6 +362,63 @@ export default function StructuralProjectsManager() {
               </div>;
             })}
             {!projectMilestones.length && <p style={{ color: "#777", fontSize: 12 }}>No milestones have been planned for this project.</p>}
+          </section>
+          <section style={{ display: "grid", gap: 9, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
+            <strong>Bill of Quantities (BOQ)</strong>
+            <p style={{ color: "#666", fontSize: 12, margin: 0 }}>Prepare an itemised estimate of construction materials, labour and work items. Quantities allow up to three decimal places; prices are in naira.</p>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 12, color: "#666" }}>{boq ? "Revision " + boq.revision + " · " + boq.status.replaceAll("_"," ") : "No bill prepared yet"}</span>
+              <strong style={{ fontSize: 18 }}>₦{(Number(boq?.totalKobo || "0") / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+            </div>
+            {boq?.status === "DRAFT" || !boq ? <>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Item code (optional)
+                <input value={boqDraft.itemCode} maxLength={80} onChange={e => setBoqDrafts(v => ({ ...v, [project.id]: { ...boqDraft, itemCode: e.target.value } }))} placeholder="e.g. MAT-001" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+              </label>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Material / work description
+                <input value={boqDraft.description} maxLength={240} onChange={e => setBoqDrafts(v => ({ ...v, [project.id]: { ...boqDraft, description: e.target.value } }))} placeholder="e.g. 50kg cement, reinforcement bars, mason labour" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+              </label>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+                <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Unit
+                  <input value={boqDraft.unit} maxLength={40} onChange={e => setBoqDrafts(v => ({ ...v, [project.id]: { ...boqDraft, unit: e.target.value } }))} placeholder="bag, piece, m³, day" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+                </label>
+                <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Quantity
+                  <input type="number" min="0.001" step="0.001" value={boqDraft.quantity} onChange={e => setBoqDrafts(v => ({ ...v, [project.id]: { ...boqDraft, quantity: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+                </label>
+              </div>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Unit rate (₦)
+                <input type="number" min="0" step="0.01" value={boqDraft.unitRateNaira} onChange={e => setBoqDrafts(v => ({ ...v, [project.id]: { ...boqDraft, unitRateNaira: e.target.value } }))} placeholder="Cost per unit" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+              </label>
+              <textarea value={boqDraft.notes} maxLength={2000} rows={2} onChange={e => setBoqDrafts(v => ({ ...v, [project.id]: { ...boqDraft, notes: e.target.value } }))} placeholder="Optional item notes / specification" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+              <button type="button" disabled={busy === project.id} onClick={() => addBoqItem(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>Add BOQ item</button>
+            </> : <p style={{ fontSize: 12, color: "#666" }}>This bill is locked for editing while submitted, approved or rejected. A future revision workflow is required to change a locked bill.</p>}
+            {items.map(item => {
+              const edit = boqEdits[item.id] || { itemCode: item.itemCode || "", description: item.description, unit: item.unit, quantity: (item.quantityMilli / 1000).toString(), unitRateNaira: (Number(item.unitRateKobo) / 100).toFixed(2), notes: item.notes || "" };
+              return <div key={item.id} style={{ border: "1px solid #e3e3df", borderRadius: 9, padding: 10, display: "grid", gap: 7 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong style={{ fontSize: 13 }}>{item.description}</strong><strong style={{ fontSize: 13 }}>₦{(Number(item.lineTotalKobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                <span style={{ color: "#777", fontSize: 12 }}>{item.quantityMilli / 1000} {item.unit} × ₦{(Number(item.unitRateKobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {item.itemCode ? "· " + item.itemCode : ""}</span>
+                {boq?.status === "DRAFT" && <>
+                  <input value={edit.description} maxLength={240} aria-label="Item description" onChange={e => setBoqEdits(v => ({ ...v, [item.id]: { ...edit, description: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }} />
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+                    <input value={edit.unit} maxLength={40} aria-label="Unit" onChange={e => setBoqEdits(v => ({ ...v, [item.id]: { ...edit, unit: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+                    <input type="number" min="0.001" step="0.001" value={edit.quantity} aria-label="Quantity" onChange={e => setBoqEdits(v => ({ ...v, [item.id]: { ...edit, quantity: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+                    <input type="number" min="0" step="0.01" value={edit.unitRateNaira} aria-label="Unit rate in naira" onChange={e => setBoqEdits(v => ({ ...v, [item.id]: { ...edit, unitRateNaira: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+                    <input value={edit.itemCode} maxLength={80} aria-label="Item code" onChange={e => setBoqEdits(v => ({ ...v, [item.id]: { ...edit, itemCode: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+                  </div>
+                  <textarea value={edit.notes} maxLength={2000} rows={2} aria-label="Item notes" onChange={e => setBoqEdits(v => ({ ...v, [item.id]: { ...edit, notes: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }} />
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button type="button" disabled={busy === project.id} onClick={() => updateBoqItem(project, item)} style={{ border: "1px solid #bbb", background: "#f7f7f5", padding: "8px 11px", borderRadius: 7 }}>Save item</button>
+                    <button type="button" disabled={busy === project.id} onClick={() => deleteBoqItem(project, item)} style={{ border: "1px solid #d99", color: "#a22", background: "#fff", padding: "8px 11px", borderRadius: 7 }}>Remove</button>
+                  </div>
+                </>}
+              </div>;
+            })}
+            {boq && boq.status === "DRAFT" && <button type="button" disabled={busy === project.id || !items.length} onClick={() => changeBoqStatus(project, "SUBMITTED")} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>Submit BOQ for approval</button>}
+            {boq && boq.status === "SUBMITTED" && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" disabled={busy === project.id} onClick={() => changeBoqStatus(project, "APPROVED")} style={{ border: 0, background: "#176b3a", color: "#fff", padding: "9px 12px", borderRadius: 7 }}>Approve BOQ</button>
+              <button type="button" disabled={busy === project.id} onClick={() => changeBoqStatus(project, "REJECTED")} style={{ border: "1px solid #d99", color: "#a22", background: "#fff", padding: "9px 12px", borderRadius: 7 }}>Reject BOQ</button>
+            </div>}
+            {boq && boq.status === "REJECTED" && <button type="button" disabled={busy === project.id} onClick={() => changeBoqStatus(project, "DRAFT")} style={{ justifySelf: "start", border: "1px solid #bbb", background: "#f7f7f5", padding: "9px 12px", borderRadius: 7 }}>Return rejected BOQ to draft</button>}
+            {!items.length && <p style={{ color: "#777", fontSize: 12 }}>No BOQ items added yet.</p>}
           </section>
           <section style={{ display: "grid", gap: 8, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
             <strong>Project costs &amp; supplier records</strong>
