@@ -175,3 +175,14 @@ The user has confirmed that file and media handling must cover every business, n
 - Uploads are associated with the exact Creation `ServiceRequest` ID. The shared API verifies that the linked record belongs to the authenticated Creation business before issuing upload URLs and before registering completed files.
 - The interface describes the media as private. It does not publish attachments to the public website or create customer download links. Any future portfolio publishing must be a separate, explicit approval workflow.
 - This is source implementation only. Shared storage credentials, bucket CORS, database migration, build/test, and deployment remain unverified. The existing separate Creation portal has not been merged into the shared portal by this change.
+
+
+## Structural project workspace — initial administration added
+
+- Added a Structural-only project page inside the shared private administration portal. It resolves the Structural business from the authenticated session and does not accept a browser-supplied business ID.
+- The workspace lists Structural service/project enquiries with customer contact and site address, project reference, description and current service-request status.
+- Authorised Structural administrators can record dated progress updates and choose whether each update is customer-visible or internal-only. Each update and its audit event are written in one SQL statement.
+- The workspace supports multiple private attachments per project through the shared attachment API: drawings, plans, reports, contracts, site photos and videos. The shared API verifies that the linked ServiceRequest belongs to the resolved Structural business.
+- Staff-role accounts are blocked from writing project progress updates by the new API. Group Owner and business administrators can manage the records.
+- This is an initial project/enquiry workspace, not the complete civil engineering project-management suite. Quotations, contracts, milestones, schedules, procurement, supplier/labour costing, project budgets, payment certificates and profitability reporting remain outstanding.
+- The shared storage bucket and CORS, database migrations, builds, tests and deployment have not been verified. Files cannot be uploaded until private storage is configured; no paid service was activated.
