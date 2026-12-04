@@ -474,3 +474,65 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
     line-height: 1.45;
   }
 }
+
+
+/* You & I Creation — concise, editorial service detail pages */
+.creation-service-detail{background:#f6f1e8;color:#191713}
+.creation-service-detail .service-detail-header{height:82px;position:absolute;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,76px);background:linear-gradient(180deg,#080a0dd9,transparent);border:0}
+.creation-service-detail .service-brand-logo img{max-height:54px;width:auto;max-width:190px;object-fit:contain}
+.creation-service-nav,.service-detail-nav{display:flex;align-items:center;gap:12px}
+.creation-service-detail .service-detail-nav a{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border:1px solid #d9b45d;border-radius:24px;color:#fff8e8;font-size:10px;font-weight:700;letter-spacing:1px}
+.creation-service-detail .service-detail-nav .service-back-group{background:#d9ad4e;color:#17130b}
+.creation-service-detail .creation-service-hero{min-height:540px;display:flex;align-items:center;position:relative;background-position:center;background-size:cover;padding:135px clamp(22px,8vw,120px) 76px}
+.creation-service-detail .service-detail-hero-inner{max-width:650px}
+.creation-service-detail .service-detail-kicker{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#f0ce7a;font-weight:700}
+.creation-service-detail .service-detail-hero h1{font:500 clamp(42px,6vw,72px)/1.04 Georgia,serif;letter-spacing:-1.4px;margin:14px 0 16px;max-width:700px}
+.creation-service-detail .service-detail-lead{font-size:16px;line-height:1.7;max-width:560px;color:#f5f0e7}
+.creation-service-detail .service-detail-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:28px}
+.creation-service-detail .gold-button{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:28px;background:#dfb654;color:#17130b;font-size:12px;font-weight:800}
+.creation-service-detail .service-text-link{font-size:12px;font-weight:700;color:#fff}
+.creation-hero-caption{position:absolute;right:clamp(20px,5vw,72px);bottom:24px;color:#f3d68f;font-size:9px;letter-spacing:2px}
+.creation-service-content{max-width:1180px;margin:0 auto;padding:0 30px}
+.creation-service-story{display:grid;grid-template-columns:180px 1fr;gap:44px;padding:74px 0 68px;border-bottom:1px solid #d8cbb6}
+.creation-story-label{display:flex;align-items:center;gap:13px;color:#96722e;font-size:10px;font-weight:800;letter-spacing:2px}
+.creation-story-label span{font:italic 28px Georgia,serif;color:#bd923a}
+.creation-section-kicker{color:#9a742e;font-size:10px;font-weight:800;letter-spacing:2.5px}
+.creation-story-copy{max-width:780px}
+.creation-story-copy h2,.creation-service-section-heading h2,.creation-service-cta h2{font:500 clamp(28px,3.5vw,42px)/1.15 Georgia,serif;color:#211d17;margin:10px 0 16px}
+.creation-story-copy>p:last-child{font-size:15px;line-height:1.8;color:#5d564b;max-width:720px}
+.creation-service-includes,.creation-service-process{padding:62px 0;border-bottom:1px solid #d8cbb6}
+.creation-service-section-heading{text-align:center;margin:0 auto 30px;max-width:650px}
+.creation-service-section-heading h2{margin-bottom:0}
+.creation-includes-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.creation-include-item{min-height:140px;padding:22px 18px;background:#fffdf8;border:1px solid #e5dac7;border-radius:9px}
+.creation-include-item span,.creation-process-step span{font:italic 24px Georgia,serif;color:#bd923a}
+.creation-include-item h3{font:500 17px/1.35 Georgia,serif;color:#27221a;margin:18px 0 0}
+.creation-process-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.creation-process-step{padding:24px;border-top:2px solid #bd923a;background:#fffdf8;min-height:135px}
+.creation-process-step p{font-size:13px;line-height:1.65;color:#514a40;margin:18px 0 0}
+.creation-service-cta{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:60px 0}
+.creation-service-cta h2{max-width:600px;margin:9px 0}
+.creation-service-cta>div>p:last-child{font-size:13px;color:#5d564b}
+.creation-service-detail .simple-footer{padding:22px 30px;background:#11100d;color:#eee4d2;display:flex;justify-content:space-between;gap:15px;font-size:10px;letter-spacing:1px}
+.service-detail-summary{max-width:900px;margin:0 auto;padding:55px 25px;color:#211d17}
+@media(max-width:700px){
+ .creation-service-detail .service-detail-header{height:72px;padding:0 12px;gap:8px}
+ .creation-service-detail .service-brand-logo img{max-width:105px;max-height:42px}
+ .creation-service-detail .service-detail-nav{gap:5px}
+ .creation-service-detail .service-detail-nav a{font-size:7px;letter-spacing:.3px;padding:9px 8px}
+ .creation-service-detail .creation-service-hero{min-height:500px;padding:115px 22px 68px;background-position:58% center}
+ .creation-service-detail .service-detail-hero h1{font-size:43px}
+ .creation-service-detail .service-detail-lead{font-size:14px;line-height:1.65}
+ .creation-service-detail .service-detail-actions{gap:14px}
+ .creation-service-content{padding:0 21px}
+ .creation-service-story{grid-template-columns:1fr;gap:15px;padding:48px 0}
+ .creation-service-includes,.creation-service-process{padding:46px 0}
+ .creation-includes-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .creation-include-item{min-height:125px;padding:17px 13px}
+ .creation-include-item h3{font-size:15px;margin-top:14px}
+ .creation-process-grid{grid-template-columns:1fr;gap:10px}
+ .creation-process-step{min-height:0;padding:18px}
+ .creation-process-step p{margin-top:9px}
+ .creation-service-cta{align-items:flex-start;flex-direction:column;padding:45px 0}
+ .creation-service-detail .simple-footer{flex-wrap:wrap;padding:20px;justify-content:center;text-align:center}
+}
