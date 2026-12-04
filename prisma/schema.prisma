@@ -373,6 +373,7 @@ model ServiceRequest {
   customer        Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
   payments        Payment[]
   projectUpdates  ProjectUpdate[]
+  milestones      ProjectMilestone[]
   conversations   Conversation[]
   inventoryMovements InventoryMovement[]
   createdAt       DateTime             @default(now())
@@ -713,4 +714,23 @@ model BusinessAttachment {
 
   @@index([businessId, category, createdAt])
   @@index([businessId, relatedEntityType, relatedEntityId])
+}
+
+
+model ProjectMilestone {
+  id               String   @id
+  serviceRequestId String
+  title            String
+  description      String?  @db.Text
+  status           String   @default("PLANNED")
+  plannedStartAt   DateTime?
+  plannedEndAt     DateTime?
+  completedAt      DateTime?
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+
+  @@index([serviceRequestId, sortOrder, plannedStartAt])
+  @@index([serviceRequestId, status])
 }
