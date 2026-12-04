@@ -44,6 +44,46 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </section>
+      <section className="service-detail-overview" style={{ maxWidth: 1180, margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
+        <div className="service-overview-heading">
+          <p className="eyebrow"><span /> UNDERSTANDING THE SERVICE</p>
+          <h2>What This Service Covers</h2>
+        </div>
+        <div className="service-overview-copy">
+          <p>{details.heading}</p>
+          <p>{details.body}</p>
+        </div>
+      </section>
+      <section className="service-detail-includes">
+        <div style={{ maxWidth: 1180, margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
+          <p className="eyebrow"><span /> THE SERVICE, EXPLAINED</p>
+          <h2>What’s Included</h2>
+          <div className="service-includes-grid">
+            {details.includes.map((item, index) => (
+              <article key={item}><span>{String(index + 1).padStart(2, "0")}</span><h3>{item}</h3></article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="service-detail-process" style={{ maxWidth: 1180, margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
+        <div>
+          <p className="eyebrow"><span /> YOUR NEXT STEPS</p>
+          <h2>How It Works</h2>
+        </div>
+        <div className="service-process-steps">
+          {details.steps.map((step, index) => (
+            <article key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></article>
+          ))}
+        </div>
+      </section>
+      <section className="service-detail-cta">
+        <div className="service-cta-inner" style={{ margin: "0 auto", paddingLeft: 24, paddingRight: 24 }}>
+          <p className="eyebrow"><span /> READY TO GET STARTED?</p>
+          <h2>Let’s discuss your {serviceName.toLowerCase()} needs.</h2>
+          <p>Tell our team what you need. We’ll discuss the details, answer your questions and guide you through the next steps.</p>
+          {whatsapp ? <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Enquire about {serviceName} ↗</a> : <Link className="gold-button" href={`/business/${business.slug}#enquiry`}>Send an enquiry ↗</Link>}
+        </div>
+      </section>
       <footer className="simple-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
   );
