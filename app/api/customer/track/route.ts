@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
         createdAt: order.createdAt, updatedAt: order.updatedAt,
         total: order.totalKobo.toString(), business: order.business.name,
         items: order.items.map(item => ({ name: item.productName, quantity: item.quantity })),
-        updates: order.statusUpdates.map(update => ({ title: update.status, details: update.note || "", createdAt: update.createdAt }))
+        updates: order.statusUpdates.map(update => ({ title: update.status.replaceAll("_", " "), details: update.note || "", createdAt: update.createdAt }))
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
