@@ -4,21 +4,22 @@ import { neon } from "@neondatabase/serverless";
 import { getBusinessAccess } from "@/lib/auth/business-access";
 
 export const runtime = "nodejs";
+class FinanceInputError extends Error {}
 type EntryType = "REVENUE_RECOGNIZED" | "CASH_RECEIPT" | "CREDIT_ISSUED" | "CREDIT_REPAYMENT" | "DIRECT_COST" | "EXPENSE" | "SUPPLIER_PAYMENT" | "TALENT_PAYOUT";
 const allowed = new Set<EntryType>(["REVENUE_RECOGNIZED","CASH_RECEIPT","CREDIT_ISSUED","CREDIT_REPAYMENT","DIRECT_COST","EXPENSE","SUPPLIER_PAYMENT","TALENT_PAYOUT"]);
 const clean = (value: unknown) => typeof value === "string" ? value.trim() : "";
 function amountKobo(value: unknown) {
   const raw = clean(value);
-  if (!raw || !/^\\d+(?:\\.\\d{1,2})?$/.test(raw)) throw new Error("Enter a valid amount with no more than two decimal places.");
+  if (!raw || !/^\\d+(?:\\.\\d{1,2})?$/.test(raw)) throw new FinanceInputError("Enter a valid amount with no more than two decimal places.");
   const [whole, fraction = ""] = raw.split(".");
   const amount = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
-  if (amount <= 0n) throw new Error("Amount must be greater than zero.");
+  if (amount <= 0n) throw new FinanceInputError("Amount must be greater than zero.");
   return amount.toString();
 }
 function dateValue(value: unknown) {
   if (value === undefined || value === null || value === "") return new Date();
   const date = new Date(String(value));
-  if (Number.isNaN(date.getTime())) throw new Error("Enter a valid transaction date.");
+  if (Number.isNaN(date.getTime())) throw new FinanceInputError("Enter a valid transaction date.");
   return date;
 }
 async function context(request: Request) {
@@ -56,11 +57,11 @@ export async function POST(request: Request) {
     if (ctx.business.role === "STAFF") return NextResponse.json({ error: "Only a business administrator or group administrator can record financial entries." }, { status: 403 });
     const body = await request.json() as Record<string, unknown>;
     const currency = clean(body.currency) || "NGN";
-    if (currency !== "NGN") throw new Error("This ledger currently records Nigerian naira only. Other currencies must be converted and recorded separately.");
+    if (currency !== "NGN") throw new FinanceInputError("This ledger currently records Nigerian naira only. Other currencies must be converted and recorded separately.");
     const entryType = clean(body.entryType) as EntryType;
-    if (!allowed.has(entryType)) throw new Error("Choose a valid finance transaction type.");
+    if (!allowed.has(entryType)) throw new FinanceInputError("Choose a valid finance transaction type.");
     const description = clean(body.description);
-    if (!description) throw new Error("A transaction description is required.");
+    if (!description) throw new FinanceInputError("A transaction description is required.");
     const occurredAt = dateValue(body.occurredAt);
     const dueAt = body.dueAt ? dateValue(body.dueAt) : null;
     const id = "fin_" + randomUUID();
@@ -95,7 +96,10 @@ export async function POST(request: Request) {
     if (!rows.length) throw new Error("Unable to record the finance audit event.");
     return NextResponse.json({ entry: rows[0] }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to save financial entry.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    if (error instanceof FinanceInputError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    console.error("Finance entry save failed", error);
+    return NextResponse.json({ error: "Unable to save this financial record right now." }, { status: 500 });
   }
 }
