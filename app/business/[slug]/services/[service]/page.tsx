@@ -75,7 +75,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         {!["management", "sweep-feet"].includes(business.slug) && <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>}
         <div className="service-detail-nav">
           <Link className="service-back-creation" href={`/business/${business.slug}`}>← {business.slug === "sweep-feet" ? "BACK TO SWEEP FEET CLEANING SERVICES" : business.slug === "management" ? "BACK TO YOU & I MANAGEMENT SERVICES" : `BACK TO ${business.name.toUpperCase()}`}</Link>
-          <Link className="service-back-group" href="/">← GROUP HOME</Link>
+          {business.slug !== "sweep-feet" && <Link className="service-back-group" href="/">← GROUP HOME</Link>}
         </div>
       </header>
       <section className={`service-detail-hero ${isCreation ? "creation-service-hero" : isEditorialService ? "editorial-service-hero" : "service-detail-hero-compact"}`} style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
@@ -135,8 +135,8 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       ) : isEditorialService ? (
         <div className="editorial-service-content">
           <section className="editorial-service-intro">
-            <div className="editorial-service-index"><span>01</span><small>THE SERVICE</small></div>
-            <div><p className="editorial-service-kicker">{business.slug === "management" ? "STRATEGY · CREATIVITY · INFLUENCE" : "SIMPLE, RELIABLE CLEANING"}</p><h2>{details.heading}</h2><p>{details.body}</p></div>
+            <div className="editorial-service-index">{business.slug === "sweep-feet" ? <small>WHY THIS SERVICE MATTERS</small> : <><span>01</span><small>THE SERVICE</small></>}</div>
+            <div><p className="editorial-service-kicker">{business.slug === "management" ? "STRATEGY · CREATIVITY · INFLUENCE" : "A CLEANER, MORE COMFORTABLE SPACE"}</p><h2>{details.heading}</h2><p>{details.body}</p></div>
           </section>
           {business.slug !== "sweep-feet" && <section className="editorial-service-details">
             <div className="editorial-service-heading"><p className="editorial-service-kicker">WHAT WE DO</p><h2>{business.slug === "management" ? "Here’s how we can help." : "Here’s what we can do for you."}</h2></div>
