@@ -186,3 +186,14 @@ The user has confirmed that file and media handling must cover every business, n
 - Staff-role accounts are blocked from writing project progress updates by the new API. Group Owner and business administrators can manage the records.
 - This is an initial project/enquiry workspace, not the complete civil engineering project-management suite. Quotations, contracts, milestones, schedules, procurement, supplier/labour costing, project budgets, payment certificates and profitability reporting remain outstanding.
 - The shared storage bucket and CORS, database migrations, builds, tests and deployment have not been verified. Files cannot be uploaded until private storage is configured; no paid service was activated.
+
+
+### Structural quotation and inspection controls — initial phase
+
+- Added project status updates using the existing ServiceRequest status lifecycle.
+- Added inspection date/time scheduling on the project record.
+- Added quotation amount in NGN (stored in the existing quotationKobo field) and quotation scope/notes.
+- Each project-detail update writes an AuditLog record atomically with the update.
+- The page continues to distinguish internal quotation notes from customer-visible progress updates. Quotation amount and notes are not added to the public tracking response.
+- This is a first-stage quotation record, not a full itemised bill of quantities or contract-generation workflow. Milestone scheduling, procurement, supplier/labour costing, payment certificates and project profitability remain outstanding.
+- Static source readback only. No build, tests, migration or deployment has been run.
