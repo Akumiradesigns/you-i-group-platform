@@ -5,6 +5,7 @@ export const runtime="nodejs";
 export async function PATCH(request:Request,{params}:{params:Promise<{id:string}>}){
  const access=await getBusinessForSlug("creation");
  if(!access.ok)return NextResponse.json({error:access.error},{status:access.status});
+ if(access.business.role==="STAFF")return NextResponse.json({error:"Only the Creation business administrator or Group Owner can adjust stock."},{status:403});
  if(!process.env.DATABASE_URL)return NextResponse.json({error:"Database is not configured."},{status:500});
  try{
   const {id}=await params,body=await request.json(),stocks=Array.isArray(body.variantStocks)?body.variantStocks:[];
