@@ -85,7 +85,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       )}
 
       <section className="landing-contact">
-        <div><p className="landing-eyebrow">LET’S GET STARTED</p><h2>Tell us what you have in mind.</h2><p>Our team will guide you through the right next step. Where an inspection or assessment is needed, the quotation follows that assessment.</p></div>
+        <div><p className="landing-eyebrow">{business.contactEyebrow}</p><h2>{business.contactTitle}</h2><p>{business.contactDescription}</p></div>
         <a href={teamContactHref} target={business.whatsappNumber ? "_blank" : undefined} rel={business.whatsappNumber ? "noreferrer" : undefined} className="landing-primary">Contact the Team ↗</a>
       </section>
       <footer className="landing-footer"><a href="/">YOU & I GROUP OF COMPANIES</a><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
