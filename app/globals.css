@@ -3706,3 +3706,28 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .impact-cta h2{font-size:clamp(38px,5vw,60px);margin-bottom:30px}
 .impact-footer{min-height:70px;padding:20px 5vw;display:flex;justify-content:space-between;align-items:center;gap:20px;background:#050505;border-top:1px solid #444;font-size:9px;letter-spacing:1.5px;color:#aaa}
 @media(max-width:720px){.impact-wrap{width:calc(100% - 36px)}.impact-topline{padding:0 18px;font-size:8px;letter-spacing:1px}.impact-nav{height:auto;min-height:76px;padding:15px 18px;flex-wrap:wrap;gap:15px}.impact-logo{font-size:19px}.impact-nav nav{order:3;width:100%;justify-content:space-between;gap:10px;font-size:11px}.impact-nav-cta{font-size:8px;padding:10px}.impact-hero{min-height:400px;padding:75px 0 65px;background-position:58% center}.impact-hero h1{font-size:43px}.impact-hero .impact-wrap>p:last-child{font-size:14px}.impact-stats{grid-template-columns:1fr;padding:35px 0 50px}.impact-stat{min-height:235px;padding:27px 22px;border-right:1px solid #5d5d58}.impact-stat:nth-child(3){border-bottom:0}.impact-stat strong{font-size:76px}.impact-belief{padding:65px 0}.impact-principles{padding:65px 0}.impact-principles-head{display:block;margin-bottom:30px}.impact-principles-head>p{margin-top:25px}.impact-principles-grid{grid-template-columns:1fr}.impact-principles-grid article{padding:25px 0}.impact-principles-grid article+article{border-left:0;border-top:1px solid #555;padding-left:0}.impact-principles-grid h3{margin:15px 0 8px}.impact-cta{padding:65px 0}.impact-footer{flex-direction:column;gap:9px;text-align:center}}
+
+
+/* Structural homepage impact section */
+.impact-home{background:#080808;color:#f4f4ef;padding:78px 0 0}
+.impact-home .impact-wrap{width:min(1120px,90%);margin:0 auto}
+.impact-home .impact-principles-head{margin-bottom:34px}
+.impact-home .impact-principles-head h2{font:500 clamp(38px,5vw,62px)/1.06 Georgia,serif;letter-spacing:-1.5px;margin:20px 0}
+.impact-home .impact-principles-head h2 em{color:#bcbcb5;font-weight:400}
+.impact-home .impact-kicker{font-size:9px;letter-spacing:2.5px;color:#aaa}
+.impact-home .impact-principles-head>p{max-width:390px;color:#bcbcb6;font:14px/1.7 Georgia,serif}
+.impact-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 0 70px}
+.impact-home .impact-stat{min-height:245px;padding:30px 34px;border-top:1px solid #5d5d58;border-left:1px solid #5d5d58;position:relative}
+.impact-home .impact-stat:nth-child(2n){border-right:1px solid #5d5d58}
+.impact-home .impact-stat:nth-child(n+3){border-bottom:1px solid #5d5d58}
+.impact-home .impact-stat strong{display:block;font:500 clamp(58px,7vw,88px)/1 Georgia,serif;letter-spacing:-4px;margin:22px 0 10px}
+.impact-home .impact-stat h2{font:500 20px Georgia,serif;margin:0 0 10px}
+.impact-home .impact-stat p{font:13px/1.65 Georgia,serif;color:#bcbcb6;max-width:390px}
+.impact-home .impact-stat-label{font-size:9px;letter-spacing:2.5px;color:#aaa}
+.impact-home .impact-stat-index{position:absolute;right:22px;bottom:20px;font-size:8px;letter-spacing:2px;color:#777}
+.impact-home-belief{background:#efefeb;color:#101010;margin:0 calc((min(1120px,90vw) - 100vw)/2);padding:65px max(5vw,calc((100vw - 1120px)/2))}
+.impact-home-belief .impact-kicker{color:#555}
+.impact-home-belief h2{font:500 clamp(36px,5vw,58px)/1.06 Georgia,serif;letter-spacing:-1px;margin:20px 0}
+.impact-home-belief h2 em{color:#666;font-weight:400}
+.impact-home-belief>p:last-child{max-width:650px;font:15px/1.8 Georgia,serif;color:#444}
+@media(max-width:720px){.impact-home{padding-top:55px}.impact-home .impact-principles-head{display:block}.impact-home .impact-principles-head>p{margin-top:18px}.impact-stats-grid{grid-template-columns:1fr;padding-bottom:45px}.impact-home .impact-stat{min-height:220px;padding:26px 24px;border-right:1px solid #5d5d58}.impact-home .impact-stat:nth-child(n){border-bottom:0}.impact-home .impact-stat:last-child{border-bottom:1px solid #5d5d58}.impact-home-belief{margin:0 -18px;padding:50px 18px}}
