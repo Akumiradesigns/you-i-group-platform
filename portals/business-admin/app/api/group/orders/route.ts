@@ -69,6 +69,8 @@ export async function PATCH(request: Request) {
     const businessSlug = clean(body.businessSlug, 50);
     const reference = clean(body.reference, 80).toUpperCase();
     const status = clean(body.status, 40);
+    const note = clean(body.note, 2000) || null;
+    const visibleToCustomer = body.visibleToCustomer !== false;
     if (!reference || !allowedStatuses.includes(status)) {
       return NextResponse.json({ error: "Choose a valid order and status." }, { status: 400 });
     }
@@ -78,6 +80,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Only business administrators can update customer orders." }, { status: 403 });
     }
     const auditId = randomUUID();
+    const updateId = randomUUID();
     const rows = await ctx.sql`
       WITH updated AS (
         UPDATE public."Order"
@@ -85,13 +88,22 @@ export async function PATCH(request: Request) {
         WHERE "businessId"=${business.id} AND "reference"=${reference}
         RETURNING "id","businessId","reference","status"
       ),
+      history AS (
+        INSERT INTO public."OrderStatusUpdate"
+          ("id","orderId","status","note","visibleToCustomer","createdAt")
+        SELECT ${updateId},u."id",u."status",${note},${visibleToCustomer},NOW()
+        FROM updated u
+        RETURNING "orderId"
+      ),
       logged AS (
         INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
         SELECT ${auditId},u."businessId",NULL,'CUSTOMER_ORDER_STATUS_UPDATED','Order',u."id",
           jsonb_build_object('reference',u."reference",'status',u."status",'updatedBy',${ctx.access.email}),NOW()
         FROM updated u RETURNING "entityId"
       )
-      SELECT u."reference",u."status" FROM updated u INNER JOIN logged l ON l."entityId"=u."id"
+      SELECT u."reference",u."status" FROM updated u
+      INNER JOIN logged l ON l."entityId"=u."id"
+      INNER JOIN history h ON h."orderId"=u."id"
     `;
     if (!rows.length) return NextResponse.json({ error: "Order not found in this business." }, { status: 404 });
     return NextResponse.json({ updated: true, order: { reference: String(rows[0].reference), status: String(rows[0].status) } });
