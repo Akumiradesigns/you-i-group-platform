@@ -567,6 +567,76 @@ export default function AutosHomepage() {
           .af-footer-contact{padding:23px 20px;gap:13px}
           .af-footer-bottom{grid-template-columns:1fr auto;gap:12px}
         }
+
+        /* Autos editorial typography — applied to the actual homepage, not global fallbacks. */
+        .autos-fresh{font-family:var(--font-dm-sans),sans-serif!important}
+        .autos-fresh .af-copy h1,
+        .autos-fresh .af-section-head h2,
+        .autos-fresh .af-service-page-head h2,
+        .autos-fresh .af-finance h2,
+        .autos-fresh .af-catalogue-head h2,
+        .autos-fresh .af-contact h2{
+          font-family:var(--font-bodoni-moda),Didot,"Bodoni MT",serif!important;
+          font-weight:500!important;letter-spacing:-.0.035em!important;
+          line-height:1.02!important;
+        }
+        .autos-fresh .af-copy h1{font-size:clamp(54px,7.2vw,98px)!important;letter-spacing:-.045em!important}
+        .autos-fresh .af-catalogue-head h2{font-size:clamp(40px,5vw,64px)!important;letter-spacing:-.035em!important}
+        .autos-fresh .af-service-page-head h2,.autos-fresh .af-finance h2{font-size:clamp(42px,5.3vw,70px)!important}
+        .autos-fresh .af-vehicle-copy h3,
+        .autos-fresh .af-service-page-copy h3,
+        .autos-fresh .af-market-card strong{
+          font-family:var(--font-barlow-condensed),sans-serif!important;
+          font-weight:600!important;letter-spacing:.015em!important;
+          text-transform:uppercase;
+        }
+        .autos-fresh .af-vehicle-copy h3{font-size:clamp(25px,2.3vw,32px)!important;line-height:1.08!important}
+        .autos-fresh .af-vehicle-copy strong,
+        .autos-fresh .af-footer-phone,
+        .autos-fresh .af-market-card button{
+          font-family:var(--font-space-grotesk),sans-serif!important;
+          font-weight:600!important;letter-spacing:-.025em!important;
+        }
+        .autos-fresh .af-vehicle-copy strong{font-size:24px!important}
+        .autos-fresh .af-nav,
+        .autos-fresh .af-group-home,
+        .autos-fresh .af-primary,
+        .autos-fresh .af-secondary,
+        .autos-fresh .af-categories button,
+        .autos-fresh .af-see-more,
+        .autos-fresh .af-vehicle-details,
+        .autos-fresh .af-video-cta a,
+        .autos-fresh .af-contact>a,
+        .autos-fresh .af-footer-whatsapp{
+          font-family:var(--font-space-grotesk),sans-serif!important;
+          font-weight:600!important;letter-spacing:.055em!important;
+        }
+        .autos-fresh .af-description,
+        .autos-fresh .af-catalogue-head p:not(.af-eyebrow),
+        .autos-fresh .af-service-page-copy p,
+        .autos-fresh .af-finance-lead,
+        .autos-fresh .af-finance-body,
+        .autos-fresh .af-finance-close,
+        .autos-fresh .af-footer-intro,
+        .autos-fresh .af-footer-links a{
+          font-family:var(--font-dm-sans),sans-serif!important;
+          font-weight:400!important;letter-spacing:0!important;
+        }
+        .autos-fresh .af-eyebrow,
+        .autos-fresh .af-service-kicker,
+        .autos-fresh .af-finance-eyebrow,
+        .autos-fresh .af-footer-tagline,
+        .autos-fresh .af-footer-links h3{
+          font-family:var(--font-space-grotesk),sans-serif!important;
+          font-weight:700!important;letter-spacing:.19em!important;
+        }
+        .autos-fresh .af-contact h2{font-size:clamp(38px,4.5vw,58px)!important}
+        @media(max-width:720px){
+          .autos-fresh .af-copy h1{font-size:clamp(48px,12vw,68px)!important}
+          .autos-fresh .af-catalogue-head h2{font-size:clamp(36px,9vw,48px)!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:24px!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:20px!important}
+        }
       `}
 </style>
     </main>
