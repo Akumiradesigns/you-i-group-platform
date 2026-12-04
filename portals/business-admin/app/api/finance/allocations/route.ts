@@ -8,7 +8,7 @@ const clean = (value: unknown) => typeof value === "string" ? value.trim() : "";
 class AllocationInputError extends Error {}
 function toKobo(value: unknown) {
   const raw = clean(value);
-  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(raw)) throw new AllocationInputError("Enter a valid amount with no more than two decimal places.");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) throw new AllocationInputError("Enter a valid amount with no more than two decimal places.");
   const [whole, fraction = ""] = raw.split(".");
   const amount = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
   if (amount <= 0n) throw new AllocationInputError("Allocation amount must be greater than zero.");
