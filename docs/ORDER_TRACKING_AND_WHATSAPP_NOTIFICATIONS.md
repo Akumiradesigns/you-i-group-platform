@@ -98,3 +98,12 @@ Still outstanding:
 - Product/vehicle checkout and order-created notification enqueue remain unimplemented.
 - Tracking rate limiting/OTP remains outstanding.
 - Build/typecheck, automated tests, migration execution, and live deployment have not been performed.
+
+
+### Read-only notification queue monitoring
+
+Also committed on the development branch:
+- Added a read-only notification queue page at `/dashboard/notifications/outbox`.
+- Group Owner can view queued records across the group; a business login can view only its assigned business queue.
+- Queue records show business, event type, configured recipient, current status, attempt count, timestamp, and last recorded error. Customer payload details are not exposed in this monitoring view.
+- The page clearly states that WhatsApp is disconnected and no send/retry action is available. It does not make external calls or incur messaging costs.
