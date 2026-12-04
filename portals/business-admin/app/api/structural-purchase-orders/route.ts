@@ -34,7 +34,18 @@ export async function GET(request: NextRequest) {
       GROUP BY po."id"
       ORDER BY po."createdAt" DESC LIMIT 200
     `;
-    return NextResponse.json({ orders }, { headers: { "Cache-Control": "private, no-store" } });
+    const receipts = await ctx.sql`
+      SELECT gr."id",gr."receiptReference",gr."deliveryNoteNumber",gr."receivedByEmail",gr."notes",gr."receivedAt",
+        COALESCE(jsonb_agg(jsonb_build_object('id',gri."id",'purchaseOrderItemId',gri."purchaseOrderItemId",
+          'quantityMilli',gri."quantityMilli",'condition',gri."condition",'notes',gri."notes") ORDER BY gri."createdAt")
+          FILTER (WHERE gri."id" IS NOT NULL),'[]'::jsonb) AS items
+      FROM public."ProjectGoodsReceipt" gr
+      LEFT JOIN public."ProjectGoodsReceiptItem" gri ON gri."goodsReceiptId"=gr."id"
+      JOIN public."ProjectPurchaseOrder" po ON po."id"=gr."purchaseOrderId"
+      WHERE po."serviceRequestId"=${projectId}
+      GROUP BY gr."id" ORDER BY gr."receivedAt" DESC LIMIT 300
+    `;
+    return NextResponse.json({ orders, receipts }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Structural purchase order GET failed", error);
     return NextResponse.json({ error: "Unable to load purchase orders." }, { status: 500 });
@@ -99,6 +110,103 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Structural purchase order create failed", error);
     return NextResponse.json({ error: "Unable to create the purchase order." }, { status: 500 });
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const ctx = await context(); if ("error" in ctx) return ctx.error;
+    const body = await request.json();
+    const orderId = clean(body.orderId, 120);
+    const receiptReference = clean(body.receiptReference, 120) || null;
+    const deliveryNoteNumber = clean(body.deliveryNoteNumber, 120) || null;
+    const notes = clean(body.notes, 3000) || null;
+    const receivedAtRaw = clean(body.receivedAt, 40);
+    const receivedAt = receivedAtRaw ? new Date(receivedAtRaw) : new Date();
+    const rawLines = Array.isArray(body.items) ? body.items : [];
+    const items = rawLines.map((line: any) => ({
+      purchaseOrderItemId: clean(line?.purchaseOrderItemId, 120),
+      quantityMilli: (() => {
+        const raw = String(line?.quantity ?? "").trim();
+        if (!/^\\d+(?:\\.\\d{1,3})?$/.test(raw)) return 0;
+        const [whole, fraction = ""] = raw.split(".");
+        const value = BigInt(whole) * 1000n + BigInt((fraction + "000").slice(0, 3));
+        return value > 0n && value <= 2147483647n ? Number(value) : 0;
+      })(),
+      condition: clean(line?.condition, 20) || "GOOD",
+      notes: clean(line?.notes, 1000) || null
+    }));
+    if (!orderId || !items.length || items.length > 100 || items.some((item: any) => !item.purchaseOrderItemId || item.quantityMilli <= 0 || !["GOOD","DAMAGED","SHORT","REJECTED"].includes(item.condition))) {
+      return NextResponse.json({ error: "Select at least one purchase order line and enter a valid quantity and condition for each." }, { status: 400 });
+    }
+    if (new Set(items.map((item: any) => item.purchaseOrderItemId)).size !== items.length) return NextResponse.json({ error: "Each purchase order line can appear only once per receipt." }, { status: 400 });
+    if (Number.isNaN(receivedAt.getTime())) return NextResponse.json({ error: "Enter a valid goods receipt date." }, { status: 400 });
+    const id = "gr_" + randomUUID(), auditId = randomUUID();
+    const payload = JSON.stringify(items);
+    const rows = await ctx.sql`
+      WITH requested AS (
+        SELECT * FROM jsonb_to_recordset(${payload}::jsonb)
+          AS x("purchaseOrderItemId" text,"quantityMilli" integer,"condition" text,"notes" text)
+      ), target_order AS MATERIALIZED (
+        SELECT po."id",po."purchaseOrderNumber",po."status" FROM public."ProjectPurchaseOrder" po
+        JOIN public."ServiceRequest" sr ON sr."id"=po."serviceRequestId"
+        WHERE po."id"=${orderId} AND sr."businessId"=${ctx.business.id}
+        FOR UPDATE OF po
+      ), target_items AS MATERIALIZED (
+        SELECT i."id",i."purchaseOrderId",i."quantityMilli" AS "orderedQuantity",
+          i."receivedQuantityMilli" AS "alreadyReceived",r."quantityMilli",r."condition",r."notes"
+        FROM requested r
+        JOIN public."ProjectPurchaseOrderItem" i ON i."id"=r."purchaseOrderItemId"
+        JOIN target_order po ON po."id"=i."purchaseOrderId"
+        FOR UPDATE OF i
+      ), validation AS (
+        SELECT COUNT(*)::int AS "foundCount",COUNT(*) FILTER (WHERE "quantityMilli" <= ("orderedQuantity"-"alreadyReceived"))::int AS "validCount"
+        FROM target_items
+      ), saved AS (
+        INSERT INTO public."ProjectGoodsReceipt"
+          ("id","purchaseOrderId","receiptReference","deliveryNoteNumber","receivedByEmail","notes","receivedAt","createdAt")
+        SELECT ${id},po."id",${receiptReference},${deliveryNoteNumber},${ctx.email},${notes},${receivedAt},NOW()
+        FROM target_order po CROSS JOIN validation v
+        WHERE po."status" IN ('SENT','PARTIALLY_RECEIVED')
+          AND v."foundCount"=(SELECT COUNT(*) FROM requested)
+          AND v."validCount"=v."foundCount"
+        RETURNING "id","purchaseOrderId","receiptReference","deliveryNoteNumber","receivedByEmail","notes","receivedAt"
+      ), updated_items AS (
+        UPDATE public."ProjectPurchaseOrderItem" i
+        SET "receivedQuantityMilli"=i."receivedQuantityMilli"+t."quantityMilli","updatedAt"=NOW()
+        FROM target_items t CROSS JOIN saved s
+        WHERE i."id"=t."id"
+        RETURNING i."id"
+      ), saved_lines AS (
+        INSERT INTO public."ProjectGoodsReceiptItem"
+          ("id","goodsReceiptId","purchaseOrderItemId","quantityMilli","condition","notes","createdAt")
+        SELECT 'gri_' || md5(random()::text || clock_timestamp()::text || t."id"),s."id",t."id",t."quantityMilli",t."condition",t."notes",NOW()
+        FROM target_items t CROSS JOIN saved s JOIN updated_items u ON u."id"=t."id"
+        RETURNING "id"
+      ), order_status AS (
+        UPDATE public."ProjectPurchaseOrder" po
+        SET "status"=CASE WHEN NOT EXISTS (
+          SELECT 1 FROM public."ProjectPurchaseOrderItem" i
+          WHERE i."purchaseOrderId"=po."id" AND i."receivedQuantityMilli"<i."quantityMilli"
+        ) THEN 'RECEIVED' ELSE 'PARTIALLY_RECEIVED' END,"updatedAt"=NOW()
+        FROM saved s WHERE po."id"=s."purchaseOrderId"
+        RETURNING po."id",po."status"
+      ), audited AS (
+        INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+        SELECT ${auditId},${ctx.business.id},NULL,'STRUCTURAL_GOODS_RECEIPT_RECORDED','ProjectGoodsReceipt',saved."id",
+          jsonb_build_object('purchaseOrderNumber',target_order."purchaseOrderNumber",'receiptReference',saved."receiptReference",
+            'lineCount',(SELECT COUNT(*) FROM saved_lines),'newOrderStatus',order_status."status",'receivedBy',${ctx.email}),NOW()
+        FROM saved CROSS JOIN target_order JOIN order_status ON order_status."id"=saved."purchaseOrderId"
+        RETURNING "id"
+      )
+      SELECT saved.*,order_status."status" AS "purchaseOrderStatus",(SELECT COUNT(*) FROM saved_lines)::int AS "lineCount"
+      FROM saved JOIN order_status ON order_status."id"=saved."purchaseOrderId" JOIN audited ON TRUE
+    `;
+    if (!rows.length) return NextResponse.json({ error: "Goods were not received. Check that the order is sent, all lines belong to it, and quantities do not exceed the remaining ordered amounts." }, { status: 409 });
+    return NextResponse.json({ receipt: rows[0] }, { status: 201 });
+  } catch (error) {
+    console.error("Structural goods receipt create failed", error);
+    return NextResponse.json({ error: "Unable to record goods received." }, { status: 500 });
   }
 }
 
