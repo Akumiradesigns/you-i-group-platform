@@ -136,17 +136,17 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <div className="editorial-service-content">
           <section className="editorial-service-intro">
             <div className="editorial-service-index"><span>01</span><small>THE SERVICE</small></div>
-            <div><p className="editorial-service-kicker">{business.slug === "management" ? "STRATEGY · CREATIVITY · INFLUENCE" : "CARE · PRECISION · PROFESSIONALISM"}</p><h2>{details.heading}</h2><p>{details.body}</p></div>
+            <div><p className="editorial-service-kicker">{business.slug === "management" ? "STRATEGY · CREATIVITY · INFLUENCE" : "SIMPLE, RELIABLE CLEANING"}</p><h2>{details.heading}</h2><p>{details.body}</p></div>
           </section>
-          <section className="editorial-service-details">
+          {business.slug !== "sweep-feet" && <section className="editorial-service-details">
             <div className="editorial-service-heading"><p className="editorial-service-kicker">THE VALUE</p><h2>{business.slug === "management" ? "Built around your next move." : "The details make the difference."}</h2></div>
             <div className="editorial-service-list">{details.includes.map((item,index)=><article key={item}><span>0{index+1}</span><h3>{item}</h3><i>↗</i></article>)}</div>
-          </section>
+          </section>}
           <section className="editorial-service-process">
-            <div><p className="editorial-service-kicker">A SIMPLE PROCESS</p><h2>{business.slug === "management" ? "From vision to visibility." : "From first enquiry to fresh finish."}</h2></div>
+            <div><p className="editorial-service-kicker">A SIMPLE PROCESS</p><h2>{business.slug === "management" ? "From vision to visibility." : "Book in three simple steps."}</h2></div>
             <div className="editorial-process-steps">{details.steps.slice(0,3).map((step,index)=><article key={step}><span>0{index+1}</span><p>{step}</p></article>)}</div>
           </section>
-          <section className="editorial-service-cta"><div><p className="editorial-service-kicker">LET’S TALK</p><h2>{business.slug === "management" ? "Ready to make your next move?" : "Ready for a cleaner, fresher space?"}</h2><p>Tell us what you need. Our team is ready to help you take the next step.</p></div>{whatsapp && <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Start a Conversation ↗</a>}</section>
+          <section className="editorial-service-cta"><div><p className="editorial-service-kicker">LET’S TALK</p><h2>{business.slug === "management" ? "Ready to make your next move?" : "Ready for a cleaner, fresher space?"}</h2><p>{business.slug === "management" ? "Tell us what you need. Our team is ready to help you take the next step." : "Tell us what you need cleaned. We’ll help you book."}</p></div>{whatsapp && <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">{business.slug === "management" ? "Start a Conversation ↗" : "Book a Cleaning ↗"}</a>}</section>
         </div>
       ) : (
         <section className="service-detail-summary">
