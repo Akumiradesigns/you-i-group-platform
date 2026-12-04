@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth/server";
 
+// Keep the private admin area closed while its authentication provider is being replaced.
+// Public pages and public enquiry endpoints are not redirected.
 export default function middleware(request: NextRequest) {
-  // The preview can serve its public vehicle catalogue without Neon Auth
-  // credentials. Keep all dashboard routes protected until Auth is configured.
-  if (!process.env.NEON_AUTH_BASE_URL || !process.env.NEON_AUTH_COOKIE_SECRET) {
-    if (request.nextUrl.pathname.startsWith("/dashboard")) {
-      return NextResponse.redirect(new URL("/auth/sign-in", request.url));
-    }
-    return NextResponse.next();
+  if (request.nextUrl.pathname.startsWith("/dashboard")) {
+    return NextResponse.redirect(new URL("/auth/sign-in", request.url));
   }
-
-  return auth.middleware({ loginUrl: "/auth/sign-in" })(request);
+  return NextResponse.next();
 }
 
 export const config = {
