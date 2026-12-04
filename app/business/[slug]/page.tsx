@@ -29,7 +29,15 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
-          <img className="landing-business-logo" src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} />
+          {business.slug === "structural" ? (
+            <span className="structural-wordmark" aria-label="Structural">
+              <span className="structural-wordmark-name">STRUCTURAL</span>
+              <span className="structural-wordmark-rule" />
+              <span className="structural-wordmark-caption">CIVIL ENGINEERING</span>
+            </span>
+          ) : (
+            <img className="landing-business-logo" src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} />
+          )}
         </Link>
         <nav>
           <a href="#business-home">Home</a>
