@@ -587,7 +587,6 @@ export default function AutosHomepage() {
         .autos-fresh .af-service-page-head h2,
         .autos-fresh .af-finance h2{font-size:clamp(40px,4.8vw,62px)!important}
         .autos-fresh .af-vehicle-copy h3,
-        .autos-fresh .af-service-page-copy h3,
         .autos-fresh .af-market-card strong{
           font-family:var(--font-barlow-condensed),sans-serif!important;
           font-weight:500!important;
@@ -595,6 +594,14 @@ export default function AutosHomepage() {
           text-transform:uppercase;
         }
         .autos-fresh .af-vehicle-copy h3{font-size:clamp(24px,2.1vw,29px)!important;line-height:1.12!important}
+        .autos-fresh .af-service-page-copy h3{
+          font-family:var(--font-bodoni-moda),Didot,"Bodoni MT",serif!important;
+          font-size:clamp(21px,2.2vw,26px)!important;
+          font-weight:400!important;
+          letter-spacing:0!important;
+          line-height:1.12!important;
+          text-transform:none!important;
+        }
         .autos-fresh .af-vehicle-copy strong,
         .autos-fresh .af-footer-phone,
         .autos-fresh .af-market-card button{
@@ -639,6 +646,7 @@ export default function AutosHomepage() {
           .autos-fresh .af-copy h1{font-size:clamp(44px,10.5vw,60px)!important}
           .autos-fresh .af-catalogue-head h2{font-size:clamp(34px,8vw,44px)!important}
           .autos-fresh .af-vehicle-copy h3{font-size:23px!important}
+          .autos-fresh .af-service-page-copy h3{font-size:22px!important}
           .autos-fresh .af-vehicle-copy strong{font-size:19px!important}
         }
       `}
