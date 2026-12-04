@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
+import { getBusiness } from "@/lib/businesses";
 
 type Product = {
   id: string;
@@ -37,6 +38,11 @@ type Props = {
 
 export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true }: Props) {
   const { addItem, count } = useCart();
+  const businessCopy = getBusiness(slug);
+  const businessBookingEyebrow = businessCopy?.bookingEyebrow ?? "BUSINESS CONSULTATION";
+  const businessBookingTitle = businessCopy?.bookingTitle ?? "Let’s discuss what you need.";
+  const businessBookingDescription = businessCopy?.bookingDescription ?? "Tell us a little about your requirements and our team will guide you through the next step.";
+  const businessBookingButton = businessCopy?.bookingButton ?? "Contact the Team";
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -379,10 +385,10 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
       {showQuickBooking && <div className="enquiry-block quick-contact-block" id="enquiry">
         <div className="enquiry-intro">
-          <p className="eyebrow dark"><span /> QUICK BOOKING</p>
-          <h2>Ready to get started?</h2>
-          <p>No lengthy forms. Contact the right business team directly on WhatsApp and tell them what you need.</p>
-          {whatsappHref ? <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a> : <p className="experience-muted">Contact details for this business will be available shortly.</p>}
+          <p className="eyebrow dark"><span /> {businessBookingEyebrow}</p>
+          <h2>{businessBookingTitle}</h2>
+          <p>{businessBookingDescription}</p>
+          {whatsappHref ? <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">{businessBookingButton} ↗</a> : <p className="experience-muted">Contact details for this business will be available shortly.</p>}
         </div>
       </div>}
     </section>
