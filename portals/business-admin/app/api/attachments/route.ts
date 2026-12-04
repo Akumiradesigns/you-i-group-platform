@@ -1,0 +1,134 @@
+import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { neon } from "@neondatabase/serverless";
+import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const types: Record<string, { ext: string; max: number; category: string }> = {
+  "image/jpeg": { ext: "jpg", max: 15 * 1024 * 1024, category: "image" },
+  "image/png": { ext: "png", max: 15 * 1024 * 1024, category: "image" },
+  "image/webp": { ext: "webp", max: 15 * 1024 * 1024, category: "image" },
+  "image/avif": { ext: "avif", max: 15 * 1024 * 1024, category: "image" },
+  "video/mp4": { ext: "mp4", max: 200 * 1024 * 1024, category: "video" },
+  "video/quicktime": { ext: "mov", max: 200 * 1024 * 1024, category: "video" },
+  "video/webm": { ext: "webm", max: 200 * 1024 * 1024, category: "video" },
+  "application/pdf": { ext: "pdf", max: 30 * 1024 * 1024, category: "document" },
+};
+const clean = (v: unknown) => typeof v === "string" ? v.trim() : "";
+
+function storage() {
+  const endpoint = process.env.GROUP_UPLOAD_ENDPOINT || process.env.AWS_ENDPOINT_URL_S3 || "";
+  const bucket = process.env.GROUP_UPLOAD_BUCKET || "";
+  const region = process.env.GROUP_UPLOAD_REGION || process.env.AWS_REGION || "";
+  const accessKeyId = process.env.GROUP_UPLOAD_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID || "";
+  const secretAccessKey = process.env.GROUP_UPLOAD_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY || "";
+  if (!endpoint || !bucket || !region || !accessKeyId || !secretAccessKey) return null;
+  return {
+    endpoint: endpoint.replace(/\/$/, ""),
+    bucket,
+    client: new S3Client({ region, endpoint, forcePathStyle: true, credentials: { accessKeyId, secretAccessKey } }),
+  };
+}
+
+async function context(request: Request) {
+  const slug = clean(new URL(request.url).searchParams.get("business"));
+  if (!slug) return { error: NextResponse.json({ error: "Choose a business workspace." }, { status: 400 }) };
+  const access = await getBusinessForSlug(slug);
+  if (!access.ok) return { error: NextResponse.json({ error: access.error }, { status: access.status }) };
+  if (!process.env.DATABASE_URL) return { error: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
+  const bucket = storage();
+  if (!bucket) return { error: NextResponse.json({ error: "Shared private file storage is not configured yet. No upload has been made." }, { status: 503 }) };
+  return { business: access.business, email: access.access.email, sql: neon(process.env.DATABASE_URL), bucket };
+}
+
+export async function GET(request: Request) {
+  try {
+    const ctx = await context(request);
+    if ("error" in ctx) return ctx.error;
+    const id = clean(new URL(request.url).searchParams.get("id"));
+    const rows = await ctx.sql`
+      SELECT "id","fileName","contentType","sizeBytes","category","relatedEntityType","relatedEntityId","createdAt","storageKey"
+      FROM public."BusinessAttachment"
+      WHERE "businessId"=${ctx.business.id} AND (${id}='' OR "id"=${id})
+      ORDER BY "createdAt" DESC LIMIT 200
+    `;
+    if (id && !rows.length) return NextResponse.json({ error: "File not found." }, { status: 404 });
+    if (id) {
+      const url = await getSignedUrl(ctx.bucket.client, new GetObjectCommand({ Bucket: ctx.bucket.bucket, Key: String(rows[0].storageKey) }), { expiresIn: 300 });
+      return NextResponse.json({ attachment: { ...rows[0], downloadUrl: url } });
+    }
+    return NextResponse.json({ attachments: rows.map(({ storageKey, ...row }) => row) });
+  } catch (error) {
+    console.error("Shared attachment list/download failed", error);
+    return NextResponse.json({ error: "Unable to load this file." }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const ctx = await context(request);
+    if ("error" in ctx) return ctx.error;
+    const body = await request.json() as Record<string, unknown>;
+    const action = clean(body.action);
+    if (action === "prepare") {
+      const contentType = clean(body.contentType);
+      const spec = types[contentType];
+      const size = Number(body.sizeBytes);
+      const fileName = clean(body.fileName).slice(0, 240);
+      const entityType = clean(body.relatedEntityType).slice(0, 60) || null;
+      const entityId = clean(body.relatedEntityId).slice(0, 120) || null;
+      if (!spec || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || !fileName) {
+        return NextResponse.json({ error: "Choose a supported image, video or PDF within the file-size limit." }, { status: 400 });
+      }
+      if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
+      const key = `businesses/${ctx.business.id}/attachments/${randomUUID()}.${spec.ext}`;
+      const uploadUrl = await getSignedUrl(ctx.bucket.client, new PutObjectCommand({
+        Bucket: ctx.bucket.bucket, Key: key, ContentType: contentType,
+        Metadata: { businessid: ctx.business.id },
+      }), { expiresIn: 600 });
+      return NextResponse.json({ uploadUrl, storageKey: key, contentType, maxBytes: spec.max, category: spec.category }, { status: 201 });
+    }
+    if (action === "complete") {
+      const key = clean(body.storageKey);
+      const fileName = clean(body.fileName).slice(0, 240);
+      const contentType = clean(body.contentType);
+      const spec = types[contentType];
+      const size = Number(body.sizeBytes);
+      const category = clean(body.category);
+      const entityType = clean(body.relatedEntityType).slice(0, 60) || null;
+      const entityId = clean(body.relatedEntityId).slice(0, 120) || null;
+      const prefix = `businesses/${ctx.business.id}/attachments/`;
+      if (!key.startsWith(prefix) || !spec || !fileName || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || category !== spec.category || Boolean(entityType) !== Boolean(entityId)) {
+        return NextResponse.json({ error: "Invalid file details." }, { status: 400 });
+      }
+      const head = await ctx.bucket.client.send(new HeadObjectCommand({ Bucket: ctx.bucket.bucket, Key: key }));
+      if (Number(head.ContentLength) !== size || head.ContentType !== contentType || head.Metadata?.businessid !== ctx.business.id) {
+        return NextResponse.json({ error: "Uploaded file verification failed." }, { status: 400 });
+      }
+      const id = randomUUID();
+      const rows = await ctx.sql`
+        WITH saved AS (
+          INSERT INTO public."BusinessAttachment"
+            ("id","businessId","uploadedByEmail","fileName","contentType","sizeBytes","storageKey","category","relatedEntityType","relatedEntityId","createdAt","updatedAt")
+          VALUES (${id},${ctx.business.id},${ctx.email},${fileName},${contentType},${size},${key},${category},${entityType},${entityId},NOW(),NOW())
+          RETURNING "id","fileName","contentType","sizeBytes","category","createdAt"
+        ), audited AS (
+          INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+          SELECT ${randomUUID()},${ctx.business.id},NULL,'BUSINESS_FILE_UPLOADED','BusinessAttachment',saved."id",
+            jsonb_build_object('fileName',saved."fileName",'category',saved."category",'uploadedBy',${ctx.email}),NOW()
+          FROM saved RETURNING "id"
+        )
+        SELECT saved.* FROM saved INNER JOIN audited ON TRUE
+      `;
+      return NextResponse.json({ attachment: rows[0] }, { status: 201 });
+    }
+    return NextResponse.json({ error: "Choose a valid upload action." }, { status: 400 });
+  } catch (error) {
+    console.error("Shared attachment upload failed", error);
+    return NextResponse.json({ error: "Unable to complete this upload." }, { status: 500 });
+  }
+}
