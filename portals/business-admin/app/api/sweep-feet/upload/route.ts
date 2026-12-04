@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { auth } from "@/lib/auth/server";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
 
 export const runtime = "nodejs";
 
@@ -15,18 +15,9 @@ const allowedTypes: Record<string, string> = {
 
 export async function POST(request: Request) {
   try {
-    const { data } = await auth.getSession();
-    const email = data?.user?.email?.toLowerCase() || "";
-    const allowed = [
-      ...(process.env.PORTAL_ADMIN_EMAILS || "").split(","),
-      ...(process.env.PORTAL_GROUP_ADMIN_EMAILS || "").split(",")
-    ].map((value) => value.trim().toLowerCase()).filter(Boolean);
-
-    if (!email || !allowed.includes(email)) {
-      return NextResponse.json({ error: "Not authorised." }, { status: 403 });
-    }
-    if (process.env.PORTAL_BUSINESS_SLUG !== "sweep-feet") {
-      return NextResponse.json({ error: "Sweep Feet portal only." }, { status: 403 });
+    const access = await getBusinessForSlug("sweep-feet");
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const bucket = process.env.SWEEP_FEET_IMAGE_BUCKET;
@@ -49,7 +40,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Each product image must be 8 MB or smaller." }, { status: 400 });
     }
 
-    const key = `products/${randomUUID()}.${extension}`;
+    const key = `businesses/${access.business.id}/products/${randomUUID()}.${extension}`;
     const client = new S3Client({
       region,
       endpoint,
