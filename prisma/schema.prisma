@@ -376,6 +376,7 @@ model ServiceRequest {
   milestones      ProjectMilestone[]
   billOfQuantities ProjectBillOfQuantities[]
   supplierQuotes ProjectSupplierQuote[]
+  purchaseOrders ProjectPurchaseOrder[]
   conversations   Conversation[]
   inventoryMovements InventoryMovement[]
   createdAt       DateTime             @default(now())
@@ -393,6 +394,7 @@ model ProjectUpdate {
   details          String         @db.Text
   visibleToCustomer Boolean       @default(true)
   serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  purchaseOrderItems ProjectPurchaseOrderItem[]
   createdAt        DateTime       @default(now())
 
   @@index([serviceRequestId, createdAt])
@@ -798,4 +800,44 @@ model ProjectSupplierQuote {
   @@index([serviceRequestId, status, quotedAt])
   @@index([billItemId, status])
   @@index([serviceRequestId, supplierName])
+}
+
+
+model ProjectPurchaseOrder {
+  id               String   @id
+  serviceRequestId String
+  purchaseOrderNumber String @unique
+  supplierName     String
+  supplierPhone    String?
+  status           String   @default("DRAFT")
+  totalKobo        BigInt   @default(0)
+  notes            String?  @db.Text
+  orderedAt        DateTime?
+  expectedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  items            ProjectPurchaseOrderItem[]
+
+  @@index([serviceRequestId, status, createdAt])
+  @@index([supplierName, status])
+}
+
+model ProjectPurchaseOrderItem {
+  id                String   @id
+  purchaseOrderId   String
+  supplierQuoteId   String?
+  description       String
+  unit              String
+  quantityMilli     Int
+  unitRateKobo      BigInt
+  lineTotalKobo     BigInt
+  receivedQuantityMilli Int @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  purchaseOrder     ProjectPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  supplierQuote     ProjectSupplierQuote? @relation(fields: [supplierQuoteId], references: [id], onDelete: SetNull)
+
+  @@index([purchaseOrderId, createdAt])
+  @@index([supplierQuoteId])
 }
