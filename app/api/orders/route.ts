@@ -21,6 +21,7 @@ function makeReference() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    if (clean(body.website, 200)) return NextResponse.json({ error: "Unable to submit this order." }, { status: 400 });
     const customerName = clean(body.customerName, 100);
     const customerPhone = clean(body.customerPhone, 25);
     const deliveryAddress = clean(body.deliveryAddress, 1000);
