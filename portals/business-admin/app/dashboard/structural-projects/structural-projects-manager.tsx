@@ -9,6 +9,7 @@ type ProjectCost = { id: string; entryType: string; description: string; supplie
 type Milestone = { id: string; title: string; description: string | null; status: string; plannedStartAt: string | null; plannedEndAt: string | null; completedAt: string | null; sortOrder: number };
 type BoqItem = { id: string; itemCode: string | null; description: string; unit: string; quantityMilli: number; unitRateKobo: string; lineTotalKobo: string; sortOrder: number; notes: string | null };
 type Boq = { id: string; revision: number; status: string; notes: string | null; totalKobo: string };
+type SupplierQuote = { id: string; billItemId: string | null; supplierName: string; supplierPhone: string | null; quoteReference: string | null; description: string; unit: string; quantityMilli: number; unitRateKobo: string; totalKobo: string; status: string; quotedAt: string; validUntil: string | null; notes: string | null; billItemDescription: string | null };
 
 export default function StructuralProjectsManager() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -21,6 +22,8 @@ export default function StructuralProjectsManager() {
   const [boqDrafts, setBoqDrafts] = useState<Record<string, { itemCode: string; description: string; unit: string; quantity: string; unitRateNaira: string; notes: string }>>({});
   const [boqEdits, setBoqEdits] = useState<Record<string, { itemCode: string; description: string; unit: string; quantity: string; unitRateNaira: string; notes: string }>>({});
   const [boqNotes, setBoqNotes] = useState<Record<string, string>>({});
+  const [supplierQuotes, setSupplierQuotes] = useState<Record<string, SupplierQuote[]>>({});
+  const [quoteDrafts, setQuoteDrafts] = useState<Record<string, { billItemId: string; supplierName: string; supplierPhone: string; quoteReference: string; description: string; unit: string; quantity: string; unitRateNaira: string; quotedAt: string; validUntil: string; notes: string }>>({});
   const [milestoneDrafts, setMilestoneDrafts] = useState<Record<string, { title: string; description: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [milestoneEdits, setMilestoneEdits] = useState<Record<string, { title: string; description: string; status: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [costDrafts, setCostDrafts] = useState<Record<string, { entryType: string; amountNaira: string; description: string; supplierName: string; reference: string; notes: string; occurredAt: string }>>({});
@@ -35,6 +38,40 @@ export default function StructuralProjectsManager() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Unable to load projects.");
     setProjects((result.projects || []).map((project: Project) => ({ ...project, updates: project.updates || [] })));
+  }
+
+  async function refreshSupplierQuotes(projectId: string) {
+    const response = await fetch("/api/structural-supplier-quotes?projectId=" + encodeURIComponent(projectId), { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load supplier quotations.");
+    setSupplierQuotes(current => ({ ...current, [projectId]: result.quotes || [] }));
+  }
+
+  async function addSupplierQuote(project: Project) {
+    const draft = quoteDrafts[project.id] || { billItemId: "", supplierName: "", supplierPhone: "", quoteReference: "", description: "", unit: "", quantity: "1", unitRateNaira: "", quotedAt: new Date().toISOString().slice(0,16), validUntil: "", notes: "" };
+    if (!draft.supplierName.trim() || !draft.description.trim() || !draft.unit.trim() || !draft.quantity || !draft.unitRateNaira) { setError("Complete supplier, item description, unit, quantity and quoted unit rate."); return; }
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-supplier-quotes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectId: project.id, ...draft }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to record supplier quote.");
+      setQuoteDrafts(current => ({ ...current, [project.id]: { ...draft, supplierName: "", supplierPhone: "", quoteReference: "", description: "", unit: "", quantity: "1", unitRateNaira: "", notes: "" } }));
+      await refreshSupplierQuotes(project.id);
+      setNotice("Supplier quotation recorded for " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to record supplier quote."); }
+    finally { setBusy(null); }
+  }
+
+  async function updateSupplierQuote(quote: SupplierQuote, projectId: string, status: string) {
+    setBusy(projectId); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-supplier-quotes", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quoteId: quote.id, status }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update quotation.");
+      await refreshSupplierQuotes(projectId);
+      setNotice("Quotation status updated.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update quotation."); }
+    finally { setBusy(null); }
   }
 
   async function refreshBoq(projectId: string) {
@@ -190,6 +227,7 @@ export default function StructuralProjectsManager() {
       refreshCosts(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load project costs."));
       refreshMilestones(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load milestones."));
       refreshBoq(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load BOQ."));
+      refreshSupplierQuotes(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load supplier quotations."));
     }
   }, [expanded]);
 
@@ -273,6 +311,8 @@ export default function StructuralProjectsManager() {
       const boq = boqs[project.id] || null;
       const items = boqItems[project.id] || [];
       const boqDraft = boqDrafts[project.id] || { itemCode: "", description: "", unit: "", quantity: "1", unitRateNaira: "", notes: "" };
+      const quotes = supplierQuotes[project.id] || [];
+      const quoteDraft = quoteDrafts[project.id] || { billItemId: "", supplierName: "", supplierPhone: "", quoteReference: "", description: "", unit: "", quantity: "1", unitRateNaira: "", quotedAt: new Date().toISOString().slice(0,16), validUntil: "", notes: "" };
       const milestoneDraft = milestoneDrafts[project.id] || { title: "", description: "", plannedStartAt: "", plannedEndAt: "" };
       const costDraft = costDrafts[project.id] || { entryType: "DIRECT_COST", amountNaira: "", description: "", supplierName: "", reference: "", notes: "", occurredAt: new Date().toISOString().slice(0,16) };
       const recordedCostKobo = projectCosts.reduce((sum, cost) => sum + BigInt(cost.amountKobo || "0"), 0n).toString();
@@ -419,6 +459,63 @@ export default function StructuralProjectsManager() {
             </div>}
             {boq && boq.status === "REJECTED" && <button type="button" disabled={busy === project.id} onClick={() => changeBoqStatus(project, "DRAFT")} style={{ justifySelf: "start", border: "1px solid #bbb", background: "#f7f7f5", padding: "9px 12px", borderRadius: 7 }}>Return rejected BOQ to draft</button>}
             {!items.length && <p style={{ color: "#777", fontSize: 12 }}>No BOQ items added yet.</p>}
+          </section>
+          <section style={{ display: "grid", gap: 9, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
+            <strong>Supplier quotations &amp; price comparison</strong>
+            <p style={{ color: "#666", fontSize: 12, margin: 0 }}>Record competing supplier prices against BOQ items or other project requirements. Comparing quotations does not create a purchase order or record money spent.</p>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Link to BOQ item (optional)
+              <select value={quoteDraft.billItemId} onChange={e => { const item = items.find(x => x.id === e.target.value); setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, billItemId: e.target.value, description: item?.description || quoteDraft.description, unit: item?.unit || quoteDraft.unit, quantity: item ? String(item.quantityMilli / 1000) : quoteDraft.quantity } })); }} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }}>
+                <option value="">General project quotation</option>
+                {items.map(item => <option key={item.id} value={item.id}>{item.description}</option>)}
+              </select>
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Supplier name
+              <input value={quoteDraft.supplierName} maxLength={180} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, supplierName: e.target.value } }))} placeholder="Supplier / company name" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Supplier phone (optional)
+                <input value={quoteDraft.supplierPhone} maxLength={40} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, supplierPhone: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Quote reference (optional)
+                <input value={quoteDraft.quoteReference} maxLength={120} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, quoteReference: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+            </div>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Quoted item / work
+              <input value={quoteDraft.description} maxLength={240} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, description: e.target.value } }))} placeholder="Item or scope being quoted" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Unit
+                <input value={quoteDraft.unit} maxLength={40} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, unit: e.target.value } }))} placeholder="bag, piece, m³" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Quantity
+                <input type="number" min="0.001" step="0.001" value={quoteDraft.quantity} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, quantity: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+            </div>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Quoted unit rate (₦)
+              <input type="number" min="0" step="0.01" value={quoteDraft.unitRateNaira} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, unitRateNaira: e.target.value } }))} placeholder="Supplier's unit price" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Date quoted
+                <input type="datetime-local" value={quoteDraft.quotedAt} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, quotedAt: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Valid until (optional)
+                <input type="date" value={quoteDraft.validUntil} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, validUntil: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+            </div>
+            <textarea value={quoteDraft.notes} maxLength={3000} rows={2} onChange={e => setQuoteDrafts(v => ({ ...v, [project.id]: { ...quoteDraft, notes: e.target.value } }))} placeholder="Delivery terms, brand/specification, payment terms and other notes" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+            <button type="button" disabled={busy === project.id} onClick={() => addSupplierQuote(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>Record supplier quotation</button>
+            <div style={{ display: "grid", gap: 8 }}>
+              {quotes.map(quote => <div key={quote.id} style={{ border: "1px solid #e3e3df", borderRadius: 8, padding: 10, display: "grid", gap: 5 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>{quote.supplierName}</strong><strong>₦{(Number(quote.totalKobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></div>
+                <span style={{ fontSize: 12, color: "#666" }}>{quote.billItemDescription || quote.description} · {quote.quantityMilli / 1000} {quote.unit} × ₦{(Number(quote.unitRateKobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span style={{ fontSize: 11, color: "#777" }}>{quote.quoteReference ? "Ref: " + quote.quoteReference + " · " : ""}{quote.supplierPhone || "No phone"} · {quote.validUntil ? "Valid until " + new Date(quote.validUntil).toLocaleDateString("en-NG") : "No expiry recorded"} · {quote.status.replaceAll("_"," ")}</span>
+                {quote.notes && <span style={{ fontSize: 12 }}>{quote.notes}</span>}
+                <select value={quote.status} onChange={e => updateSupplierQuote(quote, project.id, e.target.value)} disabled={busy === project.id} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }}>
+                  {["RECEIVED","UNDER_REVIEW","SELECTED","NOT_SELECTED","EXPIRED"].map(status => <option key={status} value={status}>{status.replaceAll("_"," ")}</option>)}
+                </select>
+              </div>)}
+              {!quotes.length && <p style={{ color: "#777", fontSize: 12 }}>No supplier quotations recorded for this project yet.</p>}
+            </div>
           </section>
           <section style={{ display: "grid", gap: 8, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
             <strong>Project costs &amp; supplier records</strong>
