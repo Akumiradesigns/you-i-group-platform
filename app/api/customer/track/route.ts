@@ -61,7 +61,11 @@ export async function POST(request: NextRequest) {
       select: {
         reference: true, customerPhone: true, status: true, createdAt: true, updatedAt: true,
         totalKobo: true, business: { select: { name: true } },
-        items: { select: { productName: true, quantity: true } }
+        items: { select: { productName: true, quantity: true } },
+        statusUpdates: {
+          where: { visibleToCustomer: true }, orderBy: { createdAt: "desc" }, take: 20,
+          select: { status: true, note: true, createdAt: true }
+        }
       }
     });
     if (order && phoneKey(order.customerPhone) === digits) {
@@ -70,7 +74,7 @@ export async function POST(request: NextRequest) {
         createdAt: order.createdAt, updatedAt: order.updatedAt,
         total: order.totalKobo.toString(), business: order.business.name,
         items: order.items.map(item => ({ name: item.productName, quantity: item.quantity })),
-        updates: []
+        updates: order.statusUpdates.map(update => ({ title: update.status, details: update.note || "", createdAt: update.createdAt }))
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
