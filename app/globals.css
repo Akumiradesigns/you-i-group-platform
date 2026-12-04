@@ -4625,3 +4625,35 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .service-theme-management .service-detail-nav .service-back-group,
  .service-theme-sweep-feet .service-detail-nav .service-back-group{padding-left:12px;white-space:nowrap}
 }
+
+
+/* Final service-page refinement: stronger readability and deliberate CTA placement. */
+.service-theme-management .service-detail-hero .service-detail-lead,
+.service-theme-sweep-feet .service-detail-hero .service-detail-lead{font-size:clamp(17px,1.35vw,20px);line-height:1.75;max-width:650px}
+.editorial-service-detail .service-detail-actions{display:flex;align-items:center;justify-content:flex-start;gap:28px;margin-top:34px}
+.editorial-service-detail .service-detail-actions .gold-button,
+.editorial-service-detail .editorial-service-cta .gold-button{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;font-size:12px;font-weight:700;letter-spacing:1.15px;white-space:nowrap}
+.editorial-service-detail .service-text-link{font-size:12px;letter-spacing:1.2px}
+.editorial-service-intro>div:last-child>p:last-child{font-size:17px;line-height:1.85}
+.editorial-service-list h3{font-size:21px;line-height:1.4}
+.editorial-process-steps p{font-size:16px;line-height:1.8}
+.editorial-service-cta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:48px;padding:clamp(70px,8vw,110px) 0}
+.editorial-service-cta>div{max-width:680px}
+.editorial-service-cta>div>p:last-child{font-size:16px;line-height:1.8}
+.editorial-service-cta .gold-button{justify-self:end;min-width:220px}
+.service-theme-management .service-detail-nav a,
+.service-theme-sweep-feet .service-detail-nav a{font-size:11px;letter-spacing:1.25px;min-height:48px}
+@media(max-width:700px){
+ .editorial-service-detail .service-detail-actions{align-items:flex-start;gap:18px;margin-top:26px}
+ .editorial-service-detail .service-detail-actions .gold-button{min-height:52px;padding:0 22px}
+ .editorial-service-intro>div:last-child>p:last-child{font-size:16px;line-height:1.8}
+ .editorial-process-steps p{font-size:15px;line-height:1.75}
+ .editorial-service-cta{display:flex;align-items:stretch;flex-direction:column;gap:24px;padding:62px 0}
+ .editorial-service-cta .gold-button{width:100%;min-width:0;min-height:54px;justify-self:stretch}
+ .service-theme-management .service-detail-nav,
+ .service-theme-sweep-feet .service-detail-nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+ .service-theme-management .service-detail-nav a,
+ .service-theme-sweep-feet .service-detail-nav a{font-size:10px;letter-spacing:.8px;line-height:1.45;white-space:normal}
+ .service-theme-management .service-detail-nav .service-back-group,
+ .service-theme-sweep-feet .service-detail-nav .service-back-group{white-space:nowrap}
+}
