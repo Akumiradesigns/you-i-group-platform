@@ -43,6 +43,60 @@ export async function GET() {
   }
 }
 
+export async function PATCH(request: NextRequest) {
+  try {
+    const ctx = await context();
+    if ("error" in ctx) return ctx.error;
+    const body = await request.json();
+    const serviceRequestId = clean(body.serviceRequestId, 120);
+    const status = clean(body.status, 40);
+    const quotationNotes = clean(body.quotationNotes, 5000);
+    const inspectionAtRaw = clean(body.inspectionAt, 40);
+    const quotationNaira = body.quotationNaira;
+    const allowedStatuses = ["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"];
+    if (!serviceRequestId || !allowedStatuses.includes(status)) {
+      return NextResponse.json({ error: "Choose a valid project status." }, { status: 400 });
+    }
+    const hasQuote = quotationNaira !== undefined && quotationNaira !== null && String(quotationNaira).trim() !== "";
+    const quote = hasQuote ? Number(quotationNaira) : null;
+    if (hasQuote && (!Number.isFinite(quote) || quote! < 0 || quote! > 1000000000000)) {
+      return NextResponse.json({ error: "Enter a valid quotation amount in naira." }, { status: 400 });
+    }
+    const inspectionAt = inspectionAtRaw ? new Date(inspectionAtRaw) : null;
+    if (inspectionAtRaw && (!inspectionAt || Number.isNaN(inspectionAt.getTime()))) {
+      return NextResponse.json({ error: "Enter a valid inspection date and time." }, { status: 400 });
+    }
+    const id = randomUUID();
+    const rows = await ctx.sql`
+      WITH target AS (
+        SELECT "id","status" AS "oldStatus" FROM public."ServiceRequest"
+        WHERE "id"=${serviceRequestId} AND "businessId"=${ctx.business.id}
+        FOR UPDATE
+      ), saved AS (
+        UPDATE public."ServiceRequest" sr
+        SET "status"=${status}::public."ServiceRequestStatus",
+            "quotationKobo"=CASE WHEN ${hasQuote} THEN ROUND(${quote ?? 0}::numeric * 100)::bigint ELSE sr."quotationKobo" END,
+            "quotationNotes"=CASE WHEN ${quotationNotes} <> '' THEN ${quotationNotes} ELSE sr."quotationNotes" END,
+            "inspectionAt"=CASE WHEN ${inspectionAtRaw} <> '' THEN ${inspectionAt}::timestamptz ELSE sr."inspectionAt" END,
+            "updatedAt"=NOW()
+        FROM target WHERE sr."id"=target."id"
+        RETURNING sr."id",sr."reference",sr."status",sr."quotationKobo",sr."quotationNotes",sr."inspectionAt"
+      ), audited AS (
+        INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+        SELECT ${id},${ctx.business.id},NULL,'STRUCTURAL_PROJECT_DETAILS_UPDATED','ServiceRequest',saved."id",
+          jsonb_build_object('reference',saved."reference",'status',saved."status",'quotationUpdated',${hasQuote},'inspectionScheduled',${inspectionAtRaw} <> '', 'updatedBy',${ctx.email}),NOW()
+        FROM saved RETURNING "id"
+      )
+      SELECT saved.* FROM saved INNER JOIN audited ON TRUE
+    `;
+    if (!rows.length) return NextResponse.json({ error: "Project not found in Structural." }, { status: 404 });
+    return NextResponse.json({ project: rows[0] });
+  } catch (error) {
+    console.error("Structural project details update failed", error);
+    return NextResponse.json({ error: "Unable to update Structural project details." }, { status: 500 });
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const ctx = await context();
