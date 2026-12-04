@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "akumira-designs",
+  "name": "you-i-group-development",
   "compatibility_date": "2026-11-27",
   "compatibility_flags": [
     "nodejs_compat",
@@ -14,7 +14,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "akumira-designs"
+      "service": "you-i-group-development"
     }
   ],
   "images": {
