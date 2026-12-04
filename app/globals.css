@@ -3663,3 +3663,6 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .structural-about .about-footer{padding:20px 5%;font-size:8px}
 }
 @media(max-width:390px){.structural-about .about-cap-grid{grid-template-columns:1fr}.structural-about .about-cap{min-height:145px}.structural-about .about-cap h3{margin-top:18px}}
+
+.structural-about .about-nav{position:relative;top:auto;left:auto;right:auto;height:82px;background:#080808;}
+@media(max-width:720px){.structural-about .about-nav{height:72px}}
