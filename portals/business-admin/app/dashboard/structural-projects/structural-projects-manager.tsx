@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Update = { id: string; title: string; details: string; visibleToCustomer: boolean; createdAt: string };
+type Project = { id: string; reference: string; serviceName: string; description: string; status: string; customerName: string; customerPhone: string; customerAddress: string; createdAt: string; updates: Update[] };
+type Attachment = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
+
+export default function StructuralProjectsManager() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [files, setFiles] = useState<Record<string, Attachment[]>>({});
+  const [drafts, setDrafts] = useState<Record<string, { title: string; details: string; visible: boolean }>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function load() {
+    const response = await fetch("/api/structural-projects", { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load projects.");
+    setProjects((result.projects || []).map((project: Project) => ({ ...project, updates: project.updates || [] })));
+  }
+
+  async function refreshFiles(projectId: string) {
+    const query = new URLSearchParams({ business: "structural", relatedEntityType: "ServiceRequest", relatedEntityId: projectId });
+    const response = await fetch("/api/attachments?" + query, { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load project files.");
+    const attachments = await Promise.all((result.attachments || []).map(async (file: Attachment) => {
+      const link = new URLSearchParams({ business: "structural", id: file.id });
+      const signed = await fetch("/api/attachments?" + link, { cache: "no-store" });
+      const data = await signed.json();
+      return { ...file, downloadUrl: signed.ok ? data.attachment?.downloadUrl : undefined };
+    }));
+    setFiles(current => ({ ...current, [projectId]: attachments }));
+  }
+
+  useEffect(() => { load().catch(e => setError(e instanceof Error ? e.message : "Unable to load projects.")); }, []);
+  useEffect(() => {
+    if (expanded) refreshFiles(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load files."));
+  }, [expanded]);
+
+  async function saveUpdate(project: Project) {
+    const draft = drafts[project.id];
+    if (!draft?.title.trim() || !draft?.details.trim()) { setError("Enter an update title and details."); return; }
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-projects", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceRequestId: project.id, title: draft.title, details: draft.details, visibleToCustomer: draft.visible })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to save the update.");
+      setDrafts(current => ({ ...current, [project.id]: { title: "", details: "", visible: true } }));
+      await load();
+      setNotice("Progress update saved for " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to save update."); }
+    finally { setBusy(null); }
+  }
+
+  async function upload(project: Project, selected: FileList | null) {
+    if (!selected?.length) return;
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      let count = 0;
+      for (const file of Array.from(selected)) {
+        const prepared = await fetch("/api/attachments?business=structural", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "prepare", fileName: file.name, contentType: file.type, sizeBytes: file.size, relatedEntityType: "ServiceRequest", relatedEntityId: project.id })
+        });
+        const signed = await prepared.json();
+        if (!prepared.ok) throw new Error(signed.error || "Unable to prepare upload.");
+        const put = await fetch(signed.uploadUrl, { method: "PUT", headers: signed.headers, body: file });
+        if (!put.ok) throw new Error("Upload failed for " + file.name + ". Check the private storage setup.");
+        const complete = await fetch("/api/attachments?business=structural", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "complete", storageKey: signed.storageKey, fileName: file.name, contentType: file.type, sizeBytes: file.size, category: signed.category, relatedEntityType: "ServiceRequest", relatedEntityId: project.id })
+        });
+        const saved = await complete.json();
+        if (!complete.ok) throw new Error(saved.error || "Uploaded file could not be registered.");
+        count++;
+      }
+      await refreshFiles(project.id);
+      setNotice(count + " file(s) added to " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to upload files."); await refreshFiles(project.id).catch(() => undefined); }
+    finally { setBusy(null); }
+  }
+
+  return <div style={{ display: "grid", gap: 14 }}>
+    {error && <p role="alert" style={{ color: "#a32121", background: "#fff3f1", padding: 12, borderRadius: 8 }}>{error}</p>}
+    {notice && <p role="status" style={{ color: "#176b3a", background: "#eef8f0", padding: 12, borderRadius: 8 }}>{notice}</p>}
+    {!projects.length ? <p style={{ color: "#666" }}>No Structural project enquiries are recorded yet. New Structural service requests will appear here.</p> : projects.map(project => {
+      const open = expanded === project.id;
+      const draft = drafts[project.id] || { title: "", details: "", visible: true };
+      const attachments = files[project.id] || [];
+      return <article key={project.id} style={{ background: "#fff", border: "1px solid #e4e4df", borderRadius: 12, padding: 16, display: "grid", gap: 10 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <div><strong>{project.serviceName}</strong><div style={{ color: "#666", fontSize: 12, marginTop: 4 }}>{project.reference} · {project.status.replaceAll("_", " ")}</div></div>
+          <span style={{ color: "#777", fontSize: 12 }}>{new Date(project.createdAt).toLocaleDateString("en-NG")}</span>
+        </div>
+        <div style={{ display: "grid", gap: 3, fontSize: 13, color: "#555" }}>
+          <span>Client: {project.customerName} · {project.customerPhone}</span>
+          <span>Site / address: {project.customerAddress}</span>
+          {project.description && <span>{project.description}</span>}
+        </div>
+        <button type="button" onClick={() => setExpanded(open ? null : project.id)} style={{ justifySelf: "start", border: "1px solid #ccc", background: "#f8f8f6", borderRadius: 8, padding: "9px 12px", fontWeight: 650, cursor: "pointer" }}>{open ? "Hide" : "Manage"} project progress &amp; files ({project.updates.length} updates · {attachments.length} files)</button>
+        {open && <div style={{ display: "grid", gap: 12, paddingTop: 8 }}>
+          <section style={{ display: "grid", gap: 8 }}>
+            <strong>Record project progress</strong>
+            <input value={draft.title} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, title: e.target.value } }))} placeholder="Update title (e.g. Site inspection completed)" maxLength={160} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            <textarea value={draft.details} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, details: e.target.value } }))} placeholder="Describe the work completed, next steps or project progress" maxLength={5000} rows={3} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}><input type="checkbox" checked={draft.visible} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, visible: e.target.checked } }))} /> Customer can see this progress update</label>
+            <button type="button" disabled={busy === project.id} onClick={() => saveUpdate(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>{busy === project.id ? "Saving…" : "Save progress update"}</button>
+          </section>
+          <section style={{ display: "grid", gap: 8 }}>
+            <strong>Project drawings, reports, photos &amp; videos</strong>
+            <p style={{ color: "#666", fontSize: 12, margin: 0 }}>Select multiple plans, drawings, site photos, progress videos, inspection reports and contracts. Files remain private to authorised Structural administrators.</p>
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm,application/pdf" disabled={busy === project.id} onChange={e => { upload(project, e.target.files); e.currentTarget.value = ""; }} />
+            <span style={{ color: "#777", fontSize: 11 }}>Images up to 15 MB, videos up to 200 MB and PDFs up to 30 MB each.</span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>{attachments.map(file => <div key={file.id} style={{ width: 130, display: "grid", gap: 4 }}>
+              {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: 126, height: 90, objectFit: "cover", borderRadius: 6 }} /> : <div style={{ width: 126, height: 90, display: "grid", placeItems: "center", background: "#f3f3f0", border: "1px solid #ddd", borderRadius: 6, fontSize: 12 }}>{file.category.toUpperCase()}</div>}
+              {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11 }}>{file.fileName}</span>}
+            </div>)}</div>
+          </section>
+          <section style={{ display: "grid", gap: 6 }}>
+            <strong>Progress history</strong>
+            {!project.updates.length && <span style={{ color: "#777", fontSize: 12 }}>No progress updates recorded yet.</span>}
+            {project.updates.map(update => <div key={update.id} style={{ borderLeft: "3px solid #bbb", padding: "4px 10px", display: "grid", gap: 3 }}>
+              <strong style={{ fontSize: 13 }}>{update.title} · {update.visibleToCustomer ? "Customer-visible" : "Internal only"}</strong>
+              <span style={{ fontSize: 12, color: "#555" }}>{update.details}</span>
+              <span style={{ fontSize: 11, color: "#888" }}>{new Date(update.createdAt).toLocaleString("en-NG")}</span>
+            </div>)}
+          </section>
+        </div>}
+      </article>;
+    })}
+  </div>;
+}
