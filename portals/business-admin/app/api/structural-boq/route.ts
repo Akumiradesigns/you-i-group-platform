@@ -31,7 +31,7 @@ async function context() {
   if (!process.env.DATABASE_URL) return { error: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
   return { business: access.business, email: access.access.email, sql: neon(process.env.DATABASE_URL) };
 }
-async function projectExists(sql: ReturnType<typeof neon>, projectId: string, businessId: string) {
+async function projectExists(sql: any, projectId: string, businessId: string) {
   const rows = await sql`SELECT "id" FROM public."ServiceRequest" WHERE "id"=${projectId} AND "businessId"=${businessId} LIMIT 1`;
   return rows.length > 0;
 }
