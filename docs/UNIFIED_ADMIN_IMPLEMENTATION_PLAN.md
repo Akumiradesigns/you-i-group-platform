@@ -140,3 +140,14 @@ The following development changes have now been committed on `unified-admin-enha
 - Do not put passwords in the repository, source code, environment documentation, or chat. Provision/reset passwords through the authentication provider's secure account-management and recovery flow. Do not enable public self-registration.
 - Shared business credentials mean activity attribution is to the business login, not to an individual staff member. If individual accountability becomes necessary later, add named staff identities as a separately approved change.
 - The five business email addresses and Group Owner email must be supplied/configured securely by the account owner before account provisioning. No credentials are assumed or invented by this implementation.
+
+
+## Shared private attachments — implementation foundation
+
+- Added the `BusinessAttachment` metadata model and additive migration `20261204270000_business_attachments`.
+- Added `portals/business-admin/app/api/attachments/route.ts` as a shared API for all business workspaces. It resolves the signed-in account through `getBusinessForSlug()`; ordinary business logins are restricted to their one assigned business and the Group Owner uses the server-side allowlist.
+- Uploads use short-lived signed object-storage URLs. Supported types are JPEG, PNG, WEBP, AVIF, MP4, MOV, WEBM and PDF, with per-type size limits. Object keys are namespaced by the resolved business ID.
+- The completion step checks the stored object's size, MIME type and business metadata before recording it. File metadata and an audit event are written together. Download links are short-lived signed URLs; the API does not return public object URLs or raw storage keys in list responses.
+- Storage is opt-in through `GROUP_UPLOAD_*` settings (with existing S3-compatible credentials as fallback). No provider, bucket, paid service, or environment variable was activated or changed by this source update.
+- Record-type and record-ID metadata can be supplied, but the current API does not yet validate that the referenced business record exists. Business workspace UI integration, attachment deletion/replacement audit, orphan cleanup, and a private-storage deployment test remain release work.
+- The migration has not been applied and the storage configuration has not been tested. This is source implementation only; no deployment or production data change was performed.
