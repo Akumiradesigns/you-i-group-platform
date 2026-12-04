@@ -99,7 +99,7 @@ export async function GET(request: Request) {
       WHERE "businessId"=${ctx.business.id}
         AND (${id}='' OR "id"=${id})
         AND (${entityType}='' OR ("relatedEntityType"=${entityType} AND "relatedEntityId"=${entityId}))
-        AND (${ctx.isGroupAdmin} OR ${ctx.business.slug !== "you-and-i-autos"} OR "category" <> 'document')
+        AND (${ctx.isGroupAdmin} OR ${ctx.business.slug !== "autos"} OR "category" <> 'document')
       ORDER BY "createdAt" DESC LIMIT 200
     `;
     if (id && !rows.length) return NextResponse.json({ error: "File not found." }, { status: 404 });
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
       if (!spec || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || !fileName) {
         return NextResponse.json({ error: "Choose a supported image, video or PDF within the file-size limit." }, { status: 400 });
       }
-      if (ctx.business.slug === "you-and-i-autos" && spec.category === "document" && !ctx.isGroupAdmin) {
+      if (ctx.business.slug === "autos" && spec.category === "document" && !ctx.isGroupAdmin) {
         return NextResponse.json({ error: "Vehicle ownership and other Autos documents are restricted to the Group Owner." }, { status: 403 });
       }
       if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
@@ -155,7 +155,7 @@ export async function POST(request: Request) {
       if (!key.startsWith(prefix) || !spec || !fileName || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || category !== spec.category || Boolean(entityType) !== Boolean(entityId)) {
         return NextResponse.json({ error: "Invalid file details." }, { status: 400 });
       }
-      if (ctx.business.slug === "you-and-i-autos" && spec.category === "document" && !ctx.isGroupAdmin) {
+      if (ctx.business.slug === "autos" && spec.category === "document" && !ctx.isGroupAdmin) {
         return NextResponse.json({ error: "Vehicle ownership and other Autos documents are restricted to the Group Owner." }, { status: 403 });
       }
       if (!(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
