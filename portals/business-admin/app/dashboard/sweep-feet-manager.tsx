@@ -18,6 +18,7 @@ type ServiceFile = { id: string; fileName: string; contentType: string; category
 
 function ServiceAttachments({ serviceId, reference }: { serviceId: string; reference: string }) {
   const [files, setFiles] = useState<ServiceFile[]>([]);
+  const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -36,7 +37,7 @@ function ServiceAttachments({ serviceId, reference }: { serviceId: string; refer
     setFiles(withLinks);
   }
 
-  useEffect(() => { refresh().catch(e => setError(e instanceof Error ? e.message : "Unable to load service files.")); }, [serviceId]);
+  useEffect(() => { if (expanded) refresh().catch(e => setError(e instanceof Error ? e.message : "Unable to load service files.")); }, [serviceId, expanded]);
 
   async function upload(selected: FileList | null) {
     if (!selected?.length) return;
@@ -69,7 +70,9 @@ function ServiceAttachments({ serviceId, reference }: { serviceId: string; refer
   }
 
   return <div style={{ marginTop: 10, padding: 11, background: "#f7f7f4", borderRadius: 9, display: "grid", gap: 8 }}>
-    <strong style={{ fontSize: 12 }}>Inspection photos, before/after pictures, videos and documents</strong>
+    <button type="button" onClick={() => setExpanded(value => !value)} style={{ border: 0, background: "transparent", padding: 0, textAlign: "left", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{expanded ? "Hide" : "View / add"} inspection photos, before/after pictures, videos and documents ({files.length})</button>
+    {expanded && <>
+    <strong style={{ fontSize: 12 }}>Attach files to this service record</strong>
     <label style={{ display: "grid", gap: 5, fontSize: 12, color: "#555" }}>
       <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm,application/pdf" disabled={busy} onChange={e => { upload(e.target.files); e.currentTarget.value = ""; }} />
       <span>Choose multiple files from your phone. Images up to 15 MB, videos up to 200 MB and PDFs up to 30 MB each.</span>
@@ -83,6 +86,7 @@ function ServiceAttachments({ serviceId, reference }: { serviceId: string; refer
         {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: "#245d9c", overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11 }}>{file.fileName}</span>}
       </div>)}
     </div>}
+    </>}
   </div>;
 }
 
