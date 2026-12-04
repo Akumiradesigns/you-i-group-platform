@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 type Order = {
   id: string; reference: string; customerName: string; customerPhone: string;
   deliveryAddress: string; status: string; subtotalKobo: string; deliveryKobo: string;
-  totalKobo: string; createdAt: string; updatedAt: string; businessSlug: string;
+  totalKobo: string; createdAt: string; updatedAt: string; reservedQuantity: number; businessSlug: string;
   businessName: string; items: { name: string; sku: string; quantity: number; unitPriceKobo: string; lineTotalKobo: string }[];
 };
 const statuses = ["PENDING_PAYMENT", "PAID", "PROCESSING", "DISPATCHED", "DELIVERED", "CANCELLED", "REFUND_PENDING", "REFUNDED"];
@@ -50,7 +50,7 @@ export default function GroupOrdersManager() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to update order.");
-      setOrders((current) => current.map((item) => item.id === order.id ? { ...item, status: data.order.status } : item));
+      setOrders((current) => current.map((item) => item.id === order.id ? { ...item, status: data.order.status, reservedQuantity: data.reservationReleased ? 0 : item.reservedQuantity } : item));
       setNotes((current) => ({ ...current, [order.id]: "" }));
       setMessage(`Order ${order.reference} updated to ${label(data.order.status)}.`);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to update order."); }
@@ -78,7 +78,7 @@ export default function GroupOrdersManager() {
           </div>
           <div style={{ marginTop: 14 }}><strong style={{ fontSize: 13 }}>Order items</strong><ul style={{ margin: "7px 0", paddingLeft: 20 }}>{order.items.map((item, index) => <li key={item.sku + index} style={{ margin: "5px 0" }}>{item.name} × {item.quantity} — {money(item.lineTotalKobo)}</li>)}</ul></div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", borderTop: "1px solid #eee", paddingTop: 14, marginTop: 14 }}>
-            <span style={{ fontSize: 13 }}>Current status: <strong>{label(order.status)}</strong></span>
+            <span style={{ fontSize: 13 }}>Current status: <strong>{label(order.status)}</strong></span>{order.reservedQuantity > 0 && <span style={{ fontSize: 12, color: "#8a5a13" }}>Stock reserved: {order.reservedQuantity} unit(s)</span>}
             <select aria-label={`Status for ${order.reference}`} value={drafts[order.id] || order.status} onChange={(event) => setDrafts((current) => ({ ...current, [order.id]: event.target.value }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7, background: "#fff" }}>
               {statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}
             </select>
@@ -89,6 +89,6 @@ export default function GroupOrdersManager() {
           </div>
         </article>)}
       </section>}
-    <p style={{ color: "#777", fontSize: 12, lineHeight: 1.6, marginTop: 20 }}>Order requests do not collect payment. Confirm availability and payment with the customer before changing payment status. Stock is checked when the customer submits the order; stock deduction and payment reconciliation still require the next implementation step.</p>
+    <p style={{ color: "#777", fontSize: 12, lineHeight: 1.6, marginTop: 20 }}>Order requests do not collect online payment. Available stock is reserved when an order is accepted by checkout. Confirm payment before moving an order into processing. Cancelling an unpaid order releases its reserved stock automatically; confirming it as paid converts the reservation into a sale and deducts physical stock.</p>
   </main>;
 }
