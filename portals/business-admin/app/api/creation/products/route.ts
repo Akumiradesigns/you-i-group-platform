@@ -25,6 +25,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const access = await getBusinessForSlug("creation");
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status });
+  if (access.business.role === "STAFF") return NextResponse.json({ error: "Only the Creation business administrator or Group Owner can create products." }, { status: 403 });
   if (!process.env.DATABASE_URL) return NextResponse.json({ error: "Database is not configured." }, { status: 500 });
   try {
     const body = await request.json();
