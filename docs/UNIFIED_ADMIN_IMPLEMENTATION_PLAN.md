@@ -91,3 +91,12 @@ Known gaps from the source audit:
 - Do not cap stock quantities; every product and variant stock level remains editable by authorised admins.
 - Do not expose the admin portal publicly until authentication, authorization, and tenant-isolation tests pass.
 - Do not activate a paid storage provider or other paid service without explicit approval.
+
+## Work completed on `unified-admin-enhancement`
+
+- Added `portals/business-admin/lib/auth/business-access.ts`, a shared server-side access resolver.
+- Group-wide access is granted only through the explicit `PORTAL_GROUP_ADMIN_EMAILS` allowlist.
+- All other authenticated users must have an active internal User record and an active BusinessMembership for each business they can access.
+- Business IDs, roles, and permissions are resolved from the server session and database; browser-provided business IDs are not treated as authorization.
+- This helper is a foundation and is not yet wired into every existing route. Existing endpoints still contain legacy single-business checks and must be migrated before the unified portal is considered ready.
+- No database migration, seed, production data change, or deployment was performed.
