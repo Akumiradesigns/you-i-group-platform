@@ -63,3 +63,20 @@ The existing Business.whatsappNumber field is a starting point for per-business 
 - Provider credentials are never exposed in frontend code or repository files.
 - Customer tracking uses reference plus phone verification and reveals only customer-visible information.
 - No paid integration is activated without owner approval.
+
+## Development implementation status (2026-12-04)
+
+Committed on the isolated `unified-admin-enhancement` branch:
+- ServiceRequest now has a required customerAddress field in Prisma; the additive migration preserves existing rows with an empty legacy address and does not backfill invented values.
+- Public service enquiry form now requests full name, phone number, address, service and optional service details; it no longer requests customer email.
+- Service request creation and a BusinessNotification outbox record are committed in one database transaction. The outbox captures the responsible business, configured recipient number (if any), and customer/order details.
+- Customer tracking now returns only customer-visible ProjectUpdate entries for service requests and displays them in the customer portal.
+
+Not yet implemented or verified:
+- A WhatsApp provider adapter/worker, approved templates, number verification, delivery receipts, retry processing, and Group Owner settings UI.
+- Transactional order creation/checkout and order-created WhatsApp alerts. The existing cart explicitly remains disabled pending secure order/payment services.
+- Equivalent structured customer address capture for the product/vehicle checkout path.
+- Rate limiting or OTP verification for the public tracking endpoint.
+- Build/typecheck, automated tests, migration execution, and live deployment.
+
+The outbox is a durable queued record only; it does not send a WhatsApp message by itself. Do not enable live sending until provider setup and owner approval are complete.
