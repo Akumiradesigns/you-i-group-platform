@@ -2764,3 +2764,79 @@ h1,h2,h3,h4,h5,h6{
 p,li,label,small,input,select,textarea{
   font-family:var(--font-luxury-body);
 }
+
+
+/* YOU & I AUTOS — distinct premium automotive typography system.
+   Scoped to Autos pages only; other group businesses retain their own typography. */
+.autos-site,
+.autos-luxury-service{
+  font-family:var(--font-dm-sans),Arial,sans-serif!important;
+  font-synthesis:none;
+}
+.autos-site :is(p,li,label,input,select,textarea,button),
+.autos-luxury-service :is(p,li,label,input,select,textarea,button){
+  font-family:var(--font-dm-sans),Arial,sans-serif!important;
+  font-synthesis:none;
+}
+.autos-site :is(h1,h2),
+.autos-luxury-service :is(h1,h2){
+  font-family:var(--font-bodoni-moda),Didot,"Bodoni MT",serif!important;
+  font-weight:500!important;
+  letter-spacing:-.025em;
+  font-synthesis:none;
+}
+.autos-site :is(h3,h4,h5,h6),
+.autos-luxury-service :is(h3,h4,h5,h6){
+  font-family:var(--font-barlow-condensed),"Arial Narrow",sans-serif!important;
+  font-weight:600!important;
+  letter-spacing:.012em;
+  font-synthesis:none;
+}
+.autos-site .autos-wordmark,
+.autos-site .autos-wordmark-main,
+.autos-site .autos-wordmark strong,
+.autos-site .autos-luxury-wordmark,
+.autos-luxury-service .autos-luxury-wordmark{
+  font-family:var(--font-space-grotesk),Arial,sans-serif!important;
+  font-weight:700!important;
+  letter-spacing:.105em;
+}
+.autos-site .catalog-card-copy h3,
+.autos-site .autos-service-card h3,
+.autos-site .autos-luxury-step h3,
+.autos-luxury-service .autos-luxury-step h3{
+  font-family:var(--font-barlow-condensed),"Arial Narrow",sans-serif!important;
+  font-weight:600!important;
+  letter-spacing:.015em;
+}
+.autos-site .catalog-card-copy strong,
+.autos-site [class*="price"],
+.autos-site [data-price],
+.autos-luxury-service [class*="price"]{
+  font-family:var(--font-space-grotesk),Arial,sans-serif!important;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.025em;
+}
+.autos-site :is(.autos-primary-menu,.autos-luxury-nav-link,.autos-card-link,.gold-button,.autos-button),
+.autos-luxury-service :is(.autos-luxury-nav-link,.autos-luxury-button,.autos-luxury-text-link){
+  font-family:var(--font-space-grotesk),Arial,sans-serif!important;
+  font-weight:600;
+  letter-spacing:.035em;
+}
+.autos-site .autos-luxury-hero h1,
+.autos-luxury-service .autos-luxury-hero h1,
+.autos-site .autos-luxury-overview h2,
+.autos-luxury-service .autos-luxury-overview h2{
+  font-family:var(--font-bodoni-moda),Didot,"Bodoni MT",serif!important;
+  font-weight:500!important;
+  letter-spacing:-.035em;
+}
+.autos-site .autos-luxury-eyebrow,
+.autos-site .autos-luxury-kicker,
+.autos-luxury-service .autos-luxury-eyebrow,
+.autos-luxury-service .autos-luxury-kicker{
+  font-family:var(--font-space-grotesk),Arial,sans-serif!important;
+  font-weight:700;
+  letter-spacing:.19em;
+}
