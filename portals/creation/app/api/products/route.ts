@@ -51,7 +51,11 @@ export async function POST(request: Request) {
     }
     for (let i = 0; i < validVariants.length; i++) {
       const v = validVariants[i];
-      await sql`INSERT INTO public."ProductVariant" ("id", "productId", "sku", "size", "color", "priceKobo", "stock", "isActive", "updatedAt") VALUES (${crypto.randomUUID()}, ${productId}, ${sku + "-" + (i + 1)}, ${v.size}, ${v.color}, ${v.price}, ${v.stock}, true, NOW())`;
+      const variantId = crypto.randomUUID();
+      await sql`INSERT INTO public."ProductVariant" ("id", "productId", "sku", "size", "color", "priceKobo", "stock", "isActive", "updatedAt") VALUES (${variantId}, ${productId}, ${sku + "-" + (i + 1)}, ${v.size}, ${v.color}, ${v.price}, ${v.stock}, true, NOW())`;
+      if (v.stock > 0) {
+        await sql`INSERT INTO public."InventoryMovement" ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt") VALUES (${crypto.randomUUID()},'cuid_creation',${productId},${variantId},'OPENING_BALANCE'::"InventoryMovementType",${v.stock},'New Creation product','Initial stock entered when creating this product option.',NOW(),NOW())`;
+      }
     }
     return NextResponse.json({ ok: true, productId });
   } catch (error) {
