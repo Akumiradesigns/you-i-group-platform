@@ -93,6 +93,7 @@ model Business {
   managementContracts ManagementContract[]
   managementPayments ManagementPayment[]
   financeEntries    FinanceEntry[]
+  financeCreditAllocations FinanceCreditAllocation[]
   inventoryMovements InventoryMovement[]
   businessNotifications BusinessNotification[]
   createdAt       DateTime             @default(now())
@@ -619,6 +620,22 @@ model FinanceEntry {
   @@index([businessId, relatedEntityType, relatedEntityId])
 }
 
+
+model FinanceCreditAllocation {
+  id                String       @id
+  businessId        String
+  creditEntryId     String
+  repaymentEntryId  String
+  amountKobo        BigInt
+  createdByEmail    String
+  createdAt         DateTime     @default(now())
+  business          Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  creditEntry       FinanceEntry @relation("CreditInvoiceAllocations", fields: [creditEntryId], references: [id], onDelete: Cascade)
+  repaymentEntry    FinanceEntry @relation("CreditRepaymentAllocations", fields: [repaymentEntryId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, creditEntryId, createdAt])
+  @@index([businessId, repaymentEntryId, createdAt])
+}
 
 model InventoryMovement {
   id               String                @id @default(cuid())
