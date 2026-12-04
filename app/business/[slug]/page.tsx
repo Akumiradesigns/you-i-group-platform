@@ -41,7 +41,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </Link>
         <nav>
           <a href="#business-home">Home</a>
-          {business.slug === "structural" && <><Link href="/business/structural/about">About Us</Link><Link href="/business/structural/impact">Our Impact</Link></>}
+          {business.slug === "structural" && <><Link href="/business/structural/about">About Us</Link><a href="#business-impact">Our Impact</a></>}
           <a href="#business-services">Services</a>
           {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
@@ -59,7 +59,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <a className="landing-primary" href="#business-services">{business.slug === "structural" ? "EXPLORE SERVICES" : "Explore Services"} <span>→</span></a>
             {business.mode === "commerce-and-services" && <a className="landing-secondary" href="#business-products">Explore Products <span>→</span></a>}
             {business.mode === "vehicles" && <a className="landing-secondary" href="#business-products">Buy a Vehicle <span>→</span></a>}
-            {business.slug === "structural" && <Link className="landing-secondary" href="/business/structural/impact">OUR IMPACT <span>↗</span></Link>}
           </div>
         </div>
         <div className="landing-hero-caption">{business.descriptor}</div>
@@ -80,6 +79,24 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           ))}
         </div>
       </section>
+
+      {business.slug === "structural" && (
+        <section className="impact-wrap impact-stats" id="business-impact">
+          <div className="impact-principles-head">
+            <div><p className="impact-kicker">OUR IMPACT / THE NUMBERS BEHIND THE WORK</p><h2>Progress you can count.<br/><em>Purpose you can trust.</em></h2></div>
+            <p>Behind every completed project is a team of people, decisions and determined effort. These figures reflect the people at the heart of Structural and the work we have delivered together.</p>
+          </div>
+          <div className="impact-stat impact-stat-featured"><span className="impact-stat-label">OUR PEOPLE</span><strong>50</strong><h2>Employed Staff</h2><p>A team working together to bring knowledge, commitment and care to every assignment.</p><span className="impact-stat-index">01 / PEOPLE</span></div>
+          <div className="impact-stat"><span className="impact-stat-label">OUR TRACK RECORD</span><strong>50</strong><h2>Projects Completed</h2><p>Projects delivered with a focus on planning, coordination and quality at every stage.</p><span className="impact-stat-index">02 / DELIVERY</span></div>
+          <div className="impact-stat"><span className="impact-stat-label">OUR EXPERIENCE</span><strong>2022</strong><h2>Established</h2><p>Built on a clear purpose: to approach engineering and construction with care and responsibility.</p><span className="impact-stat-index">03 / EXPERIENCE</span></div>
+          <div className="impact-stat"><span className="impact-stat-label">OUR EXPERTISE</span><strong>06</strong><h2>Core Capabilities</h2><p>From civil engineering and construction to project management, development, assessment and consultation.</p><span className="impact-stat-index">04 / EXPERTISE</span></div>
+          <div className="impact-home-belief">
+            <p className="impact-kicker">MORE THAN THE NUMBERS</p>
+            <h2>Every figure represents<br/><em>people, effort and progress.</em></h2>
+            <p>Our focus remains on responsible decisions, clear communication and work that reflects the trust placed in us.</p>
+          </div>
+        </section>
+      )}
 
       {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
         <section className="landing-products" id="business-products">
