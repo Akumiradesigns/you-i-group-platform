@@ -266,3 +266,13 @@ The user has confirmed that file and media handling must cover every business, n
 - Important distinction: receipt quantities record what physically arrived; condition flags identify damaged/short/rejected goods. A separate accepted-quantity, supplier-return and replacement workflow is still needed before treating all received quantities as usable materials.
 - Outstanding: receipt attachments/photos, accepted quantity and rejection resolution, return-to-supplier, replacement tracking, project material stock/issue integration, supplier invoice matching, payment approval and receipt PDF.
 - Migration `20261204320000_structural_goods_receipts` is committed but not applied. No build, automated tests or deployment have been run.
+
+
+### Structural goods acceptance quantities — initial phase
+
+- Purchase-order lines now distinguish total quantity physically delivered from quantity accepted as usable.
+- Every receipt line records quantity received, quantity accepted, condition and notes. Accepted quantity cannot exceed the quantity delivered on that receipt; cumulative accepted quantity cannot exceed cumulative received quantity.
+- The project workspace displays ordered, received and accepted quantities. This avoids treating damaged, rejected or otherwise unaccepted materials as usable stock.
+- Purchase-order completion still follows delivered quantity, not accepted quantity. A fully delivered order can therefore be RECEIVED while some quantity remains unaccepted and requires supplier resolution.
+- No automatic inventory increase or expense posting is made. Material acceptance, project allocation, supplier returns/replacements and cost reconciliation remain separate controlled steps.
+- Migration `20261204330000_structural_goods_acceptance` is committed but not applied. No build, automated tests or deployment have been run.
