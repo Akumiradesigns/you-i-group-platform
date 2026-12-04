@@ -337,6 +337,7 @@ model OrderItem {
   id            String   @id @default(cuid())
   orderId       String
   productId     String?
+  productVariantId String?
   productName   String
   sku           String?
   quantity      Int
@@ -344,6 +345,7 @@ model OrderItem {
   lineTotalKobo BigInt
   order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productVariant ProductVariant? @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
 }
 
 model ServiceRequest {
