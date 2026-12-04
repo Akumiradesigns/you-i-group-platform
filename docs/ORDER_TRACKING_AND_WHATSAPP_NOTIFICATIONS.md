@@ -175,3 +175,12 @@ The order-management workspace now supports progress notes alongside order statu
 - Every status update continues to create an audit-log record.
 - The additive migration `20261204230000_order_status_history` must be applied before the new status-history reads/writes can run.
 - This is a tracking-page update, not an automatic WhatsApp/SMS message. No paid messaging provider is used.
+
+
+## Stock reservation lifecycle
+
+- A product order reserves each requested product/variant quantity during the same database transaction that creates the order and business notification outbox record. Multi-business checkout is all-or-nothing: if any product or variant cannot be reserved, no order is committed.
+- Reservation checks are serialized by locking the parent product and selected variant rows. Active reservations are included in available-to-sell checks, preventing concurrent customers from reserving the same remaining stock.
+- Reserved stock remains part of physical on-hand stock until the business confirms the order as PAID. That confirmation converts the reservation into a SALE movement and deducts physical stock exactly once.
+- Cancelling or refund-closing an unpaid order releases its active reservations. A paid order does not automatically restock on cancellation/refund; record a RETURN only after goods are physically returned and accepted.
+- Order status cannot be rolled back to PENDING_PAYMENT after it has advanced. Active reservations do not automatically expire; the business must confirm payment or cancel the unpaid order.
