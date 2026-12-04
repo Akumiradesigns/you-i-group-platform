@@ -95,6 +95,32 @@ export async function PATCH(request:Request) {
       // not deleted; submitted variants are updated in place or inserted when new.
       const variants=Array.isArray(b.variants)?b.variants as Body[]:[];
       const existingVariants=await sql`SELECT "id" FROM public."ProductVariant" WHERE "productId"=${id}`;
+      if (existingVariants.length === 0 && variants.length === 0) {
+        const targetStock = stockValue(b.stock);
+        const movementId = "sf_mov_" + randomUUID();
+        await sql`
+          WITH current_product AS (
+            SELECT "id", "stock", (${targetStock} - "stock")::integer AS "delta"
+            FROM public."Product" WHERE "id"=${id} AND "businessId"=${businessId}
+            FOR UPDATE
+          ),
+          changed AS (
+            UPDATE public."Product" p SET "stock"=${targetStock},"updatedAt"=NOW()
+            FROM current_product cp WHERE p."id"=cp."id"
+            RETURNING p."id"
+          ),
+          logged AS (
+            INSERT INTO public."InventoryMovement"
+              ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt")
+            SELECT ${movementId},${businessId},cp."id",NULL,
+              CASE WHEN cp."delta">=0 THEN 'ADJUSTMENT_INCREASE'::"InventoryMovementType" ELSE 'ADJUSTMENT_DECREASE'::"InventoryMovementType" END,
+              cp."delta",'Legacy Sweep Feet product editor','Quantity changed through the existing product editor; logged automatically.',NOW(),NOW()
+            FROM current_product cp INNER JOIN changed ch ON ch."id"=cp."id"
+            WHERE cp."delta"<>0 RETURNING "id"
+          )
+          SELECT "id" FROM changed
+        `;
+      }
       const submittedIds=new Set(variants.map((variant)=>str(variant.id)).filter(Boolean));
       for(const existing of existingVariants){
         if(!submittedIds.has(String(existing.id))){
