@@ -10,7 +10,7 @@ const allowed = new Set<EntryType>(["REVENUE_RECOGNIZED","CASH_RECEIPT","CREDIT_
 const clean = (value: unknown) => typeof value === "string" ? value.trim() : "";
 function amountKobo(value: unknown) {
   const raw = clean(value);
-  if (!raw || !/^\\d+(?:\\.\\d{1,2})?$/.test(raw)) throw new FinanceInputError("Enter a valid amount with no more than two decimal places.");
+  if (!raw || !/^\d+(?:\.\d{1,2})?$/.test(raw)) throw new FinanceInputError("Enter a valid amount with no more than two decimal places.");
   const [whole, fraction = ""] = raw.split(".");
   const amount = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
   if (amount <= 0n) throw new FinanceInputError("Amount must be greater than zero.");
