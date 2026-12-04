@@ -224,8 +224,8 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                 if (slug === "creation" && index >= 3) {
                   const categoryTileImages: Record<string, string> = {
                     furniture: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=85",
-                    "decor-pieces": featureFallbacks["decor-pieces"],
-                    sculptures: featureFallbacks.sculptures,
+                    "decor-pieces": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1700570944216-RY4TD9M42TZUH7KI9NIG/LOUNGE_SCHEME%2B2.jpg",
+                    sculptures: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1400&q=90",
                     "home-appliances": "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=85"
                   };
                   return (
