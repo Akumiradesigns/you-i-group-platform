@@ -12,6 +12,41 @@ const styles:Record<string,CSSProperties> = {
 };
 const dateVal=(v:any)=>v?new Date(v).toISOString().slice(0,10):"";
 const money=(v:any,c="NGN")=>{const n=Number(v||0);return new Intl.NumberFormat("en-NG",{style:"currency",currency:c,maximumFractionDigits:2}).format(Number.isFinite(n)?n:0)};
+
+function ManagementAttachments({ entityType, entityId }: { entityType: string; entityId: string }) {
+ const [files,setFiles]=useState<Array<{id:string;fileName:string;contentType:string;category:string}>>([]);
+ const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ async function refresh(){
+  const q=new URLSearchParams({business:"management",relatedEntityType:entityType,relatedEntityId:entityId});
+  const r=await fetch("/api/attachments?"+q.toString(),{cache:"no-store"}),j=await r.json();
+  if(!r.ok)throw new Error(j.error||"Unable to load attachments.");
+  setFiles(j.attachments||[]);
+ }
+ useEffect(()=>{if(open)refresh().catch(e=>setError(e instanceof Error?e.message:"Unable to load attachments."));},[open,entityId]);
+ async function upload(selected:FileList|null){
+  if(!selected?.length)return;setBusy(true);setError("");
+  try{
+   for(const file of Array.from(selected)){
+    const p=await fetch("/api/attachments?business=management",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",fileName:file.name,contentType:file.type,sizeBytes:file.size,relatedEntityType:entityType,relatedEntityId:entityId})});
+    const d=await p.json();if(!p.ok)throw new Error(d.error||"Unable to prepare upload.");
+    const put=await fetch(d.uploadUrl,{method:"PUT",headers:d.headers,body:file});if(!put.ok)throw new Error("Upload failed for "+file.name+".");
+    const c=await fetch("/api/attachments?business=management",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"complete",storageKey:d.storageKey,fileName:file.name,contentType:file.type,sizeBytes:file.size,category:d.category,relatedEntityType:entityType,relatedEntityId:entityId})});
+    const saved=await c.json();if(!c.ok)throw new Error(saved.error||"Could not save attachment record.");
+   }
+   await refresh();
+  }catch(e){setError(e instanceof Error?e.message:"Upload failed.");}finally{setBusy(false);}
+ }
+ return <div style={{marginTop:12,padding:10,background:"#f7f7f4",borderRadius:8}}>
+  <button type="button" onClick={()=>setOpen(v=>!v)} style={{border:0,background:"transparent",fontWeight:700,cursor:"pointer",padding:0}}> {open?"Hide":"Files & media"} ({files.length})</button>
+  {open&&<div style={{display:"grid",gap:8,marginTop:9}}>
+   <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm,application/pdf" disabled={busy} onChange={e=>{upload(e.target.files);e.currentTarget.value="";}}/>
+   <small>Multiple photos, videos and PDF files. Images 15 MB, videos 200 MB, PDFs 30 MB maximum per file.</small>
+   {busy&&<small>Uploading…</small>}{error&&<small role="alert" style={{color:"#a32121"}}>{error}</small>}
+   {files.map(f=><div key={f.id} style={{fontSize:12}}>{f.category.toUpperCase()} · {f.fileName}</div>)}
+  </div>}
+ </div>;
+}
+
 const definitions:Record<Section,{title:string;description:string;resource:string;fields:(data:any)=>Field[];name:(r:Row)=>string;summary:(r:Row)=>string}> = {
  clients:{title:"Clients & Brands",description:"Keep company contacts, prospects and client relationships in one place.",resource:"clients",fields:()=>[
   {key:"companyName",label:"Company / client name",required:true},{key:"contactName",label:"Contact person"},{key:"industry",label:"Industry"},{key:"email",label:"Email",type:"email"},{key:"phone",label:"Phone / WhatsApp",type:"tel"},{key:"website",label:"Website",type:"url"},{key:"instagram",label:"Instagram"},{key:"status",label:"Relationship status",type:"select",options:()=>["Prospect","Active","Past client","Inactive"].map(x=>({value:x,label:x}))},{key:"address",label:"Address",type:"textarea"},{key:"notes",label:"Client notes",type:"textarea"}],name:r=>r.companyName,summary:r=>[r.industry,r.contactName,r.status].filter(Boolean).join(" · ")},
@@ -39,7 +74,7 @@ export default function ManagementManager({section}:{section:Section}){
   {show&&<form onSubmit={save} style={{background:"#fff",border:"1px solid #e4e4df",borderRadius:12,padding:18,marginBottom:20}}><h3 style={{margin:"0 0 16px"}}>{editing?"Edit":"New"} {def.title.slice(0,-1)} record</h3><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",gap:13}}>
    {fields.map(f=><label key={f.key} style={styles.label}>{f.label}{f.type==="textarea"?<textarea required={f.required} rows={3} value={form[f.key]??""} onChange={e=>setForm((x:Row)=>({...x,[f.key]:e.target.value}))} placeholder={f.placeholder||""} style={{...styles.input,resize:"vertical"}}/>:f.type==="select"?<select required={f.required} value={form[f.key]??""} onChange={e=>setForm((x:Row)=>({...x,[f.key]:e.target.value}))} style={styles.input}>{(f.options?.()||[]).map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>:<input required={f.required} type={f.type||"text"} min={f.type==="number"?"0":undefined} step={f.type==="number"?"0.01":undefined} value={form[f.key]??""} onChange={e=>setForm((x:Row)=>({...x,[f.key]:e.target.value}))} placeholder={f.placeholder||""} style={styles.input}/>}</label>)}
   </div><div style={{display:"flex",gap:10,marginTop:16,flexWrap:"wrap"}}><button disabled={busy} style={{...styles.button,opacity:busy ? 0.6 : 1}}>{busy?"Saving…":"Save record"}</button><button type="button" onClick={()=>setShow(false)} style={styles.secondary}>Cancel</button></div></form>}
-  {loading?<p style={{padding:25,color:"#777"}}>Loading records…</p>:visible.length===0?<div style={{padding:28,textAlign:"center",background:"#fff",border:"1px solid #e7e7e2",borderRadius:12,color:"#777"}}>{records.length?"No matching records.":"No records yet. Add the first record to get started."}</div>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))",gap:12}}>{visible.map(r=><article key={r.id} style={{background:"#fff",border:"1px solid #e7e7e2",borderRadius:12,padding:16}}><h3 style={{margin:"0 0 6px",fontSize:17}}>{def.name(r)||"Untitled record"}</h3><p style={{margin:"0 0 12px",fontSize:13,color:"#666",lineHeight:1.5}}>{def.summary(r)}</p>{section==="clients"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.email&&<div>{r.email}</div>}{r.phone&&<div>{r.phone}</div>}{r.website&&<div>{r.website}</div>}</div>}{section==="bookings"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.deliverables&&<div><b>Deliverables:</b> {r.deliverables}</div>}{r.startDate&&<div>Start: {dateVal(r.startDate)}</div>}{r.endDate&&<div>End: {dateVal(r.endDate)}</div>}</div>}{section==="contracts"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.contractNumber&&<div>Ref: {r.contractNumber}</div>}{r.documentUrl&&<div><a href={r.documentUrl} target="_blank" rel="noreferrer">Open contract document</a></div>}{r.startDate&&<div>Start: {dateVal(r.startDate)}</div>}{r.endDate&&<div>End: {dateVal(r.endDate)}</div>}</div>}{section==="payments"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.dueDate&&<div>Due: {dateVal(r.dueDate)}</div>}{r.paidAt&&<div>Paid: {dateVal(r.paidAt)}</div>}{r.paymentMethod&&<div>Method: {r.paymentMethod}</div>}</div>}<button onClick={()=>edit(r)} style={{...styles.secondary,marginTop:14}}>Edit record</button></article>)}</div>}
+  {loading?<p style={{padding:25,color:"#777"}}>Loading records…</p>:visible.length===0?<div style={{padding:28,textAlign:"center",background:"#fff",border:"1px solid #e7e7e2",borderRadius:12,color:"#777"}}>{records.length?"No matching records.":"No records yet. Add the first record to get started."}</div>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))",gap:12}}>{visible.map(r=><article key={r.id} style={{background:"#fff",border:"1px solid #e7e7e2",borderRadius:12,padding:16}}><h3 style={{margin:"0 0 6px",fontSize:17}}>{def.name(r)||"Untitled record"}</h3><p style={{margin:"0 0 12px",fontSize:13,color:"#666",lineHeight:1.5}}>{def.summary(r)}</p>{section==="clients"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.email&&<div>{r.email}</div>}{r.phone&&<div>{r.phone}</div>}{r.website&&<div>{r.website}</div>}</div>}{section==="bookings"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.deliverables&&<div><b>Deliverables:</b> {r.deliverables}</div>}{r.startDate&&<div>Start: {dateVal(r.startDate)}</div>}{r.endDate&&<div>End: {dateVal(r.endDate)}</div>}</div>}{section==="contracts"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.contractNumber&&<div>Ref: {r.contractNumber}</div>}{r.documentUrl&&<div><a href={r.documentUrl} target="_blank" rel="noreferrer">Open contract document</a></div>}{r.startDate&&<div>Start: {dateVal(r.startDate)}</div>}{r.endDate&&<div>End: {dateVal(r.endDate)}</div>}</div>}{section==="payments"&&<div style={{fontSize:13,color:"#555",lineHeight:1.8}}>{r.dueDate&&<div>Due: {dateVal(r.dueDate)}</div>}{r.paidAt&&<div>Paid: {dateVal(r.paidAt)}</div>}{r.paymentMethod&&<div>Method: {r.paymentMethod}</div>}</div>}{section==="clients"&&<ManagementAttachments entityType="ManagementClient" entityId={r.id}/ >}{section==="bookings"&&<ManagementAttachments entityType="ManagementBooking" entityId={r.id}/ >}{section==="contracts"&&<ManagementAttachments entityType="ManagementContract" entityId={r.id}/ >}<button onClick={()=>edit(r)} style={{...styles.secondary,marginTop:14}}>Edit record</button></article>)}</div>}
   <p style={{fontSize:12,color:"#888",marginTop:22}}>Records are private to the authorised You & I Management portal. Linked clients, talents, bookings, contracts and payments are saved in the Management database.</p>
  </div>
 }
