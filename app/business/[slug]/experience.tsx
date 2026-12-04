@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
+import { getBusiness } from "@/lib/businesses";
 
 type Product = {
   id: string;
@@ -36,6 +37,7 @@ type Props = {
 };
 
 export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true }: Props) {
+  const businessCopy = getBusiness(slug);
   const { addItem, count } = useCart();
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
@@ -379,10 +381,10 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
       {showQuickBooking && <div className="enquiry-block quick-contact-block" id="enquiry">
         <div className="enquiry-intro">
-          <p className="eyebrow dark"><span /> QUICK BOOKING</p>
-          <h2>Ready to get started?</h2>
-          <p>No lengthy forms. Contact the right business team directly on WhatsApp and tell them what you need.</p>
-          {whatsappHref ? <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">Book or enquire on WhatsApp ↗</a> : <p className="experience-muted">Contact details for this business will be available shortly.</p>}
+          <p className="eyebrow dark"><span /> {businessCopy?.bookingEyebrow ?? "QUICK BOOKING"}</p>
+          <h2>{businessCopy?.bookingTitle ?? "Ready to get started?"}</h2>
+          <p>{businessCopy?.bookingDescription ?? "No lengthy forms. Contact the right business team directly on WhatsApp and tell them what you need."}</p>
+          {whatsappHref ? <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">{businessCopy?.bookingButton ?? "Book or enquire on WhatsApp"} ↗</a> : <p className="experience-muted">Contact details for this business will be available shortly.</p>}
         </div>
       </div>}
     </section>
