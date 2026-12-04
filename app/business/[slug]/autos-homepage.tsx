@@ -286,7 +286,7 @@ export default function AutosHomepage() {
             <div className="af-footer-contact">
               <span className="af-footer-contact-kicker">PERSONAL ASSISTANCE</span>
               <h3>LET’S TALK CARS.</h3>
-              <p>Tell us what you have in mind. Our team will help you make the right move.</p>
+              <p>Have a vehicle in mind? Let’s find the right one for you.</p>
               <a className="af-footer-phone" href="tel:+2349162534308">+234 916 253 4308</a>
               <a className="af-footer-contact-link" href="https://wa.me/2349162534308" target="_blank" rel="noreferrer"><span className="af-footer-whatsapp-dot">↗</span> WhatsApp enquiries</a>
             </div>
