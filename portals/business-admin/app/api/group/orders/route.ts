@@ -24,7 +24,9 @@ export async function GET() {
         SELECT o."id",o."reference",o."customerName",o."customerPhone",o."deliveryAddress",
           o."status",o."currency",CAST(o."subtotalKobo" AS TEXT) AS "subtotalKobo",
           CAST(o."deliveryKobo" AS TEXT) AS "deliveryKobo",CAST(o."totalKobo" AS TEXT) AS "totalKobo",
-          o."createdAt",o."updatedAt",oi."id" AS "itemId",oi."productName",oi."sku",
+          o."createdAt",o."updatedAt",
+          (SELECT COALESCE(SUM(r."quantity"),0)::integer FROM public."InventoryReservation" r WHERE r."orderId"=o."id" AND r."status"='ACTIVE') AS "reservedQuantity",
+          oi."id" AS "itemId",oi."productName",oi."sku",
           oi."quantity",CAST(oi."unitPriceKobo" AS TEXT) AS "unitPriceKobo",
           CAST(oi."lineTotalKobo" AS TEXT) AS "lineTotalKobo"
         FROM public."Order" o
@@ -42,7 +44,7 @@ export async function GET() {
           status: String(row.status), currency: String(row.currency),
           subtotalKobo: String(row.subtotalKobo), deliveryKobo: String(row.deliveryKobo),
           totalKobo: String(row.totalKobo), createdAt: String(row.createdAt),
-          updatedAt: String(row.updatedAt), businessId: business.id,
+          updatedAt: String(row.updatedAt), reservedQuantity: Number(row.reservedQuantity || 0), businessId: business.id,
           businessSlug: business.slug, businessName: business.name, items: []
         });
         if (row.itemId) byId.get(id).items.push({
@@ -88,7 +90,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({
       updated: true,
       order: { reference: String(rows[0].reference), status: String(rows[0].status) },
-      stockDeducted: Boolean(rows[0].stock_deducted)
+      stockDeducted: Boolean(rows[0].stock_deducted), reservationReleased: Boolean(rows[0].reservation_released)
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
