@@ -209,6 +209,11 @@ export default async function DashboardPage({
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Upload private room photos, design concepts, before-and-after pictures and renovation walkthrough videos against each service record.</p>
             <Link href="/dashboard/creation-media" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage interior photos &amp; videos</Link>
           </section>}
+          {selected.slug === "structural" && <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Civil engineering &amp; construction projects</h3>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Manage project enquiries, client-visible progress updates, internal site notes, drawings, plans, reports, photos and videos.</p>
+            <Link href="/dashboard/structural-projects" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage Structural projects &amp; files</Link>
+          </section>}
           {selected.slug === "management" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Management operations</h3>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
