@@ -47,3 +47,15 @@ Before enabling this ledger in production, generate/validate the Prisma client, 
 - The audit metadata records the entry category, amount in kobo, description, and authenticated login email. The shared business login model means this identifies the login used, not a specific staff member.
 - User-input validation failures return a client error. Unexpected database or server failures are logged server-side and return a generic server error rather than being misreported as invalid input.
 - Existing entries are not retroactively given audit events. No finance records were changed or migrated by this code update.
+
+
+## Customer credit reconciliation enhancement
+
+- Added an explicit allocation record linking one `CREDIT_REPAYMENT` entry to one `CREDIT_ISSUED` entry. One repayment can be split across multiple invoices, and one invoice can receive multiple repayments.
+- The finance screen now shows each credit invoice's issued amount, allocated repayments and outstanding balance, plus each repayment's received, allocated and unallocated amounts.
+- A repayment only reduces the balance of an invoice after an administrator allocates it. Unallocated repayments remain visible and do not silently reduce customer balances.
+- The database allocation function locks the selected invoice and repayment, verifies that both belong to the authenticated business, checks their entry types and currency, prevents allocation beyond either remaining balance, and writes the allocation plus its audit event atomically.
+- Allocation is restricted to business and group administrators. Staff remain read-only. The authenticated business context is resolved server-side; browser-supplied business identifiers cannot cross business boundaries.
+- Historical credit and repayment entries are not auto-matched. Existing records must be reviewed and allocated deliberately; no data is backfilled or changed by this code update.
+- The additive migration `20261204240000_finance_credit_allocations` must be applied before the new reconciliation screen/API can run. It has been committed to the development branch only and has not been applied to a live database.
+- Allocation reversal/editing, approval workflow, export and supporting-document attachments remain future work. Do not delete or alter original finance entries to correct an allocation; a reviewed reversal workflow is required first.
