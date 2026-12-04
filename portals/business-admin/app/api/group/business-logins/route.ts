@@ -74,7 +74,8 @@ export async function POST(request: NextRequest) {
       if (!authBase) {
         return NextResponse.json({ error: "Authentication service is not configured." }, { status: 503 });
       }
-      const authUrl = `${authBase.replace(/\\/+$/, "")}/admin/create-user`;
+      const authBaseUrl = authBase.endsWith("/") ? authBase.slice(0, -1) : authBase;
+      const authUrl = `${authBaseUrl}/admin/create-user`;
       const authHeaders = new Headers({ "content-type": "application/json" });
       const sessionCookie = request.headers.get("cookie");
       const requestOrigin = request.headers.get("origin");
