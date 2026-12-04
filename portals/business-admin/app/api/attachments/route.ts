@@ -74,7 +74,7 @@ export async function GET(request: Request) {
     if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
     if (entityType && !(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
     const rows = await ctx.sql`
-      SELECT "id","fileName","contentType","sizeBytes","category","relatedEntityType","relatedEntityId","createdAt","storageKey"
+      SELECT "id","fileName","contentType",CAST("sizeBytes" AS TEXT) AS "sizeBytes","category","relatedEntityType","relatedEntityId","createdAt","storageKey"
       FROM public."BusinessAttachment"
       WHERE "businessId"=${ctx.business.id}
         AND (${id}='' OR "id"=${id})
