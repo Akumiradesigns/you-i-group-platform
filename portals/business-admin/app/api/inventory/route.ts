@@ -96,36 +96,55 @@ export async function POST(request: Request) {
 
     if (variantId) {
       const rows = await ctx.sql`
-        WITH changed_variant AS (
-          UPDATE public."ProductVariant" v
-          SET "stock" = v."stock" + ${delta}, "updatedAt" = NOW()
+        WITH locked_product AS (
+          SELECT p."id", p."stock"
           FROM public."Product" p
-          WHERE v."id" = ${variantId}
-            AND v."productId" = p."id"
-            AND p."id" = ${productId}
+          WHERE p."id" = ${productId}
             AND p."businessId" = ${ctx.business.id}
-            AND v."isActive" = true
-            AND v."stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productVariantId"=v."id" AND r."status"='ACTIVE')
-            AND p."stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
-          RETURNING v."id", v."productId"
+            AND p."stock" + ${delta} >= (
+              SELECT COALESCE(SUM(r."quantity"),0)
+              FROM public."InventoryReservation" r
+              WHERE r."productId"=p."id" AND r."status"='ACTIVE'
+            )
+          FOR UPDATE
+        ),
+        locked_variant AS (
+          SELECT v."id", v."productId", v."stock"
+          FROM public."ProductVariant" v
+          INNER JOIN locked_product p ON p."id"=v."productId"
+          WHERE v."id"=${variantId} AND v."productId"=${productId} AND v."isActive"=true
+            AND v."stock" + ${delta} >= (
+              SELECT COALESCE(SUM(r."quantity"),0)
+              FROM public."InventoryReservation" r
+              WHERE r."productVariantId"=v."id" AND r."status"='ACTIVE'
+            )
+          FOR UPDATE OF v
+        ),
+        changed_variant AS (
+          UPDATE public."ProductVariant" v
+          SET "stock"=v."stock"+${delta},"updatedAt"=NOW()
+          FROM locked_variant lv
+          WHERE v."id"=lv."id"
+          RETURNING v."id",v."productId"
         ),
         changed_product AS (
           UPDATE public."Product" p
-          SET "stock" = p."stock" + ${delta}, "updatedAt" = NOW()
-          FROM changed_variant cv
-          WHERE p."id" = cv."productId" AND p."businessId" = ${ctx.business.id}
+          SET "stock"=p."stock"+${delta},"updatedAt"=NOW()
+          FROM locked_product lp INNER JOIN changed_variant cv ON cv."productId"=lp."id"
+          WHERE p."id"=lp."id" AND p."businessId"=${ctx.business.id}
           RETURNING p."id"
         ),
         inserted AS (
           INSERT INTO public."InventoryMovement"
-            ("id", "businessId", "productId", "productVariantId", "serviceRequestId", "movementType", "quantityDelta", "reference", "notes", "occurredAt", "createdAt")
-          SELECT ${id}, ${ctx.business.id}, ${productId}, cv."id", ${serviceRequestId}, ${movementType}::"InventoryMovementType", ${delta}, ${reference}, ${notes}, ${occurredAt}, NOW()
-          FROM changed_variant cv INNER JOIN changed_product cp ON cp."id" = cv."productId"
-          RETURNING "id", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt"
+            ("id","businessId","productId","productVariantId","serviceRequestId","movementType","quantityDelta","reference","notes","occurredAt","createdAt")
+          SELECT ${id},${ctx.business.id},${productId},cv."id",${serviceRequestId},
+            ${movementType}::"InventoryMovementType",${delta},${reference},${notes},${occurredAt},NOW()
+          FROM changed_variant cv INNER JOIN changed_product cp ON cp."id"=cv."productId"
+          RETURNING "id","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt"
         )
         SELECT * FROM inserted
       `;
-      if (!rows.length) return NextResponse.json({ error: "The product size was not found, is inactive, or does not have enough stock for this change." }, { status: 409 });
+      if (!rows.length) return NextResponse.json({ error: "The product size was not found, is inactive, or the change would reduce stock below quantities already reserved for customers." }, { status: 409 });
       return NextResponse.json({ movement: rows[0] }, { status: 201 });
     }
 
@@ -147,7 +166,7 @@ export async function POST(request: Request) {
       )
       SELECT * FROM inserted
     `;
-    if (!rows.length) return NextResponse.json({ error: "The product was not found or does not have enough stock for this change." }, { status: 409 });
+    if (!rows.length) return NextResponse.json({ error: "The product was not found or the change would reduce stock below quantities already reserved for customers." }, { status: 409 });
     return NextResponse.json({ movement: rows[0] }, { status: 201 });
   } catch (error) {
     console.error("Inventory movement save failed", error);
