@@ -4992,3 +4992,60 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing .landing-nav > nav a{font-size:8px;letter-spacing:0}
   .business-landing .landing-nav > .landing-nav-group-home{padding-inline:8px;font-size:8px}
 }
+
+
+/* Structural mobile header: give the navigation its own full row with real
+   breathing room before the hero begins. Scoped only to Structural. */
+@media (max-width:760px){
+  .business-landing-structural .landing-nav{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:68px 38px;
+    grid-template-areas:"brand home" "links links";
+    align-items:center;
+    column-gap:12px;
+    row-gap:8px;
+    min-height:132px;
+    padding:10px 18px 12px;
+  }
+  .business-landing-structural .landing-nav > .landing-brand{grid-area:brand;min-width:0}
+  .business-landing-structural .landing-nav > .landing-nav-group-home{
+    grid-area:home;
+    justify-self:end;
+    align-self:center;
+    min-height:38px;
+    padding:8px 12px;
+    font-size:10px;
+  }
+  .business-landing-structural .landing-nav > nav{
+    grid-area:links;
+    align-self:stretch;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    min-width:0;
+    gap:8px;
+    padding:0 0 1px;
+    border-top:1px solid rgba(25,25,25,.12);
+  }
+  .business-landing-structural .landing-nav > nav a{
+    flex:0 0 auto;
+    font-size:10px;
+    line-height:1.2;
+    white-space:nowrap;
+  }
+}
+@media (max-width:390px){
+  .business-landing-structural .landing-nav{
+    grid-template-rows:64px 36px;
+    min-height:126px;
+    padding:9px 12px 11px;
+    column-gap:8px;
+    row-gap:7px;
+  }
+  .business-landing-structural .landing-nav > nav{gap:5px}
+  .business-landing-structural .landing-nav > nav a{font-size:8.5px;letter-spacing:0}
+  .business-landing-structural .landing-nav > .landing-nav-group-home{padding-inline:9px;font-size:9px}
+  .business-landing-structural .structural-wordmark-name{font-size:25px}
+}
