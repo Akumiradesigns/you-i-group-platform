@@ -197,3 +197,14 @@ The user has confirmed that file and media handling must cover every business, n
 - The page continues to distinguish internal quotation notes from customer-visible progress updates. Quotation amount and notes are not added to the public tracking response.
 - This is a first-stage quotation record, not a full itemised bill of quantities or contract-generation workflow. Milestone scheduling, procurement, supplier/labour costing, payment certificates and project profitability remain outstanding.
 - Static source readback only. No build, tests, migration or deployment has been run.
+
+
+### Structural project cost register — initial phase
+
+- Added a Structural-only cost API that verifies the selected ServiceRequest belongs to the authenticated Structural business before recording or listing costs.
+- Project administrators can record direct project costs (materials/labour), supplier payments and other project expenses, including amount in NGN, description, supplier/worker, receipt reference, date and internal notes.
+- Costs are stored in the shared FinanceEntry ledger and linked to the exact Structural ServiceRequest. The API writes a corresponding AuditLog record in the same SQL statement.
+- The Structural project page displays recorded costs and their total for that project. This is a record of entered cost transactions only; it is not yet a verified project profit figure. Supplier payments and direct costs may overlap, and no automated double-counting reconciliation is claimed.
+- Supporting receipts can be uploaded separately through the private project attachment area. The UI/API still depend on the shared private storage configuration.
+- Outstanding: itemised bill of quantities, formal milestone/schedule management, procurement/stock issue workflows for Structural, subcontractor commitments, payment certificates, cost approvals/reversals, and validated project profitability.
+- Static source readback only; no build, tests, database migration or deployment has been run.
