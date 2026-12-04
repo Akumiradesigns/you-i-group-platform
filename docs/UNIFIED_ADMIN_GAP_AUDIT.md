@@ -120,3 +120,15 @@ This is a source-code audit only. It does not claim that the database is reachab
 - Storage is opt-in through `GROUP_UPLOAD_*` settings (with existing S3-compatible credentials as fallback). No provider, bucket, paid service, or environment variable was activated or changed by this source update.
 - Record-type and record-ID metadata can be supplied, but the current API does not yet validate that the referenced business record exists. Business workspace UI integration, attachment deletion/replacement audit, orphan cleanup, and a private-storage deployment test remain release work.
 - The migration has not been applied and the storage configuration has not been tested. This is source implementation only; no deployment or production data change was performed.
+
+
+## Sweep Feet service-record attachments
+
+- Added a multi-file attachment panel to each existing Sweep Feet service enquiry/inspection record. Staff can attach multiple inspection photos, before-and-after images, videos and PDF documents from a phone.
+- The panel is loaded on demand when opened, rather than fetching files for every service card immediately.
+- Uploads use the shared private attachment API and are linked to the service record ID. The API validates that the linked ServiceRequest belongs to the authenticated business both before issuing an upload URL and before recording the completed upload.
+- The API now returns the exact signed PUT headers required by the object-storage upload request.
+- Existing file types and per-file limits apply: images up to 15 MB, videos up to 200 MB, PDFs up to 30 MB.
+- Storage configuration and bucket CORS are not yet verified. If shared storage is not configured, the interface will show the API error and no file can be uploaded. No paid storage was enabled.
+- The attachment UI currently covers Sweep Feet service enquiries/inspections. Creation project records, Management campaigns/talents, Autos vehicles and Structural projects still need their own business-specific attachment panels.
+- No migration was applied, no build/test was run, and no deployment occurred.
