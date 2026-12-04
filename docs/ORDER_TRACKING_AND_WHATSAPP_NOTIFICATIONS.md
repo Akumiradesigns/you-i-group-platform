@@ -139,3 +139,16 @@ Important limitations before production:
 - Payment confirmation, stock deduction through the inventory movement ledger, cancellation/restock reconciliation, delivery pricing, order expiry, duplicate-submission idempotency and abuse/rate limiting remain to be implemented.
 - The order tracking endpoint still needs durable rate limiting or OTP protection.
 - Build/typecheck, automated tests, database migration execution and live deployment have not been performed.
+
+
+### Reserved payment gateway integration point (not connected)
+
+The customer checkout now includes a dedicated **Payment** section marked **Coming later**. It is a visual placeholder only:
+- No payment provider, SDK, API key, webhook, redirect, charge, or payment collection is active.
+- Order submission continues to create a `PENDING_PAYMENT` order request. The business confirms payment separately.
+- The reserved integration must be provider-neutral and must not mark an order as paid based on a browser redirect or customer-submitted claim.
+- When the gateway is selected later, implement server-created payment intents/transactions, verified provider webhooks, signature verification, idempotent event handling, amount/currency/order-reference matching, payment status history, refunds/reversals, and reconciliation.
+- A successful payment must be linked to the exact order and business that created it. For multi-business carts, each business order must have its own correctly allocated payment record or a rigorously reconciled split-payment flow.
+- Gateway selection, credentials, fees, production activation and live transactions require the user's explicit approval at that later stage.
+
+Do not treat the placeholder as a functioning payment method.
