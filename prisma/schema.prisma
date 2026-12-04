@@ -255,6 +255,7 @@ model Product {
   images      ProductImage[]
   variants    ProductVariant[]
   inventoryMovements InventoryMovement[]
+  inventoryReservations InventoryReservation[]
   orderItems  OrderItem[]
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
