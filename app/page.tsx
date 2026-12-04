@@ -70,7 +70,7 @@ export default function HomePage() {
         <div className="partner-photo" role="img" aria-label="Modern architectural workspace" />
         <div className="partner-content">
           <div className="partner-copy"><h2>Let’s Build Something Exceptional Together</h2><p>Partner with YOU &amp; I GROUP OF COMPANIES for innovative solutions and lasting value.</p></div>
-          <a className="gold-btn" href="#contact">Partner With Us →</a>
+          <Link className="gold-btn" href="/partner-with-us">Partner With Us →</Link>
         </div>
       </section>
 
