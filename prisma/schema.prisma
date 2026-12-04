@@ -368,6 +368,7 @@ model ServiceRequest {
   payments        Payment[]
   projectUpdates  ProjectUpdate[]
   conversations   Conversation[]
+  inventoryMovements InventoryMovement[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 
@@ -645,6 +646,7 @@ model InventoryMovement {
   businessId       String
   productId        String
   productVariantId String?
+  serviceRequestId String?
   movementType     InventoryMovementType
   quantityDelta    Int
   reference        String?
@@ -654,9 +656,11 @@ model InventoryMovement {
   business         Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
   product          Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
   productVariant   ProductVariant?       @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+  serviceRequest   ServiceRequest?       @relation(fields: [serviceRequestId], references: [id], onDelete: SetNull)
 
   @@index([businessId, occurredAt])
   @@index([productId, occurredAt])
   @@index([productVariantId, occurredAt])
+  @@index([serviceRequestId, occurredAt])
   @@index([businessId, movementType, occurredAt])
 }
