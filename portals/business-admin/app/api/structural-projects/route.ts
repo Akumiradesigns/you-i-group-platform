@@ -23,7 +23,7 @@ export async function GET() {
     if ("error" in ctx) return ctx.error;
     const projects = await ctx.sql`
       SELECT sr."id", sr."reference", sr."serviceName", sr."description", sr."status",
-             sr."customerName", sr."customerPhone", sr."customerAddress", sr."createdAt",
+             sr."customerName", sr."customerPhone", sr."customerAddress", sr."quotationKobo", sr."quotationNotes", sr."inspectionAt", sr."createdAt",
              COALESCE((
                SELECT jsonb_agg(jsonb_build_object(
                  'id', pu."id", 'title', pu."title", 'details', pu."details",
