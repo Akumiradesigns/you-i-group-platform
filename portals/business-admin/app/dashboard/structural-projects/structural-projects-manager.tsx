@@ -12,6 +12,7 @@ type Boq = { id: string; revision: number; status: string; notes: string | null;
 type SupplierQuote = { id: string; billItemId: string | null; supplierName: string; supplierPhone: string | null; quoteReference: string | null; description: string; unit: string; quantityMilli: number; unitRateKobo: string; totalKobo: string; status: string; quotedAt: string; validUntil: string | null; notes: string | null; billItemDescription: string | null };
 type PurchaseOrder = { id: string; purchaseOrderNumber: string; supplierName: string; supplierPhone: string | null; status: string; totalKobo: string; notes: string | null; orderedAt: string | null; expectedAt: string | null; createdAt: string; items: Array<{ id: string; description: string; unit: string; quantityMilli: number; unitRateKobo: string; lineTotalKobo: string; receivedQuantityMilli: number; acceptedQuantityMilli: number }> };
 type GoodsReceipt = { id: string; receiptReference: string | null; deliveryNoteNumber: string | null; receivedByEmail: string; notes: string | null; receivedAt: string; items: Array<{ id: string; purchaseOrderItemId: string; quantityMilli: number; acceptedQuantityMilli: number; condition: string; notes: string | null }> };
+type SupplierReturn = { id: string; purchaseOrderId: string; returnReference: string; supplierName: string; status: string; reason: string; resolution: string | null; createdByEmail: string; createdAt: string; items: Array<{ id: string; description: string; unit: string; quantityMilli: number; notes: string | null }> };
 
 export default function StructuralProjectsManager() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -28,6 +29,8 @@ export default function StructuralProjectsManager() {
   const [quoteDrafts, setQuoteDrafts] = useState<Record<string, { billItemId: string; supplierName: string; supplierPhone: string; quoteReference: string; description: string; unit: string; quantity: string; unitRateNaira: string; quotedAt: string; validUntil: string; notes: string }>>({});
   const [purchaseOrders, setPurchaseOrders] = useState<Record<string, PurchaseOrder[]>>({});
   const [goodsReceipts, setGoodsReceipts] = useState<Record<string, GoodsReceipt[]>>({});
+  const [supplierReturns, setSupplierReturns] = useState<Record<string, SupplierReturn[]>>({});
+  const [returnDrafts, setReturnDrafts] = useState<Record<string, { reason: string; quantities: Record<string, string> }>>({});
   const [receiptDrafts, setReceiptDrafts] = useState<Record<string, { receiptReference: string; deliveryNoteNumber: string; receivedAt: string; notes: string; quantities: Record<string, string>; acceptedQuantities: Record<string, string>; conditions: Record<string, string>; lineNotes: Record<string, string> }>>({});
   const [selectedQuoteIds, setSelectedQuoteIds] = useState<Record<string, string[]>>({});
   const [poExpectedDates, setPoExpectedDates] = useState<Record<string, string>>({});
@@ -53,6 +56,10 @@ export default function StructuralProjectsManager() {
     if (!response.ok) throw new Error(result.error || "Unable to load purchase orders.");
     setPurchaseOrders(current => ({ ...current, [projectId]: result.orders || [] }));
     setGoodsReceipts(current => ({ ...current, [projectId]: result.receipts || [] }));
+    const returnResponse = await fetch("/api/structural-supplier-returns?projectId=" + encodeURIComponent(projectId), { cache: "no-store" });
+    const returnResult = await returnResponse.json();
+    if (!returnResponse.ok) throw new Error(returnResult.error || "Unable to load supplier returns.");
+    setSupplierReturns(current => ({ ...current, [projectId]: returnResult.returns || [] }));
   }
 
   async function createPurchaseOrder(project: Project) {
@@ -83,6 +90,36 @@ export default function StructuralProjectsManager() {
       await refreshPurchaseOrders(project.id);
       setNotice("Goods receipt recorded for " + order.purchaseOrderNumber + ".");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to record goods receipt."); }
+    finally { setBusy(null); }
+  }
+
+  async function createSupplierReturn(project: Project, order: PurchaseOrder) {
+    const draft = returnDrafts[order.id] || { reason: "", quantities: {} };
+    const items = order.items.map(item => ({ purchaseOrderItemId: item.id, quantity: draft.quantities[item.id] || "" })).filter(item => item.quantity.trim() !== "");
+    if (!draft.reason.trim() || !items.length) { setError("Enter the return reason and quantity for at least one item."); return; }
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-supplier-returns", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: order.id, reason: draft.reason, items }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to create supplier return.");
+      setReturnDrafts(current => ({ ...current, [order.id]: { reason: "", quantities: {} } }));
+      await refreshPurchaseOrders(project.id);
+      setNotice("Supplier return " + result.supplierReturn.returnReference + " created as a draft.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create supplier return."); }
+    finally { setBusy(null); }
+  }
+
+  async function updateSupplierReturn(project: Project, supplierReturn: SupplierReturn, status: string) {
+    const resolution = window.prompt("Add a resolution note (optional):", supplierReturn.resolution || "");
+    if (resolution === null) return;
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-supplier-returns", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnId: supplierReturn.id, status, resolution }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update supplier return.");
+      await refreshPurchaseOrders(project.id);
+      setNotice(supplierReturn.returnReference + " updated.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update supplier return."); }
     finally { setBusy(null); }
   }
 
@@ -598,6 +635,31 @@ export default function StructuralProjectsManager() {
                 <span style={{ fontSize: 12, color: "#666" }}>{order.supplierName} · {order.status.replaceAll("_"," ")} · {order.items.length} line(s)</span>
                 {order.expectedAt && <span style={{ fontSize: 12, color: "#666" }}>Expected delivery: {new Date(order.expectedAt).toLocaleDateString("en-NG")}</span>}
                 {order.items.map(item => <span key={item.id} style={{ fontSize: 12 }}>{item.description} — {item.receivedQuantityMilli/1000} / {item.quantityMilli/1000} {item.unit} received · {item.acceptedQuantityMilli/1000} accepted</span>)}
+                {["SENT","PARTIALLY_RECEIVED","RECEIVED"].includes(order.status) && (() => {
+                  const draft = returnDrafts[order.id] || { reason: "", quantities: {} };
+                  const eligible = order.items.filter(item => item.receivedQuantityMilli > item.acceptedQuantityMilli);
+                  return eligible.length ? <div style={{ border: "1px solid #e7d4d4", borderRadius: 8, padding: 10, display: "grid", gap: 7 }}>
+                    <strong style={{ fontSize: 13 }}>Return unaccepted materials to supplier</strong>
+                    <span style={{ fontSize: 11, color: "#777" }}>Only delivered quantities not marked accepted can be returned. Existing open returns are checked by the server.</span>
+                    {eligible.map(item => <label key={item.id} style={{ display: "grid", gap: 3, fontSize: 11 }}>{item.description} · unaccepted: {(item.receivedQuantityMilli-item.acceptedQuantityMilli)/1000} {item.unit}
+                      <input type="number" min="0.001" step="0.001" value={draft.quantities[item.id] || ""} onChange={e => setReturnDrafts(v => ({ ...v, [order.id]: { ...draft, quantities: { ...draft.quantities, [item.id]: e.target.value } } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }} />
+                    </label>)}
+                    <textarea value={draft.reason} maxLength={1000} rows={2} onChange={e => setReturnDrafts(v => ({ ...v, [order.id]: { ...draft, reason: e.target.value } }))} placeholder="Reason for return (damage, wrong material, quality issue...)" style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }} />
+                    <button type="button" disabled={busy === project.id} onClick={() => createSupplierReturn(project, order)} style={{ justifySelf: "start", border: 0, borderRadius: 7, background: "#7a2424", color: "#fff", padding: "8px 10px" }}>Create supplier return</button>
+                  </div> : null;
+                })()}
+                {(supplierReturns[project.id] || []).filter(item => item.purchaseOrderId === order.id).map(item => <div key={item.id} style={{ border: "1px solid #e7d4d4", borderRadius: 8, padding: 9, display: "grid", gap: 5 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong style={{ fontSize: 12 }}>{item.returnReference}</strong><strong style={{ fontSize: 11 }}>{item.status.replaceAll("_"," ")}</strong></div>
+                  <span style={{ fontSize: 11, color: "#666" }}>{item.reason}</span>
+                  {item.items.map(line => <span key={line.id} style={{ fontSize: 11 }}>{line.description}: {line.quantityMilli/1000} {line.unit}</span>)}
+                  {item.resolution && <span style={{ fontSize: 11 }}>Resolution: {item.resolution}</span>}
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {item.status === "DRAFT" && <button type="button" disabled={busy === project.id} onClick={() => updateSupplierReturn(project,item,"SENT")} style={{ padding: "7px 9px" }}>Mark sent</button>}
+                    {item.status === "SENT" && <button type="button" disabled={busy === project.id} onClick={() => updateSupplierReturn(project,item,"ACKNOWLEDGED")} style={{ padding: "7px 9px" }}>Supplier acknowledged</button>}
+                    {item.status === "ACKNOWLEDGED" && <><button type="button" disabled={busy === project.id} onClick={() => updateSupplierReturn(project,item,"REPLACEMENT_PENDING")} style={{ padding: "7px 9px" }}>Replacement pending</button><button type="button" disabled={busy === project.id} onClick={() => updateSupplierReturn(project,item,"CREDIT_PENDING")} style={{ padding: "7px 9px" }}>Credit pending</button><button type="button" disabled={busy === project.id} onClick={() => updateSupplierReturn(project,item,"CLOSED")} style={{ padding: "7px 9px" }}>Close return</button></>}
+                    {["REPLACEMENT_PENDING","CREDIT_PENDING"].includes(item.status) && <button type="button" disabled={busy === project.id} onClick={() => updateSupplierReturn(project,item,"CLOSED")} style={{ padding: "7px 9px" }}>Resolve and close</button>}
+                  </div>
+                </div>)}
                 {["SENT","PARTIALLY_RECEIVED"].includes(order.status) && (() => {
                   const receipt = receiptDrafts[order.id] || { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, acceptedQuantities: {}, conditions: {}, lineNotes: {} };
                   return <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 10, display: "grid", gap: 8 }}>
