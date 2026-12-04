@@ -62,8 +62,18 @@ BEGIN
  IF v_order."status"<>'PENDING_PAYMENT' AND p_status='PENDING_PAYMENT' THEN RAISE EXCEPTION 'ORDER_STATUS_ROLLBACK_NOT_ALLOWED'; END IF;
  IF v_order."status"='PENDING_PAYMENT' AND p_status IN ('PROCESSING','DISPATCHED','DELIVERED') THEN RAISE EXCEPTION 'PAYMENT_CONFIRMATION_REQUIRED'; END IF;
  IF v_order."status"='PENDING_PAYMENT' AND p_status='PAID' THEN
-  SELECT EXISTS(SELECT 1 FROM public."InventoryReservation" r WHERE r."orderId"=v_order."id" AND r."status"='ACTIVE') INTO v_has_reservations;
+  SELECT EXISTS(SELECT 1 FROM public."InventoryReservation" r WHERE r."orderId"=v_order."id") INTO v_has_reservations;
   IF v_has_reservations THEN
+   IF EXISTS (
+    SELECT 1 FROM public."OrderItem" oi
+    WHERE oi."orderId"=v_order."id" AND oi."productId" IS NOT NULL
+      AND NOT EXISTS (
+       SELECT 1 FROM public."InventoryReservation" r
+       WHERE r."orderItemId"=oi."id" AND r."orderId"=v_order."id" AND r."status"='ACTIVE'
+      )
+   ) THEN
+    RAISE EXCEPTION 'ORDER_RESERVATION_INCOMPLETE: refusing to mark a partially reserved order as paid';
+   END IF;
    FOR v_item IN SELECT r."id" AS "reservationId",r."productId",r."productVariantId",r."quantity",oi."productName" FROM public."InventoryReservation" r JOIN public."OrderItem" oi ON oi."id"=r."orderItemId" WHERE r."orderId"=v_order."id" AND r."status"='ACTIVE' ORDER BY r."productId",r."productVariantId" FOR UPDATE OF r LOOP
     UPDATE public."Product" p SET "stock"=p."stock"-v_item."quantity","updatedAt"=NOW() WHERE p."id"=v_item."productId" AND p."businessId"=p_business_id AND p."stock">=v_item."quantity";
     IF NOT FOUND THEN RAISE EXCEPTION 'RESERVED_STOCK_INCONSISTENT: %',v_item."productName"; END IF;
