@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { auth } from "@/lib/auth/server";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
 
 export const runtime = "nodejs";
 type Body = Record<string, unknown>;
@@ -14,19 +14,10 @@ function dateValue(value: unknown) {
   return Number.isNaN(date.getTime()) ? "INVALID" : date;
 }
 async function context() {
-  const { data } = await auth.getSession();
-  const email = data?.user?.email?.toLowerCase() || "";
-  const allowed = [
-    ...(process.env.PORTAL_ADMIN_EMAILS || "").split(","),
-    ...(process.env.PORTAL_GROUP_ADMIN_EMAILS || "").split(",")
-  ].map(value => value.trim().toLowerCase()).filter(Boolean);
-  if (!email || !allowed.includes(email)) return { response: NextResponse.json({ error: "Not authorised." }, { status: 403 }) };
-  if (process.env.PORTAL_BUSINESS_SLUG !== "management") return { response: NextResponse.json({ error: "This module is only available in the Management portal." }, { status: 403 }) };
+  const access = await getBusinessForSlug("management");
+  if (!access.ok) return { response: NextResponse.json({ error: access.error }, { status: access.status }) };
   if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
-  const sql = neon(process.env.DATABASE_URL);
-  const businesses = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'management' AND "isActive" = true LIMIT 1`;
-  if (!businesses.length) return { response: NextResponse.json({ error: "Management business record not found." }, { status: 404 }) };
-  return { sql, businessId: String(businesses[0].id) };
+  return { sql: neon(process.env.DATABASE_URL), businessId: access.business.id };
 }
 function clean(body: Body) {
   const displayName = textValue(body.displayName);
