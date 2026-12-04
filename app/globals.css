@@ -3556,3 +3556,22 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
       var(--landing-image) 58% center/cover no-repeat;
   }
 }
+
+
+/* Structural service cards — high-contrast white service names */
+.business-landing-structural .landing-service-card{
+  background:#111111;
+  border:1px solid #333333;
+  color:#ffffff;
+}
+.business-landing-structural .landing-service-card h3,
+.business-landing-structural .landing-service-card h2,
+.business-landing-structural .landing-service-card .landing-service-title{
+  color:#ffffff!important;
+}
+.business-landing-structural .landing-service-card p{
+  color:#d6d6d6;
+}
+.business-landing-structural .landing-card-action{
+  color:#ffffff;
+}
