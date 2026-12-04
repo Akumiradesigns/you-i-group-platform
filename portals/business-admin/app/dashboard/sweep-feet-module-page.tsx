@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
 import SweepFeetManager from "./sweep-feet-manager";
 type Section="services"|"products"|"orders"|"customers"|"inspections";
 export const dynamic="force-dynamic";
 export default async function SweepFeetModulePage({section}:{section:Section}){
- const {data:session}=await auth.getSession();if(!session?.user)redirect("/auth/sign-in");
- const email=session.user.email?.toLowerCase()||"";
- const allowed=[...(process.env.PORTAL_ADMIN_EMAILS||"").split(","),...(process.env.PORTAL_GROUP_ADMIN_EMAILS||"").split(",")].map(x=>x.trim().toLowerCase()).filter(Boolean);
- if(!allowed.includes(email)||process.env.PORTAL_BUSINESS_SLUG!=="sweep-feet")redirect("/dashboard");
+ const access = await getBusinessForSlug("sweep-feet");
+ if (!access.ok) {
+  if (access.status === 401) redirect("/auth/sign-in");
+  redirect("/dashboard");
+ }
  const title={services:"Service Enquiries",products:"Cleaning Products",orders:"Orders",customers:"Customers",inspections:"Inspections & Scheduling"}[section];
  return <main style={{maxWidth:1120,margin:"0 auto",padding:"30px 18px 60px"}}>
   <a href="/dashboard" style={{color:"#555",fontSize:13,textDecoration:"none"}}>← Back to Sweep Feet dashboard</a>
