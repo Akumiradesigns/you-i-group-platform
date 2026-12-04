@@ -41,11 +41,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       const movementId = crypto.randomUUID();
       const rows = await sql`
         WITH current_variant AS (
-          SELECT v."id", v."stock" AS "oldStock", ( ${quantity} - v."stock" )::integer AS "delta"
+          SELECT v."id", v."stock" AS "oldStock", p."stock" AS "parentStock", ( ${quantity} - v."stock" )::integer AS "delta"
           FROM public."ProductVariant" v
           INNER JOIN public."Product" p ON p."id" = v."productId"
           WHERE v."id" = ${String(variant.id)} AND v."productId" = ${id}
             AND p."businessId" = 'cuid_creation' AND v."isActive" = true
+            AND p."stock" + (${quantity} - v."stock") >= 0
           FOR UPDATE OF v, p
         ),
         changed_variant AS (
