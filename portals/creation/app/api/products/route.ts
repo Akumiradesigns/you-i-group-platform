@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const images = Array.isArray(body.images) ? body.images.map((v: unknown) => String(v)).filter(Boolean) : [];
     const variants = Array.isArray(body.variants) ? body.variants : [];
     if (!name || !description || !sku) return NextResponse.json({ error: "Product name, description and SKU are required." }, { status: 400 });
-    if (images.length < 1 || images.length > 4) return NextResponse.json({ error: "Add between 1 and 4 product pictures." }, { status: 400 });
+    if (images.length < 1 || images.length > 10) return NextResponse.json({ error: "Add between 1 and 10 product pictures." }, { status: 400 });
     if (!variants.length) return NextResponse.json({ error: "Add at least one size/colour/price variant." }, { status: 400 });
 
     const sql = neon(databaseUrl);
