@@ -163,7 +163,10 @@ export default async function DashboardPage({
           {access.isGroupAdmin && <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
             <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer notification settings</h2>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Set a separate WhatsApp recipient for each business. This saves the numbers only; WhatsApp sending is not connected.</p>
-            <Link href="/dashboard/notifications" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage business WhatsApp numbers</Link>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <Link href="/dashboard/notifications" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage business WhatsApp numbers</Link>
+              <Link href="/dashboard/notifications/outbox" style={{ display: "inline-block", background: "#fff", color: "#171717", border: "1px solid #ccc", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View notification queue</Link>
+            </div>
           </section>}
           <section>
             <h2 style={{ fontSize: 20, marginBottom: 14 }}>Your business workspaces</h2>
@@ -225,6 +228,10 @@ export default async function DashboardPage({
             <h3 style={{ fontSize: 18 }}>Inventory management</h3>
             <Link href={`/dashboard/inventory?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open stock movement ledger</Link>
           </section>}
+          <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Customer notifications</h3>
+            <Link href={`/dashboard/notifications/outbox?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#fff", color: "#171717", border: "1px solid #ccc", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View this business notification queue</Link>
+          </section>
           <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Finance & records</h3>
             <Link href={`/dashboard/ledger?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open finance & credit ledger</Link>
