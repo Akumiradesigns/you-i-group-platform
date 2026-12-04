@@ -3766,3 +3766,80 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .business-landing-structural .structural-flip-back .structural-service-hint{margin-top:22px}
 }
 @media(prefers-reduced-motion:reduce){.business-landing-structural .structural-flip-face{transition:none}}
+
+
+/* Structural impact — transparent architectural luxury finish */
+.business-landing-structural .impact-home{
+  background:transparent!important;
+  color:#f5f2ec;
+  padding:clamp(58px,7vw,88px) 0 0;
+}
+.business-landing-structural .impact-home .impact-principles-head{
+  align-items:flex-end;
+  gap:clamp(28px,5vw,76px);
+  margin-bottom:42px;
+}
+.business-landing-structural .impact-home .impact-kicker{
+  color:#b9a17e;
+  letter-spacing:3px;
+}
+.business-landing-structural .impact-home .impact-principles-head h2{
+  color:#f4f0e8;
+}
+.business-landing-structural .impact-home .impact-principles-head h2 em{
+  color:#b9a17e;
+}
+.business-landing-structural .impact-home .impact-principles-head>p{
+  color:rgba(239,235,226,.72);
+}
+.business-landing-structural .impact-stats-grid{
+  gap:12px;
+  padding:8px 0 54px;
+}
+.business-landing-structural .impact-home .impact-stat{
+  min-height:238px;
+  padding:clamp(24px,3.2vw,38px);
+  border:1px solid rgba(190,165,126,.28)!important;
+  background:rgba(255,255,255,.035);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  transition:background .3s ease,border-color .3s ease,transform .3s ease;
+}
+.business-landing-structural .impact-home .impact-stat:hover{
+  background:rgba(255,255,255,.065);
+  border-color:rgba(190,165,126,.58)!important;
+  transform:translateY(-3px);
+}
+.business-landing-structural .impact-home .impact-stat strong{
+  color:#f5f1e9;
+}
+.business-landing-structural .impact-home .impact-stat h2{
+  color:#e7dfd2;
+}
+.business-landing-structural .impact-home .impact-stat p{
+  color:rgba(239,235,226,.68);
+}
+.business-landing-structural .impact-home .impact-stat-label,
+.business-landing-structural .impact-home .impact-stat-index{
+  color:#b9a17e;
+}
+.business-landing-structural .impact-home-belief{
+  margin:0 calc((min(1120px,90vw) - 100vw)/2);
+  padding:clamp(48px,6vw,76px) max(5vw,calc((100vw - 1120px)/2));
+  background:rgba(255,255,255,.025);
+  border-top:1px solid rgba(190,165,126,.24);
+  border-bottom:1px solid rgba(190,165,126,.24);
+  color:#f4f0e8;
+}
+.business-landing-structural .impact-home-belief .impact-kicker{color:#b9a17e}
+.business-landing-structural .impact-home-belief h2{color:#f4f0e8}
+.business-landing-structural .impact-home-belief h2 em{color:#b9a17e}
+.business-landing-structural .impact-home-belief>p:last-child{color:rgba(239,235,226,.7)}
+@media(max-width:720px){
+  .business-landing-structural .impact-home{padding-top:50px}
+  .business-landing-structural .impact-home .impact-principles-head{margin-bottom:28px}
+  .business-landing-structural .impact-stats-grid{gap:10px;padding-bottom:38px}
+  .business-landing-structural .impact-home .impact-stat{min-height:205px;padding:25px 22px}
+  .business-landing-structural .impact-home .impact-stat:hover{transform:none}
+  .business-landing-structural .impact-home-belief{margin:0 -18px;padding:48px 18px}
+}
