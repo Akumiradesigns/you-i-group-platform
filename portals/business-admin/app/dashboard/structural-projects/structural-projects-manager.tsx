@@ -6,12 +6,16 @@ type Update = { id: string; title: string; details: string; visibleToCustomer: b
 type Project = { id: string; reference: string; serviceName: string; description: string; status: string; customerName: string; customerPhone: string; customerAddress: string; quotationKobo: string | number | null; quotationNotes: string | null; inspectionAt: string | null; createdAt: string; updates: Update[] };
 type Attachment = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
 type ProjectCost = { id: string; entryType: string; description: string; supplierName: string | null; reference: string | null; status: string; occurredAt: string; notes: string | null; amountKobo: string };
+type Milestone = { id: string; title: string; description: string | null; status: string; plannedStartAt: string | null; plannedEndAt: string | null; completedAt: string | null; sortOrder: number };
 
 export default function StructuralProjectsManager() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [files, setFiles] = useState<Record<string, Attachment[]>>({});
   const [costs, setCosts] = useState<Record<string, ProjectCost[]>>({});
+  const [milestones, setMilestones] = useState<Record<string, Milestone[]>>({});
+  const [milestoneDrafts, setMilestoneDrafts] = useState<Record<string, { title: string; description: string; plannedStartAt: string; plannedEndAt: string }>>({});
+  const [milestoneEdits, setMilestoneEdits] = useState<Record<string, { title: string; description: string; status: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [costDrafts, setCostDrafts] = useState<Record<string, { entryType: string; amountNaira: string; description: string; supplierName: string; reference: string; notes: string; occurredAt: string }>>({});
   const [drafts, setDrafts] = useState<Record<string, { title: string; details: string; visible: boolean }>>({});
   const [projectDrafts, setProjectDrafts] = useState<Record<string, { status: string; quotationNaira: string; quotationNotes: string; inspectionAt: string }>>({});
@@ -24,6 +28,52 @@ export default function StructuralProjectsManager() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Unable to load projects.");
     setProjects((result.projects || []).map((project: Project) => ({ ...project, updates: project.updates || [] })));
+  }
+
+  async function refreshMilestones(projectId: string) {
+    const response = await fetch("/api/structural-milestones?projectId=" + encodeURIComponent(projectId), { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load project milestones.");
+    setMilestones(current => ({ ...current, [projectId]: result.milestones || [] }));
+  }
+
+  async function createMilestone(project: Project) {
+    const draft = milestoneDrafts[project.id] || { title: "", description: "", plannedStartAt: "", plannedEndAt: "" };
+    if (!draft.title.trim()) { setError("Enter a milestone title."); return; }
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-milestones", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: project.id, ...draft })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to create milestone.");
+      setMilestoneDrafts(current => ({ ...current, [project.id]: { title: "", description: "", plannedStartAt: "", plannedEndAt: "" } }));
+      await refreshMilestones(project.id);
+      setNotice("Milestone added to " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create milestone."); }
+    finally { setBusy(null); }
+  }
+
+  async function updateMilestone(project: Project, milestone: Milestone) {
+    const draft = milestoneEdits[milestone.id] || {
+      title: milestone.title, description: milestone.description || "", status: milestone.status,
+      plannedStartAt: milestone.plannedStartAt ? new Date(milestone.plannedStartAt).toISOString().slice(0,16) : "",
+      plannedEndAt: milestone.plannedEndAt ? new Date(milestone.plannedEndAt).toISOString().slice(0,16) : ""
+    };
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-milestones", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ milestoneId: milestone.id, ...draft })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update milestone.");
+      setMilestoneEdits(current => ({ ...current, [milestone.id]: draft }));
+      await refreshMilestones(project.id);
+      setNotice("Milestone updated for " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update milestone."); }
+    finally { setBusy(null); }
   }
 
   async function refreshCosts(projectId: string) {
@@ -69,6 +119,7 @@ export default function StructuralProjectsManager() {
     if (expanded) {
       refreshFiles(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load files."));
       refreshCosts(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load project costs."));
+      refreshMilestones(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load milestones."));
     }
   }, [expanded]);
 
@@ -148,6 +199,8 @@ export default function StructuralProjectsManager() {
       const draft = drafts[project.id] || { title: "", details: "", visible: true };
       const attachments = files[project.id] || [];
       const projectCosts = costs[project.id] || [];
+      const projectMilestones = milestones[project.id] || [];
+      const milestoneDraft = milestoneDrafts[project.id] || { title: "", description: "", plannedStartAt: "", plannedEndAt: "" };
       const costDraft = costDrafts[project.id] || { entryType: "DIRECT_COST", amountNaira: "", description: "", supplierName: "", reference: "", notes: "", occurredAt: new Date().toISOString().slice(0,16) };
       const recordedCostKobo = projectCosts.reduce((sum, cost) => sum + BigInt(cost.amountKobo || "0"), 0n).toString();
       const projectDraft = projectDrafts[project.id] || {
@@ -192,6 +245,50 @@ export default function StructuralProjectsManager() {
             <textarea value={draft.details} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, details: e.target.value } }))} placeholder="Describe the work completed, next steps or project progress" maxLength={5000} rows={3} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}><input type="checkbox" checked={draft.visible} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, visible: e.target.checked } }))} /> Customer can see this progress update</label>
             <button type="button" disabled={busy === project.id} onClick={() => saveUpdate(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>{busy === project.id ? "Saving…" : "Save progress update"}</button>
+          </section>
+          <section style={{ display: "grid", gap: 9, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
+            <strong>Project milestones &amp; schedule</strong>
+            <p style={{ color: "#666", fontSize: 12, margin: 0 }}>Break the project into planned stages. These milestones are internal administration records and are not automatically published to customers.</p>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Milestone title
+              <input value={milestoneDraft.title} maxLength={180} onChange={e => setMilestoneDrafts(v => ({ ...v, [project.id]: { ...milestoneDraft, title: e.target.value } }))} placeholder="e.g. Foundation, roofing, electrical installation" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Description / deliverable
+              <textarea value={milestoneDraft.description} maxLength={5000} rows={2} onChange={e => setMilestoneDrafts(v => ({ ...v, [project.id]: { ...milestoneDraft, description: e.target.value } }))} placeholder="Describe the work expected at this stage" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Planned start
+                <input type="date" value={milestoneDraft.plannedStartAt} onChange={e => setMilestoneDrafts(v => ({ ...v, [project.id]: { ...milestoneDraft, plannedStartAt: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+              <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Planned finish
+                <input type="date" value={milestoneDraft.plannedEndAt} onChange={e => setMilestoneDrafts(v => ({ ...v, [project.id]: { ...milestoneDraft, plannedEndAt: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} />
+              </label>
+            </div>
+            <button type="button" disabled={busy === project.id} onClick={() => createMilestone(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>Add milestone</button>
+            {projectMilestones.map(milestone => {
+              const edit = milestoneEdits[milestone.id] || {
+                title: milestone.title, description: milestone.description || "", status: milestone.status,
+                plannedStartAt: milestone.plannedStartAt ? new Date(milestone.plannedStartAt).toISOString().slice(0,10) : "",
+                plannedEndAt: milestone.plannedEndAt ? new Date(milestone.plannedEndAt).toISOString().slice(0,10) : ""
+              };
+              return <div key={milestone.id} style={{ border: "1px solid #e3e3df", borderRadius: 9, padding: 10, display: "grid", gap: 7 }}>
+                <strong style={{ fontSize: 13 }}>{milestone.title}</strong>
+                <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Milestone status
+                  <select value={edit.status} onChange={e => setMilestoneEdits(v => ({ ...v, [milestone.id]: { ...edit, status: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }}>
+                    {["PLANNED","IN_PROGRESS","COMPLETED","ON_HOLD","CANCELLED"].map(status => <option key={status} value={status}>{status.replaceAll("_"," ")}</option>)}
+                  </select>
+                </label>
+                <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Title
+                  <input value={edit.title} maxLength={180} onChange={e => setMilestoneEdits(v => ({ ...v, [milestone.id]: { ...edit, title: e.target.value } }))} style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+                </label>
+                <textarea value={edit.description} maxLength={5000} rows={2} onChange={e => setMilestoneEdits(v => ({ ...v, [milestone.id]: { ...edit, description: e.target.value } }))} placeholder="Deliverable details" style={{ padding: 9, border: "1px solid #ccc", borderRadius: 7 }} />
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+                  <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Start<input type="date" value={edit.plannedStartAt} onChange={e => setMilestoneEdits(v => ({ ...v, [milestone.id]: { ...edit, plannedStartAt: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} /></label>
+                  <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Finish<input type="date" value={edit.plannedEndAt} onChange={e => setMilestoneEdits(v => ({ ...v, [milestone.id]: { ...edit, plannedEndAt: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} /></label>
+                </div>
+                <button type="button" disabled={busy === project.id} onClick={() => updateMilestone(project, milestone)} style={{ justifySelf: "start", border: "1px solid #bbb", background: "#f7f7f5", padding: "9px 12px", borderRadius: 7, fontWeight: 650 }}>Save milestone</button>
+              </div>;
+            })}
+            {!projectMilestones.length && <p style={{ color: "#777", fontSize: 12 }}>No milestones have been planned for this project.</p>}
           </section>
           <section style={{ display: "grid", gap: 8, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
             <strong>Project costs &amp; supplier records</strong>
