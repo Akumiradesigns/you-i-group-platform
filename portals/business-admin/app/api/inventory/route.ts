@@ -29,19 +29,23 @@ export async function GET(request: Request) {
   try {
     const ctx = await resolveBusiness(request);
     if ("response" in ctx) return ctx.response;
-    const rows = await ctx.sql`
-      SELECT m."id", m."productId", m."productVariantId", m."movementType",
-        m."quantityDelta", m."reference", m."notes", m."occurredAt",
-        p."name" AS "productName", p."sku" AS "productSku",
-        v."sku" AS "variantSku", v."size" AS "variantSize", v."color" AS "variantColor"
-      FROM public."InventoryMovement" m
-      INNER JOIN public."Product" p ON p."id" = m."productId" AND p."businessId" = ${ctx.business.id}
-      LEFT JOIN public."ProductVariant" v ON v."id" = m."productVariantId"
-      WHERE m."businessId" = ${ctx.business.id}
-      ORDER BY m."occurredAt" DESC, m."createdAt" DESC
-      LIMIT 250
-    `;
-    return NextResponse.json({ movements: rows });
+    const [rows, products, variants] = await Promise.all([
+      ctx.sql`
+        SELECT m."id", m."productId", m."productVariantId", m."movementType",
+          m."quantityDelta", m."reference", m."notes", m."occurredAt",
+          p."name" AS "productName", p."sku" AS "productSku",
+          v."sku" AS "variantSku", v."size" AS "variantSize", v."color" AS "variantColor"
+        FROM public."InventoryMovement" m
+        INNER JOIN public."Product" p ON p."id" = m."productId" AND p."businessId" = ${ctx.business.id}
+        LEFT JOIN public."ProductVariant" v ON v."id" = m."productVariantId"
+        WHERE m."businessId" = ${ctx.business.id}
+        ORDER BY m."occurredAt" DESC, m."createdAt" DESC
+        LIMIT 250
+      `,
+      ctx.sql`SELECT "id", "sku", "name", "stock", "isActive" FROM public."Product" WHERE "businessId" = ${ctx.business.id} AND "isActive" = true ORDER BY "name"`,
+      ctx.sql`SELECT v."id", v."productId", v."sku", v."size", v."color", v."stock" FROM public."ProductVariant" v INNER JOIN public."Product" p ON p."id" = v."productId" WHERE p."businessId" = ${ctx.business.id} AND p."isActive" = true AND v."isActive" = true ORDER BY v."createdAt"`
+    ]);
+    return NextResponse.json({ movements: rows, products, variants });
   } catch (error) {
     console.error("Inventory history load failed", error);
     return NextResponse.json({ error: "Unable to load stock history." }, { status: 500 });
