@@ -95,7 +95,7 @@ export async function PATCH(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     console.error("Customer order update failed", error);
-    if (message.includes("INSUFFICIENT_STOCK")) {
+    if (message.includes("INSUFFICIENT_STOCK") || message.includes("RESERVED_STOCK_INCONSISTENT")) {
       return NextResponse.json({ error: "There is not enough stock to confirm this order. Update stock or contact the customer before confirming." }, { status: 409 });
     }
     if (message.includes("PAYMENT_CONFIRMATION_REQUIRED")) {
