@@ -4419,3 +4419,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing-structural .impact-editorial-close{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
   .business-landing-structural .impact-editorial-close>a{margin-top:10px}
 }
+
+
+/* Local font fallbacks: keep builds independent of Google Fonts availability. */
+:root{--font-playfair:Georgia;--font-dm-sans:Arial;--font-manrope:Arial;--font-cormorant:Georgia;--font-lora:Georgia;--font-bodoni-moda:Georgia;--font-bodoni:Georgia;--font-barlow-condensed:"Arial Narrow",Arial;--font-space-grotesk:Arial;--font-luxury-display:Georgia;--font-luxury-heading:Georgia;--font-luxury-body:Arial;}
