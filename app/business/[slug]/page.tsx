@@ -24,12 +24,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
   return (
     <main className={`business-landing business-landing-${business.slug}`}>
-      <div className="landing-topline">
-        <span>YOU & I GROUP OF COMPANIES</span>
-        <div className="landing-topline-actions">
-          <Link href="/" className="group-home-link" aria-label="Return to You & I Group homepage">← GROUP HOME</Link>
-        </div>
-      </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
           {business.slug === "structural" ? (
@@ -50,7 +44,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
           <a href="#enquiry">Contact</a>
         </nav>
-        <a className="landing-nav-cta" href="#enquiry">Make an Enquiry</a>
+        <Link href="/" className="landing-nav-group-home" aria-label="Return to You & I Group homepage"><span aria-hidden="true">←</span> GROUP HOME</Link>
       </header>
 
       <section className="landing-hero" id="business-home">
