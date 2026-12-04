@@ -35,7 +35,7 @@ export async function GET() {
     ]);
     const productIds=products.map((p:any)=>String(p.id));
     const images=productIds.length?await ctx.sql`SELECT pi."productId",pi."url",pi."altText",pi."sortOrder" FROM public."ProductImage" pi JOIN public."Product" p ON p."id"=pi."productId" WHERE p."businessId"=${ctx.businessId} ORDER BY pi."sortOrder" ASC`:[];
-    const variants=productIds.length?await ctx.sql`SELECT v."productId",v."id",v."sku",v."size",v."color",CAST(v."priceKobo" AS TEXT) AS "priceKobo",v."stock",v."isActive" FROM public."ProductVariant" v JOIN public."Product" p ON p."id"=v."productId" WHERE p."businessId"=${ctx.businessId} ORDER BY v."createdAt" ASC`:[];
+    const variants=productIds.length?await ctx.sql`SELECT v."productId",v."id",v."sku",v."size",v."color",CAST(v."priceKobo" AS TEXT) AS "priceKobo",v."stock",v."isActive" FROM public."ProductVariant" v JOIN public."Product" p ON p."id"=v."productId" WHERE p."businessId"=${ctx.businessId} AND v."isActive"=true ORDER BY v."createdAt" ASC`:[];
     const productsWithImages=products.map((p:any)=>({...p,images:images.filter((image:any)=>String(image.productId)===String(p.id)).map((image:any)=>({url:image.url,altText:image.altText})),variants:variants.filter((v:any)=>String(v.productId)===String(p.id))}));
     return NextResponse.json({services,products:productsWithImages,orders,customers});
   } catch(error){console.error("Sweep Feet workspace load failed",error);return NextResponse.json({error:"Unable to load Sweep Feet records."},{status:500});}
