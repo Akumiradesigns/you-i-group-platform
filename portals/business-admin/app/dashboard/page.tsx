@@ -204,6 +204,11 @@ export default async function DashboardPage({
               <span style={{ color: "#777", fontSize: 13 }}>{label}</span><strong style={{ display: "block", fontSize: 25, marginTop: 6 }}>{value}</strong>
             </div>)}
           </section>
+          {selected.slug === "creation" && <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Interior design &amp; renovation media</h3>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Upload private room photos, design concepts, before-and-after pictures and renovation walkthrough videos against each service record.</p>
+            <Link href="/dashboard/creation-media" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage interior photos &amp; videos</Link>
+          </section>}
           {selected.slug === "management" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Management operations</h3>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
