@@ -44,6 +44,7 @@ export default function NotificationSettings() {
     <p style={{ color: "#777", letterSpacing: 1.6, fontSize: 11, fontWeight: 700, margin: "24px 0 8px" }}>GROUP OWNER SETTINGS</p>
     <h1 style={{ fontSize: 28, margin: "0 0 8px" }}>Business WhatsApp recipients</h1>
     <p style={{ color: "#666", lineHeight: 1.6, marginTop: 0 }}>Set the WhatsApp number that should receive new customer order and service-request alerts for each business. These numbers are saved separately.</p>
+    <p style={{ margin: "14px 0" }}><a href="/dashboard/notifications/outbox" style={{ color: "#333", fontWeight: 700 }}>View customer notification queue →</a></p>
     <div role="note" style={{ background: "#f6f6f3", border: "1px solid #e5e5df", borderRadius: 10, padding: 15, margin: "18px 0 22px", lineHeight: 1.6 }}>
       <strong>Important:</strong> Saving a number does not connect WhatsApp or send messages. No provider is connected, and no messaging charges will be incurred from this settings page.
     </div>
