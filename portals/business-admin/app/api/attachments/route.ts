@@ -45,7 +45,7 @@ async function context(request: Request) {
   return { business: access.business, email: access.access.email, isGroupAdmin: access.access.isGroupAdmin, sql: neon(process.env.DATABASE_URL), bucket };
 }
 
-async function relatedRecordExists(sql: ReturnType<typeof neon>, businessId: string, entityType: string | null, entityId: string | null) {
+async function relatedRecordExists(sql: any, businessId: string, entityType: string | null, entityId: string | null) {
   if (!entityType && !entityId) return true;
   if (!entityType || !entityId) return false;
   if (entityType === "ServiceRequest") {
