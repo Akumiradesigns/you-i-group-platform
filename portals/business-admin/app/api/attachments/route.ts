@@ -45,15 +45,40 @@ async function context(request: Request) {
   return { business: access.business, email: access.access.email, sql: neon(process.env.DATABASE_URL), bucket };
 }
 
+async function relatedRecordExists(sql: ReturnType<typeof neon>, businessId: string, entityType: string | null, entityId: string | null) {
+  if (!entityType && !entityId) return true;
+  if (!entityType || !entityId) return false;
+  if (entityType === "ServiceRequest") {
+    const rows = await sql`SELECT "id" FROM public."ServiceRequest" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return rows.length > 0;
+  }
+  if (entityType === "Product") {
+    const rows = await sql`SELECT "id" FROM public."Product" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return rows.length > 0;
+  }
+  if (entityType === "Order") {
+    const rows = await sql`SELECT "id" FROM public."Order" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return rows.length > 0;
+  }
+  return false;
+}
+
 export async function GET(request: Request) {
   try {
     const ctx = await context(request);
     if ("error" in ctx) return ctx.error;
-    const id = clean(new URL(request.url).searchParams.get("id"));
+    const params = new URL(request.url).searchParams;
+    const id = clean(params.get("id"));
+    const entityType = clean(params.get("relatedEntityType"));
+    const entityId = clean(params.get("relatedEntityId"));
+    if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
+    if (entityType && !(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
     const rows = await ctx.sql`
       SELECT "id","fileName","contentType","sizeBytes","category","relatedEntityType","relatedEntityId","createdAt","storageKey"
       FROM public."BusinessAttachment"
-      WHERE "businessId"=${ctx.business.id} AND (${id}='' OR "id"=${id})
+      WHERE "businessId"=${ctx.business.id}
+        AND (${id}='' OR "id"=${id})
+        AND (${entityType}='' OR ("relatedEntityType"=${entityType} AND "relatedEntityId"=${entityId}))
       ORDER BY "createdAt" DESC LIMIT 200
     `;
     if (id && !rows.length) return NextResponse.json({ error: "File not found." }, { status: 404 });
@@ -85,12 +110,13 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Choose a supported image, video or PDF within the file-size limit." }, { status: 400 });
       }
       if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
+      if (!(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
       const key = `businesses/${ctx.business.id}/attachments/${randomUUID()}.${spec.ext}`;
       const uploadUrl = await getSignedUrl(ctx.bucket.client, new PutObjectCommand({
         Bucket: ctx.bucket.bucket, Key: key, ContentType: contentType,
         Metadata: { businessid: ctx.business.id },
       }), { expiresIn: 600 });
-      return NextResponse.json({ uploadUrl, storageKey: key, contentType, maxBytes: spec.max, category: spec.category }, { status: 201 });
+      return NextResponse.json({ uploadUrl, storageKey: key, contentType, maxBytes: spec.max, category: spec.category, headers: { "Content-Type": contentType, "x-amz-meta-businessid": ctx.business.id } }, { status: 201 });
     }
     if (action === "complete") {
       const key = clean(body.storageKey);
@@ -105,6 +131,7 @@ export async function POST(request: Request) {
       if (!key.startsWith(prefix) || !spec || !fileName || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || category !== spec.category || Boolean(entityType) !== Boolean(entityId)) {
         return NextResponse.json({ error: "Invalid file details." }, { status: 400 });
       }
+      if (!(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
       const head = await ctx.bucket.client.send(new HeadObjectCommand({ Bucket: ctx.bucket.bucket, Key: key }));
       if (Number(head.ContentLength) !== size || head.ContentType !== contentType || head.Metadata?.businessid !== ctx.business.id) {
         return NextResponse.json({ error: "Uploaded file verification failed." }, { status: 400 });
