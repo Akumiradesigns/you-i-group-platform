@@ -3482,10 +3482,10 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   background:#111111;
 }
 .business-landing-structural .landing-hero:before{
-  filter:grayscale(100%);
+  filter:none!important;
   background:
-    linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.52) 46%,rgba(0,0,0,.12) 100%),
-    linear-gradient(0deg,rgba(0,0,0,.28),rgba(0,0,0,.05)),
+    linear-gradient(90deg,rgba(0,0,0,.48) 0%,rgba(0,0,0,.24) 46%,rgba(0,0,0,.06) 100%),
+    linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,.02)),
     var(--landing-image) center 48%/cover no-repeat;
 }
 .business-landing-structural .landing-hero .landing-eyebrow{color:#d0d0d0!important}
@@ -3549,10 +3549,10 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 }
 @media(max-width:760px){
   .business-landing-structural .landing-hero:before{
-    filter:grayscale(100%);
+    filter:none!important;
     background:
-      linear-gradient(90deg,rgba(0,0,0,.76),rgba(0,0,0,.36)),
-      linear-gradient(0deg,rgba(0,0,0,.32),rgba(0,0,0,.08)),
+      linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.18)),
+      linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,.02)),
       var(--landing-image) 58% center/cover no-repeat;
   }
 }
