@@ -1,43 +1,15 @@
-import { NextResponse } from "next/server";
-import { neon } from "@neondatabase/serverless";
-import { getBusinessForSlug } from "@/lib/auth/business-access";
-export const runtime="nodejs";
-export const dynamic="force-dynamic";
-export async function GET(){
- try{
-  const access=await getBusinessForSlug("autos");
-  if(!access.ok)return NextResponse.json({error:access.error},{status:access.status});
-  if(!process.env.DATABASE_URL)return NextResponse.json({error:"Database is not configured."},{status:500});
-  const sql=neon(process.env.DATABASE_URL);
-  const companies=await sql`SELECT id FROM public.companies WHERE slug='you-and-i-autos' AND is_active=true LIMIT 1`;
-  if(!companies.length)return NextResponse.json({error:"Autos data source is not provisioned."},{status:503});
-  const companyId=String(companies[0].id);
-  const [summary,monthly,vehicles]=await Promise.all([
-   sql`SELECT
-    COALESCE(SUM(s.sale_price_ngn) FILTER (WHERE s.status='completed'),0)::text AS completed_sales,
-    COALESCE(SUM(p.paid),0)::text AS cash_received,
-    COALESCE(SUM(CASE WHEN s.status<>'cancelled' THEN GREATEST(s.sale_price_ngn-COALESCE(p.paid,0),0) ELSE 0 END),0)::text AS outstanding
-    FROM public.autos_sales s
-    LEFT JOIN (SELECT sale_id,company_id,SUM(amount_ngn) AS paid FROM public.autos_sale_payments GROUP BY sale_id,company_id) p ON p.sale_id=s.id AND p.company_id=s.company_id
-    WHERE s.company_id=${companyId}` ,
-   sql`SELECT TO_CHAR(DATE_TRUNC('month',x.month_date),'YYYY-MM') AS month,
-    COALESCE(SUM(x.sales),0)::text AS sales,COALESCE(SUM(x.costs),0)::text AS costs
-    FROM (
-     SELECT DATE_TRUNC('month',sale_date) AS month_date,SUM(sale_price_ngn) AS sales,0::numeric AS costs
-     FROM public.autos_sales WHERE company_id=${companyId} AND status='completed' GROUP BY DATE_TRUNC('month',sale_date)
-     UNION ALL
-     SELECT DATE_TRUNC('month',cost_date) AS month_date,0::numeric AS sales,SUM(amount_ngn) AS costs
-     FROM public.autos_vehicle_costs WHERE company_id=${companyId} GROUP BY DATE_TRUNC('month',cost_date)
-    ) x GROUP BY x.month_date ORDER BY x.month_date DESC LIMIT 24` ,
-   sql`SELECT v.id,v.make,v.model,v.model_year AS year,v.availability,
-    COALESCE(c.total_cost,0)::text AS total_cost,
-    COALESCE(s.sale_price,0)::text AS sale_price
-    FROM public.autos_vehicles v LEFT JOIN (SELECT vehicle_id,company_id,SUM(amount_ngn) AS total_cost FROM public.autos_vehicle_costs GROUP BY vehicle_id,company_id) c ON c.vehicle_id=v.id AND c.company_id=v.company_id
-    LEFT JOIN (SELECT vehicle_id,company_id,MAX(sale_price_ngn) FILTER (WHERE status='completed') AS sale_price FROM public.autos_sales GROUP BY vehicle_id,company_id) s ON s.vehicle_id=v.id AND s.company_id=v.company_id
-    WHERE v.company_id=${companyId} GROUP BY v.id ORDER BY v.created_at DESC LIMIT 500`
-  ]);
-  const totalCosts=vehicles.reduce((n:any,v:any)=>n+Number(v.total_cost||0),0);
-  const completedSales=Number(summary[0]?.completed_sales||0);
-  return NextResponse.json({summary:{completedSales,cashReceived:Number(summary[0]?.cash_received||0),outstanding:Number(summary[0]?.outstanding||0),recordedCosts:totalCosts,netAfterRecordedCosts:completedSales-totalCosts},monthly,vehicles:vehicles.map((v:any)=>({...v,grossMargin:Number(v.sale_price||0)-Number(v.total_cost||0)}))});
- }catch(error){console.error("Autos profitability report failed",error);return NextResponse.json({error:"Could not load vehicle profitability report."},{status:500});}
-}
+import {NextResponse} from "next/server";
+import {neon} from "@neondatabase/serverless";
+import {getBusinessForSlug} from "@/lib/auth/business-access";
+export const runtime="nodejs";export const dynamic="force-dynamic";
+export async function GET(){try{
+ const a=await getBusinessForSlug("autos");if(!a.ok)return NextResponse.json({error:a.error},{status:a.status});if(!process.env.DATABASE_URL)return NextResponse.json({error:"Database is not configured."},{status:500});const sql=neon(process.env.DATABASE_URL),businessId=a.business.id;
+ const [summary,monthly,vehicles]=await Promise.all([
+  sql`SELECT COALESCE((SELECT SUM("salePriceKobo") FROM public."AutosSale" WHERE "businessId"=${businessId} AND "status"='COMPLETED'),0)::text AS sales,COALESCE((SELECT SUM(p."amountKobo") FROM public."AutosSalePayment" p JOIN public."AutosSale" s ON s."id"=p."saleId" AND s."businessId"=p."businessId" WHERE p."businessId"=${businessId}),0)::text AS cash,COALESCE((SELECT SUM(GREATEST(s."salePriceKobo"-COALESCE(p.paid,0),0)) FROM public."AutosSale" s LEFT JOIN (SELECT "saleId",SUM("amountKobo") AS paid FROM public."AutosSalePayment" WHERE "businessId"=${businessId} GROUP BY "saleId") p ON p."saleId"=s."id" WHERE s."businessId"=${businessId} AND s."status"<>'CANCELLED'),0)::text AS outstanding`,
+  sql`SELECT TO_CHAR(month_date,'YYYY-MM') AS month,SUM(sales)::text AS sales,SUM(costs)::text AS costs FROM (SELECT date_trunc('month',"saleDate") AS month_date,SUM("salePriceKobo") AS sales,0::numeric AS costs FROM public."AutosSale" WHERE "businessId"=${businessId} AND "status"='COMPLETED' GROUP BY 1 UNION ALL SELECT date_trunc('month',"costDate") AS month_date,0::numeric AS sales,SUM("amountKobo") AS costs FROM public."AutosVehicleCost" WHERE "businessId"=${businessId} GROUP BY 1) x GROUP BY month_date ORDER BY month_date DESC LIMIT 24`,
+  sql`SELECT v."id",v."make",v."model",v."year",v."availability"::text AS availability,(v."purchaseCostKobo"::numeric/100)::text AS purchase_cost,COALESCE(c.cost,0)::text AS total_cost,COALESCE(s.sale_price,0)::text AS sale_price FROM public."Vehicle" v LEFT JOIN (SELECT "vehicleId","businessId",SUM("amountKobo") AS cost FROM public."AutosVehicleCost" WHERE "businessId"=${businessId} GROUP BY "vehicleId","businessId") c ON c."vehicleId"=v."id" AND c."businessId"=v."businessId" LEFT JOIN (SELECT "vehicleId","businessId",MAX("salePriceKobo") FILTER(WHERE "status"='COMPLETED') AS sale_price FROM public."AutosSale" WHERE "businessId"=${businessId} GROUP BY "vehicleId","businessId") s ON s."vehicleId"=v."id" AND s."businessId"=v."businessId" WHERE v."businessId"=${businessId} ORDER BY v."createdAt" DESC LIMIT 500`
+ ]);
+ const salesKobo=BigInt(summary[0]?.sales||"0"),cashKobo=BigInt(summary[0]?.cash||"0"),outKobo=BigInt(summary[0]?.outstanding||"0");
+ const totalCostsKobo=vehicles.reduce((n:bigint,v:any)=>n+BigInt(v.purchase_cost||"0")*100n+BigInt(v.total_cost||"0"),0n);
+ return NextResponse.json({summary:{completedSales:Number(salesKobo)/100,cashReceived:Number(cashKobo)/100,outstanding:Number(outKobo)/100,recordedCosts:Number(totalCostsKobo)/100,netAfterRecordedCosts:Number(salesKobo-totalCostsKobo)/100},monthly:monthly.map((x:any)=>({month:x.month,sales:(Number(x.sales)/100).toFixed(2),costs:(Number(x.costs)/100).toFixed(2)})),vehicles:vehicles.map((v:any)=>({...v,total_cost:(Number(v.total_cost)+Number(v.purchase_cost||0)).toFixed(2),grossMargin:Number(v.sale_price)/100-(Number(v.total_cost)+Number(v.purchase_cost||0))/100}))});
+ }catch(e){console.error("Autos profitability report",e);return NextResponse.json({error:"Could not load vehicle profitability report."},{status:500});}}
