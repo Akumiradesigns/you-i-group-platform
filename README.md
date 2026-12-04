@@ -37,3 +37,5 @@ The existing live website and its original repository are not modified by this p
 
 ## Security and cost controls
 Production credentials must be stored in environment variables and never committed. Hosting, email, payment-gateway and other paid services require explicit approval before activation. Business WhatsApp numbers must be confirmed before service-booking links are enabled.
+## Development deployment
+The isolated development website is deployed through Cloudflare Workers.
