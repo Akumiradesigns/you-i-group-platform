@@ -14,36 +14,48 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const reference = clean(body.reference, 80).toUpperCase();
-    const phone = clean(body.phone, 25);
-    const digits = phoneKey(phone);
+    const digits = phoneKey(clean(body.phone, 25));
     if (!reference || digits.length < 7 || digits.length > 15) {
       return NextResponse.json({ error: "Enter a valid reference number and phone number." }, { status: 400 });
     }
 
-    // Reference + matching customer phone are both required; no customer records are listed or exposed.
-    const orders = await prisma.order.findMany({
+    const order = await prisma.order.findFirst({
       where: { reference },
-      select: { reference: true, customerPhone: true, status: true, createdAt: true, totalKobo: true, business: { select: { name: true } } },
-      take: 5
+      select: {
+        reference: true, customerPhone: true, status: true, createdAt: true, updatedAt: true,
+        totalKobo: true, business: { select: { name: true } },
+        items: { select: { productName: true, quantity: true } }
+      }
     });
-    const order = orders.find(item => phoneKey(item.customerPhone) === digits);
-    if (order) {
+    if (order && phoneKey(order.customerPhone) === digits) {
       return NextResponse.json({
         type: "order", reference: order.reference, status: order.status,
-        createdAt: order.createdAt, total: order.totalKobo.toString(), business: order.business.name
+        createdAt: order.createdAt, updatedAt: order.updatedAt,
+        total: order.totalKobo.toString(), business: order.business.name,
+        items: order.items.map(item => ({ name: item.productName, quantity: item.quantity })),
+        updates: []
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    const requests = await prisma.serviceRequest.findMany({
+    const service = await prisma.serviceRequest.findFirst({
       where: { reference },
-      select: { reference: true, customerPhone: true, status: true, createdAt: true, serviceName: true, business: { select: { name: true } } },
-      take: 5
+      select: {
+        reference: true, customerPhone: true, status: true, createdAt: true, updatedAt: true,
+        serviceName: true, business: { select: { name: true } },
+        projectUpdates: {
+          where: { visibleToCustomer: true },
+          orderBy: { createdAt: "desc" },
+          take: 20,
+          select: { title: true, details: true, createdAt: true }
+        }
+      }
     });
-    const service = requests.find(item => phoneKey(item.customerPhone) === digits);
-    if (service) {
+    if (service && phoneKey(service.customerPhone) === digits) {
       return NextResponse.json({
         type: "service", reference: service.reference, status: service.status,
-        createdAt: service.createdAt, serviceName: service.serviceName, business: service.business.name
+        createdAt: service.createdAt, updatedAt: service.updatedAt,
+        serviceName: service.serviceName, business: service.business.name,
+        updates: service.projectUpdates
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
