@@ -25,9 +25,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     : null;
   const image = serviceImage(business.slug, serviceName);
   const isCreation = business.slug === "creation";
+  const isEditorialService = ["creation", "management", "sweep-feet"].includes(business.slug);
 
   return (
-    <main className={`service-detail-page service-theme-${business.slug} ${isCreation ? "creation-service-detail" : ""}`}>
+    <main className={`service-detail-page service-theme-${business.slug} ${isCreation ? "creation-service-detail" : ""} ${isEditorialService ? "editorial-service-detail" : ""}`}>
       {business.slug === "autos" ? (
         <div className="autos-luxury-service">
           <section className="autos-luxury-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.90) 0%,rgba(5,7,10,.72) 48%,rgba(5,7,10,.34) 100%),url("${image}")` }}>
@@ -77,7 +78,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <Link className="service-back-group" href="/">← GROUP HOME</Link>
         </div>
       </header>
-      <section className={`service-detail-hero ${isCreation ? "creation-service-hero" : "service-detail-hero-compact"}`} style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
+      <section className={`service-detail-hero ${isCreation ? "creation-service-hero" : isEditorialService ? "editorial-service-hero" : "service-detail-hero-compact"}`} style={{ backgroundImage: `linear-gradient(90deg,rgba(5,7,10,.94) 0%,rgba(5,7,10,.77) 48%,rgba(5,7,10,.28) 100%),url("${image}")` }}>
         <div className="service-detail-hero-inner">
           <p className="eyebrow"><span /> {business.name}</p>
           <p className="service-detail-kicker">{business.accent}</p>
@@ -130,6 +131,22 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <div><p className="creation-section-kicker">LET’S CREATE SOMETHING BEAUTIFUL</p><h2>Your space deserves a thoughtful approach.</h2><p>Tell us what you have in mind. We’ll help you take the next step.</p></div>
             {whatsapp && <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Start an Enquiry ↗</a>}
           </section>
+        </div>
+      ) : isEditorialService ? (
+        <div className="editorial-service-content">
+          <section className="editorial-service-intro">
+            <div className="editorial-service-index"><span>01</span><small>THE SERVICE</small></div>
+            <div><p className="editorial-service-kicker">{business.slug === "management" ? "STRATEGY · CREATIVITY · INFLUENCE" : "CARE · PRECISION · PROFESSIONALISM"}</p><h2>{details.heading}</h2><p>{details.body}</p></div>
+          </section>
+          <section className="editorial-service-details">
+            <div className="editorial-service-heading"><p className="editorial-service-kicker">THE VALUE</p><h2>{business.slug === "management" ? "Built around your next move." : "The details make the difference."}</h2></div>
+            <div className="editorial-service-list">{details.includes.map((item,index)=><article key={item}><span>0{index+1}</span><h3>{item}</h3><i>↗</i></article>)}</div>
+          </section>
+          <section className="editorial-service-process">
+            <div><p className="editorial-service-kicker">A SIMPLE PROCESS</p><h2>{business.slug === "management" ? "From vision to visibility." : "From first enquiry to fresh finish."}</h2></div>
+            <div className="editorial-process-steps">{details.steps.slice(0,3).map((step,index)=><article key={step}><span>0{index+1}</span><p>{step}</p></article>)}</div>
+          </section>
+          <section className="editorial-service-cta"><div><p className="editorial-service-kicker">LET’S TALK</p><h2>{business.slug === "management" ? "Ready to make your next move?" : "Ready for a cleaner, fresher space?"}</h2><p>Tell us what you need. Our team is ready to help you take the next step.</p></div>{whatsapp && <a className="gold-button" href={whatsapp} target="_blank" rel="noreferrer">Start a Conversation ↗</a>}</section>
         </div>
       ) : (
         <section className="service-detail-summary">
