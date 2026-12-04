@@ -1,0 +1,91 @@
+# Unified Administration Gap Audit
+
+Branch: `unified-admin-enhancement`
+
+This audit records what is present in the repository and what remains before the unified administration portal can be treated as production-ready. It is based on source inspection, not a live-database or deployment test.
+
+## Current shared portal foundation
+
+- The private `portals/business-admin` Next.js application has a single sign-in middleware and a dashboard.
+- `getBusinessAccess()` derives the signed-in email from the Neon Auth server session and resolves active business access from the database. The Group Owner allowlist is server-side; ordinary users require an active `User` and `BusinessMembership`.
+- The dashboard lists the businesses the signed-in user can access and validates a requested business slug against that server-resolved list.
+- Management and Sweep Feet pages and API routes resolve their business IDs on the server. API queries scope records by that resolved business ID rather than accepting a browser-supplied business ID.
+- The shared Prisma schema already includes businesses, memberships, products, product variants, customers, orders, service requests, payments, conversations, audit logs, vehicles and Management-specific records.
+
+## Business-by-business status
+
+### You & I Creation
+
+Present in the repository: a separate Creation portal with product/variant administration, product images and stock fields.
+
+Still required for the unified portal:
+- Move or securely integrate the Creation workflows into the shared private portal.
+- Add stock movement history for receipts, adjustments, returns, damage and sales.
+- Preserve product and variant identity when stock is edited; never silently replace variants as a way of updating stock.
+- Complete supplier records, client credit/receivables, project budgets, materials, labour and project profitability.
+- Connect project and design media/document uploads to the shared attachment service.
+
+### You & I Management
+
+Present in the shared portal: talent, client/brand, booking/campaign, contract and payment records with business-scoped API access.
+
+Still required:
+- Contract and campaign file uploads rather than URL-only document fields.
+- Deliverable tracking, review/approval states and campaign media attachments.
+- Expense, payout and profitability records and reconciled monthly reports.
+- Consistent audit history for record changes.
+
+### Sweep Feet Cleaning Services
+
+Present in the shared portal: service enquiries, cleaning product records, product images, variants, orders, customers, inspections and a finance navigation entry.
+
+Still required:
+- Complete job cards, staff assignment/scheduling, checklists and completion evidence.
+- Track consumable and chemical usage against jobs, in addition to stock-on-hand.
+- Complete expenses, supplier purchases, customer balances and job-level profitability.
+- Shared uploads for inspection reports, before/after photos and videos.
+- Protect inventory history when products or variants are edited. The current product update path deletes and recreates variants, which can break traceability.
+
+### You & I Autos
+
+Present in the repository: a separate Autos portal with vehicle records, customers, sales/finance foundations and S3-compatible upload foundations.
+
+Still required:
+- Integrate the Autos workspace into the same private portal and central business switcher.
+- Verify the complete upload lifecycle for vehicle images, videos and documents.
+- Complete vehicle acquisition/preparation costs, customer credit, expenses and vehicle-level margin reporting.
+- Reconcile the legacy SQL table naming with the shared Prisma data model without losing records.
+
+### Structural
+
+Present in the repository: public service-request/project-update foundations.
+
+Still required:
+- A dedicated Structural administration workspace in the shared portal.
+- Project, client, inspection, quotation, contract, schedule, milestone and progress management.
+- Materials, supplier, labour, subcontractor and equipment costing.
+- Payment schedules, receivables, expenses and project profitability.
+- Uploads for drawings, plans, reports, site photos/videos and contracts.
+
+## Cross-business gaps
+
+- Customer records are currently global in the Prisma schema. The admin UI derives business-specific customers through linked orders and service requests; a durable customer/business relationship and deduplication policy are still needed.
+- The general Payment model is designed around checkout/provider payments. It is not a complete accounting ledger for credit sales, repayments, expenses, supplier payments, talent payouts or project costs.
+- Management payment amounts use Decimal while core commerce amounts use integer kobo. Financial reporting needs a consistent currency-safe representation and explicit conversion rules.
+- Upload implementations differ across portals/providers. A single configurable storage adapter and business-scoped attachment metadata are required before consolidation.
+- A shared dashboard does not itself make every business workflow unified. Each business must retain its own navigation, terminology, permissions and operational modules.
+- Reports must distinguish invoiced/revenue amounts from cash actually received, and credit outstanding from credit repayments collected.
+- All write paths need consistent audit events and server-side role checks, not just page-level access checks.
+
+## Safety and release gates
+
+1. Keep all changes on `unified-admin-enhancement`; do not modify `main` or `official-site-clone`.
+2. Do not run migrations, seeds or data mutations against the production database during implementation.
+3. Design additive migrations only after reviewing existing migrations and legacy SQL tables; test them against an isolated database first.
+4. Do not deploy the consolidated portal until authentication mapping, tenant isolation, upload permissions, and business-specific access tests pass.
+5. Do not enable paid storage, payment, email or hosting services without explicit approval.
+6. Keep stock quantities admin-editable without hardcoded caps; derive customer-facing stock status from current inventory.
+
+## Verification status
+
+This is a source-code audit only. It does not claim that the database is reachable, migrations are applied, uploads work in production, or any new portal deployment is live.
