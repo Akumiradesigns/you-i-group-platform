@@ -163,3 +163,15 @@ The public tracking endpoint now applies a database-backed attempt limit using a
 - The migration `20261204220000_customer_tracking_rate_limit` must be applied before this endpoint change can run successfully.
 - This is an abuse-throttling layer, not identity verification. Phone-number matching remains the current customer check; stronger OTP verification can be added if a no-cost, reliable delivery method is selected.
 - Expired hashed-IP rows currently require periodic cleanup as an operational maintenance task.
+
+
+### Order progress history and customer updates
+
+The order-management workspace now supports progress notes alongside order status changes:
+- Each update is stored in `OrderStatusUpdate` with the order reference, status, timestamp, optional note, and a customer-visibility flag.
+- Business administrators can publish a note to the customer tracking page or keep it internal by unchecking the visibility option.
+- The customer tracking endpoint returns only the latest 20 updates marked `visibleToCustomer = true`; internal notes are not included in its response.
+- A note can be saved without changing the current order status.
+- Every status update continues to create an audit-log record.
+- The additive migration `20261204230000_order_status_history` must be applied before the new status-history reads/writes can run.
+- This is a tracking-page update, not an automatic WhatsApp/SMS message. No paid messaging provider is used.
