@@ -206,7 +206,13 @@ export default async function DashboardPage({
             </div>)}
           </section>
           {selected.slug === "creation" && <section style={{ marginTop: 26 }}>
-            <h3 style={{ fontSize: 18 }}>Interior design &amp; renovation media</h3>
+            <h3 style={{ fontSize: 18 }}>Interior products &amp; inventory</h3>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Create products, manage size and colour variants, adjust stock without hardcoded quantity limits and upload private product photos. Photos are not published until explicitly approved.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <Link href="/dashboard/creation-products" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage product catalogue &amp; stock</Link>
+              <Link href="/dashboard/inventory?business=creation" style={{ display: "inline-block", background: "#fff", color: "#171717", border: "1px solid #ccc", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open stock movement ledger</Link>
+            </div>
+            <h3 style={{ fontSize: 18, marginTop: 24 }}>Interior design &amp; renovation media</h3>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Upload private room photos, design concepts, before-and-after pictures and renovation walkthrough videos against each service record.</p>
             <Link href="/dashboard/creation-media" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage interior photos &amp; videos</Link>
           </section>}
