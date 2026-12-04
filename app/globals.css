@@ -4782,3 +4782,74 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .hero .tagline{font-size:26px!important}
   .hero-copy>p:not(.eyebrow){font-size:14px;line-height:1.72}
 }
+
+
+/* Group hero — quiet luxury scale and spacing refinement (mobile-first). */
+.hero-copy{max-width:560px}
+.hero .eyebrow{
+  font-family:"Lora",Georgia,serif;
+  font-size:10px;
+  letter-spacing:3px;
+  line-height:1.6;
+  color:#e8c77f;
+}
+.hero h1{
+  font-size:clamp(48px,5.2vw,64px)!important;
+  letter-spacing:.025em!important;
+  line-height:1.08!important;
+  margin:16px 0 5px!important;
+  text-shadow:0 3px 22px rgba(0,0,0,.28);
+}
+.hero h2{
+  font-size:clamp(27px,3vw,36px)!important;
+  letter-spacing:.075em!important;
+  line-height:1.12!important;
+  margin:0 0 12px!important;
+}
+.hero .tagline{
+  font-size:clamp(23px,2.5vw,30px)!important;
+  margin:10px 0 12px!important;
+  color:#f4e7cd;
+}
+.hero-copy>p:not(.eyebrow){
+  max-width:430px;
+  font-size:14px;
+  line-height:1.75;
+  color:#f1eee8;
+}
+.hero .outline-btn{
+  padding:12px 23px;
+  letter-spacing:.035em;
+  border-color:rgba(226,190,111,.9);
+  background:rgba(7,10,15,.2);
+  transition:background .2s ease,border-color .2s ease;
+}
+.hero .outline-btn:hover{
+  background:rgba(217,169,54,.12);
+  border-color:#f3d27a;
+}
+@media(max-width:720px){
+  .hero{min-height:560px;padding:118px 0 78px;background-position:58% center}
+  .hero-copy{max-width:100%;width:100%}
+  .hero .eyebrow{font-size:9px;letter-spacing:2.2px}
+  .hero h1{
+    font-size:clamp(38px,10.2vw,44px)!important;
+    letter-spacing:.015em!important;
+    line-height:1.12!important;
+    margin:15px 0 5px!important;
+  }
+  .hero h2{
+    font-size:clamp(21px,5.7vw,25px)!important;
+    letter-spacing:.065em!important;
+    line-height:1.18!important;
+    margin-bottom:10px!important;
+  }
+  .hero .tagline{font-size:23px!important;margin:9px 0 10px!important}
+  .hero-copy>p:not(.eyebrow){font-size:13px;line-height:1.7;max-width:340px}
+  .hero .outline-btn{font-size:11px;padding:11px 18px}
+}
+@media(max-width:380px){
+  .hero h1{font-size:37px!important}
+  .hero h2{font-size:20px!important}
+  .hero .eyebrow{letter-spacing:1.8px}
+}
