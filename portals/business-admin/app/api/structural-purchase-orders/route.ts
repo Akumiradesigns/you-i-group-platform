@@ -189,7 +189,8 @@ export async function PUT(request: NextRequest) {
           SELECT 1 FROM public."ProjectPurchaseOrderItem" i
           WHERE i."purchaseOrderId"=po."id" AND i."receivedQuantityMilli"<i."quantityMilli"
         ) THEN 'RECEIVED' ELSE 'PARTIALLY_RECEIVED' END,"updatedAt"=NOW()
-        FROM saved s WHERE po."id"=s."purchaseOrderId"
+        FROM saved s CROSS JOIN (SELECT COUNT(*) FROM saved_lines) receipt_lines
+        WHERE po."id"=s."purchaseOrderId"
         RETURNING po."id",po."status"
       ), audited AS (
         INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
