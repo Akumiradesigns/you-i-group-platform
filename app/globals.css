@@ -2899,3 +2899,38 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   main#home > .hero h2{font-size:24px}
   main#home > .companies .card-copy h3{font-size:14px}
 }
+
+
+/* Dedicated partnership information page */
+.partnership-page{background:#080d14;color:#f7f5ef;min-height:100vh}
+.partnership-wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
+.partnership-hero{padding:clamp(76px,11vw,142px) 0 90px;background:linear-gradient(105deg,rgba(5,9,15,.97),rgba(8,15,24,.84)),url('https://raw.githubusercontent.com/oluebubenwaele-design/you-i-group-new/main/IMG_9919.png') center/cover no-repeat;border-bottom:1px solid #b88a35}
+.partnership-kicker{display:inline-block;color:#dcb45d;font-size:12px;font-weight:800;letter-spacing:3px;margin-bottom:18px}
+.partnership-hero h1{font:600 clamp(38px,6vw,68px)/1.08 var(--serif);max-width:850px;margin:0 0 24px;letter-spacing:-.7px}
+.partnership-hero p{max-width:760px;color:#e1e3e6;font-size:17px;line-height:1.8;margin:0 0 32px}
+.partnership-primary,.partnership-secondary{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:15px 24px;border-radius:30px;text-decoration:none;font-size:14px;font-weight:750;transition:transform .2s ease,background .2s ease}
+.partnership-primary{background:linear-gradient(120deg,#f5d57e,#d89e22);color:#17120a}
+.partnership-secondary{border:1px solid #d5aa50;color:#f5d57e}
+.partnership-primary:hover,.partnership-secondary:hover{transform:translateY(-2px)}
+.partnership-section{padding:82px 0}
+.partnership-section h2,.partnership-contact h2{font:600 clamp(30px,4vw,45px)/1.15 var(--serif);max-width:760px;margin:0 0 20px}
+.partnership-intro,.partnership-contact p{max-width:780px;color:#c7cbd1;font-size:16px;line-height:1.8;margin:0}
+.partnership-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:38px}
+.partnership-benefits article,.partnership-companies article{padding:25px 22px;border:1px solid #ffffff20;background:#ffffff08;border-radius:10px}
+.partnership-benefits article>b,.partnership-opportunities article>span{color:#dcb45d;font-size:13px;letter-spacing:2px}
+.partnership-benefits h3,.partnership-companies h3,.partnership-opportunities h3{font-size:18px;line-height:1.35;margin:16px 0 10px;color:#fff}
+.partnership-benefits p,.partnership-companies p,.partnership-opportunities p{font-size:14px;line-height:1.75;color:#c5c9cf;margin:0}
+.partnership-alt{background:#101822;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.partnership-opportunities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 42px;margin-top:30px}
+.partnership-opportunities article{display:flex;gap:22px;padding:24px 0;border-bottom:1px solid #ffffff20}
+.partnership-opportunities h3{margin:0 0 8px}
+.partnership-companies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.partnership-companies h3{margin:0 0 10px;color:#f2d18a}
+.partnership-contact{padding:78px 0 86px;text-align:center;background:linear-gradient(120deg,#171d25,#0b1017);border-top:1px solid #b88a35}
+.partnership-contact .partnership-wrap{display:flex;flex-direction:column;align-items:center}
+.partnership-contact p{max-width:700px}
+.partnership-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:30px 0 24px}
+.partnership-back{color:#dcb45d;font-size:14px;text-decoration:none;margin-top:12px}
+.partnership-back:hover{text-decoration:underline}
+@media(max-width:850px){.partnership-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.partnership-companies{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.partnership-wrap{width:min(100% - 32px,1120px)}.partnership-hero{padding:72px 0 66px}.partnership-hero p{font-size:15px;line-height:1.75}.partnership-section{padding:60px 0}.partnership-benefits,.partnership-opportunities,.partnership-companies{grid-template-columns:1fr}.partnership-benefits article{padding:22px}.partnership-opportunities article{gap:16px}.partnership-contact{padding:62px 0}.partnership-actions{width:100%;flex-direction:column}.partnership-actions a{width:100%}}
