@@ -153,6 +153,11 @@ export default function CartPage() {
                   <label style={{ display: "grid", gap: 7 }}>Full name<input required maxLength={100} autoComplete="name" value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Enter your full name" style={inputStyle} /></label>
                   <label style={{ display: "grid", gap: 7 }}>Phone number<input required type="tel" maxLength={25} autoComplete="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="Enter your phone number" style={inputStyle} /></label>
                   <label style={{ display: "grid", gap: 7 }}>Address<textarea required maxLength={1000} autoComplete="street-address" rows={3} value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} placeholder="Enter your delivery address" style={inputStyle} /></label>
+                  <section aria-label="Payment options" style={{ border: "1px solid #e6dfd4", borderRadius: 8, padding: 15, background: "#faf9f6", display: "grid", gap: 6 }}>
+                    <strong style={{ fontSize: 14 }}>Payment</strong>
+                    <span style={{ fontSize: 13, color: "#68635b" }}>Online payment options will be available here once the payment gateway is added.</span>
+                    <span style={{ display: "inline-flex", width: "fit-content", border: "1px solid #d9d2c8", borderRadius: 20, padding: "4px 9px", fontSize: 11, color: "#777", fontWeight: 700 }}>COMING LATER</span>
+                  </section>
                   <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1 }} />
                   {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
                   <button type="submit" className="gold-btn" disabled={submitting}>{submitting ? "Submitting order…" : "Submit order request"}</button>
