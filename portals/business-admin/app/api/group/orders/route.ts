@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessAccess } from "@/lib/auth/business-access";
 
@@ -79,34 +78,18 @@ export async function PATCH(request: Request) {
     if (!ctx.access.isGroupAdmin && business.role === "STAFF") {
       return NextResponse.json({ error: "Only business administrators can update customer orders." }, { status: 403 });
     }
-    const auditId = randomUUID();
-    const updateId = randomUUID();
     const rows = await ctx.sql`
-      WITH updated AS (
-        UPDATE public."Order"
-        SET "status"=${status}::"OrderStatus", "updatedAt"=NOW()
-        WHERE "businessId"=${business.id} AND "reference"=${reference}
-        RETURNING "id","businessId","reference","status"
-      ),
-      history AS (
-        INSERT INTO public."OrderStatusUpdate"
-          ("id","orderId","status","note","visibleToCustomer","createdAt")
-        SELECT ${updateId},u."id",u."status",${note},${visibleToCustomer},NOW()
-        FROM updated u
-        RETURNING "orderId"
-      ),
-      logged AS (
-        INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
-        SELECT ${auditId},u."businessId",NULL,'CUSTOMER_ORDER_STATUS_UPDATED','Order',u."id",
-          jsonb_build_object('reference',u."reference",'status',u."status",'updatedBy',${ctx.access.email}),NOW()
-        FROM updated u RETURNING "entityId"
+      SELECT * FROM public.update_order_status_with_inventory(
+        ${business.id}, ${reference}, ${status}::"OrderStatus",
+        ${note}, ${visibleToCustomer}, ${ctx.access.email}
       )
-      SELECT u."reference",u."status" FROM updated u
-      INNER JOIN logged l ON l."entityId"=u."id"
-      INNER JOIN history h ON h."orderId"=u."id"
     `;
     if (!rows.length) return NextResponse.json({ error: "Order not found in this business." }, { status: 404 });
-    return NextResponse.json({ updated: true, order: { reference: String(rows[0].reference), status: String(rows[0].status) } });
+    return NextResponse.json({
+      updated: true,
+      order: { reference: String(rows[0].reference), status: String(rows[0].status) },
+      stockDeducted: Boolean(rows[0].stock_deducted)
+    });
   } catch (error) {
     console.error("Customer order update failed", error);
     return NextResponse.json({ error: "Unable to update this order." }, { status: 500 });
