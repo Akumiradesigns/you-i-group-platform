@@ -7,13 +7,13 @@ export type Business = {
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
   accent: string;
   whatsappNumber?: string;
-  bookingEyebrow: string;
-  bookingTitle: string;
-  bookingDescription: string;
-  bookingButton: string;
-  contactEyebrow: string;
-  contactTitle: string;
-  contactDescription: string;
+  bookingEyebrow?: string;
+  bookingTitle?: string;
+  bookingDescription?: string;
+  bookingButton?: string;
+  contactEyebrow?: string;
+  contactTitle?: string;
+  contactDescription?: string;
 };
 
 export const businesses: Business[] = [
