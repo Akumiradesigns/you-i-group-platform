@@ -3575,3 +3575,91 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .business-landing-structural .landing-card-action{
   color:#ffffff;
 }
+
+
+/* STRUCTURAL — editorial About Us page */
+.structural-about{background:#080808;color:#f5f5f5;min-height:100vh;overflow:hidden}
+.structural-about .about-topline{height:38px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292929;color:#aaa;font-size:10px;letter-spacing:2.5px}
+.structural-about .about-topline a{color:#eee;letter-spacing:1px}
+.structural-about .about-nav{height:82px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #282828}
+.structural-about .about-logo{display:flex;flex-direction:column;gap:5px;font-weight:800;letter-spacing:3px;font-size:20px}
+.structural-about .about-logo small{font-size:8px;letter-spacing:4px;color:#999;font-weight:500}
+.structural-about .about-nav-links{display:flex;gap:28px;align-items:center;font-size:12px;color:#ddd}
+.structural-about .about-nav-cta{border:1px solid #777;padding:12px 17px;font-size:10px;letter-spacing:1.5px}
+.structural-about .about-wrap{width:min(1240px,90%);margin:auto}
+.structural-about .about-hero{position:relative;min-height:570px;padding:100px 0 90px;display:flex;align-items:center;background:linear-gradient(90deg,#080808 0%,#080808f2 38%,#08080870 100%),url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=2200&q=85') center/cover}
+.structural-about .about-hero:after{content:"";position:absolute;bottom:0;left:5%;right:5%;height:1px;background:#555}
+.structural-about .about-hero-copy{position:relative;z-index:1;max-width:760px}
+.structural-about .about-kicker{font-size:10px;letter-spacing:4px;color:#aaa;font-weight:700}
+.structural-about .about-hero h1{font:500 clamp(48px,7.4vw,92px)/.98 Georgia,serif;letter-spacing:-2px;margin:24px 0 24px;max-width:850px}
+.structural-about .about-hero h1 em{font-weight:400;color:#aaa}
+.structural-about .about-hero p{font-size:15px;line-height:1.9;color:#d0d0d0;max-width:650px;margin:0}
+.structural-about .about-year{display:inline-flex;align-items:center;gap:13px;margin-top:34px;font-size:10px;letter-spacing:2px;color:#eee}
+.structural-about .about-year strong{font:400 34px Georgia,serif;letter-spacing:0}
+.structural-about .about-intro{display:grid;grid-template-columns:.8fr 1.2fr;gap:8%;padding:105px 0 100px;align-items:start}
+.structural-about .about-side-label{font-size:10px;letter-spacing:3px;color:#999}
+.structural-about .about-intro h2{font:400 clamp(34px,4vw,52px)/1.12 Georgia,serif;margin:18px 0 0;max-width:420px}
+.structural-about .about-intro h2 em{color:#999}
+.structural-about .about-intro-copy p{font-size:15px;line-height:1.95;color:#c7c7c7;margin:0 0 18px}
+.structural-about .about-intro-copy p:first-child{color:#fff;font-size:17px}
+.structural-about .about-divider{border-top:1px solid #333}
+.structural-about .about-capabilities{padding:88px 0 95px}
+.structural-about .about-section-heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:38px}
+.structural-about .about-section-heading h2{font:400 clamp(38px,5vw,62px)/1 Georgia,serif;margin:15px 0 0}
+.structural-about .about-section-heading p{max-width:360px;color:#aaa;font-size:13px;line-height:1.8;margin:0}
+.structural-about .about-cap-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #444;border-left:1px solid #444}
+.structural-about .about-cap{min-height:190px;padding:28px;border-right:1px solid #444;border-bottom:1px solid #444;position:relative}
+.structural-about .about-cap span{font:400 13px Georgia,serif;color:#888}
+.structural-about .about-cap h3{font:400 23px Georgia,serif;margin:34px 0 10px}
+.structural-about .about-cap p{font-size:12px;line-height:1.7;color:#aaa;margin:0;max-width:290px}
+.structural-about .about-values{background:#f0f0ee;color:#111;padding:88px 0 92px}
+.structural-about .about-values .about-kicker{color:#666}
+.structural-about .about-values-heading{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:end;margin-bottom:42px}
+.structural-about .about-values h2{font:400 clamp(40px,5.2vw,66px)/1 Georgia,serif;margin:15px 0 0}
+.structural-about .about-values-heading p{font-size:14px;line-height:1.8;color:#555;max-width:470px;margin:0}
+.structural-about .about-values-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #c8c8c5}
+.structural-about .about-value{padding:28px 32px 28px 0;border-bottom:1px solid #c8c8c5}
+.structural-about .about-value:nth-child(odd){border-right:1px solid #c8c8c5}
+.structural-about .about-value:nth-child(even){padding-left:32px}
+.structural-about .about-value h3{font:400 30px Georgia,serif;margin:0 0 13px}
+.structural-about .about-value p{font-size:13px;line-height:1.8;color:#555;max-width:480px;margin:0}
+.structural-about .about-manifesto{padding:100px 0;text-align:center}
+.structural-about .about-manifesto p{font-size:10px;letter-spacing:4px;color:#999}
+.structural-about .about-manifesto h2{font:400 clamp(40px,6vw,76px)/1.05 Georgia,serif;max-width:920px;margin:22px auto}
+.structural-about .about-manifesto h2 em{color:#999}
+.structural-about .about-final-cta{padding:45px 0 55px;border-top:1px solid #333;display:flex;align-items:center;justify-content:space-between;gap:30px}
+.structural-about .about-final-cta h2{font:400 clamp(30px,4vw,46px)/1.1 Georgia,serif;margin:0 0 10px}
+.structural-about .about-final-cta p{font-size:13px;color:#aaa;line-height:1.7;margin:0}
+.structural-about .about-final-cta a{border:1px solid #aaa;padding:16px 22px;font-size:10px;letter-spacing:2px;white-space:nowrap}
+.structural-about .about-footer{border-top:1px solid #333;padding:24px 5vw;display:flex;justify-content:space-between;gap:20px;color:#888;font-size:10px;letter-spacing:1.5px}
+@media(max-width:720px){
+ .structural-about .about-topline{padding:0 5%;font-size:8px;letter-spacing:1.5px}
+ .structural-about .about-nav{height:72px;padding:0 5%}
+ .structural-about .about-logo{font-size:17px}
+ .structural-about .about-nav-links{gap:13px;font-size:10px}
+ .structural-about .about-nav-cta{display:none}
+ .structural-about .about-hero{min-height:590px;padding:85px 0;background-position:58% center}
+ .structural-about .about-hero h1{font-size:clamp(48px,12vw,68px);letter-spacing:-1.5px}
+ .structural-about .about-hero p{font-size:13px;line-height:1.8}
+ .structural-about .about-intro{grid-template-columns:1fr;gap:30px;padding:70px 0}
+ .structural-about .about-intro h2{font-size:39px}
+ .structural-about .about-intro-copy p{font-size:14px}
+ .structural-about .about-capabilities{padding:68px 0}
+ .structural-about .about-section-heading{display:block}
+ .structural-about .about-section-heading p{margin-top:20px}
+ .structural-about .about-cap-grid{grid-template-columns:1fr 1fr}
+ .structural-about .about-cap{padding:19px;min-height:180px}
+ .structural-about .about-cap h3{font-size:19px;margin:27px 0 9px}
+ .structural-about .about-cap p{font-size:11px}
+ .structural-about .about-values{padding:70px 0}
+ .structural-about .about-values-heading{grid-template-columns:1fr;gap:22px}
+ .structural-about .about-values h2{font-size:47px}
+ .structural-about .about-value{padding:23px 15px 23px 0}
+ .structural-about .about-value:nth-child(even){padding-left:15px}
+ .structural-about .about-value h3{font-size:24px}
+ .structural-about .about-value p{font-size:12px}
+ .structural-about .about-manifesto{padding:75px 0}
+ .structural-about .about-final-cta{align-items:flex-start;flex-direction:column;padding:36px 0}
+ .structural-about .about-footer{padding:20px 5%;font-size:8px}
+}
+@media(max-width:390px){.structural-about .about-cap-grid{grid-template-columns:1fr}.structural-about .about-cap{min-height:145px}.structural-about .about-cap h3{margin-top:18px}}
