@@ -155,3 +155,13 @@ The user has confirmed that file and media handling must cover every business, n
 - Public vehicle catalogue API returns only approved vehicle fields and vehicle gallery images from the public catalogue model; it does not query the Autos document register.
 - The Autos document upload bucket must be configured with private object access (no public-read ACL or public bucket policy). This storage policy still needs deployment-time verification; signed admin URLs alone do not prove the bucket is private.
 - This source change has not been deployed or security-tested against the live bucket.
+
+
+## You & I Creation — interior service photos and videos
+
+- The Creation workspace must let authorised Creation administrators upload multiple photos and videos against an interior design, decoration, renovation or other service/project record whenever useful.
+- This includes before-and-after photos, room/interior images, site progress photos, walkthrough videos, completed-work portfolio media and supporting project files.
+- Uploads must work from mobile devices and use the shared private attachment store, scoped to the Creation business and the specific project/service record.
+- Uploaded media is private to the business by default. A separate explicit approval/publish action is required before selected portfolio media can appear on the public customer-facing website. Ownership, customer personal, quotation, contract and other confidential documents must never be published as portfolio media.
+- Creation already supports up to ten product photos; this requirement is additional project/service media, not a replacement for product galleries.
+- The Creation project/service attachment interface and shared-storage integration remain implementation work; this requirement is recorded as part of the five-business scope.
