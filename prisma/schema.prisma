@@ -394,7 +394,6 @@ model ProjectUpdate {
   details          String         @db.Text
   visibleToCustomer Boolean       @default(true)
   serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
-  purchaseOrderItems ProjectPurchaseOrderItem[]
   createdAt        DateTime       @default(now())
 
   @@index([serviceRequestId, createdAt])
@@ -796,6 +795,7 @@ model ProjectSupplierQuote {
   updatedAt        DateTime @updatedAt
   serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
   billItem         ProjectBillOfQuantityItem? @relation(fields: [billItemId], references: [id], onDelete: SetNull)
+  purchaseOrderItems ProjectPurchaseOrderItem[]
 
   @@index([serviceRequestId, status, quotedAt])
   @@index([billItemId, status])
