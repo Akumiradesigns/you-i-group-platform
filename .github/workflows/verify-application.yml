@@ -1,0 +1,40 @@
+name: Verify application build
+
+on:
+  push:
+    branches: [unified-admin-enhancement]
+    paths:
+      - "app/**"
+      - "src/**"
+      - "portals/**"
+      - "components/**"
+      - "lib/**"
+      - "prisma/**"
+      - "package.json"
+      - "tsconfig.json"
+      - "next.config.*"
+      - ".github/workflows/verify-application.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/you_i_group?schema=public
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: unified-admin-enhancement
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate Prisma client
+        run: npx prisma generate
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
