@@ -100,3 +100,23 @@ Known gaps from the source audit:
 - Business IDs, roles, and permissions are resolved from the server session and database; browser-provided business IDs are not treated as authorization.
 - This helper is a foundation and is not yet wired into every existing route. Existing endpoints still contain legacy single-business checks and must be migrated before the unified portal is considered ready.
 - No database migration, seed, production data change, or deployment was performed.
+
+## Unified portal implementation progress
+
+The following development changes have now been committed on `unified-admin-enhancement`:
+
+- Added a server-side access resolver that identifies the signed-in account and returns only active business memberships. The Group Admin allowlist is separate from ordinary business-user access.
+- Replaced the old one-business dashboard with a group overview and business workspace selector. The selected business is checked against the authenticated account's accessible business list; an unauthorised slug is rejected.
+- The dashboard displays available counts for enquiries, orders, customers, conversations, products, vehicles, Management records, and project updates. It does not invent financial totals.
+- Connected the existing Management and Sweep Feet workspace pages and their principal data APIs to the shared membership resolver, including talent, Management records, Sweep Feet services/products/orders, Sweep Feet finance, and Sweep Feet product-image upload signing.
+- Sweep Feet upload object keys now include the verified business ID to avoid cross-business key collisions.
+- Updated sign-in wording for group-wide administration.
+
+### Remaining before this is usable as the finished group admin
+
+- The new access helper must be applied to every remaining route and server action, including any Autos and Creation APIs.
+- The Neon Auth identity to internal `User` membership mapping must be validated using real provisioned accounts. Ordinary users without a matching active membership are intentionally denied.
+- The business-specific module pages currently connected are Management and Sweep Feet. Creation, Autos, and Structural still need their own workflows brought into this portal.
+- Existing upload providers must be consolidated and private document access verified. The current Sweep Feet signed-upload flow remains tied to its existing S3-compatible environment configuration.
+- Automated type-check/build and tenant-isolation tests are still required. No successful build is claimed here.
+- No database migrations, production data changes, production deployment, or paid-service activation have occurred.
