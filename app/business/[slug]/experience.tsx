@@ -51,6 +51,20 @@ export default function BusinessExperience({ slug, businessName, mode, services,
   const [detailQuantity, setDetailQuantity] = useState(1);
   const [addedMessage, setAddedMessage] = useState("");
   const [savedProductIds, setSavedProductIds] = useState<string[]>([]);
+  // Preserve the original seven Creation collections and their exact display order
+  // even when the catalogue API has not returned category records yet.
+  const creationCategoryDefaults: Category[] = [
+    { id: "creation-furniture", name: "Furniture", slug: "furniture" },
+    { id: "creation-curtains", name: "Curtains & Soft Furnishings", slug: "curtains-soft-furnishings" },
+    { id: "creation-lighting", name: "Lighting & Chandeliers", slug: "lighting-chandeliers" },
+    { id: "creation-decor", name: "Decor Pieces", slug: "decor-pieces" },
+    { id: "creation-sculptures", name: "Sculptures", slug: "sculptures" },
+    { id: "creation-fluted", name: "Fluted Walls & Panels", slug: "fluted-walls-panels" },
+    { id: "creation-appliances", name: "Home Appliances", slug: "home-appliances" }
+  ];
+  const creationDisplayCategories = creationCategoryDefaults.map((fallback) =>
+    categories.find((category) => category.slug === fallback.slug) ?? fallback
+  );
 
   useEffect(() => { setDetailQuantity(1); }, [activeProduct?.id]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -152,10 +166,10 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <h2>Explore our products.</h2>
           {catalogState === "loading" && <p className="experience-muted">Loading available products…</p>}
           {catalogState === "error" && <p className="experience-muted">The product catalogue is temporarily unavailable. Please try again shortly.</p>}
-          {catalogState === "empty" && slug !== "sweep-feet" && <p className="experience-muted">Products will appear here as they are added to this business catalogue.</p>}
-          {(catalogState === "ready" || (slug === "sweep-feet" && catalogState === "empty")) && (
+          {catalogState === "empty" && slug !== "sweep-feet" && slug !== "creation" && <p className="experience-muted">Products will appear here as they are added to this business catalogue.</p>}
+          {(slug === "creation" || catalogState === "ready" || (slug === "sweep-feet" && catalogState === "empty")) && (
             <div className="creation-home-collections">
-              {(slug === "sweep-feet" ? ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].map((categorySlug) => categories.find((item) => item.slug === categorySlug) ?? ({ id: categorySlug, name: categorySlug === "cleaning-chemicals" ? "Cleaning Chemicals" : categorySlug === "cleaning-machines" ? "Cleaning Machines" : "Cleaning Equipment", slug: categorySlug })) : categories).map((category, index) => {
+              {(slug === "sweep-feet" ? ["cleaning-chemicals", "cleaning-machines", "cleaning-equipment"].map((categorySlug) => categories.find((item) => item.slug === categorySlug) ?? ({ id: categorySlug, name: categorySlug === "cleaning-chemicals" ? "Cleaning Chemicals" : categorySlug === "cleaning-machines" ? "Cleaning Machines" : "Cleaning Equipment", slug: categorySlug })) : slug === "creation" ? creationDisplayCategories : categories).map((category, index) => {
                 const categoryProducts = products.filter((product) => product.category?.slug === category.slug);
                 if (slug === "sweep-feet") {
                   const actionLabel = category.slug === "cleaning-chemicals"
