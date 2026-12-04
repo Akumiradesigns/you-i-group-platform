@@ -202,7 +202,8 @@ export async function PATCH(request:Request) {
           if(!inserted.length)throw new Error("Could not add the new product option.");
         }
       }
-      return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}});
+      const refreshed=await sql`SELECT "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt" FROM public."Product" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`;
+      return NextResponse.json({record:{...refreshed[0],categoryName,images:images.map(url=>({url,altText:name}))}});
     }
     if(resource==="orders"){
       const status=validStatus(str(b.status),orderStatuses);
