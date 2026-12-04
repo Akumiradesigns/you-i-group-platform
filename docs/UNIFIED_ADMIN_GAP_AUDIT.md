@@ -220,3 +220,15 @@ The user has confirmed that file and media handling must cover every business, n
 - Existing projects are not automatically populated with guessed milestones.
 - Outstanding: dependency links between milestones, Gantt/calendar view, baseline-versus-actual schedule variance, reminders, resource assignment, procurement and itemised BOQs.
 - New migration `20261204280000_structural_project_milestones` has been committed but not applied. No build, automated tests or deployment have been run.
+
+
+### Structural itemised Bill of Quantities (BOQ) — initial phase
+
+- Added project-linked BOQ header and item tables. Each project starts with a draft BOQ (revision 1); existing projects are not populated with assumed quantities or rates.
+- Structural administrators can add, edit and remove draft line items with item code, material/work description, unit, quantity (up to three decimal places), unit rate in NGN, calculated line total and notes.
+- Monetary values are stored as integer kobo. Line totals are calculated server-side from quantity and unit rate; client-supplied totals are never trusted. The BOQ total is maintained in the database as items are added, edited or removed.
+- Added a controlled workflow: DRAFT → SUBMITTED → APPROVED or REJECTED; a rejected bill can be returned to DRAFT. Item editing is locked while submitted, approved or rejected. The current first phase does not yet support creating a new revision after approval.
+- Every BOQ item and status change is tenant-scoped to the authenticated Structural business and written with an audit record. STAFF cannot manage BOQs.
+- BOQ estimates are not automatically converted into supplier purchase orders, inventory reservations, actual costs, customer invoices or payment requests. Approved estimate totals must not be treated as money spent or received.
+- Outstanding: BOQ PDF/export, revision history, new revision workflow, supplier quotations/comparisons, procurement orders, material receipts/stock issue integration, labour resource costing, tax/contingency/overhead rules and BOQ-to-actual variance reporting.
+- Migration `20261204290000_structural_bill_of_quantities` is committed but not applied. No build, automated tests or deployment have been run.
