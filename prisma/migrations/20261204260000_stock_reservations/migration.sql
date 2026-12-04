@@ -65,14 +65,14 @@ BEGIN
         WHERE r."orderId"=v_order."id" AND r."status"='ACTIVE'
         ORDER BY r."productId",r."productVariantId" FOR UPDATE OF r
       LOOP
+        UPDATE public."Product" p SET "stock"=p."stock"-v_item."quantity","updatedAt"=NOW()
+        WHERE p."id"=v_item."productId" AND p."businessId"=p_business_id AND p."stock">=v_item."quantity";
+        IF NOT FOUND THEN RAISE EXCEPTION 'RESERVED_STOCK_INCONSISTENT: %',v_item."productName"; END IF;
         IF v_item."productVariantId" IS NOT NULL THEN
           UPDATE public."ProductVariant" pv SET "stock"=pv."stock"-v_item."quantity","updatedAt"=NOW()
           WHERE pv."id"=v_item."productVariantId" AND pv."productId"=v_item."productId" AND pv."stock">=v_item."quantity";
           IF NOT FOUND THEN RAISE EXCEPTION 'RESERVED_STOCK_INCONSISTENT: %',v_item."productName"; END IF;
         END IF;
-        UPDATE public."Product" p SET "stock"=p."stock"-v_item."quantity","updatedAt"=NOW()
-        WHERE p."id"=v_item."productId" AND p."businessId"=p_business_id AND p."stock">=v_item."quantity";
-        IF NOT FOUND THEN RAISE EXCEPTION 'RESERVED_STOCK_INCONSISTENT: %',v_item."productName"; END IF;
         INSERT INTO public."InventoryMovement"
           ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt")
         VALUES (gen_random_uuid()::text,p_business_id,v_item."productId",v_item."productVariantId",'SALE'::"InventoryMovementType",
@@ -88,15 +88,14 @@ BEGIN
         FROM public."OrderItem" oi WHERE oi."orderId"=v_order."id" AND oi."productId" IS NOT NULL
         ORDER BY oi."productId",oi."productVariantId"
       LOOP
-        IF v_item."productVariantId" IS NOT NULL THEN
-          UPDATE public."ProductVariant" pv SET "stock"=pv."stock"-v_item."quantity","updatedAt"=NOW()
-          FROM public."Product" p WHERE pv."id"=v_item."productVariantId" AND pv."productId"=v_item."productId"
-            AND p."id"=pv."productId" AND p."businessId"=p_business_id AND pv."stock">=v_item."quantity";
-          IF NOT FOUND THEN RAISE EXCEPTION 'INSUFFICIENT_STOCK: %',v_item."productName"; END IF;
-        END IF;
         UPDATE public."Product" p SET "stock"=p."stock"-v_item."quantity","updatedAt"=NOW()
         WHERE p."id"=v_item."productId" AND p."businessId"=p_business_id AND p."stock">=v_item."quantity";
         IF NOT FOUND THEN RAISE EXCEPTION 'INSUFFICIENT_STOCK: %',v_item."productName"; END IF;
+        IF v_item."productVariantId" IS NOT NULL THEN
+          UPDATE public."ProductVariant" pv SET "stock"=pv."stock"-v_item."quantity","updatedAt"=NOW()
+          WHERE pv."id"=v_item."productVariantId" AND pv."productId"=v_item."productId" AND pv."stock">=v_item."quantity";
+          IF NOT FOUND THEN RAISE EXCEPTION 'INSUFFICIENT_STOCK: %',v_item."productName"; END IF;
+        END IF;
         INSERT INTO public."InventoryMovement"
           ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt")
         VALUES (gen_random_uuid()::text,p_business_id,v_item."productId",v_item."productVariantId",'SALE'::"InventoryMovementType",
