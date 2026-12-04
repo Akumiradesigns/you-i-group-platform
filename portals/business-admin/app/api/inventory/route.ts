@@ -1,0 +1,138 @@
+import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { neon } from "@neondatabase/serverless";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
+
+export const runtime = "nodejs";
+
+const movementTypes = [
+  "OPENING_BALANCE", "RESTOCK", "SALE", "ADJUSTMENT_INCREASE",
+  "ADJUSTMENT_DECREASE", "DAMAGE", "RETURN", "MISSING", "JOB_USAGE",
+  "TRANSFER_IN", "TRANSFER_OUT",
+] as const;
+type MovementType = typeof movementTypes[number];
+const increaseTypes = new Set<MovementType>(["OPENING_BALANCE", "RESTOCK", "ADJUSTMENT_INCREASE", "RETURN", "TRANSFER_IN"]);
+const decreaseTypes = new Set<MovementType>(["SALE", "ADJUSTMENT_DECREASE", "DAMAGE", "MISSING", "JOB_USAGE", "TRANSFER_OUT"]);
+const str = (value: unknown) => typeof value === "string" ? value.trim() : "";
+
+async function resolveBusiness(request: Request) {
+  const url = new URL(request.url);
+  const slug = str(url.searchParams.get("business"));
+  if (!slug) return { response: NextResponse.json({ error: "Choose a business workspace." }, { status: 400 }) };
+  const access = await getBusinessForSlug(slug);
+  if (!access.ok) return { response: NextResponse.json({ error: access.error }, { status: access.status }) };
+  if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
+  return { business: access.business, sql: neon(process.env.DATABASE_URL) };
+}
+
+export async function GET(request: Request) {
+  try {
+    const ctx = await resolveBusiness(request);
+    if ("response" in ctx) return ctx.response;
+    const rows = await ctx.sql`
+      SELECT m."id", m."productId", m."productVariantId", m."movementType",
+        m."quantityDelta", m."reference", m."notes", m."occurredAt",
+        p."name" AS "productName", p."sku" AS "productSku",
+        v."sku" AS "variantSku", v."size" AS "variantSize", v."color" AS "variantColor"
+      FROM public."InventoryMovement" m
+      INNER JOIN public."Product" p ON p."id" = m."productId" AND p."businessId" = ${ctx.business.id}
+      LEFT JOIN public."ProductVariant" v ON v."id" = m."productVariantId"
+      WHERE m."businessId" = ${ctx.business.id}
+      ORDER BY m."occurredAt" DESC, m."createdAt" DESC
+      LIMIT 250
+    `;
+    return NextResponse.json({ movements: rows });
+  } catch (error) {
+    console.error("Inventory history load failed", error);
+    return NextResponse.json({ error: "Unable to load stock history." }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const ctx = await resolveBusiness(request);
+    if ("response" in ctx) return ctx.response;
+    if (ctx.business.role === "STAFF") {
+      return NextResponse.json({ error: "Only business administrators can change stock." }, { status: 403 });
+    }
+
+    const body = await request.json() as Record<string, unknown>;
+    const productId = str(body.productId);
+    const variantId = str(body.productVariantId) || null;
+    const movementType = str(body.movementType) as MovementType;
+    const quantity = Number(body.quantity);
+    const reference = str(body.reference) || null;
+    const notes = str(body.notes) || null;
+
+    if (!productId) return NextResponse.json({ error: "Select a product." }, { status: 400 });
+    if (!movementTypes.includes(movementType)) return NextResponse.json({ error: "Choose a valid stock movement type." }, { status: 400 });
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) return NextResponse.json({ error: "Quantity must be a positive whole number." }, { status: 400 });
+    if (reference && reference.length > 120) return NextResponse.json({ error: "Reference must be 120 characters or fewer." }, { status: 400 });
+    if (notes && notes.length > 4000) return NextResponse.json({ error: "Notes must be 4,000 characters or fewer." }, { status: 400 });
+
+    const delta = increaseTypes.has(movementType) ? quantity : decreaseTypes.has(movementType) ? -quantity : 0;
+    if (!delta) return NextResponse.json({ error: "Unsupported stock movement." }, { status: 400 });
+    const id = randomUUID();
+    const occurredAt = body.occurredAt ? new Date(String(body.occurredAt)) : new Date();
+    if (Number.isNaN(occurredAt.getTime())) return NextResponse.json({ error: "Enter a valid movement date." }, { status: 400 });
+
+    if (variantId) {
+      const rows = await ctx.sql`
+        WITH changed_variant AS (
+          UPDATE public."ProductVariant" v
+          SET "stock" = v."stock" + ${delta}, "updatedAt" = NOW()
+          FROM public."Product" p
+          WHERE v."id" = ${variantId}
+            AND v."productId" = p."id"
+            AND p."id" = ${productId}
+            AND p."businessId" = ${ctx.business.id}
+            AND v."isActive" = true
+            AND v."stock" + ${delta} >= 0
+            AND p."stock" + ${delta} >= 0
+          RETURNING v."id", v."productId"
+        ),
+        changed_product AS (
+          UPDATE public."Product" p
+          SET "stock" = p."stock" + ${delta}, "updatedAt" = NOW()
+          FROM changed_variant cv
+          WHERE p."id" = cv."productId" AND p."businessId" = ${ctx.business.id}
+          RETURNING p."id"
+        ),
+        inserted AS (
+          INSERT INTO public."InventoryMovement"
+            ("id", "businessId", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt", "createdAt")
+          SELECT ${id}, ${ctx.business.id}, ${productId}, cv."id", ${movementType}::"InventoryMovementType", ${delta}, ${reference}, ${notes}, ${occurredAt}, NOW()
+          FROM changed_variant cv INNER JOIN changed_product cp ON cp."id" = cv."productId"
+          RETURNING "id", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt"
+        )
+        SELECT * FROM inserted
+      `;
+      if (!rows.length) return NextResponse.json({ error: "The product size was not found, is inactive, or does not have enough stock for this change." }, { status: 409 });
+      return NextResponse.json({ movement: rows[0] }, { status: 201 });
+    }
+
+    const rows = await ctx.sql`
+      WITH changed_product AS (
+        UPDATE public."Product"
+        SET "stock" = "stock" + ${delta}, "updatedAt" = NOW()
+        WHERE "id" = ${productId}
+          AND "businessId" = ${ctx.business.id}
+          AND "stock" + ${delta} >= 0
+        RETURNING "id"
+      ),
+      inserted AS (
+        INSERT INTO public."InventoryMovement"
+          ("id", "businessId", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt", "createdAt")
+        SELECT ${id}, ${ctx.business.id}, cp."id", NULL, ${movementType}::"InventoryMovementType", ${delta}, ${reference}, ${notes}, ${occurredAt}, NOW()
+        FROM changed_product cp
+        RETURNING "id", "productId", "productVariantId", "movementType", "quantityDelta", "reference", "notes", "occurredAt"
+      )
+      SELECT * FROM inserted
+    `;
+    if (!rows.length) return NextResponse.json({ error: "The product was not found or does not have enough stock for this change." }, { status: 409 });
+    return NextResponse.json({ movement: rows[0] }, { status: 201 });
+  } catch (error) {
+    console.error("Inventory movement save failed", error);
+    return NextResponse.json({ error: "Unable to record this stock movement." }, { status: 500 });
+  }
+}
