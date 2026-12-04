@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,36 @@ function phoneKey(value: string) {
   return value.replace(/[^0-9]/g, "").replace(/^0+/, "");
 }
 
+async function checkTrackingLimit(request: NextRequest) {
+  const ip = request.headers.get("x-real-ip") || request.headers.get("cf-connecting-ip") || "unknown";
+  const keyHash = createHash("sha256").update(ip).digest("hex");
+  const rows = await prisma.$queryRaw<Array<{ attempts: number; blockedUntil: Date | null }>>`
+    INSERT INTO "CustomerTrackingAttempt"
+      ("id", "keyHash", "windowStartedAt", "attempts", "blockedUntil", "createdAt", "updatedAt")
+    VALUES (${randomUUID()}, ${keyHash}, NOW(), 1, NULL, NOW(), NOW())
+    ON CONFLICT ("keyHash") DO UPDATE SET
+      "windowStartedAt" = CASE
+        WHEN "CustomerTrackingAttempt"."windowStartedAt" <= NOW() - INTERVAL '15 minutes' THEN NOW()
+        ELSE "CustomerTrackingAttempt"."windowStartedAt"
+      END,
+      "attempts" = CASE
+        WHEN "CustomerTrackingAttempt"."windowStartedAt" <= NOW() - INTERVAL '15 minutes' THEN 1
+        ELSE "CustomerTrackingAttempt"."attempts" + 1
+      END,
+      "blockedUntil" = CASE
+        WHEN "CustomerTrackingAttempt"."windowStartedAt" <= NOW() - INTERVAL '15 minutes' THEN NULL
+        WHEN "CustomerTrackingAttempt"."attempts" + 1 > 5 AND
+             ("CustomerTrackingAttempt"."blockedUntil" IS NULL OR "CustomerTrackingAttempt"."blockedUntil" <= NOW())
+          THEN NOW() + INTERVAL '15 minutes'
+        ELSE "CustomerTrackingAttempt"."blockedUntil"
+      END,
+      "updatedAt" = NOW()
+    RETURNING "attempts", "blockedUntil"
+  `;
+  const row = rows[0];
+  return Boolean(row?.blockedUntil && row.blockedUntil.getTime() > Date.now());
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -17,6 +48,12 @@ export async function POST(request: NextRequest) {
     const digits = phoneKey(clean(body.phone, 25));
     if (!reference || digits.length < 7 || digits.length > 15) {
       return NextResponse.json({ error: "Enter a valid reference number and phone number." }, { status: 400 });
+    }
+    if (await checkTrackingLimit(request)) {
+      return NextResponse.json(
+        { error: "Too many tracking attempts. Please wait 15 minutes before trying again." },
+        { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "900" } }
+      );
     }
 
     const order = await prisma.order.findFirst({
