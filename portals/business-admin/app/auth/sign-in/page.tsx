@@ -78,7 +78,7 @@ export default function SignInPage() {
 
   const submit = otpMode ? verify : resetMode ? reset : signIn;
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:22}}><section style={{width:"100%",maxWidth:430,background:"#fff",padding:30,borderRadius:16,boxShadow:"0 12px 40px rgba(0,0,0,.06)"}}>
-    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Authorised business administrators and staff only. Access is restricted to the business assigned to this portal.</p>
+    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Authorised You & I Group administrators and staff only. Your access is determined by your assigned business permissions.</p>
     <form onSubmit={submit} style={{display:"grid",gap:14,marginTop:24}}>
       <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Administrator email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field} readOnly={otpMode}/></label>
       {!resetMode && !otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} style={field}/></label>}
@@ -87,6 +87,6 @@ export default function SignInPage() {
       <button disabled={busy} style={button}>{busy?(otpMode?"Verifying…":resetMode?"Sending…":"Signing in…"):(otpMode?"Verify email":resetMode?"Send password-reset email":"Sign in securely")}</button>
     </form>
     <button type="button" onClick={()=>{setResetMode(v=>!v);setOtpMode(false);setOtp("");setError("");setMessage("");}} style={{display:"block",margin:"16px auto 0",border:0,background:"transparent",textDecoration:"underline",fontSize:13,color:"#333"}}>{resetMode || otpMode?"Back to sign in":"Forgot password?"}</button>
-    <p style={{color:"#777",fontSize:12,lineHeight:1.5,marginTop:20}}>Public registration is disabled. Only provisioned accounts explicitly authorised for this business can access the portal.</p>
+    <p style={{color:"#777",fontSize:12,lineHeight:1.5,marginTop:20}}>Public registration is disabled. Only provisioned accounts with active group or business permissions can access the portal.</p>
   </section></main>;
 }
