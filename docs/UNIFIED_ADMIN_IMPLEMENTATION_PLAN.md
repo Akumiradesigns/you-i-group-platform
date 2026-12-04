@@ -120,3 +120,13 @@ The following development changes have now been committed on `unified-admin-enha
 - Existing upload providers must be consolidated and private document access verified. The current Sweep Feet signed-upload flow remains tied to its existing S3-compatible environment configuration.
 - Automated type-check/build and tenant-isolation tests are still required. No successful build is claimed here.
 - No database migrations, production data changes, production deployment, or paid-service activation have occurred.
+
+## Dedicated business login model
+
+- Each of the five businesses has exactly one dedicated shared login email and password, provisioned for that business in the configured Neon Auth identity service.
+- The Group Owner has a separate login identity and receives cross-business access only through the server-side `PORTAL_GROUP_ADMIN_EMAILS` allowlist.
+- Each non-Group-Owner authenticated email must map to exactly one active internal `User` record and exactly one active `BusinessMembership`. The server rejects an ordinary login with zero or multiple business memberships.
+- The internal membership determines the single business workspace and role. The browser cannot select or override a business identity.
+- Do not put passwords in the repository, source code, environment documentation, or chat. Provision/reset passwords through the authentication provider's secure account-management and recovery flow. Do not enable public self-registration.
+- Shared business credentials mean activity attribution is to the business login, not to an individual staff member. If individual accountability becomes necessary later, add named staff identities as a separately approved change.
+- The five business email addresses and Group Owner email must be supplied/configured securely by the account owner before account provisioning. No credentials are assumed or invented by this implementation.
