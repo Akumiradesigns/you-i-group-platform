@@ -3088,3 +3088,20 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .partnership-page .partnership-section h2,
   .partnership-page .partnership-contact h2{font-weight:400;letter-spacing:-.6px}
 }
+
+
+/* Structural landing page: reveal the construction photography and preserve the original logo proportions. */
+.business-landing-structural{--landing-dark:#171112}
+.business-landing-structural .landing-hero:before{
+  background:linear-gradient(90deg,rgba(18,16,15,.58) 0%,rgba(18,16,15,.30) 42%,rgba(18,16,15,.04) 100%),var(--landing-image) center 48%/cover no-repeat;
+}
+.business-landing-structural .landing-hero h1 em{color:#f0a49a}
+.business-landing-structural .landing-business-logo{
+  display:block;width:auto;height:auto;max-width:210px;max-height:58px;object-fit:contain;object-position:left center;flex:0 1 auto;
+}
+@media(max-width:760px){
+ .business-landing-structural .landing-hero:before{
+  background:linear-gradient(90deg,rgba(18,16,15,.62) 0%,rgba(18,16,15,.28) 100%),var(--landing-image) 58% center/cover no-repeat;
+ }
+ .business-landing-structural .landing-business-logo{max-width:148px;max-height:48px}
+}
