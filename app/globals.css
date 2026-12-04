@@ -2934,3 +2934,100 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .partnership-back:hover{text-decoration:underline}
 @media(max-width:850px){.partnership-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.partnership-companies{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.partnership-wrap{width:calc(100% - 32px);max-width:1120px}.partnership-hero{padding:72px 0 66px}.partnership-hero p{font-size:15px;line-height:1.75}.partnership-section{padding:60px 0}.partnership-benefits,.partnership-opportunities,.partnership-companies{grid-template-columns:1fr}.partnership-benefits article{padding:22px}.partnership-opportunities article{gap:16px}.partnership-contact{padding:62px 0}.partnership-actions{width:100%;flex-direction:column}.partnership-actions a{width:100%}}
+
+
+/* PARTNERSHIP PAGE — premium editorial corporate design, scoped to this route */
+.partnership-page{--part-ink:#101820;--part-deep:#0b1118;--part-gold:#c8a15b;--part-muted:#69717a;--part-paper:#f4f1eb;background:#f4f1eb;color:var(--part-ink);font-family:var(--font-manrope),Arial,sans-serif}
+.partnership-page .partnership-wrap{width:min(1180px,calc(100% - 64px));margin:0 auto}
+.partnership-page .partnership-hero{position:relative;isolation:isolate;min-height:690px;padding:175px 0 92px;overflow:hidden;background:#0b1118;border:0}
+.partnership-page .partnership-hero-image{position:absolute;z-index:-2;inset:0;background:url('https://raw.githubusercontent.com/oluebubenwaele-design/you-i-group-new/main/IMG_9919.png') center 48%/cover no-repeat;opacity:.48}
+.partnership-page .partnership-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#080e16 0%,rgba(8,14,22,.94) 38%,rgba(8,14,22,.42) 100%),linear-gradient(0deg,#080e16 0%,transparent 45%)}
+.partnership-page .partnership-hero-inner{display:flex;align-items:flex-end;justify-content:space-between;gap:50px;position:relative}
+.partnership-page .partnership-hero-copy{max-width:790px}
+.partnership-page .partnership-kicker{font-size:10px;line-height:1.5;letter-spacing:3px;font-weight:700;color:var(--part-gold);margin:0 0 24px}
+.partnership-page .partnership-hero h1{font-size:clamp(48px,7vw,86px);line-height:1.02;letter-spacing:-3.5px;font-weight:500;max-width:850px;margin:0 0 26px;color:#fff}
+.partnership-page .partnership-hero h1 em,.partnership-page h2 em{font-style:normal;color:var(--part-gold)}
+.partnership-page .partnership-hero p{font-size:17px;line-height:1.8;max-width:650px;color:#e0e2e4;margin:0}
+.partnership-page .partnership-actions{display:flex;align-items:center;gap:28px;margin:34px 0 0}
+.partnership-page .partnership-primary,.partnership-page .partnership-secondary{border-radius:2px;padding:17px 23px;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;transition:background .2s ease,transform .2s ease}
+.partnership-page .partnership-primary{background:var(--part-gold);color:#111820;box-shadow:none}
+.partnership-page .partnership-primary:hover,.partnership-page .partnership-secondary:hover{transform:translateY(-3px)}
+.partnership-page .partnership-primary span{font-size:16px;margin-left:10px}
+.partnership-page .partnership-text-link{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#f3eee5;border-bottom:1px solid #c8a15b;padding:0 0 8px}
+.partnership-page .partnership-hero-note{width:205px;flex-shrink:0;border-left:1px solid #c8a15b;padding:8px 0 8px 22px;color:#fff;display:flex;flex-direction:column;gap:9px;margin-bottom:6px}
+.partnership-page .partnership-hero-note span{font-size:9px;letter-spacing:2px;color:#c8a15b}
+.partnership-page .partnership-hero-note b{font:500 23px/1.2 var(--font-manrope),Arial,sans-serif}
+.partnership-page .partnership-hero-note span:last-child{font-size:11px;letter-spacing:.3px;color:#c8cdd2}
+.partnership-page .partnership-hero-foot{position:absolute;bottom:0;left:0;right:0;padding:17px max(32px,calc((100% - 1180px)/2));border-top:1px solid #ffffff26;display:flex;justify-content:space-between;color:#c9cdd1;font-size:9px;letter-spacing:2px}
+.partnership-page .partnership-section{padding:105px 0}
+.partnership-page .partnership-section-heading{display:grid;grid-template-columns:1.1fr .75fr;gap:90px;align-items:end;margin:0 0 54px}
+.partnership-page .partnership-section h2,.partnership-page .partnership-contact h2{font-size:clamp(37px,5vw,58px);line-height:1.08;letter-spacing:-2px;font-weight:500;color:#121b24;margin:0}
+.partnership-page .partnership-section-heading>p{font-size:15px;line-height:1.9;color:#69717a;margin:0 0 5px;max-width:470px}
+.partnership-page .partnership-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid #c9c3b8;border-bottom:1px solid #c9c3b8;margin:0}
+.partnership-page .partnership-benefits article{display:block;padding:27px 24px 30px 0;border:0;border-radius:0;background:transparent;border-right:1px solid #d8d2c8}
+.partnership-page .partnership-benefits article+article{padding-left:24px}
+.partnership-page .partnership-benefits article:last-child{border-right:0}
+.partnership-page .partnership-number{display:block;color:#b08a49;font-size:11px;letter-spacing:2px;font-weight:700}
+.partnership-page .partnership-benefits h3,.partnership-page .partnership-opportunities h3{font-size:17px;line-height:1.4;letter-spacing:-.3px;font-weight:700;color:#15202a;margin:23px 0 10px}
+.partnership-page .partnership-benefits p,.partnership-page .partnership-opportunities p{font-size:13px;line-height:1.8;color:#68717a;margin:0}
+.partnership-page .partnership-opportunity-section{background:#e9e5dc}
+.partnership-page .partnership-opportunity-section .partnership-section-heading{margin-bottom:32px}
+.partnership-page .partnership-opportunities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 55px;margin:0}
+.partnership-page .partnership-opportunities article{position:relative;display:grid;grid-template-columns:36px 1fr 20px;gap:16px;align-items:start;padding:26px 0;border-bottom:1px solid #c9c3b8}
+.partnership-page .partnership-opportunities article>div{min-width:0}
+.partnership-page .partnership-opportunities h3{margin:0 0 9px}
+.partnership-page .partnership-arrow{color:#b08a49;font-size:19px}
+.partnership-page .partnership-businesses{background:#101923;color:#fff}
+.partnership-page .partnership-businesses .partnership-section-heading h2{color:#fff}
+.partnership-page .partnership-businesses .partnership-section-heading>p{color:#b9c0c6}
+.partnership-page .partnership-companies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#3b4249;border:1px solid #3b4249;margin:0}
+.partnership-page .partnership-companies article{min-height:235px;padding:29px 27px;background:#111c27;border:0;border-radius:0}
+.partnership-page .partnership-company-index{display:block;font-size:10px;letter-spacing:2px;color:#c8a15b}
+.partnership-page .partnership-company-rule{display:block;width:36px;height:1px;background:#c8a15b;margin:22px 0}
+.partnership-page .partnership-company-category{font-size:9px;letter-spacing:1.7px;color:#aab2ba}
+.partnership-page .partnership-companies h3{font-size:20px;line-height:1.25;color:#fff;font-weight:600;margin:9px 0 10px}
+.partnership-page .partnership-companies p{font-size:13px;line-height:1.75;color:#b9c0c6;margin:0}
+.partnership-page .partnership-contact{padding:100px 0 35px;text-align:left;background:#080e15;border:0;color:#fff}
+.partnership-page .partnership-contact-inner{display:flex;align-items:flex-start;flex-direction:column}
+.partnership-page .partnership-contact h2{color:#fff;font-size:clamp(43px,6vw,70px);max-width:760px}
+.partnership-page .partnership-contact p{font-size:15px;line-height:1.85;color:#c2c8ce;max-width:600px;margin:22px 0 0}
+.partnership-page .partnership-contact .partnership-actions{margin:30px 0 24px}
+.partnership-page .partnership-secondary{border:1px solid #c8a15b;color:#f1d8a8;background:transparent}
+.partnership-page .partnership-back{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#c8a15b;margin-top:16px}
+.partnership-page .partnership-contact-footer{width:100%;display:flex;justify-content:space-between;border-top:1px solid #ffffff2a;margin-top:75px;padding:22px 0 0;color:#aeb5bc;font-size:9px;letter-spacing:2px}
+@media(max-width:900px){
+ .partnership-page .partnership-hero-inner{align-items:flex-start;flex-direction:column;gap:36px}
+ .partnership-page .partnership-hero-note{width:auto}
+ .partnership-page .partnership-section-heading{grid-template-columns:1fr;gap:22px}
+ .partnership-page .partnership-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .partnership-page .partnership-benefits article:nth-child(2){border-right:0}
+ .partnership-page .partnership-benefits article:nth-child(3){padding-left:0}
+ .partnership-page .partnership-companies{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .partnership-page .partnership-wrap{width:calc(100% - 38px)}
+ .partnership-page .partnership-hero{min-height:730px;padding:142px 0 95px}
+ .partnership-page .partnership-hero h1{font-size:clamp(43px,12vw,60px);letter-spacing:-2.1px;line-height:1.04}
+ .partnership-page .partnership-hero p{font-size:15px;line-height:1.8}
+ .partnership-page .partnership-hero-actions{align-items:flex-start;flex-direction:column;gap:20px}
+ .partnership-page .partnership-hero-note{margin-top:4px}
+ .partnership-page .partnership-hero-foot{padding:14px 19px;font-size:7px;letter-spacing:1px;gap:12px}
+ .partnership-page .partnership-section{padding:70px 0}
+ .partnership-page .partnership-section-heading{gap:19px;margin-bottom:34px}
+ .partnership-page .partnership-section h2{font-size:40px;letter-spacing:-1.5px}
+ .partnership-page .partnership-section-heading>p{font-size:14px;line-height:1.8}
+ .partnership-page .partnership-benefits{grid-template-columns:1fr}
+ .partnership-page .partnership-benefits article,.partnership-page .partnership-benefits article+article{padding:23px 0;border-right:0;border-bottom:1px solid #d8d2c8}
+ .partnership-page .partnership-benefits article:last-child{border-bottom:0}
+ .partnership-page .partnership-benefits h3{margin:12px 0 7px}
+ .partnership-page .partnership-opportunities{grid-template-columns:1fr;gap:0}
+ .partnership-page .partnership-opportunities article{grid-template-columns:29px 1fr 16px;gap:10px;padding:23px 0}
+ .partnership-page .partnership-companies{grid-template-columns:1fr}
+ .partnership-page .partnership-companies article{min-height:0;padding:25px 22px}
+ .partnership-page .partnership-contact{padding:73px 0 27px}
+ .partnership-page .partnership-contact h2{font-size:47px;letter-spacing:-1.8px}
+ .partnership-page .partnership-contact p{font-size:14px}
+ .partnership-page .partnership-contact .partnership-actions{width:100%;align-items:stretch;flex-direction:column;gap:12px}
+ .partnership-page .partnership-contact .partnership-actions a{width:100%}
+ .partnership-page .partnership-contact-footer{margin-top:55px;gap:15px;font-size:7px;letter-spacing:1px}
+}
