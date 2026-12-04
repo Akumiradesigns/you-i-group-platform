@@ -37,6 +37,35 @@ export async function GET(request: Request) {
     const ctx = await context(request);
     if ("response" in ctx) return ctx.response;
     const entries = await ctx.sql`SELECT "id","entryType",CAST("amountKobo" AS TEXT) AS "amountKobo","currency","description","customerName","customerPhone","supplierName","reference","paymentMethod","status","occurredAt","dueAt","relatedEntityType","relatedEntityId","notes" FROM public."FinanceEntry" WHERE "businessId"=${ctx.business.id} ORDER BY "occurredAt" DESC,"createdAt" DESC LIMIT 500`;
+    const credits = await ctx.sql`
+      SELECT f."id",f."description",f."customerName",f."customerPhone",f."reference",f."currency",
+        f."occurredAt",CAST(f."amountKobo" AS TEXT) AS "amountKobo",
+        COALESCE(SUM(a."amountKobo"),0)::text AS "allocatedKobo",
+        (f."amountKobo"-COALESCE(SUM(a."amountKobo"),0))::text AS "outstandingKobo"
+      FROM public."FinanceEntry" f
+      LEFT JOIN public."FinanceCreditAllocation" a ON a."creditEntryId"=f."id"
+      WHERE f."businessId"=${ctx.business.id} AND f."entryType"='CREDIT_ISSUED'
+      GROUP BY f."id" ORDER BY f."occurredAt" DESC LIMIT 500
+    `;
+    const repayments = await ctx.sql`
+      SELECT f."id",f."description",f."customerName",f."customerPhone",f."reference",f."currency",
+        f."occurredAt",CAST(f."amountKobo" AS TEXT) AS "amountKobo",
+        COALESCE(SUM(a."amountKobo"),0)::text AS "allocatedKobo",
+        (f."amountKobo"-COALESCE(SUM(a."amountKobo"),0))::text AS "unallocatedKobo"
+      FROM public."FinanceEntry" f
+      LEFT JOIN public."FinanceCreditAllocation" a ON a."repaymentEntryId"=f."id"
+      WHERE f."businessId"=${ctx.business.id} AND f."entryType"='CREDIT_REPAYMENT'
+      GROUP BY f."id" ORDER BY f."occurredAt" DESC LIMIT 500
+    `;
+    const allocations = await ctx.sql`
+      SELECT a."id",a."creditEntryId",a."repaymentEntryId",CAST(a."amountKobo" AS TEXT) AS "amountKobo",a."createdAt",
+        c."description" AS "creditDescription",r."description" AS "repaymentDescription"
+      FROM public."FinanceCreditAllocation" a
+      JOIN public."FinanceEntry" c ON c."id"=a."creditEntryId"
+      JOIN public."FinanceEntry" r ON r."id"=a."repaymentEntryId"
+      WHERE a."businessId"=${ctx.business.id}
+      ORDER BY a."createdAt" DESC LIMIT 500
+    `;
     const monthly = await ctx.sql`SELECT TO_CHAR(DATE_TRUNC('month',"occurredAt"),'YYYY-MM') AS month,
       COALESCE(SUM("amountKobo") FILTER (WHERE "entryType"='REVENUE_RECOGNIZED'),0)::text AS revenue,
       COALESCE(SUM("amountKobo") FILTER (WHERE "entryType" IN ('CASH_RECEIPT','CREDIT_REPAYMENT')),0)::text AS cashReceived,
@@ -44,7 +73,7 @@ export async function GET(request: Request) {
       COALESCE(SUM("amountKobo") FILTER (WHERE "entryType" IN ('DIRECT_COST','EXPENSE','SUPPLIER_PAYMENT','TALENT_PAYOUT')),0)::text AS outflows
       FROM public."FinanceEntry" WHERE "businessId"=${ctx.business.id}
       GROUP BY DATE_TRUNC('month',"occurredAt") ORDER BY DATE_TRUNC('month',"occurredAt") DESC LIMIT 24`;
-    return NextResponse.json({ business: { slug: ctx.business.slug, name: ctx.business.name }, entries, monthly });
+    return NextResponse.json({ business: { slug: ctx.business.slug, name: ctx.business.name }, entries, monthly, credits, repayments, allocations });
   } catch (error) {
     console.error("Finance ledger read failed", error);
     return NextResponse.json({ error: "Unable to load financial records." }, { status: 500 });
