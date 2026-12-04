@@ -11,6 +11,7 @@ type BoqItem = { id: string; itemCode: string | null; description: string; unit:
 type Boq = { id: string; revision: number; status: string; notes: string | null; totalKobo: string };
 type SupplierQuote = { id: string; billItemId: string | null; supplierName: string; supplierPhone: string | null; quoteReference: string | null; description: string; unit: string; quantityMilli: number; unitRateKobo: string; totalKobo: string; status: string; quotedAt: string; validUntil: string | null; notes: string | null; billItemDescription: string | null };
 type PurchaseOrder = { id: string; purchaseOrderNumber: string; supplierName: string; supplierPhone: string | null; status: string; totalKobo: string; notes: string | null; orderedAt: string | null; expectedAt: string | null; createdAt: string; items: Array<{ id: string; description: string; unit: string; quantityMilli: number; unitRateKobo: string; lineTotalKobo: string; receivedQuantityMilli: number }> };
+type GoodsReceipt = { id: string; receiptReference: string | null; deliveryNoteNumber: string | null; receivedByEmail: string; notes: string | null; receivedAt: string; items: Array<{ id: string; purchaseOrderItemId: string; quantityMilli: number; condition: string; notes: string | null }> };
 
 export default function StructuralProjectsManager() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -26,6 +27,8 @@ export default function StructuralProjectsManager() {
   const [supplierQuotes, setSupplierQuotes] = useState<Record<string, SupplierQuote[]>>({});
   const [quoteDrafts, setQuoteDrafts] = useState<Record<string, { billItemId: string; supplierName: string; supplierPhone: string; quoteReference: string; description: string; unit: string; quantity: string; unitRateNaira: string; quotedAt: string; validUntil: string; notes: string }>>({});
   const [purchaseOrders, setPurchaseOrders] = useState<Record<string, PurchaseOrder[]>>({});
+  const [goodsReceipts, setGoodsReceipts] = useState<Record<string, GoodsReceipt[]>>({});
+  const [receiptDrafts, setReceiptDrafts] = useState<Record<string, { receiptReference: string; deliveryNoteNumber: string; receivedAt: string; notes: string; quantities: Record<string, string>; conditions: Record<string, string>; lineNotes: Record<string, string> }>>({});
   const [selectedQuoteIds, setSelectedQuoteIds] = useState<Record<string, string[]>>({});
   const [poExpectedDates, setPoExpectedDates] = useState<Record<string, string>>({});
   const [milestoneDrafts, setMilestoneDrafts] = useState<Record<string, { title: string; description: string; plannedStartAt: string; plannedEndAt: string }>>({});
@@ -49,6 +52,7 @@ export default function StructuralProjectsManager() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Unable to load purchase orders.");
     setPurchaseOrders(current => ({ ...current, [projectId]: result.orders || [] }));
+    setGoodsReceipts(current => ({ ...current, [projectId]: result.receipts || [] }));
   }
 
   async function createPurchaseOrder(project: Project) {
@@ -63,6 +67,22 @@ export default function StructuralProjectsManager() {
       await refreshPurchaseOrders(project.id);
       setNotice("Purchase order " + result.purchaseOrder.purchaseOrderNumber + " created as a draft.");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to create purchase order."); }
+    finally { setBusy(null); }
+  }
+
+  async function recordGoodsReceipt(project: Project, order: PurchaseOrder) {
+    const draft = receiptDrafts[order.id] || { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, conditions: {}, lineNotes: {} };
+    const items = order.items.map(item => ({ purchaseOrderItemId: item.id, quantity: draft.quantities[item.id] || "", condition: draft.conditions[item.id] || "GOOD", notes: draft.lineNotes[item.id] || "" })).filter(item => item.quantity.trim() !== "");
+    if (!items.length) { setError("Enter a received quantity for at least one purchase order line."); return; }
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-purchase-orders", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: order.id, receiptReference: draft.receiptReference, deliveryNoteNumber: draft.deliveryNoteNumber, receivedAt: draft.receivedAt, notes: draft.notes, items }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to record goods receipt.");
+      setReceiptDrafts(current => ({ ...current, [order.id]: { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, conditions: {}, lineNotes: {} } }));
+      await refreshPurchaseOrders(project.id);
+      setNotice("Goods receipt recorded for " + order.purchaseOrderNumber + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to record goods receipt."); }
     finally { setBusy(null); }
   }
 
@@ -577,7 +597,28 @@ export default function StructuralProjectsManager() {
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>{order.purchaseOrderNumber}</strong><strong>₦{(Number(order.totalKobo)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}</strong></div>
                 <span style={{ fontSize: 12, color: "#666" }}>{order.supplierName} · {order.status.replaceAll("_"," ")} · {order.items.length} line(s)</span>
                 {order.expectedAt && <span style={{ fontSize: 12, color: "#666" }}>Expected delivery: {new Date(order.expectedAt).toLocaleDateString("en-NG")}</span>}
-                {order.items.map(item => <span key={item.id} style={{ fontSize: 12 }}>{item.description} — {item.quantityMilli/1000} {item.unit}</span>)}
+                {order.items.map(item => <span key={item.id} style={{ fontSize: 12 }}>{item.description} — {item.receivedQuantityMilli/1000} / {item.quantityMilli/1000} {item.unit} received</span>)}
+                {["SENT","PARTIALLY_RECEIVED"].includes(order.status) && (() => {
+                  const receipt = receiptDrafts[order.id] || { receiptReference: "", deliveryNoteNumber: "", receivedAt: new Date().toISOString().slice(0,16), notes: "", quantities: {}, conditions: {}, lineNotes: {} };
+                  return <div style={{ border: "1px solid #ddd", borderRadius: 8, padding: 10, display: "grid", gap: 8 }}>
+                    <strong style={{ fontSize: 13 }}>Record goods received</strong>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
+                      <label style={{ display: "grid", gap: 4, fontSize: 11 }}>Receipt reference<input value={receipt.receiptReference} maxLength={120} onChange={e => setReceiptDrafts(v => ({ ...v, [order.id]: { ...receipt, receiptReference: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} /></label>
+                      <label style={{ display: "grid", gap: 4, fontSize: 11 }}>Delivery note no.<input value={receipt.deliveryNoteNumber} maxLength={120} onChange={e => setReceiptDrafts(v => ({ ...v, [order.id]: { ...receipt, deliveryNoteNumber: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} /></label>
+                    </div>
+                    <label style={{ display: "grid", gap: 4, fontSize: 11 }}>Date received<input type="datetime-local" value={receipt.receivedAt} onChange={e => setReceiptDrafts(v => ({ ...v, [order.id]: { ...receipt, receivedAt: e.target.value } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }} /></label>
+                    {order.items.filter(item => item.receivedQuantityMilli < item.quantityMilli).map(item => <div key={item.id} style={{ borderTop: "1px solid #eee", paddingTop: 7, display: "grid", gap: 5 }}>
+                      <strong style={{ fontSize: 12 }}>{item.description}</strong>
+                      <span style={{ color: "#666", fontSize: 11 }}>Remaining: {(item.quantityMilli-item.receivedQuantityMilli)/1000} {item.unit}</span>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 7 }}>
+                        <label style={{ display: "grid", gap: 3, fontSize: 11 }}>Quantity received<input type="number" min="0.001" step="0.001" value={receipt.quantities[item.id] || ""} onChange={e => setReceiptDrafts(v => ({ ...v, [order.id]: { ...receipt, quantities: { ...receipt.quantities, [item.id]: e.target.value } } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }} /></label>
+                        <label style={{ display: "grid", gap: 3, fontSize: 11 }}>Condition<select value={receipt.conditions[item.id] || "GOOD"} onChange={e => setReceiptDrafts(v => ({ ...v, [order.id]: { ...receipt, conditions: { ...receipt.conditions, [item.id]: e.target.value } } }))} style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7, minWidth: 0 }}>{["GOOD","DAMAGED","SHORT","REJECTED"].map(v => <option key={v} value={v}>{v}</option>)}</select></label>
+                      </div>
+                    </div>)}
+                    <textarea value={receipt.notes} maxLength={3000} rows={2} onChange={e => setReceiptDrafts(v => ({ ...v, [order.id]: { ...receipt, notes: e.target.value } }))} placeholder="Delivery observations / notes" style={{ padding: 8, border: "1px solid #ccc", borderRadius: 7 }} />
+                    <button type="button" disabled={busy === project.id} onClick={() => recordGoodsReceipt(project, order)} style={{ justifySelf: "start", background: "#171717", color: "#fff", border: 0, borderRadius: 7, padding: "9px 12px" }}>Save goods receipt</button>
+                  </div>;
+                })()}
                 <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
                   {order.status === "DRAFT" && <button type="button" disabled={busy === project.id} onClick={() => updatePurchaseOrder(project, order, "APPROVED")} style={{ border: 0, borderRadius: 7, background: "#176b3a", color: "#fff", padding: "8px 10px" }}>Approve</button>}
                   {order.status === "APPROVED" && <button type="button" disabled={busy === project.id} onClick={() => updatePurchaseOrder(project, order, "SENT")} style={{ border: 0, borderRadius: 7, background: "#171717", color: "#fff", padding: "8px 10px" }}>Mark sent to supplier</button>}
@@ -585,6 +626,15 @@ export default function StructuralProjectsManager() {
                 </div>
               </div>)}
               {!orders.length && <p style={{ color: "#777", fontSize: 12 }}>No purchase orders created for this project yet.</p>}
+              {(goodsReceipts[project.id] || []).length > 0 && <div style={{ borderTop: "1px solid #eee", paddingTop: 8, display: "grid", gap: 7 }}>
+                <strong style={{ fontSize: 12 }}>Goods receipt history</strong>
+                {(goodsReceipts[project.id] || []).map(receipt => <div key={receipt.id} style={{ border: "1px solid #eee", borderRadius: 7, padding: 8 }}>
+                  <strong style={{ fontSize: 12 }}>{receipt.receiptReference || receipt.deliveryNoteNumber || "Goods receipt"}</strong>
+                  <span style={{ display: "block", fontSize: 11, color: "#777" }}>{new Date(receipt.receivedAt).toLocaleString("en-NG")} · Recorded by {receipt.receivedByEmail}</span>
+                  {receipt.items.map(line => <span key={line.id} style={{ display: "block", fontSize: 11 }}>{line.quantityMilli/1000} received · {line.condition.replaceAll("_"," ")}</span>)}
+                  {receipt.notes && <span style={{ fontSize: 11 }}>{receipt.notes}</span>}
+                </div>)}
+              </div>}
             </div>
           </section>
           <section style={{ display: "grid", gap: 8, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
