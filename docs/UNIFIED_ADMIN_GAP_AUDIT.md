@@ -146,3 +146,12 @@ The user has confirmed that file and media handling must cover every business, n
 - Structural still needs its own admin-side project/inspection record UI and attachment panel. ServiceRequest is an allowed shared attachment record type, but this alone does not mean Structural's admin workflow is complete.
 - The shared attachment store requires credentials, bucket CORS, deployment and upload/download verification. No paid storage has been enabled.
 - This work is not yet deployed; no migrations or builds/tests have been run.
+
+
+## Autos ownership-document privacy requirement
+
+- Vehicle ownership, registration, customs/clearing, insurance and identity documents are internal Autos records only. They must never be included in public vehicle catalogue responses, customer listings, public media galleries, customer tracking or customer download links.
+- The Autos document register API is authenticated against the configured Autos admin allowlist. Its GET response no longer returns the stored object URL; it creates a five-minute signed download URL for the authenticated admin session.
+- Public vehicle catalogue API returns only approved vehicle fields and vehicle gallery images from the public catalogue model; it does not query the Autos document register.
+- The Autos document upload bucket must be configured with private object access (no public-read ACL or public bucket policy). This storage policy still needs deployment-time verification; signed admin URLs alone do not prove the bucket is private.
+- This source change has not been deployed or security-tested against the live bucket.
