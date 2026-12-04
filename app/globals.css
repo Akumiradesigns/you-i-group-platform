@@ -4600,3 +4600,28 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .creation-service-detail .creation-process-step p {
   color: #27221a;
 }
+
+
+/* Refined navigation for Management and Sweep Feet service pages */
+.service-theme-management .service-brand-logo,
+.service-theme-sweep-feet .service-brand-logo{display:none!important}
+.service-theme-management .service-detail-header,
+.service-theme-sweep-feet .service-detail-header{justify-content:flex-end;min-height:82px}
+.service-theme-management .service-detail-nav,
+.service-theme-sweep-feet .service-detail-nav{width:100%;justify-content:space-between;gap:18px}
+.service-theme-management .service-detail-nav a,
+.service-theme-sweep-feet .service-detail-nav a{display:inline-flex;align-items:center;min-height:42px;padding:8px 0;border:0;border-radius:0;background:transparent;color:#fff;font-size:10px;font-weight:600;letter-spacing:1.35px;text-decoration:none;transition:color .2s ease,opacity .2s ease}
+.service-theme-management .service-detail-nav a:hover,
+.service-theme-sweep-feet .service-detail-nav a:hover{color:#e8c47c;opacity:.9}
+.service-theme-management .service-detail-nav .service-back-group,
+.service-theme-sweep-feet .service-detail-nav .service-back-group{padding-left:18px;border-left:1px solid rgba(232,196,124,.45);color:#e8c47c}
+@media(max-width:700px){
+ .service-theme-management .service-detail-header,
+ .service-theme-sweep-feet .service-detail-header{height:auto;min-height:72px;padding:0 18px}
+ .service-theme-management .service-detail-nav,
+ .service-theme-sweep-feet .service-detail-nav{gap:12px}
+ .service-theme-management .service-detail-nav a,
+ .service-theme-sweep-feet .service-detail-nav a{font-size:8px;letter-spacing:.65px;line-height:1.5}
+ .service-theme-management .service-detail-nav .service-back-group,
+ .service-theme-sweep-feet .service-detail-nav .service-back-group{padding-left:12px;white-space:nowrap}
+}
