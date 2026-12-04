@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 type TrackingResult = {
@@ -43,6 +43,11 @@ export default function CustomerPortalPage() {
   const [result, setResult] = useState<TrackingResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const requestedReference = new URLSearchParams(window.location.search).get("reference");
+    if (requestedReference) setReference(requestedReference);
+  }, []);
 
   async function track(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
