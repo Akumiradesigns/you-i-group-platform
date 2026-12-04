@@ -2722,38 +2722,44 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
  .autos-luxury-contact strong{font-size:24px}
 }
 
-/* Refined luxury typography — clone only. Preserve each portal's own layout and type scale. */
+/* Corporate A-inspired premium typography — clone only.
+   Manrope is a close web-licensed alternative: clean, precise, confident and understated. */
 :root{
-  --font-luxury-display:var(--font-playfair), "Playfair Display", Didot, Georgia, serif;
-  --font-luxury-heading:var(--font-playfair), "Playfair Display", Didot, Georgia, serif;
-  --font-luxury-body:var(--font-dm-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-luxury-display:var(--font-manrope), "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --font-luxury-heading:var(--font-manrope), "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --font-luxury-body:var(--font-manrope), "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --serif:var(--font-manrope), "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --sans:var(--font-manrope), "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
 }
-body,button,input,select,textarea{
+html,body,button,input,select,textarea{
   font-family:var(--font-luxury-body);
+  font-synthesis:none;
 }
-.brand-title,.brand-icon,.mini-mark,.group-platform .platform-access h3{
+h1,h2,h3,h4,h5,h6{
+  font-family:var(--font-luxury-heading)!important;
+  font-synthesis:none;
+}
+.brand-title,.brand-icon,.mini-mark,.group-platform .platform-access h3,
+.autos-site .autos-wordmark,.autos-site .autos-wordmark-main,
+.autos-site .autos-wordmark strong,.autos-site .autos-luxury-wordmark{
   font-family:var(--font-luxury-display)!important;
+  font-weight:700;
+  letter-spacing:.055em;
+}
+.autos-site h1,.autos-site h2,.autos-site h3,.autos-site h4,
+.autos-site h5,.autos-site h6{
+  font-family:var(--font-luxury-heading)!important;
   font-weight:600;
-  letter-spacing:0;
+  letter-spacing:-.025em;
 }
-/* You & I Autos: luxury serif for headings and wordmark; retain its existing sizing, colours and layout. */
-.autos-site .autos-wordmark,
-.autos-site .autos-wordmark-main,
-.autos-site .autos-wordmark strong,
-.autos-site h1,
-.autos-site h2,
-.autos-site h3,
-.autos-site h4,
-.autos-site h5,
-.autos-site h6{
-  font-family:var(--font-luxury-heading),Georgia,serif!important;
+.autos-site .autos-wordmark,.autos-site .autos-luxury-wordmark{
+  letter-spacing:.12em;
+  text-transform:uppercase;
 }
-.autos-site .autos-wordmark{
-  font-style:normal;
-  letter-spacing:.1px;
-}
-.nav-links,.mobile-links,.footer-nav,button,.gold-btn,.nav-cta,.outline-btn,.card-link,.autos-primary-menu,.autos-luxury-nav-link{
+.nav-links,.mobile-links,.footer-nav,button,.gold-btn,.nav-cta,
+.outline-btn,.card-link,.autos-primary-menu,.autos-luxury-nav-link{
   font-family:var(--font-luxury-body)!important;
+  letter-spacing:.035em;
 }
 p,li,label,small,input,select,textarea{
   font-family:var(--font-luxury-body);
