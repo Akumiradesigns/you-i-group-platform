@@ -4853,3 +4853,93 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .hero h2{font-size:20px!important}
   .hero .eyebrow{letter-spacing:1.8px}
 }
+
+
+/* Business landing navigation: align the Group Home control with the brand and menu,
+   following the cleaner You & I Autos header. Autos uses its own independent header. */
+.business-landing .landing-topline{display:none!important}
+.business-landing .landing-nav{
+  min-height:88px;
+  padding:10px clamp(18px,4vw,54px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(14px,2vw,28px);
+  background:#fff;
+  border-bottom:1px solid rgba(25,25,25,.12);
+  box-shadow:0 4px 18px rgba(0,0,0,.045);
+}
+.business-landing .landing-brand{min-width:0;flex:0 0 auto}
+.business-landing .landing-business-logo{width:142px;height:62px;max-width:142px;object-fit:contain}
+.business-landing .landing-nav nav{
+  display:flex;
+  flex:1 1 auto;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(14px,2.2vw,30px);
+}
+.business-landing .landing-nav nav a{
+  color:#222;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+.business-landing .landing-nav nav a:hover{color:var(--landing-accent)}
+.business-landing .landing-nav-group-home{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:42px;
+  padding:10px 15px;
+  border:1px solid #242424;
+  border-radius:3px;
+  background:#fff;
+  color:#171717!important;
+  font:600 11px/1 var(--font-space-grotesk),Arial,sans-serif;
+  letter-spacing:1.15px;
+  white-space:nowrap;
+  box-shadow:0 3px 10px rgba(0,0,0,.10);
+  transition:background .2s ease,border-color .2s ease;
+}
+.business-landing .landing-nav-group-home span{font-size:16px;line-height:1}
+.business-landing .landing-nav-group-home:hover{background:#f5f0e7;border-color:var(--landing-accent)}
+@media(max-width:760px){
+  .business-landing .landing-nav{
+    min-height:76px;
+    padding:8px 14px;
+    gap:10px;
+  }
+  .business-landing .landing-brand{min-width:0}
+  .business-landing .landing-business-logo{width:112px;height:56px;max-width:112px}
+  .business-landing .landing-nav nav{
+    flex:1 1 auto;
+    justify-content:center;
+    gap:clamp(9px,2vw,16px);
+    flex-wrap:nowrap;
+    min-width:0;
+  }
+  .business-landing .landing-nav nav a{
+    font-size:10px;
+    font-weight:650;
+  }
+  .business-landing .landing-nav-group-home{
+    min-height:38px;
+    gap:5px;
+    padding:8px 9px;
+    font-size:9px;
+    letter-spacing:.55px;
+    box-shadow:0 2px 7px rgba(0,0,0,.09);
+  }
+  .business-landing .landing-nav-group-home span{font-size:13px}
+  .business-landing .landing-nav-cta{display:none}
+}
+@media(max-width:390px){
+  .business-landing .landing-nav{padding-inline:10px;gap:7px}
+  .business-landing .landing-business-logo{width:94px;max-width:94px}
+  .business-landing .landing-nav nav{gap:7px}
+  .business-landing .landing-nav nav a{font-size:9px}
+  .business-landing .landing-nav-group-home{padding:7px 7px;font-size:8px;letter-spacing:.25px}
+}
