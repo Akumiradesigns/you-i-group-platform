@@ -3733,23 +3733,25 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 @media(max-width:720px){.impact-home{padding-top:55px}.impact-home .impact-principles-head{display:block}.impact-home .impact-principles-head>p{margin-top:18px}.impact-stats-grid{grid-template-columns:1fr;padding-bottom:45px}.impact-home .impact-stat{min-height:220px;padding:26px 24px;border-right:1px solid #5d5d58}.impact-home .impact-stat:nth-child(n){border-bottom:0}.impact-home .impact-stat:last-child{border-bottom:1px solid #5d5d58}.impact-home-belief{margin:0 -18px;padding:50px 18px}}
 
 
-/* Structural services: one full-width photo card per row, with in-place flip details */
+/* Structural services: stable two-sided cards without 3D text distortion */
 .business-landing-structural .landing-service-grid{display:block}
 .business-landing-structural .structural-service-list{display:flex;flex-direction:column;gap:22px}
-.business-landing-structural .structural-flip-card{display:block;position:relative;width:100%;height:clamp(280px,38vw,440px);padding:0;border:1px solid #333;background:#111;color:#fff;text-align:left;cursor:pointer;perspective:1400px;isolation:isolate}
-.business-landing-structural .structural-flip-card:focus-visible{outline:3px solid #777;outline-offset:4px}
-.business-landing-structural .structural-flip-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.72,.2,1)}
-.business-landing-structural .structural-flip-card.is-flipped .structural-flip-inner{transform:rotateY(180deg)}
-.business-landing-structural .structural-flip-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.business-landing-structural .structural-flip-card{appearance:none;-webkit-appearance:none;display:block;position:relative;width:100%;height:clamp(280px,38vw,440px);padding:0;border:1px solid #333;background:#111;color:#fff;text-align:left;font:inherit;cursor:pointer;isolation:isolate;overflow:hidden}
+.business-landing-structural .structural-flip-card:focus-visible{outline:3px solid #aaa;outline-offset:4px}
+.business-landing-structural .structural-flip-inner{position:absolute;inset:0;display:block}
+.business-landing-structural .structural-flip-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:opacity .28s ease,visibility .28s ease}
+.business-landing-structural .structural-flip-front{z-index:2;opacity:1;visibility:visible}
 .business-landing-structural .structural-flip-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none;transition:transform .6s ease}
 .business-landing-structural .structural-flip-card:hover .structural-flip-front img{transform:scale(1.025)}
 .business-landing-structural .structural-flip-front:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,.04) 80%),linear-gradient(0deg,rgba(0,0,0,.38),transparent 65%);pointer-events:none}
+.business-landing-structural .structural-flip-card.is-flipped .structural-flip-front{opacity:0;visibility:hidden;pointer-events:none}
 .business-landing-structural .structural-service-overlay{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(22px,5vw,56px);gap:13px}
 .business-landing-structural .structural-service-number{font-size:9px;letter-spacing:3px;color:#c8c8c8}
 .business-landing-structural .structural-service-name{font:500 clamp(30px,5vw,58px)/1.05 Georgia,serif;color:#fff;max-width:850px}
 .business-landing-structural .structural-service-hint{display:inline-flex;align-items:center;gap:13px;margin-top:9px;padding-top:13px;border-top:1px solid rgba(255,255,255,.5);font-size:9px;letter-spacing:2px;color:#f1f1f1}
 .business-landing-structural .structural-service-hint b{font-size:16px;font-weight:400}
-.business-landing-structural .structural-flip-back{transform:rotateY(180deg);justify-content:center;align-items:flex-start;padding:clamp(24px,6vw,68px);background:#111;color:#fff;border:1px solid #555}
+.business-landing-structural .structural-flip-back{z-index:1;opacity:0;visibility:hidden;pointer-events:none;justify-content:center;align-items:flex-start;padding:clamp(24px,6vw,68px);background:#111;color:#fff;border:1px solid #555}
+.business-landing-structural .structural-flip-card.is-flipped .structural-flip-back{z-index:3;opacity:1;visibility:visible;pointer-events:auto}
 .business-landing-structural .structural-service-back-title{font:500 clamp(28px,4.5vw,48px)/1.1 Georgia,serif;max-width:800px;margin:24px 0 14px;color:#fff}
 .business-landing-structural .structural-service-description{font:400 clamp(16px,1.8vw,20px)/1.8 Georgia,serif;color:#d4d4d4;max-width:780px}
 .business-landing-structural .structural-flip-back .structural-service-hint{margin-top:30px}
@@ -3763,4 +3765,4 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .business-landing-structural .structural-service-description{font-size:15px;line-height:1.65}
  .business-landing-structural .structural-flip-back .structural-service-hint{margin-top:22px}
 }
-@media(prefers-reduced-motion:reduce){.business-landing-structural .structural-flip-inner{transition:none}}
+@media(prefers-reduced-motion:reduce){.business-landing-structural .structural-flip-face{transition:none}}
