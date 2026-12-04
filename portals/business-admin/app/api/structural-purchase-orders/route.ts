@@ -128,15 +128,22 @@ export async function PUT(request: NextRequest) {
       purchaseOrderItemId: clean(line?.purchaseOrderItemId, 120),
       quantityMilli: (() => {
         const raw = String(line?.quantity ?? "").trim();
-        if (!/^\\d+(?:\\.\\d{1,3})?$/.test(raw)) return 0;
+        if (!/^\d+(?:\.\d{1,3})?$/.test(raw)) return 0;
         const [whole, fraction = ""] = raw.split(".");
         const value = BigInt(whole) * 1000n + BigInt((fraction + "000").slice(0, 3));
         return value > 0n && value <= 2147483647n ? Number(value) : 0;
       })(),
+      acceptedQuantityMilli: (() => {
+        const raw = String(line?.acceptedQuantity ?? "0").trim();
+        if (!/^\d+(?:\.\d{1,3})?$/.test(raw)) return -1;
+        const [whole, fraction = ""] = raw.split(".");
+        const value = BigInt(whole) * 1000n + BigInt((fraction + "000").slice(0, 3));
+        return value >= 0n && value <= 2147483647n ? Number(value) : -1;
+      })(),
       condition: clean(line?.condition, 20) || "GOOD",
       notes: clean(line?.notes, 1000) || null
     }));
-    if (!orderId || !items.length || items.length > 100 || items.some((item: any) => !item.purchaseOrderItemId || item.quantityMilli <= 0 || !["GOOD","DAMAGED","SHORT","REJECTED"].includes(item.condition))) {
+    if (!orderId || !items.length || items.length > 100 || items.some((item: any) => !item.purchaseOrderItemId || item.quantityMilli <= 0 || item.acceptedQuantityMilli < 0 || item.acceptedQuantityMilli > item.quantityMilli || !["GOOD","DAMAGED","SHORT","REJECTED"].includes(item.condition))) {
       return NextResponse.json({ error: "Select at least one purchase order line and enter a valid quantity and condition for each." }, { status: 400 });
     }
     if (new Set(items.map((item: any) => item.purchaseOrderItemId)).size !== items.length) return NextResponse.json({ error: "Each purchase order line can appear only once per receipt." }, { status: 400 });
@@ -146,7 +153,7 @@ export async function PUT(request: NextRequest) {
     const rows = await ctx.sql`
       WITH requested AS (
         SELECT * FROM jsonb_to_recordset(${payload}::jsonb)
-          AS x("purchaseOrderItemId" text,"quantityMilli" integer,"condition" text,"notes" text)
+          AS x("purchaseOrderItemId" text,"quantityMilli" integer,"acceptedQuantityMilli" integer,"condition" text,"notes" text)
       ), target_order AS MATERIALIZED (
         SELECT po."id",po."purchaseOrderNumber",po."status" FROM public."ProjectPurchaseOrder" po
         JOIN public."ServiceRequest" sr ON sr."id"=po."serviceRequestId"
@@ -154,13 +161,13 @@ export async function PUT(request: NextRequest) {
         FOR UPDATE OF po
       ), target_items AS MATERIALIZED (
         SELECT i."id",i."purchaseOrderId",i."quantityMilli" AS "orderedQuantity",
-          i."receivedQuantityMilli" AS "alreadyReceived",r."quantityMilli",r."condition",r."notes"
+          i."receivedQuantityMilli" AS "alreadyReceived",r."quantityMilli",r."acceptedQuantityMilli",r."condition",r."notes"
         FROM requested r
         JOIN public."ProjectPurchaseOrderItem" i ON i."id"=r."purchaseOrderItemId"
         JOIN target_order po ON po."id"=i."purchaseOrderId"
         FOR UPDATE OF i
       ), validation AS (
-        SELECT COUNT(*)::int AS "foundCount",COUNT(*) FILTER (WHERE "quantityMilli" <= ("orderedQuantity"-"alreadyReceived"))::int AS "validCount"
+        SELECT COUNT(*)::int AS "foundCount",COUNT(*) FILTER (WHERE "quantityMilli" <= ("orderedQuantity"-"alreadyReceived") AND "acceptedQuantityMilli" <= "quantityMilli")::int AS "validCount"
         FROM target_items
       ), saved AS (
         INSERT INTO public."ProjectGoodsReceipt"
@@ -173,14 +180,14 @@ export async function PUT(request: NextRequest) {
         RETURNING "id","purchaseOrderId","receiptReference","deliveryNoteNumber","receivedByEmail","notes","receivedAt"
       ), updated_items AS (
         UPDATE public."ProjectPurchaseOrderItem" i
-        SET "receivedQuantityMilli"=i."receivedQuantityMilli"+t."quantityMilli","updatedAt"=NOW()
+        SET "receivedQuantityMilli"=i."receivedQuantityMilli"+t."quantityMilli","acceptedQuantityMilli"=i."acceptedQuantityMilli"+t."acceptedQuantityMilli","updatedAt"=NOW()
         FROM target_items t CROSS JOIN saved s
         WHERE i."id"=t."id"
         RETURNING i."id"
       ), saved_lines AS (
         INSERT INTO public."ProjectGoodsReceiptItem"
-          ("id","goodsReceiptId","purchaseOrderItemId","quantityMilli","condition","notes","createdAt")
-        SELECT 'gri_' || md5(random()::text || clock_timestamp()::text || t."id"),s."id",t."id",t."quantityMilli",t."condition",t."notes",NOW()
+          ("id","goodsReceiptId","purchaseOrderItemId","quantityMilli","acceptedQuantityMilli","condition","notes","createdAt")
+        SELECT 'gri_' || md5(random()::text || clock_timestamp()::text || t."id"),s."id",t."id",t."quantityMilli",t."acceptedQuantityMilli",t."condition",t."notes",NOW()
         FROM target_items t CROSS JOIN saved s JOIN updated_items u ON u."id"=t."id"
         RETURNING "id"
       ), order_status AS (
