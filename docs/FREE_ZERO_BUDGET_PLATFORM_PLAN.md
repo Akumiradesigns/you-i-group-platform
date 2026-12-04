@@ -43,7 +43,7 @@ Neon is excluded from the target architecture. Do not provision new Neon resourc
 - The current branch is unified-admin-enhancement.
 - portals/business-admin imports @neondatabase/auth in both browser and server auth clients.
 - The business-admin database access layer and numerous API routes use @neondatabase/serverless.
-- The root Prisma schema uses PostgreSQL, and the root package uses @prisma/adapter-neon.
+- The root Prisma schema uses PostgreSQL, and the root package uses @prisma/adapter-neon. Cloudflare Hyperdrive is a documented free-tier bridge to Supabase Postgres, capped at 100,000 SQL statements per day.
 - The private business-admin portal is a separate Next.js application. It does not yet have a verified Cloudflare Workers deployment configuration.
 - Existing Neon-specific login provisioning code is not a working replacement authentication provider; it directly depends on Neon Auth and a Neon-specific schema.
 - No authentication provider has been replaced, no database has been moved, no credentials have been created, no migrations have been applied, and nothing has been deployed as part of this plan.
