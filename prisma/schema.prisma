@@ -274,6 +274,7 @@ model ProductVariant {
   isActive  Boolean  @default(true)
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   inventoryMovements InventoryMovement[]
+  orderItems OrderItem[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
