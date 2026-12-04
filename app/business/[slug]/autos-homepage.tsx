@@ -528,7 +528,6 @@ export default function AutosHomepage() {
           .af-footer-bottom a{grid-column:1;grid-row:2;text-align:left;font-size:9px}
           .af-footer-bottom button{grid-column:2;grid-row:1/3;width:40px;height:40px}
         }
-      `}
         /* Luxury wordmark: typography replaces the broken raster logo artwork. */
         .af-wordmark{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:166px;color:#fff!important;text-decoration:none}
         .af-wordmark-main{font-family:Georgia,'Times New Roman',serif;font-size:29px;line-height:.9;font-weight:500;letter-spacing:1.1px;color:#fff}
@@ -567,6 +566,7 @@ export default function AutosHomepage() {
           .af-footer-contact{padding:23px 20px;gap:13px}
           .af-footer-bottom{grid-template-columns:1fr auto;gap:12px}
         }
+      `}
 </style>
     </main>
   );
