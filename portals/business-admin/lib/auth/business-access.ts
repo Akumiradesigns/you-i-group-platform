@@ -66,6 +66,16 @@ export async function getBusinessAccess(): Promise<BusinessAccessResult> {
     return { ok: false, status: 403, error: "This account has not been assigned access to a business." };
   }
 
+  // Each business uses one dedicated shared login. Only the Group Owner
+  // allowlist may access more than one business workspace.
+  if (rows.length !== 1) {
+    return {
+      ok: false,
+      status: 403,
+      error: "This login must be assigned to exactly one business. Contact the Group Owner.",
+    };
+  }
+
   return {
     ok: true,
     access: {
