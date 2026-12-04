@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-type RequestedItem = { itemId?: unknown; variantId?: unknown; quantity?: unknown };
+type RequestedItem = { itemId?: unknown; variantId?: unknown; itemType?: unknown; quantity?: unknown };
 type RequestedBusiness = { businessSlug?: unknown; items?: unknown };
 
 const clean = (value: unknown, max: number) =>
@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
     }
 
     const created = await prisma.$transaction(async (tx) => {
+      const seenBusinesses = new Set<string>();
       const results: Array<{
         reference: string; businessSlug: string; businessName: string;
         whatsappNumber: string | null; totalKobo: string;
@@ -47,9 +48,10 @@ export async function POST(request: NextRequest) {
       for (const group of requested) {
         const businessSlug = clean(group.businessSlug, 50);
         const inputItems = Array.isArray(group.items) ? group.items as RequestedItem[] : [];
-        if (!businessSlug || !inputItems.length || inputItems.length > 50) {
+        if (!businessSlug || !inputItems.length || inputItems.length > 50 || seenBusinesses.has(businessSlug)) {
           throw new Error("One of the business orders has invalid items.");
         }
+        seenBusinesses.add(businessSlug);
         const business = await tx.business.findUnique({
           where: { slug: businessSlug, isActive: true },
           select: { id: true, slug: true, name: true, whatsappNumber: true }
@@ -61,14 +63,18 @@ export async function POST(request: NextRequest) {
           quantity: number; unitPriceKobo: bigint; lineTotalKobo: bigint;
         }> = [];
         let subtotal = 0n;
+        const seenItems = new Set<string>();
 
         for (const item of inputItems) {
           const productId = clean(item.itemId, 100);
           const variantId = clean(item.variantId, 100);
           const quantity = Number(item.quantity);
-          if (!productId || !Number.isSafeInteger(quantity) || quantity < 1) {
+          if (item.itemType !== "product") throw new Error("Vehicle purchases are handled through the Autos enquiry process for now.");
+          const itemKey = productId + ":" + (variantId || "base");
+          if (!productId || seenItems.has(itemKey) || !Number.isSafeInteger(quantity) || quantity < 1) {
             throw new Error("A cart item has an invalid product or quantity.");
           }
+          seenItems.add(itemKey);
           const product = await tx.product.findFirst({
             where: { id: productId, businessId: business.id, isActive: true },
             select: {
