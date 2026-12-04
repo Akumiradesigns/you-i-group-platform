@@ -59,6 +59,20 @@ enum MessageSenderType {
   SYSTEM
 }
 
+enum InventoryMovementType {
+  OPENING_BALANCE
+  RESTOCK
+  SALE
+  ADJUSTMENT_INCREASE
+  ADJUSTMENT_DECREASE
+  DAMAGE
+  RETURN
+  MISSING
+  JOB_USAGE
+  TRANSFER_IN
+  TRANSFER_OUT
+}
+
 model Business {
   id              String               @id @default(cuid())
   slug            String               @unique
@@ -79,6 +93,7 @@ model Business {
   managementContracts ManagementContract[]
   managementPayments ManagementPayment[]
   financeEntries    FinanceEntry[]
+  inventoryMovements InventoryMovement[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
@@ -203,6 +218,7 @@ model Product {
   category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   images      ProductImage[]
   variants    ProductVariant[]
+  inventoryMovements InventoryMovement[]
   orderItems  OrderItem[]
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
@@ -222,6 +238,7 @@ model ProductVariant {
   stock     Int      @default(0)
   isActive  Boolean  @default(true)
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventoryMovements InventoryMovement[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -550,4 +567,26 @@ model FinanceEntry {
   @@index([businessId, status, dueAt])
   @@index([businessId, customerPhone, occurredAt])
   @@index([businessId, relatedEntityType, relatedEntityId])
+}
+
+
+model InventoryMovement {
+  id               String                @id @default(cuid())
+  businessId       String
+  productId        String
+  productVariantId String?
+  movementType     InventoryMovementType
+  quantityDelta    Int
+  reference        String?
+  notes            String?               @db.Text
+  occurredAt       DateTime              @default(now())
+  createdAt        DateTime              @default(now())
+  business         Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  product          Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productVariant   ProductVariant?       @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, occurredAt])
+  @@index([productId, occurredAt])
+  @@index([productVariantId, occurredAt])
+  @@index([businessId, movementType, occurredAt])
 }
