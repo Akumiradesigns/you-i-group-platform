@@ -160,6 +160,11 @@ export default async function DashboardPage({
               </div>)}
             </div>
           </section>
+          <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+            <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer orders</h2>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Review customer orders and update their progress across the businesses you can access.</p>
+            <Link href="/dashboard/orders" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage customer orders</Link>
+          </section>
           {access.isGroupAdmin && <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
             <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer notification settings</h2>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Set a separate WhatsApp recipient for each business. This saves the numbers only; WhatsApp sending is not connected.</p>
@@ -228,6 +233,10 @@ export default async function DashboardPage({
             <h3 style={{ fontSize: 18 }}>Inventory management</h3>
             <Link href={`/dashboard/inventory?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open stock movement ledger</Link>
           </section>}
+          <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Customer orders</h3>
+            <Link href="/dashboard/orders" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View and update customer orders</Link>
+          </section>
           <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Customer notifications</h3>
             <Link href={`/dashboard/notifications/outbox?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#fff", color: "#171717", border: "1px solid #ccc", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View this business notification queue</Link>
