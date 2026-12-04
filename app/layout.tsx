@@ -7,7 +7,7 @@ const playfair = Playfair_Display({ subsets: ["latin"], weight: ["500", "600", "
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm-sans", display: "swap" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-cormorant", display: "swap" });
 const lora = Lora({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-lora", display: "swap" });
-const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-bodoni", display: "swap" });
+const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: ["500"], style: ["italic"], variable: "--font-bodoni", display: "swap" });
 
 export const metadata: Metadata = {
   title: "YOU & I GROUP OF COMPANIES",
