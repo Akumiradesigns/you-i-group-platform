@@ -87,6 +87,7 @@ export async function GET(request: Request) {
   try {
     const ctx = await context(request);
     if ("error" in ctx) return ctx.error;
+    if (ctx.business.slug === "autos" && ctx.business.role === "STAFF") return NextResponse.json({ error: "Administrator access is required to view private vehicle media." }, { status: 403 });
     const params = new URL(request.url).searchParams;
     const id = clean(params.get("id"));
     const entityType = clean(params.get("relatedEntityType"));
@@ -118,6 +119,7 @@ export async function POST(request: Request) {
   try {
     const ctx = await context(request);
     if ("error" in ctx) return ctx.error;
+    if (ctx.business.slug === "autos" && ctx.business.role === "STAFF") return NextResponse.json({ error: "Administrator access is required to manage private vehicle media." }, { status: 403 });
     const body = await request.json() as Record<string, unknown>;
     const action = clean(body.action);
     if (action === "prepare") {
