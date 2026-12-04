@@ -278,7 +278,6 @@ model ProductVariant {
   inventoryMovements InventoryMovement[]
   inventoryReservations InventoryReservation[]
   orderItems OrderItem[]
-  reservations InventoryReservation[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
