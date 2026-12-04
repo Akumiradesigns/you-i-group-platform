@@ -1,37 +1,52 @@
 # Zero-budget platform backend decision
 
-## Current direction
+## Current Neon project
 
-The user clarified that creating a fresh Neon project is acceptable. Prefer the already-existing second Neon project `you-i-group-commerce` rather than creating a third project. It is on the connected Neon account's `free_v3` plan, in `aws-eu-central-1`, with a `production` branch and Neon Auth already provisioned.
+Use the newly connected Neon account `youandimanagements@gmail.com` and its existing project **You & I Group Platform**.
 
-Do not upgrade the Neon plan, add paid services, or trigger charges. The custom domain remains disconnected until the user says the platform is complete.
+- Organization: `org-proud-rice-37958937` (Free plan)
+- Project: `sparkling-poetry-65873586`
+- Default branch: `production` (`br-lingering-credit-bd8299cr`)
+- Region: `aws-us-east-2` (Ohio), PostgreSQL 18
+- Branch logical-size cap: 1 GiB
+- Current observed compute, storage, written data, and transfer usage: zero at the time of inspection
+- Neon Auth is already provisioned. Email/password sign-in is enabled; public sign-up is disabled; email verification is required. Localhost is allowed; no production domain is trusted yet.
+- Auth application name and Neon project name are both set to **You & I Group Platform**.
+- Project default compute autoscaling maximum was reduced from 2 CU to 1 CU. Neon rejected changing the suspend interval on this account; the reported suspend timeout remains 0. Do not claim that scale-to-zero/autosuspend is configured.
+- No custom domain is connected.
 
-## What was verified (read-only)
+## Database and migration findings
 
-- Neon account has two projects: `you-i-group-platform` (`old-sound-94481473`) and `you-i-group-commerce` (`small-wind-57113465`).
-- The newer `you-i-group-commerce` project has production branch `br-still-cloud-bg3q7gbm`, PostgreSQL 17, 1 GiB branch logical-size cap, and 0.25–1 CU autoscaling.
-- The newer project is on `free_v3`; reported monthly project usage so far is approximately 15.7 active compute hours and 50 MB data transfer. This is a usage snapshot, not a guarantee of remaining quota or future charges.
-- Neon Auth is already enabled on the newer project's production branch. Email/password sign-in is enabled, public sign-up is disabled, and email verification is required.
-- The newer project's database `you_i_group` already contains the five Business rows and 4 Product rows, but User, Customer, Order, ServiceRequest, and AuditLog tables currently have zero rows.
-- The database contains a subset of the platform's older schema. It does not yet have the new migrations created on the Git branch; `_prisma_migrations` was not present.
-- The old `you-i-group-platform` project reports substantially higher data transfer usage (about 11.3 GB) than the newer project. Do not keep using it as the first choice for new development until the quota issue is understood.
-- No data was modified by these checks.
+- The database currently has only Neon Auth's internal tables in the `neon_auth` schema. There are no application tables in `public` yet.
+- The repository Prisma schema is substantial and includes the five-business platform, inventory, finance, orders, CRM, attachments, and Structural workflows.
+- The checked-in migration directory currently contains additive feature migrations (Management, finance, inventory, customer tracking, attachments, Structural procurement, etc.). The first checked-in migration already references `public.Business`, and later migrations reference core tables such as `public.User`.
+- There is no baseline/initial migration in `prisma/migrations` that creates the core Prisma schema. Therefore, running the existing migration folder against this clean project would fail or leave an incomplete database.
+- Do not apply the existing migration folder as-is. First generate and review a complete baseline migration from the current Prisma schema, then reconcile it with the additive migrations so the full migration history can bootstrap a clean database in order.
+- No application schema, seed data, users, business accounts, or customer data has been written to this Neon project.
+
+## Application integration
+
+- The development source remains on Git branch `unified-admin-enhancement`; do not touch `main` or `official-site-clone`.
+- The private admin application already uses Neon Auth via `NEON_AUTH_BASE_URL`, a cookie secret, and a PostgreSQL `DATABASE_URL`. Its same-origin auth proxy blocks public email/anonymous sign-up.
+- The new project's Neon Auth base URL is available from Neon, but its privileged database connection string must remain secret and must never be committed to Git or pasted into chat.
+- Do not change Railway production variables or deploy this project to production yet. A development-only environment must be deliberately established and verified first.
+- The Group Owner identity and five dedicated business login identities have not been provisioned. Do not invent their email addresses or passwords.
+- Do not connect the custom domain until the platform is complete and the user approves that step.
 
 ## Safe next steps
 
-1. Treat `you-i-group-commerce` as the candidate development database; do not point production traffic to it yet.
-2. Before applying anything, inspect and compare its current schema with the repository Prisma schema and migration history. Make a recoverable branch/snapshot and verify the restore path.
-3. Use the existing Neon Auth configuration on this project only after confirming the app's trusted origins, email verification flow, and quota. The Group Owner account and five business logins have not been provisioned.
-4. Update the private admin app to use this project's Neon Auth base URL and PostgreSQL connection. Do not copy credentials into source control or chat.
-5. Apply the repository's additive migrations only to a disposable preview branch first. Test schema compatibility and the core workflows there before any change to the project's production branch.
-6. Configure file uploads only after checking an available free/private storage option and its hard limits. Do not assume Neon Object Storage or large video uploads are included in the free plan.
-7. Keep the custom domain disconnected and do not deploy or switch production until the user confirms the platform is finished.
+1. Generate a complete Prisma baseline migration from the repository's current schema without connecting it to production.
+2. Review and order the baseline and all existing additive migrations; validate the result against a disposable Neon branch before applying anything to the default branch.
+3. Verify authentication against the new Neon Auth base URL in a development environment, with no public self-registration.
+4. Configure secure private file storage only after verifying a genuinely free option and its limits. Do not assume video storage or large uploads are free.
+5. Build and test the five differentiated business workspaces, Group Owner controls, finance, inventory, customer tracking, and secure attachments before deployment.
+6. Keep payment gateway activation, custom domain connection, and production cutover until the full platform is complete and explicitly approved.
 
 ## Cost and safety rules
 
-- Stay on the existing free plan. No upgrades, paid add-ons, payment method, or paid storage.
-- Free-plan quotas and policies can change. Stop safely when a quota is reached; never auto-upgrade.
-- Do not delete either existing Neon project or any branch.
-- Do not migrate or overwrite existing records without a verified backup and tested import.
-- Continue all code work on `unified-admin-enhancement`; do not touch `main` or `official-site-clone`.
-- This is a read-only assessment and plan update. No auth accounts, schema migrations, app environment variables, or deployments have been changed.
+- Stay on the Free plan. No upgrades, payment methods, paid add-ons, paid storage, or billable external services.
+- A Free plan does not mean unlimited usage. Monitor usage and stop before any upgrade or paid action is required.
+- The account currently does not permit changing the project's suspend interval. Treat compute consumption cautiously and avoid unnecessary database wake-ups.
+- Do not delete or alter any old Neon account, project, branch, or existing production data.
+- Do not apply schema changes to the default branch until the complete migration chain has been tested on an isolated branch.
+- All work remains on `unified-admin-enhancement`; production branches and official website branches remain untouched.
