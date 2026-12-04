@@ -314,7 +314,7 @@ export default function AutosHomepage() {
         .af-copy{max-width:670px}
         .af-eyebrow{font-size:10px;letter-spacing:3px;font-weight:700;color:#e6e7e8;margin:0 0 23px}
         .af-eyebrow.dark{color:#b51f2a}
-        .af-copy h1{font-size:clamp(46px,6.6vw,88px);line-height:.98;letter-spacing:-3px;font-weight:600;margin:0 0 25px}
+        .af-copy h1{font-family:Didot,"Bodoni MT","Times New Roman",serif;font-size:clamp(46px,6.6vw,88px);line-height:1.02;letter-spacing:-1.7px;font-weight:400;margin:0 0 25px}
         .af-copy h1 em,.af-section-head h2 em{font-family:Georgia,serif;font-weight:400}
         .af-description{max-width:490px;font-size:16px;line-height:1.8;color:#e7e7e7;margin:0 0 32px}
         .af-actions{display:flex;gap:13px;flex-wrap:wrap}
@@ -329,7 +329,7 @@ export default function AutosHomepage() {
         .af-market-card+.af-market-card{border-top:1px solid #e9e9e9}
         .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
         .af-market-card small{font-size:10px;letter-spacing:1.7px;color:#999;font-weight:600}
-        .af-market-card strong{font-size:clamp(16px,1.55vw,19px);font-weight:600;line-height:1.25;color:#17191c}
+        .af-market-card strong{font-family:Didot,"Bodoni MT","Times New Roman",serif;font-size:clamp(18px,1.7vw,21px);font-weight:400;letter-spacing:-.2px;line-height:1.28;color:#17191c}
         .af-market-card button{margin-top:5px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
         .af-market-card .af-market-action{margin-top:8px;padding:10px 15px;border:0;background:#b51f2a;color:#fff;font:700 11px Arial,Helvetica,sans-serif;letter-spacing:.55px;display:inline-flex;align-items:center;justify-content:space-between;gap:16px;text-decoration:none;cursor:pointer;min-width:190px;min-height:40px;box-shadow:0 4px 10px #b51f2a18;transition:background .2s ease,transform .2s ease}.af-market-card .af-market-action:hover{background:#8f1720;transform:translateY(-1px)}.af-market-card .af-market-action b{width:27px;height:27px;border:1px solid #ffffff99;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:400;flex:0 0 auto}
         .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
