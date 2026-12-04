@@ -243,3 +243,14 @@ The user has confirmed that file and media handling must cover every business, n
 - Each quote creation and status change is audited. A selected quotation is only a procurement decision record; it does not create a purchase order, commit spend, update stock or trigger a payment.
 - Outstanding: supplier master directory, quote attachment uploads, purchase orders, approval limits, delivery tracking, goods receipt, stock/material issue integration, supplier invoice matching and payment reconciliation.
 - Migration `20261204300000_structural_supplier_quotes` is committed but not applied. No build, automated tests or deployment have been run.
+
+
+### Structural purchase orders — initial phase
+
+- Added project-linked purchase order records and line-item snapshots.
+- Structural administrators can select one or more supplier quotations marked SELECTED and create a draft purchase order. The server requires all selected quotes to belong to the same Structural project and the same supplier; selected quote rows are locked while the order is created.
+- Purchase order items snapshot the quoted description, unit, quantity, unit rate and line total so later quotation changes do not rewrite an issued order.
+- Added order number, supplier contact, expected delivery date, line items and total. Workflow: DRAFT → APPROVED → SENT; draft or approved orders can be cancelled.
+- Purchase order creation and status changes are tenant-scoped and audited. No supplier email/WhatsApp sending, payment, stock increase or actual cost posting is triggered.
+- Goods receipt, partial delivery, quantity verification, inventory/material receipt integration, supplier invoice matching, payment approvals and PO PDF export remain outstanding.
+- Migration `20261204310000_structural_purchase_orders` is committed but not applied. No build, automated tests or deployment have been run.
