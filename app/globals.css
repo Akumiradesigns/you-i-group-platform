@@ -3910,3 +3910,75 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   -webkit-text-fill-color:#111!important;
   background:#eee3d1!important;
 }
+
+
+/* Structural glass panels — retain the background atmosphere without sacrificing legibility */
+.business-landing-structural .impact-home{
+  position:relative;
+  isolation:isolate;
+  background:rgba(8,9,10,.74)!important;
+}
+.business-landing-structural .impact-home .impact-principles-head{
+  padding:clamp(24px,3.5vw,42px);
+  border:1px solid rgba(190,165,126,.42);
+  background:rgba(12,13,14,.88);
+  box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.09);
+  -webkit-backdrop-filter:blur(18px) saturate(115%);
+  backdrop-filter:blur(18px) saturate(115%);
+}
+.business-landing-structural .impact-home .impact-kicker{color:#d5bb91!important}
+.business-landing-structural .impact-home .impact-principles-head h2,
+.business-landing-structural .impact-home .impact-principles-head h2 em{color:#fff!important}
+.business-landing-structural .impact-home .impact-principles-head>p{color:#f0eee9!important}
+.business-landing-structural .impact-home .impact-stat{
+  background:rgba(14,15,16,.88)!important;
+  border-color:rgba(190,165,126,.52)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.10);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);
+  backdrop-filter:blur(18px) saturate(120%);
+}
+.business-landing-structural .impact-home .impact-stat strong,
+.business-landing-structural .impact-home .impact-stat h2{color:#fff!important}
+.business-landing-structural .impact-home .impact-stat p{color:#e8e5df!important}
+.business-landing-structural .impact-home .impact-stat-label,
+.business-landing-structural .impact-home .impact-stat-index{color:#dfc69e!important}
+.business-landing-structural .impact-home-belief{
+  background:rgba(12,13,14,.88)!important;
+  border-top-color:rgba(190,165,126,.48)!important;
+  border-bottom-color:rgba(190,165,126,.48)!important;
+  box-shadow:0 12px 35px rgba(0,0,0,.2);
+}
+.business-landing-structural .impact-home-belief .impact-kicker,
+.business-landing-structural .impact-home-belief h2,
+.business-landing-structural .impact-home-belief h2 em,
+.business-landing-structural .impact-home-belief>p:last-child{color:#fff!important}
+
+/* Consultation glass panel — strong charcoal tint, crisp white copy and readable CTA */
+.business-landing-structural .enquiry-block.quick-contact-block{
+  background:linear-gradient(135deg,rgba(12,13,14,.94),rgba(20,20,19,.88))!important;
+  border:1px solid rgba(205,177,132,.58)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.10)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(120%)!important;
+  backdrop-filter:blur(20px) saturate(120%)!important;
+}
+.business-landing-structural .enquiry-block.quick-contact-block .eyebrow,
+.business-landing-structural .enquiry-block.quick-contact-block .eyebrow span{color:#e0c69b!important}
+.business-landing-structural .enquiry-block.quick-contact-block .enquiry-intro h2{color:#fff!important}
+.business-landing-structural .enquiry-block.quick-contact-block .enquiry-intro>p:not(.eyebrow){
+  color:#f0eee9!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+}
+.business-landing-structural .enquiry-block.quick-contact-block .gold-btn{
+  background:rgba(205,177,132,.12)!important;
+  color:#f3dfbd!important;
+  border-color:#d3b98f!important;
+  font-weight:700;
+}
+.business-landing-structural .enquiry-block.quick-contact-block .gold-btn:hover{
+  background:#d3b98f!important;color:#111!important;
+}
+@media(max-width:720px){
+  .business-landing-structural .impact-home .impact-principles-head{padding:24px 20px}
+  .business-landing-structural .impact-home .impact-stat{background:rgba(14,15,16,.93)!important}
+  .business-landing-structural .enquiry-block.quick-contact-block{background:rgba(12,13,14,.96)!important}
+}
