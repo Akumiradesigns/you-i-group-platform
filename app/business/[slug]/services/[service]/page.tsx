@@ -72,9 +72,9 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 ) : (
       <>
       <header className="site-header inner-header service-detail-header">
-        <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
+        {!["management", "sweep-feet"].includes(business.slug) && <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>}
         <div className="service-detail-nav">
-          <Link className="service-back-creation" href={`/business/${business.slug}`}>← BACK TO {business.name.toUpperCase()}</Link>
+          <Link className="service-back-creation" href={`/business/${business.slug}`}>← {business.slug === "sweep-feet" ? "BACK TO SWEEP FEET CLEANING SERVICES" : business.slug === "management" ? "BACK TO YOU & I MANAGEMENT SERVICES" : `BACK TO ${business.name.toUpperCase()}`}</Link>
           <Link className="service-back-group" href="/">← GROUP HOME</Link>
         </div>
       </header>
