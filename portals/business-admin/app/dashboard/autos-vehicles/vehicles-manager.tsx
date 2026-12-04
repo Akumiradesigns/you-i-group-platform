@@ -5,15 +5,15 @@ import { useEffect, useState } from "react";
 type Vehicle = {
   id:string; make:string; model:string; model_year:number; trim:string|null; vehicle_type:string;
   mileage_km:number|null; condition:string; price_ngn:string; purchase_cost_ngn:string;
-  sold_price_ngn:string|null; description:string; transmission:string|null; fuel_type:string|null;
+   description:string; transmission:string|null; fuel_type:string|null;
   exterior_color:string|null; availability:string; is_active:boolean;
 };
 type Draft = {
   make:string;model:string;model_year:string;trim:string;vehicle_type:string;mileage_km:string;
-  condition:string;price_ngn:string;purchase_cost_ngn:string;sold_price_ngn:string;
-  description:string;transmission:string;fuel_type:string;exterior_color:string;availability:string;
+  condition:string;price_ngn:string;purchase_cost_ngn:string;
+  description:string;transmission:string;fuel_type:string;exterior_color:string;
 };
-const empty:Draft={make:"",model:"",model_year:String(new Date().getFullYear()),trim:"",vehicle_type:"Car",mileage_km:"",condition:"foreign_used",price_ngn:"",purchase_cost_ngn:"",sold_price_ngn:"",description:"",transmission:"",fuel_type:"",exterior_color:"",availability:"available"};
+const empty:Draft={make:"",model:"",model_year:String(new Date().getFullYear()),trim:"",vehicle_type:"Car",mileage_km:"",condition:"foreign_used",price_ngn:"",purchase_cost_ngn:"",description:"",transmission:"",fuel_type:"",exterior_color:""};
 const input:React.CSSProperties={width:"100%",boxSizing:"border-box",padding:11,border:"1px solid #d8d8d3",borderRadius:8,fontSize:14};
 const label:React.CSSProperties={display:"grid",gap:6,fontSize:12,fontWeight:700,color:"#555"};
 const button:React.CSSProperties={border:0,borderRadius:8,padding:"10px 14px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"};
@@ -25,9 +25,9 @@ export default function AutosVehiclesManager({canManage,showCosts}:{canManage:bo
  const active=vehicles.filter(v=>v.is_active);
  const visible=active.filter(v=>(filter==="all"||v.availability===filter)&&(`${v.make} ${v.model} ${v.model_year}`).toLowerCase().includes(search.toLowerCase()));
  const update=(key:keyof Draft,value:string)=>setDraft(current=>({...current,[key]:value}));
- function startEdit(v:Vehicle){setEditing(v.id);setDraft({make:v.make,model:v.model,model_year:String(v.model_year),trim:v.trim||"",vehicle_type:v.vehicle_type||"Car",mileage_km:v.mileage_km===null?"":String(v.mileage_km),condition:v.condition,price_ngn:String(v.price_ngn),purchase_cost_ngn:String(v.purchase_cost_ngn||0),sold_price_ngn:v.sold_price_ngn===null?"":String(v.sold_price_ngn),description:v.description,transmission:v.transmission||"",fuel_type:v.fuel_type||"",exterior_color:v.exterior_color||"",availability:v.availability});setOpen(true);}
+ function startEdit(v:Vehicle){setEditing(v.id);setDraft({make:v.make,model:v.model,model_year:String(v.model_year),trim:v.trim||"",vehicle_type:v.vehicle_type||"Car",mileage_km:v.mileage_km===null?"":String(v.mileage_km),condition:v.condition,price_ngn:String(v.price_ngn),purchase_cost_ngn:String(v.purchase_cost_ngn||0),description:v.description,transmission:v.transmission||"",fuel_type:v.fuel_type||"",exterior_color:v.exterior_color||""});setOpen(true);}
  function close(){setOpen(false);setEditing("");setDraft(empty);}
- async function save(event:React.FormEvent){event.preventDefault();setBusy(true);setError("");setNotice("");try{const payload={...draft,model_year:Number(draft.model_year),mileage_km:draft.mileage_km?Number(draft.mileage_km):null,price_ngn:Number(draft.price_ngn),purchase_cost_ngn:Number(draft.purchase_cost_ngn||0),sold_price_ngn:draft.sold_price_ngn===""?null:Number(draft.sold_price_ngn),id:editing||undefined};const r=await fetch("/api/autos/vehicles",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw new Error(d.error||"Vehicle could not be saved.");await load();close();setNotice(editing?"Vehicle details updated.":"Vehicle added to inventory.");}catch(e){setError(e instanceof Error?e.message:"Vehicle could not be saved.");}finally{setBusy(false);}}
+ async function save(event:React.FormEvent){event.preventDefault();setBusy(true);setError("");setNotice("");try{const payload={...draft,model_year:Number(draft.model_year),mileage_km:draft.mileage_km?Number(draft.mileage_km):null,price_ngn:Number(draft.price_ngn),purchase_cost_ngn:Number(draft.purchase_cost_ngn||0),id:editing||undefined};const r=await fetch("/api/autos/vehicles",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw new Error(d.error||"Vehicle could not be saved.");await load();close();setNotice(editing?"Vehicle details updated.":"Vehicle added to inventory.");}catch(e){setError(e instanceof Error?e.message:"Vehicle could not be saved.");}finally{setBusy(false);}}
  async function archive(id:string){if(!window.confirm("Archive this vehicle from active inventory?"))return;setBusy(true);setError("");try{const r=await fetch("/api/autos/vehicles?id="+encodeURIComponent(id),{method:"DELETE"}),d=await r.json();if(!r.ok)throw new Error(d.error||"Vehicle could not be archived.");await load();setNotice("Vehicle archived. Its record has been retained.");}catch(e){setError(e instanceof Error?e.message:"Vehicle could not be archived.");}finally{setBusy(false);}}
  return <section>
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(135px,1fr))",gap:10,marginBottom:20}}>
@@ -51,8 +51,7 @@ export default function AutosVehiclesManager({canManage,showCosts}:{canManage:bo
     <label style={label}>Condition<select style={input} value={draft.condition} onChange={e=>update("condition",e.target.value)}><option value="brand_new">Brand new</option><option value="foreign_used">Foreign used</option><option value="nigerian_used">Nigerian used</option></select></label>
     <label style={label}>Asking price (₦)<input required type="number" min="0" step="0.01" style={input} value={draft.price_ngn} onChange={e=>update("price_ngn",e.target.value)}/></label>
     {showCosts&&<label style={label}>Purchase cost (₦)<input type="number" min="0" step="0.01" style={input} value={draft.purchase_cost_ngn} onChange={e=>update("purchase_cost_ngn",e.target.value)}/></label>}
-    {showCosts&&<label style={label}>Actual sale price (₦)<input type="number" min="0" step="0.01" style={input} value={draft.sold_price_ngn} onChange={e=>update("sold_price_ngn",e.target.value)}/></label>}
-    <label style={label}>Availability<select style={input} value={draft.availability} onChange={e=>update("availability",e.target.value)}><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option></select></label>
+    <p style={{gridColumn:"1/-1",fontSize:12,color:"#777",margin:0}}>Availability and actual sale price are updated through the Sales workspace so every sale is linked to a customer and the Group finance ledger.</p>
     <label style={label}>Transmission<input style={input} value={draft.transmission} onChange={e=>update("transmission",e.target.value)}/></label>
     <label style={label}>Fuel type<input style={input} value={draft.fuel_type} onChange={e=>update("fuel_type",e.target.value)}/></label>
     <label style={label}>Exterior colour<input style={input} value={draft.exterior_color} onChange={e=>update("exterior_color",e.target.value)}/></label>
