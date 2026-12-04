@@ -24,12 +24,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
   return (
     <main className={`business-landing business-landing-${business.slug}`}>
-      <div className="landing-topline">
-        <span>YOU & I GROUP OF COMPANIES</span>
-        <div className="landing-topline-actions">
-          <Link href="/" className="group-home-link" aria-label="Return to You & I Group homepage">← GROUP HOME</Link>
-        </div>
-      </div>
       <header className="landing-nav">
         <Link href={`/business/${business.slug}`} className="landing-brand">
           {business.slug === "structural" ? (
@@ -42,7 +36,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <img className="landing-business-logo" src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} />
           )}
         </Link>
-        <nav>
+        <nav className="landing-desktop-nav">
           <a href="#business-home">Home</a>
           {business.slug === "structural" && <><Link href="/business/structural/about">About Us</Link><a href="#business-impact">Our Impact</a></>}
           <a href="#business-services">Services</a>
@@ -50,7 +44,18 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
           <a href="#enquiry">Contact</a>
         </nav>
-        <a className="landing-nav-cta" href="#enquiry">Make an Enquiry</a>
+        <Link href="/" className="group-home-link landing-group-home" aria-label="Return to You & I Group homepage">⌂ GROUP HOME</Link>
+        <details className="landing-mobile-menu">
+          <summary aria-label="Open navigation menu"><span className="landing-menu-icon"><i /><i /><i /></span></summary>
+          <nav>
+            <a href="#business-home">Home</a>
+            {business.slug === "structural" && <><Link href="/business/structural/about">About Us</Link><a href="#business-impact">Our Impact</a></>}
+            <a href="#business-services">Services</a>
+            {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
+            {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
+            <a href="#enquiry">Contact</a>
+          </nav>
+        </details>
       </header>
 
       <section className="landing-hero" id="business-home">
