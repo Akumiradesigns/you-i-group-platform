@@ -107,3 +107,15 @@ Also committed on the development branch:
 - Group Owner can view queued records across the group; a business login can view only its assigned business queue.
 - Queue records show business, event type, configured recipient, current status, attempt count, timestamp, and last recorded error. Customer payload details are not exposed in this monitoring view.
 - The page clearly states that WhatsApp is disconnected and no send/retry action is available. It does not make external calls or incur messaging costs.
+
+
+### No-cost customer-confirmed WhatsApp handoff
+
+Implemented on the isolated development branch:
+- After a customer successfully submits a service enquiry, the response includes the configured WhatsApp recipient for that business.
+- The customer sees a **Send enquiry to [business] on WhatsApp** link.
+- The link opens the official WhatsApp Click to Chat destination with a pre-filled message containing the service-request reference, customer name, phone, address, service, and optional details.
+- The customer must review and tap **Send** inside WhatsApp. This is not silent or automatic sending, and no WhatsApp API/provider or paid integration is used.
+- If a business has no recipient number configured, the enquiry still saves and the WhatsApp handoff link is not shown.
+- This covers the current service-enquiry form. Product/vehicle cart checkout is still disabled and has not been connected to order creation or WhatsApp handoff.
+- The existing database notification outbox remains a queued record for future provider integration; it is not dispatched by this click-to-chat path.
