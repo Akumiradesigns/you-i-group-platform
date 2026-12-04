@@ -96,7 +96,7 @@ export async function PATCH(request:Request) {
       if(images.length>10)throw new Error("A product can have up to ten pictures.");
       let categoryId:string|null=null;
       if(categoryName){const categorySlug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const categories=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${"sf_cat_"+categorySlug.replace(/-/g,"_")},${businessId},${categoryName},${categorySlug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;categoryId=String(categories[0].id);}
-      const rows=await sql`UPDATE public."Product" SET "categoryId"=${categoryId},"sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"``;
+      const rows=await sql`UPDATE public."Product" SET "categoryId"=${categoryId},"sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"`;
       if(!rows.length)throw new Error("Product not found.");
       await sql`DELETE FROM public."ProductImage" WHERE "productId"=${id}`;
       for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
