@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import VehicleMediaManager from "./vehicle-media-manager";
 
 type Vehicle = {
   id:string; make:string; model:string; model_year:number; trim:string|null; vehicle_type:string;
@@ -19,7 +20,7 @@ const label:React.CSSProperties={display:"grid",gap:6,fontSize:12,fontWeight:700
 const button:React.CSSProperties={border:0,borderRadius:8,padding:"10px 14px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"};
 const money=(v:string|number)=>"₦"+Number(v||0).toLocaleString("en-NG",{maximumFractionDigits:0});
 export default function AutosVehiclesManager({canManage,showCosts}:{canManage:boolean;showCosts:boolean}){
- const [vehicles,setVehicles]=useState<Vehicle[]>([]),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[filter,setFilter]=useState("all");
+ const [vehicles,setVehicles]=useState<Vehicle[]>([]),[draft,setDraft]=useState<Draft>(empty),[editing,setEditing]=useState(""),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[mediaVehicle,setMediaVehicle]=useState<Vehicle|null>(null);
  async function load(){const r=await fetch("/api/autos/vehicles",{cache:"no-store"}),d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load vehicles.");setVehicles(d.vehicles||[]);}
  useEffect(()=>{load().catch(e=>setError(e.message||"Could not load vehicles."));},[]);
  const active=vehicles.filter(v=>v.is_active);
@@ -74,11 +75,12 @@ export default function AutosVehiclesManager({canManage,showCosts}:{canManage:bo
      <td style={{padding:12,borderBottom:"1px solid #eee"}}>{money(v.price_ngn)}</td>
      {showCosts&&<td style={{padding:12,borderBottom:"1px solid #eee"}}>{money(v.purchase_cost_ngn)}</td>}
      <td style={{padding:12,borderBottom:"1px solid #eee"}}>{v.availability}</td>
-     {canManage&&<td style={{padding:12,borderBottom:"1px solid #eee",whiteSpace:"nowrap"}}><button onClick={()=>startEdit(v)} style={{...button,padding:"7px 10px",marginRight:6}}>Edit</button><button disabled={busy} onClick={()=>archive(v.id)} style={{...button,padding:"7px 10px",background:"#fff",color:"#922",border:"1px solid #e4caca"}}>Archive</button></td>}
+     {canManage&&<td style={{padding:12,borderBottom:"1px solid #eee",whiteSpace:"nowrap"}}><button onClick={()=>setMediaVehicle(v)} style={{...button,padding:"7px 10px",marginRight:6,background:"#444"}}>Media</button><button onClick={()=>startEdit(v)} style={{...button,padding:"7px 10px",marginRight:6}}>Edit</button><button disabled={busy} onClick={()=>archive(v.id)} style={{...button,padding:"7px 10px",background:"#fff",color:"#922",border:"1px solid #e4caca"}}>Archive</button></td>}
     </tr>)}
     {!visible.length&&<tr><td colSpan={canManage?(showCosts?7:6):(showCosts?6:5)} style={{padding:24,textAlign:"center",color:"#777"}}>{active.length?"No vehicles match this search.":"No active vehicles are recorded yet."}</td></tr>}</tbody>
    </table>
   </div>
-  <p style={{fontSize:12,color:"#777",lineHeight:1.6,marginTop:14}}>This page manages vehicle details only. Sales, payments, acquisition-cost ledger, photo/video storage and document workflows are separate integrations. Ownership documents are never shown here.</p>
+  {mediaVehicle&&<VehicleMediaManager vehicleId={mediaVehicle.id} vehicleLabel={mediaVehicle.model_year+" "+mediaVehicle.make+" "+mediaVehicle.model} onClose={()=>setMediaVehicle(null)}/>}
+  <p style={{fontSize:12,color:"#777",lineHeight:1.6,marginTop:14}}>Vehicle photos and videos are stored privately against each vehicle. Ownership documents remain restricted to the Group Owner and are never shown here.</p>
  </section>;
 }
