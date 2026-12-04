@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
 import ManagementManager from "./management-manager";
 type Section="clients"|"bookings"|"contracts"|"payments";
 export const dynamic="force-dynamic";
 export default async function ManagementModulePage({section}:{section:Section}){
- const {data:session}=await auth.getSession();if(!session?.user)redirect("/auth/sign-in");
- const email=session.user.email?.toLowerCase()||"";
- const allowed=[...(process.env.PORTAL_ADMIN_EMAILS||"").split(","),...(process.env.PORTAL_GROUP_ADMIN_EMAILS||"").split(",")].map(x=>x.trim().toLowerCase()).filter(Boolean);
- if(!allowed.includes(email)||process.env.PORTAL_BUSINESS_SLUG!=="management")redirect("/dashboard");
+ const access = await getBusinessForSlug("management");
+ if (!access.ok) {
+  if (access.status === 401) redirect("/auth/sign-in");
+  redirect("/dashboard");
+ }
  const title=section==="clients"?"Clients & Brands":section==="bookings"?"Bookings & Campaigns":section==="contracts"?"Contracts":"Payments";
  return <main style={{maxWidth:1120,margin:"0 auto",padding:"30px 18px 60px"}}>
   <a href="/dashboard" style={{color:"#555",fontSize:13,textDecoration:"none"}}>← Back to Management dashboard</a>
