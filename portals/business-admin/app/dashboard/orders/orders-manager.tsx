@@ -15,6 +15,8 @@ const money = (value: string) => "₦" + (Number(value || 0) / 100).toLocaleStri
 export default function GroupOrdersManager() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [publishUpdates, setPublishUpdates] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState("");
   const [error, setError] = useState("");
@@ -44,11 +46,12 @@ export default function GroupOrdersManager() {
     try {
       const response = await fetch("/api/group/orders", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ businessSlug: order.businessSlug, reference: order.reference, status: drafts[order.id] })
+        body: JSON.stringify({ businessSlug: order.businessSlug, reference: order.reference, status: drafts[order.id], note: notes[order.id] || "", visibleToCustomer: publishUpdates[order.id] !== false })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to update order.");
       setOrders((current) => current.map((item) => item.id === order.id ? { ...item, status: data.order.status } : item));
+      setNotes((current) => ({ ...current, [order.id]: "" }));
       setMessage(`Order ${order.reference} updated to ${label(data.order.status)}.`);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to update order."); }
     finally { setSaving(""); }
@@ -79,7 +82,11 @@ export default function GroupOrdersManager() {
             <select aria-label={`Status for ${order.reference}`} value={drafts[order.id] || order.status} onChange={(event) => setDrafts((current) => ({ ...current, [order.id]: event.target.value }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7, background: "#fff" }}>
               {statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}
             </select>
-            <button type="button" disabled={saving === order.id || drafts[order.id] === order.status} onClick={() => update(order)} style={{ padding: "10px 14px", background: "#171717", color: "#fff", border: 0, borderRadius: 7, fontWeight: 700 }}>{saving === order.id ? "Saving…" : "Update order"}</button>
+            <button type="button" disabled={saving === order.id || drafts[order.id] === order.status} onClick={() => update(order)} style={{ padding: "10px 14px", background: "#171717", color: "#fff", border: 0, borderRadius: 7, fontWeight: 700 }}>{saving === order.id ? "Saving…" : "Update order"}</button>          </div>
+          <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+            <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600 }}>Progress note (optional)<textarea rows={2} maxLength={2000} value={notes[order.id] || ""} onChange={(event) => setNotes((current) => ({ ...current, [order.id]: event.target.value }))} placeholder="Add a customer update or an internal note…" style={{ width: "100%", boxSizing: "border-box", padding: 10, border: "1px solid #ccc", borderRadius: 7 }} /></label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}><input type="checkbox" checked={publishUpdates[order.id] !== false} onChange={(event) => setPublishUpdates((current) => ({ ...current, [order.id]: event.target.checked }))} /> Show this note in customer order tracking</label>
+          </div>
           </div>
         </article>)}
       </section>}
