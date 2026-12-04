@@ -587,12 +587,20 @@ export default function AutosHomepage() {
         .autos-fresh .af-service-page-head h2,
         .autos-fresh .af-finance h2{font-size:clamp(40px,4.8vw,62px)!important}
         .autos-fresh .af-vehicle-copy h3,
-        .autos-fresh .af-service-page-copy h3,
-        .autos-fresh .af-market-card strong{
+        .autos-fresh .af-service-page-copy h3{
           font-family:var(--font-barlow-condensed),sans-serif!important;
           font-weight:500!important;
           letter-spacing:.045em!important;
           text-transform:uppercase;
+        }
+        /* Isolated typography refinement: only the two text headings in the white marketplace banner. */
+        .autos-fresh .af-market-card strong{
+          font-family:Didot,"Bodoni MT","Times New Roman",serif!important;
+          font-size:clamp(18px,1.7vw,21px)!important;
+          font-weight:400!important;
+          letter-spacing:-.02em!important;
+          line-height:1.28!important;
+          text-transform:none!important;
         }
         .autos-fresh .af-vehicle-copy h3{font-size:clamp(24px,2.1vw,29px)!important;line-height:1.12!important}
         .autos-fresh .af-vehicle-copy strong,
