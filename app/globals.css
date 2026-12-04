@@ -2840,3 +2840,62 @@ p,li,label,small,input,select,textarea{
   font-weight:700;
   letter-spacing:.19em;
 }
+
+
+/* Group homepage: balanced corporate typography and comfortable readability.
+   Scoped to the group landing page; business portals retain their own styles. */
+main#home > .hero .hero-copy{max-width:560px}
+main#home > .hero .eyebrow{font-size:12px;line-height:1.5;letter-spacing:2.8px}
+main#home > .hero h1{font-size:clamp(52px,6vw,72px);line-height:1.02}
+main#home > .hero h2{font-size:clamp(27px,3vw,36px);line-height:1.2}
+main#home > .hero .tagline{font-size:clamp(22px,2.5vw,29px);line-height:1.3}
+main#home > .hero p{font-size:15px;line-height:1.7;max-width:440px}
+main#home > .hero .outline-btn{font-size:13px;padding:12px 22px}
+main#home > .companies .section-title{font-size:16px;line-height:1.4;letter-spacing:5px}
+main#home > .companies .card-copy h3{font-size:18px;line-height:1.2}
+main#home > .companies .card-copy p{font-size:13px;line-height:1.55}
+main#home > .companies .card-link{font-size:12px;padding:8px 15px}
+main#home > .about .about-copy .label{font-size:16px;line-height:1.5}
+main#home > .about .about-copy h2{font-size:clamp(27px,3vw,34px);line-height:1.2}
+main#home > .about .about-copy p{font-size:15px;line-height:1.75}
+main#home > .about .value p{font-size:14px;line-height:1.55}
+main#home > .partner .partner-copy h2{font-size:clamp(23px,2.4vw,28px);line-height:1.25}
+main#home > .partner .partner-copy p{font-size:14px;line-height:1.65}
+main#home > footer .footer-nav{font-size:12px}
+main#home > footer .social{font-size:12px}
+main#home > footer .contact-grid a{font-size:13px;line-height:1.65}
+main#home > footer .contact-details h3{font-size:17px}
+main#home > footer .copyright{font-size:12px;line-height:1.5}
+
+@media(max-width:1000px){
+  main#home > .companies .card-copy h3{font-size:16px}
+  main#home > .companies .card-copy p{font-size:12px}
+}
+@media(max-width:720px){
+  main#home > .hero{min-height:550px}
+  main#home > .hero .eyebrow{font-size:11px;letter-spacing:2.2px}
+  main#home > .hero h1{font-size:51px;line-height:1.04}
+  main#home > .hero h2{font-size:26px;line-height:1.22}
+  main#home > .hero .tagline{font-size:22px;line-height:1.35}
+  main#home > .hero p{font-size:14px;line-height:1.7;max-width:350px}
+  main#home > .hero .outline-btn{font-size:12px;padding:11px 18px}
+  main#home > .companies .section-title{font-size:14px;letter-spacing:4px}
+  main#home > .companies .card-copy h3{font-size:15px;line-height:1.2}
+  main#home > .companies .card-copy p{font-size:11px;line-height:1.5}
+  main#home > .companies .card-link{font-size:11px;padding:7px 12px}
+  main#home > .about .about-copy .label{font-size:15px}
+  main#home > .about .about-copy h2{font-size:25px;line-height:1.25}
+  main#home > .about .about-copy p{font-size:14px;line-height:1.75}
+  main#home > .about .value p{font-size:13px;line-height:1.5}
+  main#home > .partner .partner-copy h2{font-size:22px;line-height:1.3}
+  main#home > .partner .partner-copy p{font-size:13px;line-height:1.6}
+  main#home > footer .footer-nav{font-size:12px;line-height:1.6}
+  main#home > footer .social{font-size:12px}
+  main#home > footer .contact-grid a{font-size:13px;line-height:1.65}
+  main#home > footer .copyright{font-size:11px;line-height:1.55}
+}
+@media(max-width:380px){
+  main#home > .hero h1{font-size:47px}
+  main#home > .hero h2{font-size:24px}
+  main#home > .companies .card-copy h3{font-size:14px}
+}
