@@ -74,6 +74,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       message: "Your enquiry has been received. Keep your reference number to track its progress.",
       business: business.name,
+      whatsappNumber: business.whatsappNumber,
       request: serviceRequest
     }, { status: 201 });
   } catch {
