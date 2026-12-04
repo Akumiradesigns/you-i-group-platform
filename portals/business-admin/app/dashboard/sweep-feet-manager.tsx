@@ -13,6 +13,79 @@ const labelStyle: CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:6
 const sweepCategories = ["Cleaning Chemicals","Cleaning Machines","Cleaning Equipment"];
 const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",categoryName:"Cleaning Chemicals",imagesText:"",variants:[] as Array<{id?:string;sku:string;size:string;priceNaira:string;stock:string}>,isActive:true};
 
+
+type ServiceFile = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
+
+function ServiceAttachments({ serviceId, reference }: { serviceId: string; reference: string }) {
+  const [files, setFiles] = useState<ServiceFile[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function refresh() {
+    const query = new URLSearchParams({ business: "sweep-feet", relatedEntityType: "ServiceRequest", relatedEntityId: serviceId });
+    const response = await fetch("/api/attachments?" + query.toString(), { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load service files.");
+    const withLinks = await Promise.all((result.attachments || []).map(async (file: ServiceFile) => {
+      const linkQuery = new URLSearchParams({ business: "sweep-feet", id: file.id });
+      const linkResponse = await fetch("/api/attachments?" + linkQuery.toString(), { cache: "no-store" });
+      const linkResult = await linkResponse.json();
+      return { ...file, downloadUrl: linkResponse.ok ? linkResult.attachment?.downloadUrl : undefined };
+    }));
+    setFiles(withLinks);
+  }
+
+  useEffect(() => { refresh().catch(e => setError(e instanceof Error ? e.message : "Unable to load service files.")); }, [serviceId]);
+
+  async function upload(selected: FileList | null) {
+    if (!selected?.length) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      let count = 0;
+      for (const file of Array.from(selected)) {
+        const prepare = await fetch("/api/attachments?business=sweep-feet", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "prepare", fileName: file.name, contentType: file.type, sizeBytes: file.size, relatedEntityType: "ServiceRequest", relatedEntityId: serviceId })
+        });
+        const signed = await prepare.json();
+        if (!prepare.ok) throw new Error(signed.error || "Unable to prepare the upload.");
+        const put = await fetch(signed.uploadUrl, { method: "PUT", headers: signed.headers, body: file });
+        if (!put.ok) throw new Error("Upload failed for " + file.name + ". Check the storage setup and try again.");
+        const complete = await fetch("/api/attachments?business=sweep-feet", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "complete", storageKey: signed.storageKey, fileName: file.name, contentType: file.type, sizeBytes: file.size, category: signed.category, relatedEntityType: "ServiceRequest", relatedEntityId: serviceId })
+        });
+        const saved = await complete.json();
+        if (!complete.ok) throw new Error(saved.error || "The uploaded file could not be registered.");
+        count++;
+      }
+      await refresh();
+      setMessage(count + " file(s) attached to " + reference + ".");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to upload service files.");
+      await refresh().catch(() => undefined);
+    } finally { setBusy(false); }
+  }
+
+  return <div style={{ marginTop: 10, padding: 11, background: "#f7f7f4", borderRadius: 9, display: "grid", gap: 8 }}>
+    <strong style={{ fontSize: 12 }}>Inspection photos, before/after pictures, videos and documents</strong>
+    <label style={{ display: "grid", gap: 5, fontSize: 12, color: "#555" }}>
+      <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm,application/pdf" disabled={busy} onChange={e => { upload(e.target.files); e.currentTarget.value = ""; }} />
+      <span>Choose multiple files from your phone. Images up to 15 MB, videos up to 200 MB and PDFs up to 30 MB each.</span>
+    </label>
+    {busy && <span style={{ fontSize: 12, color: "#666" }}>Uploading files… please keep this page open.</span>}
+    {error && <span role="alert" style={{ fontSize: 12, color: "#a32121" }}>{error}</span>}
+    {message && <span role="status" style={{ fontSize: 12, color: "#176b3a" }}>{message}</span>}
+    {files.length > 0 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      {files.map(file => <div key={file.id} style={{ width: 112, display: "grid", gap: 4 }}>
+        {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: 108, height: 84, objectFit: "cover", borderRadius: 6, border: "1px solid #ddd", background: "#fff" }} /> : <div style={{ width: 108, height: 84, display: "grid", placeItems: "center", border: "1px solid #ddd", borderRadius: 6, background: "#fff", fontSize: 12 }}>{file.category.toUpperCase()}</div>}
+        {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: "#245d9c", overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11 }}>{file.fileName}</span>}
+      </div>)}
+    </div>}
+  </div>;
+}
+
 export default function SweepFeetManager({section}:{section:Section}) {
   const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[]}>({services:[],products:[],orders:[],customers:[]});
   const [form,setForm]=useState<Record<string,any>>(blank); const [editing,setEditing]=useState<RecordItem|null>(null);
@@ -113,7 +186,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
     {items.length===0?<div style={{padding:26,textAlign:"center",border:"1px dashed #d5d5cf",borderRadius:12,color:"#777"}}>No {titles[section].toLowerCase()} recorded yet.</div>:
       <div style={{display:"grid",gap:10}}>{items.map((item:RecordItem)=><article key={item.id} style={{border:"1px solid #e5e5df",borderRadius:11,padding:15,background:"#fff",display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}>
         <div style={{minWidth:220,flex:1}}>
-          {section==="services"||section==="inspections"?<><strong>{item.customerName} · {item.serviceName}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.customerPhone} · {item.reference}</p><p style={{fontSize:13,color:"#555",margin:"4px 0"}}>{item.description||"No service details provided"}</p><p style={{fontSize:12,color:"#777",margin:"4px 0"}}>Inspection: {date(item.inspectionAt)} · Quotation: {item.quotationKobo?money(item.quotationKobo):"Not quoted"}</p></>:
+          {section==="services"||section==="inspections"?<><strong>{item.customerName} · {item.serviceName}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.customerPhone} · {item.reference}</p><p style={{fontSize:13,color:"#555",margin:"4px 0"}}>{item.description||"No service details provided"}</p><p style={{fontSize:12,color:"#777",margin:"4px 0"}}>Inspection: {date(item.inspectionAt)} · Quotation: {item.quotationKobo?money(item.quotationKobo):"Not quoted"}</p><ServiceAttachments serviceId={item.id} reference={item.reference}/></>:
           section==="products"?<><strong>{item.name}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.categoryName||"Uncategorised"}{item.categoryName==="Cleaning Chemicals"&&item.variants?.length?` · ${item.variants.length} sizes`:` · SKU: ${item.sku} · ${money(item.priceKobo)} · Stock: ${item.stock}`}</p>{item.categoryName==="Cleaning Chemicals"&&item.variants?.length>0&&<div style={{fontSize:12,color:"#555",margin:"5px 0"}}>{item.variants.map((v:RecordItem)=>`${v.size}: ${money(v.priceKobo)} · Stock ${v.stock}`).join(" | ")}</div>}{item.images?.length>0&&<div style={{display:"flex",gap:6,margin:"8px 0"}}>{item.images.slice(0,10).map((image:RecordItem,index:number)=><img key={image.url+index} src={image.url} alt={item.name+" view "+(index+1)} style={{width:76,height:76,objectFit:"contain",background:"#fff",padding:3,borderRadius:6,border:"1px solid #eee"}}/>)}</div>}<p style={{fontSize:12,color:item.isActive?"#26733c":"#9a3c30",margin:0}}>{item.isActive?"Active":"Inactive"}{Number(item.stock)===0?" · Out of stock":""}</p></>:
           section==="orders"?<><strong>{item.reference} · {item.customerName}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.customerPhone} · {money(item.totalKobo)}</p><p style={{fontSize:12,color:"#777",margin:0}}>{item.deliveryAddress||"No delivery address"}</p><select aria-label={"Update order "+item.reference} style={{...inputStyle,maxWidth:230,marginTop:8}} value={item.status} disabled={busy} onChange={e=>updateOrder(item,e.target.value)}>{orderStatuses.map(x=><option key={x} value={x}>{x.replaceAll("_"," ")}</option>)}</select></>:
           <><strong>{item.name}</strong><p style={{fontSize:13,color:"#666",margin:"5px 0"}}>{item.phone} · {item.email||"No email"}</p></>}
