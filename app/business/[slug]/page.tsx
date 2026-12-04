@@ -57,10 +57,9 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <p>Choose the service you need. Send an enquiry or start a conversation with the relevant team.</p>
         </div>
         <div className="landing-service-grid">
-          {business.services.map((service, index) => (
+          {business.services.map((service) => (
             <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
               <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} loading="lazy" decoding="async" />
-              <span className="landing-service-number">0{index + 1}</span>
               <h3>{service}</h3>
               <span className="landing-card-action">Explore & enquire <b>→</b></span>
             </Link>
