@@ -254,3 +254,15 @@ The user has confirmed that file and media handling must cover every business, n
 - Purchase order creation and status changes are tenant-scoped and audited. No supplier email/WhatsApp sending, payment, stock increase or actual cost posting is triggered.
 - Goods receipt, partial delivery, quantity verification, inventory/material receipt integration, supplier invoice matching, payment approvals and PO PDF export remain outstanding.
 - Migration `20261204310000_structural_purchase_orders` is committed but not applied. No build, automated tests or deployment have been run.
+
+
+### Structural goods receipt and partial delivery — initial phase
+
+- Added goods receipt headers and item-level delivery records against sent purchase orders.
+- Structural administrators can record receipt reference, supplier delivery note, date received, delivered quantity per purchase-order line, condition (GOOD, DAMAGED, SHORT or REJECTED) and notes.
+- Supports partial deliveries across multiple receipts. The server locks the purchase order and line items, verifies every line belongs to the selected order, and rejects quantities that exceed the outstanding ordered quantity.
+- The purchase order automatically moves to PARTIALLY_RECEIVED or RECEIVED as cumulative delivered quantities reach the ordered quantities. Receipt history records the authenticated business login.
+- Each goods receipt and its line items, order quantity updates, purchase-order status update and audit event are committed in one database statement. No automatic stock increase, supplier payment or expense posting occurs.
+- Important distinction: receipt quantities record what physically arrived; condition flags identify damaged/short/rejected goods. A separate accepted-quantity, supplier-return and replacement workflow is still needed before treating all received quantities as usable materials.
+- Outstanding: receipt attachments/photos, accepted quantity and rejection resolution, return-to-supplier, replacement tracking, project material stock/issue integration, supplier invoice matching, payment approval and receipt PDF.
+- Migration `20261204320000_structural_goods_receipts` is committed but not applied. No build, automated tests or deployment have been run.
