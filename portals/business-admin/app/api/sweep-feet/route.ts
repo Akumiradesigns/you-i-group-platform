@@ -87,7 +87,7 @@ export async function PATCH(request:Request) {
       if(images.length>4)throw new Error("A product can have up to four pictures.");
       let categoryId:string|null=null;
       if(categoryName){const categorySlug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");const categories=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${"sf_cat_"+categorySlug.replace(/-/g,"_")},${businessId},${categoryName},${categorySlug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;categoryId=String(categories[0].id);}
-      const rows=await sql`UPDATE public."Product" SET "categoryId"=${categoryId},"sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"stock"=${stockValue(b.stock)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"`;
+      const rows=await sql`UPDATE public."Product" SET "categoryId"=${categoryId},"sku"=${sku},"name"=${name},"description"=${str(b.description)},"priceKobo"=${nairaToKobo(b.priceNaira)},"isActive"=${b.isActive!==false},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","sku","name","description",CAST("priceKobo" AS TEXT) AS "priceKobo","stock","isActive","updatedAt"``;
       if(!rows.length)throw new Error("Product not found.");
       await sql`DELETE FROM public."ProductImage" WHERE "productId"=${id}`;
       for(let i=0;i<images.length;i++)await sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${"sf_img_"+randomUUID()},${id},${images[i]},${name},${i})`;
@@ -106,10 +106,64 @@ export async function PATCH(request:Request) {
         if(!variantSku||!size)throw new Error("Every size needs a size label and its own SKU.");
         const variantPrice=nairaToKobo(variant.priceNaira),variantStock=stockValue(variant.stock);
         if(variantId){
-          const updated=await sql`UPDATE public."ProductVariant" SET "sku"=${variantSku},"size"=${size},"priceKobo"=${variantPrice},"stock"=${variantStock},"isActive"=true,"updatedAt"=NOW() WHERE "id"=${variantId} AND "productId"=${id} RETURNING "id"`;
+          const movementId="sf_mov_"+randomUUID();
+          const updated=await sql`
+            WITH current_variant AS (
+              SELECT v."id", v."stock" AS "oldStock", (${variantStock} - v."stock")::integer AS "delta"
+              FROM public."ProductVariant" v
+              INNER JOIN public."Product" p ON p."id"=v."productId"
+              WHERE v."id"=${variantId} AND v."productId"=${id} AND p."businessId"=${businessId}
+              FOR UPDATE OF v,p
+            ),
+            changed_variant AS (
+              UPDATE public."ProductVariant" v
+              SET "sku"=${variantSku},"size"=${size},"priceKobo"=${variantPrice},"stock"=${variantStock},"isActive"=true,"updatedAt"=NOW()
+              FROM current_variant cv WHERE v."id"=cv."id" RETURNING v."id",v."productId"
+            ),
+            changed_product AS (
+              UPDATE public."Product" p
+              SET "stock"=p."stock"+(${variantStock}-(SELECT cv."oldStock" FROM current_variant cv)),"updatedAt"=NOW()
+              FROM changed_variant cv WHERE p."id"=cv."productId" AND p."businessId"=${businessId}
+              RETURNING p."id"
+            ),
+            logged AS (
+              INSERT INTO public."InventoryMovement"
+                ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt")
+              SELECT ${movementId},${businessId},${id},cv."id",
+                CASE WHEN current_variant."delta">=0 THEN 'ADJUSTMENT_INCREASE'::"InventoryMovementType" ELSE 'ADJUSTMENT_DECREASE'::"InventoryMovementType" END,
+                current_variant."delta",'Legacy Sweep Feet product editor',
+                'Quantity changed through the existing product editor; logged automatically.',NOW(),NOW()
+              FROM changed_variant cv CROSS JOIN current_variant
+              INNER JOIN changed_product cp ON cp."id"=cv."productId"
+              WHERE current_variant."delta"<>0 RETURNING "id"
+            )
+            SELECT cv."id" FROM changed_variant cv
+          `;
           if(!updated.length)throw new Error("A selected product size does not belong to this product.");
         }else{
-          await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive") VALUES (${"sf_var_"+randomUUID()},${id},${variantSku},${size},${variantPrice},${variantStock},true)`;
+          const newVariantId="sf_var_"+randomUUID();
+          const inserted=await sql`
+            WITH new_variant AS (
+              INSERT INTO public."ProductVariant" ("id","productId","sku","size","priceKobo","stock","isActive","updatedAt")
+              VALUES (${newVariantId},${id},${variantSku},${size},${variantPrice},${variantStock},true,NOW())
+              RETURNING "id","productId"
+            ),
+            changed_product AS (
+              UPDATE public."Product" p SET "stock"=p."stock"+${variantStock},"updatedAt"=NOW()
+              FROM new_variant nv WHERE p."id"=nv."productId" AND p."businessId"=${businessId}
+              RETURNING p."id"
+            ),
+            logged AS (
+              INSERT INTO public."InventoryMovement"
+                ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt")
+              SELECT 'sf_mov_'||${randomUUID()},${businessId},${id},nv."id",'OPENING_BALANCE'::"InventoryMovementType",${variantStock},
+                'New Sweep Feet product option','Initial stock entered when adding a product option.',NOW(),NOW()
+              FROM new_variant nv INNER JOIN changed_product cp ON cp."id"=nv."productId"
+              WHERE ${variantStock}>0 RETURNING "id"
+            )
+            SELECT "id" FROM new_variant
+          `;
+          if(!inserted.length)throw new Error("Could not add the new product option.");
         }
       }
       return NextResponse.json({record:{...rows[0],categoryName,images:images.map(url=>({url,altText:name}))}});
