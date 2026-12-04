@@ -3581,6 +3581,9 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .structural-about{background:#080808;color:#f5f5f5;min-height:100vh;overflow:hidden}
 .structural-about .about-topline{height:38px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292929;color:#aaa;font-size:10px;letter-spacing:2.5px}
 .structural-about .about-topline a{color:#eee;letter-spacing:1px}
+.structural-about .about-topline-actions{display:flex;align-items:center;gap:18px;white-space:nowrap}
+.structural-about .about-topline-actions a{font-size:10px;font-weight:700}
+@media(max-width:600px){.structural-about .about-topline{padding:0 4vw;letter-spacing:1px}.structural-about .about-topline-actions{gap:10px}.structural-about .about-topline-actions a{font-size:8px;letter-spacing:.4px}}
 .structural-about .about-nav{height:82px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #282828}
 .structural-about .about-logo{display:flex;flex-direction:column;gap:5px;font-weight:800;letter-spacing:3px;font-size:20px}
 .structural-about .about-logo small{font-size:8px;letter-spacing:4px;color:#999;font-weight:500}
