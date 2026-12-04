@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 type Update = { id: string; title: string; details: string; visibleToCustomer: boolean; createdAt: string };
-type Project = { id: string; reference: string; serviceName: string; description: string; status: string; customerName: string; customerPhone: string; customerAddress: string; createdAt: string; updates: Update[] };
+type Project = { id: string; reference: string; serviceName: string; description: string; status: string; customerName: string; customerPhone: string; customerAddress: string; quotationKobo: string | number | null; quotationNotes: string | null; inspectionAt: string | null; createdAt: string; updates: Update[] };
 type Attachment = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
 
 export default function StructuralProjectsManager() {
@@ -11,6 +11,7 @@ export default function StructuralProjectsManager() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [files, setFiles] = useState<Record<string, Attachment[]>>({});
   const [drafts, setDrafts] = useState<Record<string, { title: string; details: string; visible: boolean }>>({});
+  const [projectDrafts, setProjectDrafts] = useState<Record<string, { status: string; quotationNaira: string; quotationNotes: string; inspectionAt: string }>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -40,6 +41,28 @@ export default function StructuralProjectsManager() {
   useEffect(() => {
     if (expanded) refreshFiles(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load files."));
   }, [expanded]);
+
+  async function saveProjectDetails(project: Project) {
+    const draft = projectDrafts[project.id] || {
+      status: project.status,
+      quotationNaira: project.quotationKobo == null ? "" : (Number(project.quotationKobo) / 100).toString(),
+      quotationNotes: project.quotationNotes || "",
+      inspectionAt: project.inspectionAt ? new Date(project.inspectionAt).toISOString().slice(0,16) : ""
+    };
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-projects", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceRequestId: project.id, ...draft })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update project details.");
+      setProjectDrafts(current => ({ ...current, [project.id]: draft }));
+      await load();
+      setNotice("Quotation, inspection schedule and status saved for " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update project."); }
+    finally { setBusy(null); }
+  }
 
   async function saveUpdate(project: Project) {
     const draft = drafts[project.id];
@@ -94,6 +117,12 @@ export default function StructuralProjectsManager() {
       const open = expanded === project.id;
       const draft = drafts[project.id] || { title: "", details: "", visible: true };
       const attachments = files[project.id] || [];
+      const projectDraft = projectDrafts[project.id] || {
+        status: project.status,
+        quotationNaira: project.quotationKobo == null ? "" : (Number(project.quotationKobo) / 100).toString(),
+        quotationNotes: project.quotationNotes || "",
+        inspectionAt: project.inspectionAt ? new Date(project.inspectionAt).toISOString().slice(0,16) : ""
+      };
       return <article key={project.id} style={{ background: "#fff", border: "1px solid #e4e4df", borderRadius: 12, padding: 16, display: "grid", gap: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
           <div><strong>{project.serviceName}</strong><div style={{ color: "#666", fontSize: 12, marginTop: 4 }}>{project.reference} · {project.status.replaceAll("_", " ")}</div></div>
@@ -106,6 +135,24 @@ export default function StructuralProjectsManager() {
         </div>
         <button type="button" onClick={() => setExpanded(open ? null : project.id)} style={{ justifySelf: "start", border: "1px solid #ccc", background: "#f8f8f6", borderRadius: 8, padding: "9px 12px", fontWeight: 650, cursor: "pointer" }}>{open ? "Hide" : "Manage"} project progress &amp; files ({project.updates.length} updates · {attachments.length} files)</button>
         {open && <div style={{ display: "grid", gap: 12, paddingTop: 8 }}>
+          <section style={{ display: "grid", gap: 8 }}>
+            <strong>Inspection, quotation &amp; project status</strong>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Project status
+              <select value={projectDraft.status} onChange={e => setProjectDrafts(v => ({ ...v, [project.id]: { ...projectDraft, status: e.target.value } }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }}>
+                {["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"].map(status => <option key={status} value={status}>{status.replaceAll("_"," ")}</option>)}
+              </select>
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Quotation amount (₦)
+              <input type="number" min="0" step="0.01" value={projectDraft.quotationNaira} onChange={e => setProjectDrafts(v => ({ ...v, [project.id]: { ...projectDraft, quotationNaira: e.target.value } }))} placeholder="Enter project quotation" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Quotation scope / notes
+              <textarea value={projectDraft.quotationNotes} onChange={e => setProjectDrafts(v => ({ ...v, [project.id]: { ...projectDraft, quotationNotes: e.target.value } }))} rows={3} maxLength={5000} placeholder="Describe scope, exclusions, materials and terms" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Inspection date &amp; time
+              <input type="datetime-local" value={projectDraft.inspectionAt} onChange={e => setProjectDrafts(v => ({ ...v, [project.id]: { ...projectDraft, inspectionAt: e.target.value } }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <button type="button" disabled={busy === project.id} onClick={() => saveProjectDetails(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>{busy === project.id ? "Saving…" : "Save project details"}</button>
+          </section>
           <section style={{ display: "grid", gap: 8 }}>
             <strong>Record project progress</strong>
             <input value={draft.title} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, title: e.target.value } }))} placeholder="Update title (e.g. Site inspection completed)" maxLength={160} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
