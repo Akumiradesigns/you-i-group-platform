@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
         if (!business) throw new Error("A business in your cart is no longer available.");
 
         const orderLines: Array<{
-          productId: string; productName: string; sku: string;
+          productId: string; productVariantId: string | null; productName: string; sku: string;
           quantity: number; unitPriceKobo: bigint; lineTotalKobo: bigint;
         }> = [];
         let subtotal = 0n;
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
           const lineTotal = price * BigInt(quantity);
           subtotal += lineTotal;
           orderLines.push({
-            productId: product.id, productName: name, sku,
+            productId: product.id, productVariantId: variantId || null, productName: name, sku,
             quantity, unitPriceKobo: price, lineTotalKobo: lineTotal
           });
         }
