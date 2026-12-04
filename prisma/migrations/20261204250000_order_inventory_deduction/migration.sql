@@ -31,6 +31,10 @@ BEGIN
     RETURN;
   END IF;
 
+  IF v_order."status" IN ('CANCELLED','REFUNDED') AND p_status <> v_order."status" THEN
+    RAISE EXCEPTION 'ORDER_CLOSED';
+  END IF;
+
   IF v_order."status" = 'PENDING_PAYMENT' AND p_status = 'PAID' THEN
     FOR v_item IN
       SELECT oi."productId", oi."productVariantId", oi."quantity", oi."productName"
