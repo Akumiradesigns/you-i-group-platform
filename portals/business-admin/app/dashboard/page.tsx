@@ -216,6 +216,10 @@ export default async function DashboardPage({
               ].map(([label, href]) => <Link key={href} href={href} style={{ background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>{label}</Link>)}
             </div>
           </section>}
+          {["creation", "sweep-feet"].includes(selected.slug) && <section style={{ marginTop: 26 }}>
+            <h3 style={{ fontSize: 18 }}>Inventory management</h3>
+            <Link href={`/dashboard/inventory?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open stock movement ledger</Link>
+          </section>}
           <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Finance & records</h3>
             <Link href={`/dashboard/ledger?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open finance & credit ledger</Link>
