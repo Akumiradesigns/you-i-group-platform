@@ -819,6 +819,7 @@ model ProjectPurchaseOrder {
   serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
   items            ProjectPurchaseOrderItem[]
   goodsReceipts    ProjectGoodsReceipt[]
+  supplierReturns  ProjectSupplierReturn[]
 
   @@index([serviceRequestId, status, createdAt])
   @@index([supplierName, status])
@@ -840,6 +841,7 @@ model ProjectPurchaseOrderItem {
   purchaseOrder     ProjectPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
   supplierQuote     ProjectSupplierQuote? @relation(fields: [supplierQuoteId], references: [id], onDelete: SetNull)
   receiptItems      ProjectGoodsReceiptItem[]
+  supplierReturnItems ProjectSupplierReturnItem[]
 
   @@index([purchaseOrderId, createdAt])
   @@index([supplierQuoteId])
@@ -874,5 +876,38 @@ model ProjectGoodsReceiptItem {
   purchaseOrderItem ProjectPurchaseOrderItem @relation(fields: [purchaseOrderItemId], references: [id], onDelete: Restrict)
 
   @@index([goodsReceiptId])
+  @@index([purchaseOrderItemId, createdAt])
+}
+
+
+model ProjectSupplierReturn {
+  id               String   @id
+  purchaseOrderId  String
+  returnReference  String   @unique
+  supplierName     String
+  status           String   @default("DRAFT")
+  reason           String
+  resolution       String?
+  notes            String?  @db.Text
+  createdByEmail   String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  purchaseOrder    ProjectPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  items            ProjectSupplierReturnItem[]
+
+  @@index([purchaseOrderId, status, createdAt])
+}
+
+model ProjectSupplierReturnItem {
+  id                 String   @id
+  supplierReturnId   String
+  purchaseOrderItemId String
+  quantityMilli      Int
+  notes              String?  @db.Text
+  createdAt          DateTime @default(now())
+  supplierReturn     ProjectSupplierReturn @relation(fields: [supplierReturnId], references: [id], onDelete: Cascade)
+  purchaseOrderItem  ProjectPurchaseOrderItem @relation(fields: [purchaseOrderItemId], references: [id], onDelete: Restrict)
+
+  @@index([supplierReturnId])
   @@index([purchaseOrderItemId, createdAt])
 }
