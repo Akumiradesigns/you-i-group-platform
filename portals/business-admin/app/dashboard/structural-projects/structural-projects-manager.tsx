@@ -5,11 +5,14 @@ import { useEffect, useState } from "react";
 type Update = { id: string; title: string; details: string; visibleToCustomer: boolean; createdAt: string };
 type Project = { id: string; reference: string; serviceName: string; description: string; status: string; customerName: string; customerPhone: string; customerAddress: string; quotationKobo: string | number | null; quotationNotes: string | null; inspectionAt: string | null; createdAt: string; updates: Update[] };
 type Attachment = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
+type ProjectCost = { id: string; entryType: string; description: string; supplierName: string | null; reference: string | null; status: string; occurredAt: string; notes: string | null; amountKobo: string };
 
 export default function StructuralProjectsManager() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [files, setFiles] = useState<Record<string, Attachment[]>>({});
+  const [costs, setCosts] = useState<Record<string, ProjectCost[]>>({});
+  const [costDrafts, setCostDrafts] = useState<Record<string, { entryType: string; amountNaira: string; description: string; supplierName: string; reference: string; notes: string; occurredAt: string }>>({});
   const [drafts, setDrafts] = useState<Record<string, { title: string; details: string; visible: boolean }>>({});
   const [projectDrafts, setProjectDrafts] = useState<Record<string, { status: string; quotationNaira: string; quotationNotes: string; inspectionAt: string }>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -21,6 +24,30 @@ export default function StructuralProjectsManager() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Unable to load projects.");
     setProjects((result.projects || []).map((project: Project) => ({ ...project, updates: project.updates || [] })));
+  }
+
+  async function refreshCosts(projectId: string) {
+    const response = await fetch("/api/structural-project-costs?projectId=" + encodeURIComponent(projectId), { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load project costs.");
+    setCosts(current => ({ ...current, [projectId]: result.costs || [] }));
+  }
+
+  async function saveCost(project: Project) {
+    const draft = costDrafts[project.id] || { entryType: "DIRECT_COST", amountNaira: "", description: "", supplierName: "", reference: "", notes: "", occurredAt: new Date().toISOString().slice(0,16) };
+    setBusy(project.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/structural-project-costs", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: project.id, ...draft })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to record project cost.");
+      setCostDrafts(current => ({ ...current, [project.id]: { ...draft, amountNaira: "", description: "", supplierName: "", reference: "", notes: "" } }));
+      await refreshCosts(project.id);
+      setNotice("Project cost recorded for " + project.reference + ".");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to record project cost."); }
+    finally { setBusy(null); }
   }
 
   async function refreshFiles(projectId: string) {
@@ -39,7 +66,10 @@ export default function StructuralProjectsManager() {
 
   useEffect(() => { load().catch(e => setError(e instanceof Error ? e.message : "Unable to load projects.")); }, []);
   useEffect(() => {
-    if (expanded) refreshFiles(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load files."));
+    if (expanded) {
+      refreshFiles(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load files."));
+      refreshCosts(expanded).catch(e => setError(e instanceof Error ? e.message : "Unable to load project costs."));
+    }
   }, [expanded]);
 
   async function saveProjectDetails(project: Project) {
@@ -117,6 +147,9 @@ export default function StructuralProjectsManager() {
       const open = expanded === project.id;
       const draft = drafts[project.id] || { title: "", details: "", visible: true };
       const attachments = files[project.id] || [];
+      const projectCosts = costs[project.id] || [];
+      const costDraft = costDrafts[project.id] || { entryType: "DIRECT_COST", amountNaira: "", description: "", supplierName: "", reference: "", notes: "", occurredAt: new Date().toISOString().slice(0,16) };
+      const recordedCostKobo = projectCosts.reduce((sum, cost) => sum + BigInt(cost.amountKobo || "0"), 0n).toString();
       const projectDraft = projectDrafts[project.id] || {
         status: project.status,
         quotationNaira: project.quotationKobo == null ? "" : (Number(project.quotationKobo) / 100).toString(),
@@ -159,6 +192,43 @@ export default function StructuralProjectsManager() {
             <textarea value={draft.details} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, details: e.target.value } }))} placeholder="Describe the work completed, next steps or project progress" maxLength={5000} rows={3} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}><input type="checkbox" checked={draft.visible} onChange={e => setDrafts(v => ({ ...v, [project.id]: { ...draft, visible: e.target.checked } }))} /> Customer can see this progress update</label>
             <button type="button" disabled={busy === project.id} onClick={() => saveUpdate(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>{busy === project.id ? "Saving…" : "Save progress update"}</button>
+          </section>
+          <section style={{ display: "grid", gap: 8, borderTop: "1px solid #e5e5e5", paddingTop: 12 }}>
+            <strong>Project costs &amp; supplier records</strong>
+            <p style={{ color: "#666", fontSize: 12, margin: 0 }}>Record materials, labour and other project costs against this project. These are recorded costs, not a final profit calculation.</p>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Cost category
+              <select value={costDraft.entryType} onChange={e => setCostDrafts(v => ({ ...v, [project.id]: { ...costDraft, entryType: e.target.value } }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }}>
+                <option value="DIRECT_COST">Direct project cost (materials / labour)</option>
+                <option value="SUPPLIER_PAYMENT">Supplier payment</option>
+                <option value="EXPENSE">Other project expense</option>
+              </select>
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Amount (₦)
+              <input type="number" min="0.01" step="0.01" value={costDraft.amountNaira} onChange={e => setCostDrafts(v => ({ ...v, [project.id]: { ...costDraft, amountNaira: e.target.value } }))} placeholder="Enter amount" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Description
+              <input value={costDraft.description} maxLength={240} onChange={e => setCostDrafts(v => ({ ...v, [project.id]: { ...costDraft, description: e.target.value } }))} placeholder="e.g. Cement, wiring, carpenter labour" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Supplier / worker (optional)
+              <input value={costDraft.supplierName} maxLength={160} onChange={e => setCostDrafts(v => ({ ...v, [project.id]: { ...costDraft, supplierName: e.target.value } }))} placeholder="Supplier or subcontractor name" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Receipt / reference (optional)
+              <input value={costDraft.reference} maxLength={120} onChange={e => setCostDrafts(v => ({ ...v, [project.id]: { ...costDraft, reference: e.target.value } }))} placeholder="Receipt or invoice number" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Cost date
+              <input type="datetime-local" value={costDraft.occurredAt} onChange={e => setCostDrafts(v => ({ ...v, [project.id]: { ...costDraft, occurredAt: e.target.value } }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            </label>
+            <textarea value={costDraft.notes} maxLength={4000} onChange={e => setCostDrafts(v => ({ ...v, [project.id]: { ...costDraft, notes: e.target.value } }))} rows={2} placeholder="Additional internal notes" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+            <button type="button" disabled={busy === project.id} onClick={() => saveCost(project)} style={{ justifySelf: "start", border: 0, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 7, fontWeight: 700 }}>{busy === project.id ? "Saving…" : "Record project cost"}</button>
+            <div style={{ border: "1px solid #e4e4e4", borderRadius: 8, padding: 10 }}>
+              <strong style={{ fontSize: 13 }}>Recorded project costs</strong>
+              <div style={{ fontSize: 18, fontWeight: 750, margin: "5px 0" }}>₦{(Number(recordedCostKobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              {projectCosts.map(cost => <div key={cost.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, borderTop: "1px solid #eee", padding: "8px 0", fontSize: 12 }}>
+                <div><strong>{cost.description}</strong><div style={{ color: "#777" }}>{cost.entryType.replaceAll("_"," ")} · {cost.supplierName || "No supplier"} · {new Date(cost.occurredAt).toLocaleDateString("en-NG")}</div>{cost.reference && <div style={{ color: "#777" }}>Ref: {cost.reference}</div>}</div>
+                <strong style={{ whiteSpace: "nowrap" }}>₦{(Number(cost.amountKobo) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+              </div>)}
+              {!projectCosts.length && <p style={{ color: "#777", fontSize: 12 }}>No costs recorded against this project yet.</p>}
+            </div>
           </section>
           <section style={{ display: "grid", gap: 8 }}>
             <strong>Project drawings, reports, photos &amp; videos</strong>
