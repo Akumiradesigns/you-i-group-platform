@@ -25,7 +25,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     : null;
   const image = serviceImage(business.slug, serviceName);
   const isCreation = business.slug === "creation";
-  const isCreation = business.slug === "creation";
 
   return (
     <main className={`service-detail-page service-theme-${business.slug} ${isCreation ? "creation-service-detail" : ""}`}>
@@ -73,7 +72,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <header className="site-header inner-header service-detail-header">
         <Link className="brand service-brand-logo" href={`/business/${business.slug}`} aria-label={`${business.name} home`}><img src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} /></Link>
         <div className="service-detail-nav">
-          <Link className="service-back-creation" href={`/business/${business.slug}`}>← BACK TO YOU &amp; I CREATION</Link>
+          <Link className="service-back-creation" href={`/business/${business.slug}`}>← BACK TO {business.name.toUpperCase()}</Link>
           <Link className="service-back-group" href="/">← GROUP HOME</Link>
         </div>
       </header>
@@ -137,6 +136,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           <ul>{details.includes.map((item) => <li key={item}>{item}</li>)}</ul>
         </section>
       )}
+      </>
       )}
       <footer className="simple-footer"><MainMenuLink>← Back to Main Menu</MainMenuLink><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
