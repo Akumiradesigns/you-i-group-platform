@@ -65,6 +65,7 @@ export async function POST(request: NextRequest) {
         }> = [];
         let subtotal = 0n;
         const seenItems = new Set<string>();
+        const quantitiesByProduct = new Map<string, number>();
 
         for (const item of inputItems) {
           const productId = clean(item.itemId, 100);
@@ -103,9 +104,11 @@ export async function POST(request: NextRequest) {
             throw new Error(`The selected option for ${product.name} is no longer available.`);
           }
 
-          if (quantity > availableStock) {
-            throw new Error(`${name} has only ${availableStock} available. Please update your cart.`);
+          const aggregateQuantity = (quantitiesByProduct.get(product.id) || 0) + quantity;
+          if (quantity > availableStock || aggregateQuantity > product.stock) {
+            throw new Error(`${name} does not have enough available stock for this quantity. Please update your cart.`);
           }
+          quantitiesByProduct.set(product.id, aggregateQuantity);
           const lineTotal = price * BigInt(quantity);
           subtotal += lineTotal;
           orderLines.push({
