@@ -17,19 +17,16 @@ export async function POST(request: NextRequest) {
     const businessSlug = clean(body.businessSlug, 40);
     const customerName = clean(body.customerName, 100);
     const customerPhone = clean(body.customerPhone, 25);
-    const customerEmail = clean(body.customerEmail, 160);
+    const customerAddress = clean(body.customerAddress ?? body.address, 1000);
     const serviceName = clean(body.serviceName, 120);
     const description = clean(body.description, 3000);
 
-    if (!businessSlug || !customerName || !customerPhone || !serviceName) {
-      return NextResponse.json({ error: "Please complete all required fields." }, { status: 400 });
+    if (!businessSlug || !customerName || !customerPhone || !customerAddress || !serviceName) {
+      return NextResponse.json({ error: "Please provide your full name, phone number, address and the service you need." }, { status: 400 });
     }
     const digits = customerPhone.replace(/[^0-9]/g, "");
     if (digits.length < 7 || digits.length > 15) {
       return NextResponse.json({ error: "Enter a valid contact phone number." }, { status: 400 });
-    }
-    if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
-      return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     }
 
     const business = await prisma.business.findUnique({
@@ -45,7 +42,7 @@ export async function POST(request: NextRequest) {
         reference,
         customerName,
         customerPhone,
-        customerEmail: customerEmail || null,
+        customerAddress,
         serviceName,
         description: description || "Customer requested a follow-up to discuss this service."
       },
@@ -53,11 +50,11 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({
-      message: "Your enquiry has been received. The business team will contact you to arrange the next step.",
+      message: "Your enquiry has been received. Keep your reference number to track its progress.",
       business: business.name,
       request: serviceRequest
     }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: "We could not submit your enquiry right now. Please try again later." }, { status: 503 });
+    return NextResponse.json({ error: "We could not submit this request right now. Please try again later." }, { status: 503 });
   }
 }
