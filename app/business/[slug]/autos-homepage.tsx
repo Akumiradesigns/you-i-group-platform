@@ -652,6 +652,23 @@ export default function AutosHomepage() {
             font-weight:400!important;
           }
         }
+        /* Luxury editorial typography for the white new/used vehicle banner. */
+        .autos-fresh .af-market-card strong{
+          font-family:"Bodoni Moda","Cormorant Garamond",Didot,serif!important;
+          font-size:clamp(22px,2vw,26px)!important;
+          font-weight:400!important;
+          letter-spacing:-.018em!important;
+          line-height:1.2!important;
+          text-transform:none!important;
+          font-variant:normal!important;
+        }
+        @media(max-width:720px){
+          .autos-fresh .af-market-card strong{
+            font-size:21px!important;
+            line-height:1.22!important;
+            letter-spacing:-.012em!important;
+          }
+        }
         @media(max-width:720px){
           .autos-fresh .af-copy h1{font-size:clamp(44px,10.5vw,60px)!important}
           .autos-fresh .af-catalogue-head h2{font-size:clamp(34px,8vw,44px)!important}
