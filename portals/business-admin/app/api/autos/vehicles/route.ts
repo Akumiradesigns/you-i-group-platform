@@ -43,7 +43,7 @@ export async function POST(req:NextRequest){
 export async function PATCH(req:NextRequest){
  try{const c=await context();if("response" in c)return c.response;if(c.role==="STAFF")return fail("Only an Autos administrator or Group Owner can edit vehicles.",403);
  const b=await req.json(),id=str(b.id,128);if(!id)return fail("Vehicle ID is required.");const checked=validate(b);if("error" in checked)return fail(checked.error);const v=checked.value;
- const rows=await c.sql`UPDATE public."Vehicle" SET "make"=${v.make},"model"=${v.model},"year"=${v.year},"trim"=${v.trim},"vehicleType"=${v.vehicleType},"mileageKm"=${v.mileage},"condition"=${v.condition}::public."VehicleCondition","priceKobo"=${v.price},"purchaseCostKobo"=${v.purchase}  "description"=${v.description},"transmission"=${v.transmission},"fuelType"=${v.fuelType},"exteriorColor"=${v.exteriorColor} ,"updatedAt"=now() WHERE "id"=${id} AND "businessId"=${c.businessId} RETURNING "id"`;
+ const rows=await c.sql`UPDATE public."Vehicle" SET "make"=${v.make},"model"=${v.model},"year"=${v.year},"trim"=${v.trim},"vehicleType"=${v.vehicleType},"mileageKm"=${v.mileage},"condition"=${v.condition}::public."VehicleCondition","priceKobo"=${v.price},"purchaseCostKobo"=${v.purchase},"description"=${v.description},"transmission"=${v.transmission},"fuelType"=${v.fuelType},"exteriorColor"=${v.exteriorColor} ,"updatedAt"=now() WHERE "id"=${id} AND "businessId"=${c.businessId} RETURNING "id"`;
  if(!rows.length)return fail("Vehicle not found.",404);return NextResponse.json({success:true});
  }catch(e){console.error("Autos inventory PATCH",e);return fail("Vehicle could not be updated.",500);}
 }
