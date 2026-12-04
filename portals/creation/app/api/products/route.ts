@@ -29,10 +29,14 @@ export async function POST(request: Request) {
     if (!variants.length) return NextResponse.json({ error: "Add at least one size/colour/price variant." }, { status: 400 });
 
     const sql = neon(databaseUrl);
+    const businessRows = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'creation' AND "isActive" = true LIMIT 1`;
+    if (!businessRows.length) return NextResponse.json({ error: "You & I Creation is not configured in the shared database." }, { status: 409 });
+    const businessId = String(businessRows[0].id);
+
     let categoryId: string | null = null;
     if (categoryName) {
       const slug = categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const rows = await sql`INSERT INTO public."Category" ("id", "businessId", "name", "slug") VALUES (${crypto.randomUUID()}, 'cuid_creation', ${categoryName}, ${slug}) ON CONFLICT ("businessId", "slug") DO UPDATE SET "name" = EXCLUDED."name" RETURNING "id"`;
+      const rows = await sql`INSERT INTO public."Category" ("id", "businessId", "name", "slug") VALUES (${crypto.randomUUID()}, ${businessId}, ${categoryName}, ${slug}) ON CONFLICT ("businessId", "slug") DO UPDATE SET "name" = EXCLUDED."name" RETURNING "id"`;
       categoryId = String(rows[0].id);
     }
     const validVariants = variants.map((v: any) => ({
@@ -45,7 +49,7 @@ export async function POST(request: Request) {
 
     const productId = crypto.randomUUID();
     const basePrice = Math.min(...validVariants.map((v: any) => v.price));
-    await sql`INSERT INTO public."Product" ("id", "businessId", "categoryId", "sku", "name", "description", "priceKobo", "stock", "isActive", "updatedAt") VALUES (${productId}, 'cuid_creation', ${categoryId}, ${sku}, ${name}, ${description}, ${basePrice}, ${validVariants.reduce((n: number, v: any) => n + v.stock, 0)}, true, NOW())`;
+    await sql`INSERT INTO public."Product" ("id", "businessId", "categoryId", "sku", "name", "description", "priceKobo", "stock", "isActive", "updatedAt") VALUES (${productId}, ${businessId}, ${categoryId}, ${sku}, ${name}, ${description}, ${basePrice}, ${validVariants.reduce((n: number, v: any) => n + v.stock, 0)}, true, NOW())`;
     for (let i = 0; i < images.length; i++) {
       await sql`INSERT INTO public."ProductImage" ("id", "productId", "url", "altText", "sortOrder") VALUES (${crypto.randomUUID()}, ${productId}, ${images[i]}, ${name}, ${i})`;
     }
@@ -54,7 +58,7 @@ export async function POST(request: Request) {
       const variantId = crypto.randomUUID();
       await sql`INSERT INTO public."ProductVariant" ("id", "productId", "sku", "size", "color", "priceKobo", "stock", "isActive", "updatedAt") VALUES (${variantId}, ${productId}, ${sku + "-" + (i + 1)}, ${v.size}, ${v.color}, ${v.price}, ${v.stock}, true, NOW())`;
       if (v.stock > 0) {
-        await sql`INSERT INTO public."InventoryMovement" ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt") VALUES (${crypto.randomUUID()},'cuid_creation',${productId},${variantId},'OPENING_BALANCE'::"InventoryMovementType",${v.stock},'New Creation product','Initial stock entered when creating this product option.',NOW(),NOW())`;
+        await sql`INSERT INTO public."InventoryMovement" ("id","businessId","productId","productVariantId","movementType","quantityDelta","reference","notes","occurredAt","createdAt") VALUES (${crypto.randomUUID()},${businessId},${productId},${variantId},'OPENING_BALANCE'::"InventoryMovementType",${v.stock},'New Creation product','Initial stock entered when creating this product option.',NOW(),NOW())`;
       }
     }
     return NextResponse.json({ ok: true, productId });
