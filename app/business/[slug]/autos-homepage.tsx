@@ -201,7 +201,7 @@ export default function AutosHomepage() {
 
 
       <section className="af-catalogue" id="buy-vehicle">
-        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>EXPLORE OUR FULL COLLECTION</h2><p>Browse every available vehicle — brand new, pre-order, foreign-used and Nigerian-used — all in one place.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
+        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>Explore Our Full Collection</h2><p>Browse every available vehicle — brand new, pre-order, foreign-used and Nigerian-used — all in one place.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
 
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
@@ -568,7 +568,7 @@ export default function AutosHomepage() {
           .af-footer-bottom{grid-template-columns:1fr auto;gap:12px}
         }
 
-        /* Autos editorial typography — applied to the actual homepage, not global fallbacks. */
+        /* Refined luxury typography: lighter weights, editorial casing and calmer scale. */
         .autos-fresh{font-family:var(--font-dm-sans),sans-serif!important}
         .autos-fresh .af-copy h1,
         .autos-fresh .af-section-head h2,
@@ -577,27 +577,31 @@ export default function AutosHomepage() {
         .autos-fresh .af-catalogue-head h2,
         .autos-fresh .af-contact h2{
           font-family:var(--font-bodoni-moda),Didot,"Bodoni MT",serif!important;
-          font-weight:500!important;letter-spacing:-.0.035em!important;
-          line-height:1.02!important;
+          font-weight:400!important;
+          letter-spacing:.012em!important;
+          line-height:1.1!important;
+          text-transform:none!important;
         }
-        .autos-fresh .af-copy h1{font-size:clamp(54px,7.2vw,98px)!important;letter-spacing:-.045em!important}
-        .autos-fresh .af-catalogue-head h2{font-size:clamp(40px,5vw,64px)!important;letter-spacing:-.035em!important}
-        .autos-fresh .af-service-page-head h2,.autos-fresh .af-finance h2{font-size:clamp(42px,5.3vw,70px)!important}
+        .autos-fresh .af-copy h1{font-size:clamp(48px,6.2vw,82px)!important;letter-spacing:.005em!important}
+        .autos-fresh .af-catalogue-head h2{font-size:clamp(38px,4.4vw,56px)!important}
+        .autos-fresh .af-service-page-head h2,
+        .autos-fresh .af-finance h2{font-size:clamp(40px,4.8vw,62px)!important}
         .autos-fresh .af-vehicle-copy h3,
         .autos-fresh .af-service-page-copy h3,
         .autos-fresh .af-market-card strong{
           font-family:var(--font-barlow-condensed),sans-serif!important;
-          font-weight:600!important;letter-spacing:.015em!important;
+          font-weight:500!important;
+          letter-spacing:.045em!important;
           text-transform:uppercase;
         }
-        .autos-fresh .af-vehicle-copy h3{font-size:clamp(25px,2.3vw,32px)!important;line-height:1.08!important}
+        .autos-fresh .af-vehicle-copy h3{font-size:clamp(24px,2.1vw,29px)!important;line-height:1.12!important}
         .autos-fresh .af-vehicle-copy strong,
         .autos-fresh .af-footer-phone,
         .autos-fresh .af-market-card button{
           font-family:var(--font-space-grotesk),sans-serif!important;
-          font-weight:600!important;letter-spacing:-.025em!important;
+          font-weight:500!important;letter-spacing:-.015em!important;
         }
-        .autos-fresh .af-vehicle-copy strong{font-size:24px!important}
+        .autos-fresh .af-vehicle-copy strong{font-size:22px!important}
         .autos-fresh .af-nav,
         .autos-fresh .af-group-home,
         .autos-fresh .af-primary,
@@ -609,7 +613,7 @@ export default function AutosHomepage() {
         .autos-fresh .af-contact>a,
         .autos-fresh .af-footer-whatsapp{
           font-family:var(--font-space-grotesk),sans-serif!important;
-          font-weight:600!important;letter-spacing:.055em!important;
+          font-weight:500!important;letter-spacing:.045em!important;
         }
         .autos-fresh .af-description,
         .autos-fresh .af-catalogue-head p:not(.af-eyebrow),
@@ -628,14 +632,14 @@ export default function AutosHomepage() {
         .autos-fresh .af-footer-tagline,
         .autos-fresh .af-footer-links h3{
           font-family:var(--font-space-grotesk),sans-serif!important;
-          font-weight:700!important;letter-spacing:.19em!important;
+          font-weight:500!important;letter-spacing:.16em!important;
         }
-        .autos-fresh .af-contact h2{font-size:clamp(38px,4.5vw,58px)!important}
+        .autos-fresh .af-contact h2{font-size:clamp(36px,4.2vw,52px)!important}
         @media(max-width:720px){
-          .autos-fresh .af-copy h1{font-size:clamp(48px,12vw,68px)!important}
-          .autos-fresh .af-catalogue-head h2{font-size:clamp(36px,9vw,48px)!important}
-          .autos-fresh .af-vehicle-copy h3{font-size:24px!important}
-          .autos-fresh .af-vehicle-copy strong{font-size:20px!important}
+          .autos-fresh .af-copy h1{font-size:clamp(44px,10.5vw,60px)!important}
+          .autos-fresh .af-catalogue-head h2{font-size:clamp(34px,8vw,44px)!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:23px!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:19px!important}
         }
       `}
 </style>
