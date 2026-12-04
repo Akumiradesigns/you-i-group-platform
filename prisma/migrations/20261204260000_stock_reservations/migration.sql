@@ -21,6 +21,15 @@ CREATE OR REPLACE FUNCTION public.reserve_order_item_stock(
 DECLARE v_product_stock INTEGER; v_variant_stock INTEGER; v_reserved_product BIGINT; v_reserved_variant BIGINT;
 BEGIN
   IF p_quantity IS NULL OR p_quantity <= 0 THEN RAISE EXCEPTION 'INVALID_RESERVATION_QUANTITY'; END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public."Order" o
+    INNER JOIN public."OrderItem" oi ON oi."orderId"=o."id"
+    WHERE o."id"=p_order_id AND o."businessId"=p_business_id
+      AND o."status"='PENDING_PAYMENT'::"OrderStatus"
+      AND oi."id"=p_order_item_id AND oi."productId"=p_product_id
+      AND oi."productVariantId" IS NOT DISTINCT FROM p_variant_id
+      AND oi."quantity"=p_quantity
+  ) THEN RAISE EXCEPTION 'ORDER_ITEM_RESERVATION_MISMATCH'; END IF;
   SELECT p."stock" INTO v_product_stock FROM public."Product" p
   WHERE p."id"=p_product_id AND p."businessId"=p_business_id AND p."isActive"=TRUE FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'PRODUCT_UNAVAILABLE'; END IF;
