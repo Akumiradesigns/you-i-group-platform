@@ -160,6 +160,11 @@ export default async function DashboardPage({
               </div>)}
             </div>
           </section>
+          {access.isGroupAdmin && <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+            <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer notification settings</h2>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Set a separate WhatsApp recipient for each business. This saves the numbers only; WhatsApp sending is not connected.</p>
+            <Link href="/dashboard/notifications" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage business WhatsApp numbers</Link>
+          </section>}
           <section>
             <h2 style={{ fontSize: 20, marginBottom: 14 }}>Your business workspaces</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(245px,1fr))", gap: 14 }}>
