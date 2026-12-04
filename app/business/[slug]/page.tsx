@@ -57,10 +57,9 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <p>Choose the service you need. Send an enquiry or start a conversation with the relevant team.</p>
         </div>
         <div className="landing-service-grid">
-          {business.services.map((service, index) => (
+          {business.services.map((service) => (
             <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
               <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} loading="lazy" decoding="async" />
-              <span className="landing-service-number">0{index + 1}</span>
               <h3>{service}</h3>
               <span className="landing-card-action">Explore & enquire <b>→</b></span>
             </Link>
@@ -82,8 +81,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       )}
 
       <section className="landing-contact">
-        <div><p className="landing-eyebrow">LET’S GET STARTED</p><h2>Tell us what you have in mind.</h2><p>Our team will guide you through the right next step. Where an inspection or assessment is needed, the quotation follows that assessment.</p></div>
-        <a href="#enquiry" className="landing-primary">Contact the Team ↗</a>
+        <div><p className="landing-eyebrow">{business.contactEyebrow ?? "LET’S GET STARTED"}</p><h2>{business.contactTitle ?? "Tell us what you have in mind."}</h2><p>{business.contactDescription ?? "Our team will guide you through the right next step. Where an inspection or assessment is needed, the quotation follows that assessment."}</p></div>
+        <a href={business.whatsappNumber ? `https://wa.me/${business.whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I would like to contact the ${business.name} team. Please assist me.`)}` : "#enquiry"} target={business.whatsappNumber ? "_blank" : undefined} rel={business.whatsappNumber ? "noreferrer" : undefined} className="landing-primary">Contact the Team ↗</a>
       </section>
       <footer className="landing-footer"><a href="/">YOU & I GROUP OF COMPANIES</a><span>{business.name}</span><span>© {new Date().getFullYear()}</span></footer>
     </main>
