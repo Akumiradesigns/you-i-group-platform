@@ -5,6 +5,7 @@ import BusinessExperience from "./experience";
 import AutosHomepage from "./autos-homepage";
 import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
+import StructuralServices from "./structural-services";
 
 export function generateStaticParams() {
   return businesses.map((business) => ({ slug: business.slug }));
@@ -88,15 +89,22 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <div><p className="landing-eyebrow">WHAT WE OFFER</p><h2>Our <em>Services</em></h2></div>
           <p>Choose the service you need. Send an enquiry or start a conversation with the relevant team.</p>
         </div>
-        <div className="landing-service-grid">
-          {business.services.map((service) => (
-            <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
-              <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} loading="lazy" decoding="async" />
-              <h3>{service}</h3>
-              <span className="landing-card-action">Explore & enquire <b>→</b></span>
-            </Link>
-          ))}
-        </div>
+        {business.slug === "structural" ? (
+          <StructuralServices services={business.services.map((service) => ({
+            title: service,
+            image: serviceImage(business.slug, service) ?? "",
+          }))} />
+        ) : (
+          <div className="landing-service-grid">
+            {business.services.map((service) => (
+              <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
+                <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} loading="lazy" decoding="async" />
+                <h3>{service}</h3>
+                <span className="landing-card-action">Explore & enquire <b>→</b></span>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
 
