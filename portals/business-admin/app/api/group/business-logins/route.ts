@@ -105,10 +105,14 @@ export async function POST(request: NextRequest) {
       ), eligible AS MATERIALIZED (
         SELECT c."id" FROM chosen c
         WHERE NOT EXISTS (SELECT 1 FROM public."BusinessMembership" m WHERE m."userId"=c."id")
+      ), enabled_user AS (
+        UPDATE public."User" u SET "isActive"=true,"name"=${name},"updatedAt"=NOW()
+        FROM eligible e WHERE u."id"=e."id"
+        RETURNING u."id"
       ), member AS (
         INSERT INTO public."BusinessMembership" ("id","userId","businessId","role","createdAt")
         SELECT ${membershipId},e."id",b."id",'BUSINESS_ADMIN'::"StaffRole",NOW()
-        FROM eligible e CROSS JOIN public."Business" b
+        FROM enabled_user e CROSS JOIN public."Business" b
         WHERE b."id"=${businessRows[0].id} AND b."isActive"=true
         RETURNING "userId","businessId","role"
       ), audited AS (
