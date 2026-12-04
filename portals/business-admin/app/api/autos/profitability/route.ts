@@ -30,14 +30,14 @@ export async function GET(){
      FROM public.autos_vehicle_costs WHERE company_id=${companyId} GROUP BY DATE_TRUNC('month',cost_date)
     ) x GROUP BY x.month_date ORDER BY x.month_date DESC LIMIT 24` ,
    sql`SELECT v.id,v.make,v.model,v.model_year AS year,v.availability,
-    COALESCE(SUM(DISTINCT c.amount_ngn),0)::text AS total_cost,
-    COALESCE(MAX(s.sale_price_ngn) FILTER (WHERE s.status='completed'),0)::text AS sale_price
-    FROM public.autos_vehicles v LEFT JOIN public.autos_vehicle_costs c ON c.vehicle_id=v.id AND c.company_id=v.company_id
-    LEFT JOIN public.autos_sales s ON s.vehicle_id=v.id AND s.company_id=v.company_id
+    COALESCE(c.total_cost,0)::text AS total_cost,
+    COALESCE(s.sale_price,0)::text AS sale_price
+    FROM public.autos_vehicles v LEFT JOIN (SELECT vehicle_id,company_id,SUM(amount_ngn) AS total_cost FROM public.autos_vehicle_costs GROUP BY vehicle_id,company_id) c ON c.vehicle_id=v.id AND c.company_id=v.company_id
+    LEFT JOIN (SELECT vehicle_id,company_id,MAX(sale_price_ngn) FILTER (WHERE status='completed') AS sale_price FROM public.autos_sales GROUP BY vehicle_id,company_id) s ON s.vehicle_id=v.id AND s.company_id=v.company_id
     WHERE v.company_id=${companyId} GROUP BY v.id ORDER BY v.created_at DESC LIMIT 500`
   ]);
   const totalCosts=vehicles.reduce((n:any,v:any)=>n+Number(v.total_cost||0),0);
   const completedSales=Number(summary[0]?.completed_sales||0);
-  return NextResponse.json({summary:{completedSales,cashReceived:Number(summary[0]?.cash_received||0),outstanding:Number(summary[0]?.outstanding||0),recordedCosts:totalCosts,grossMargin:completedSales-totalCosts},monthly,vehicles});
+  return NextResponse.json({summary:{completedSales,cashReceived:Number(summary[0]?.cash_received||0),outstanding:Number(summary[0]?.outstanding||0),recordedCosts:totalCosts,netAfterRecordedCosts:completedSales-totalCosts},monthly,vehicles:vehicles.map((v:any)=>({...v,grossMargin:Number(v.sale_price||0)-Number(v.total_cost||0)}))});
  }catch(error){console.error("Autos profitability report failed",error);return NextResponse.json({error:"Could not load vehicle profitability report."},{status:500});}
 }
