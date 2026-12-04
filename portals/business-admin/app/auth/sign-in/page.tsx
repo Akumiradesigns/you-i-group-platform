@@ -78,9 +78,9 @@ export default function SignInPage() {
 
   const submit = otpMode ? verify : resetMode ? reset : signIn;
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:22}}><section style={{width:"100%",maxWidth:430,background:"#fff",padding:30,borderRadius:16,boxShadow:"0 12px 40px rgba(0,0,0,.06)"}}>
-    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Authorised You & I Group administrators and staff only. Your access is determined by your assigned business permissions.</p>
+    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Each business uses its own dedicated email and password. The Group Owner has separate access to all five business workspaces.</p>
     <form onSubmit={submit} style={{display:"grid",gap:14,marginTop:24}}>
-      <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Administrator email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field} readOnly={otpMode}/></label>
+      <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Business login email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field} readOnly={otpMode}/></label>
       {!resetMode && !otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} style={field}/></label>}
       {otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Email verification code<input inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={e=>setOtp(e.target.value)} style={field} placeholder="Enter the 6-digit code"/></label>}
       {message && <p role="status" style={{color:"#18794e",fontSize:14}}>{message}</p>}{error && <p role="alert" style={{color:"#b42318",fontSize:14}}>{error}</p>}
