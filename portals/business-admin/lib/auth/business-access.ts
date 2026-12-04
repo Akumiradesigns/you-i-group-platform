@@ -15,9 +15,11 @@ export type BusinessAccessResult =
  * Resolve business access from the authenticated server session and database memberships.
  * Never accepts a business ID or role from the browser as proof of access.
  *
- * PORTAL_GROUP_ADMIN_EMAILS is the explicit break-glass/group-owner allowlist.
- * All other users must have an active User + BusinessMembership row.
+ * The Group Owner email is a bootstrap fallback for the first private deployment.
+ * PORTAL_GROUP_ADMIN_EMAILS can override it with a comma-separated allowlist.
  */
+const bootstrapGroupOwnerEmail = "akuchebem1@gmail.com";
+
 export async function getBusinessAccess(): Promise<BusinessAccessResult> {
   const { data } = await auth.getSession();
   const email = data?.user?.email?.trim().toLowerCase() || "";
@@ -27,10 +29,11 @@ export async function getBusinessAccess(): Promise<BusinessAccessResult> {
     return { ok: false, status: 500, error: "The administration database is not configured." };
   }
 
-  const groupAdmins = (process.env.PORTAL_GROUP_ADMIN_EMAILS || "")
+  const configuredGroupAdmins = (process.env.PORTAL_GROUP_ADMIN_EMAILS || "")
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
+  const groupAdmins = configuredGroupAdmins.length ? configuredGroupAdmins : [bootstrapGroupOwnerEmail];
   const isGroupAdmin = groupAdmins.includes(email);
   const sql = neon(process.env.DATABASE_URL);
 
@@ -66,8 +69,6 @@ export async function getBusinessAccess(): Promise<BusinessAccessResult> {
     return { ok: false, status: 403, error: "This account has not been assigned access to a business." };
   }
 
-  // Each business uses one dedicated shared login. Only the Group Owner
-  // allowlist may access more than one business workspace.
   if (rows.length !== 1) {
     return {
       ok: false,
