@@ -273,23 +273,18 @@ export default function AutosHomepage() {
         <div className="af-footer-shell">
           <div className="af-footer-topline"><span>THE YOU &amp; I AUTOS EXPERIENCE</span><span>DRIVE WITH CONFIDENCE <i>—</i> ARRIVE IN STYLE</span></div>
           <div className="af-footer-main">
-            <div className="af-footer-brand">
-              <p className="af-footer-editorial">A MORE CONSIDERED WAY TO DRIVE.</p>
-              <p className="af-footer-tagline">YOUR JOURNEY. OUR COMMITMENT.</p>
-              <p className="af-footer-intro">A considered approach to finding, sourcing and owning the right vehicle. Personal service, every step of the way.</p>
-              <a className="af-footer-whatsapp" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">SPEAK TO OUR TEAM <span>↗</span></a>
+            <div className="af-footer-brand af-footer-assistance">
+              <span className="af-footer-contact-kicker">PERSONAL ASSISTANCE</span>
+              <h3>LET’S TALK CARS.</h3>
+              <p className="af-footer-intro">Have a vehicle in mind? Let’s find the right one for you.</p>
+              <a className="af-footer-phone" href="tel:+2349162534308">+234 916 253 4308</a>
+              <a className="af-footer-contact-link" href="https://wa.me/2349162534308" target="_blank" rel="noreferrer"><span className="af-footer-whatsapp-dot">↗</span> WhatsApp enquiries</a>
             </div>
             <div className="af-footer-directory">
               <nav className="af-footer-links" aria-label="Explore You & I Autos"><h3>DISCOVER</h3><Link href="/business/autos/vehicles?condition=BRAND_NEW">New &amp; Pre-Order</Link><Link href="/business/autos/vehicles?condition=USED">Foreign &amp; Nigerian Used</Link><Link href="/business/autos/vehicles">Vehicle Collection</Link><Link href="/business/autos/videos">The Video Gallery</Link></nav>
               <nav className="af-footer-links" aria-label="You & I Autos services"><h3>OUR SERVICES</h3><Link href="/business/autos/services/pre-order">Pre-Order</Link><Link href="/business/autos/services/vehicle-sourcing">Vehicle Sourcing</Link><Link href="/business/autos/services/car-rentals">Car Rentals</Link><Link href="/business/autos/services/car-financing">Car Financing</Link></nav>
             </div>
-            <div className="af-footer-contact">
-              <span className="af-footer-contact-kicker">PERSONAL ASSISTANCE</span>
-              <h3>LET’S TALK CARS.</h3>
-              <p>Have a vehicle in mind? Let’s find the right one for you.</p>
-              <a className="af-footer-phone" href="tel:+2349162534308">+234 916 253 4308</a>
-              <a className="af-footer-contact-link" href="https://wa.me/2349162534308" target="_blank" rel="noreferrer"><span className="af-footer-whatsapp-dot">↗</span> WhatsApp enquiries</a>
-            </div>
+
           </div>
           <div className="af-footer-bottom"><span>© {new Date().getFullYear()} YOU &amp; I AUTOS. ALL RIGHTS RESERVED.</span><Link href="/">A MEMBER OF YOU &amp; I GROUP OF COMPANIES</Link><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top">↑</button></div>
         </div>
@@ -538,7 +533,13 @@ export default function AutosHomepage() {
         .af-footer{padding-top:58px;background:#fff}
         .af-footer-topline{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 18px;border-bottom:1px solid #e8e4dd;color:#85817a;font-size:9px;font-weight:700;letter-spacing:2px}
         .af-footer-topline i{font-style:normal;color:#a91624;padding:0 5px}
-        .af-footer-main{grid-template-columns:minmax(230px,1.05fr) minmax(320px,1.35fr) minmax(240px,.9fr);gap:clamp(28px,4vw,64px);padding:38px 0 48px}
+        .af-footer-main{grid-template-columns:minmax(260px,.9fr) minmax(320px,1.1fr);gap:clamp(28px,5vw,76px);padding:38px 0 48px}
+        .af-footer-assistance{display:flex;flex-direction:column;align-items:flex-start;gap:15px;padding:8px 0 0}
+        .af-footer-assistance .af-footer-contact-kicker{font-size:9px;letter-spacing:2.2px;color:#918b82;font-weight:800}
+        .af-footer-assistance h3{margin:0;color:#202329;font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,3vw,40px);font-weight:500;letter-spacing:-.5px}
+        .af-footer-assistance .af-footer-intro{max-width:330px;margin:0;color:#656970;font-size:14px;line-height:1.8}
+        .af-footer-assistance .af-footer-phone{margin-top:5px;color:#202329;font-size:21px;font-weight:800;letter-spacing:.1px}
+        .af-footer-assistance .af-footer-contact-link{display:inline-flex;align-items:center;gap:10px;color:#a91624;font-size:13px;font-weight:700}
         .af-footer-editorial{max-width:300px;margin:0 0 22px;color:#202329;font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,2.5vw,34px);line-height:1.2;letter-spacing:-.4px}
         .af-footer-brand .af-footer-tagline{margin:23px 0 11px;font-size:9px;letter-spacing:2.1px}
         .af-footer-brand .af-footer-intro{max-width:315px;font-size:14px;line-height:1.85}
