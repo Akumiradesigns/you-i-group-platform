@@ -41,7 +41,9 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.update_order_status_with_inventory(
+DROP FUNCTION IF EXISTS public.update_order_status_with_inventory(TEXT,TEXT,"OrderStatus",TEXT,BOOLEAN,TEXT);
+
+CREATE FUNCTION public.update_order_status_with_inventory(
   p_business_id TEXT,p_reference TEXT,p_status "OrderStatus",p_note TEXT,p_visible_to_customer BOOLEAN,p_updated_by TEXT
 ) RETURNS TABLE("reference" TEXT,"status" TEXT,"stock_deducted" BOOLEAN,"reservation_released" BOOLEAN)
 LANGUAGE plpgsql AS $$
