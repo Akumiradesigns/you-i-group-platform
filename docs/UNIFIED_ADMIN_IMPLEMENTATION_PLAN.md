@@ -1,0 +1,93 @@
+# Unified You & I Group Administration System
+
+## Product direction
+
+Build one secure administration portal for You & I Group of Companies, backed by one shared PostgreSQL database and one shared file-storage service. The portal has a group-wide overview and five business workspaces. Each workspace has its own navigation, terminology, records, workflows, and permissions; business data remains tenant-scoped.
+
+This replaces the current deployment pattern of separate business admin sites. The existing business-specific code is treated as reusable functionality to be consolidated, not discarded.
+
+## Businesses and workspace scope
+
+### You & I Creation
+Interior design, decoration, renovation, and interior products.
+- Product catalogue, variants, unlimited admin-managed stock quantities, stock movement ledger, restocking, adjustments, suppliers, and low-stock reporting.
+- Client profiles, quotations, invoices, receipts, sales, partial payments, credit balances, and transaction history.
+- Design/renovation projects, milestones, budgets, materials, labour, project costs, and profitability.
+- Upload product imagery, design concepts, project/site images and videos, quotations, invoices, and documents.
+
+### You & I Management
+Talent management, representation, PR, marketing, branding, and digital media.
+- Talent profiles and representation agreements.
+- Brand/client CRM, enquiries, bookings, campaigns, schedules, deliverables, contracts, and approvals.
+- Fees, deposits, instalments, receivables, expenses, talent payouts, and campaign profitability.
+- Upload talent media, portfolios, campaign assets, deliverable evidence, contracts, and documents.
+
+### Sweep Feet Cleaning Services
+Residential/commercial cleaning, deep cleaning, post-construction cleaning, chair washing, and fumigation.
+- Enquiries, inspections, quotations, bookings, schedules, job cards, staff assignments, checklists, and completion evidence.
+- Chemicals, machines, equipment, consumables, supplier records, stock usage, and restocking.
+- Client records, invoices, receipts, deposits, balances, expenses, and job profitability.
+- Upload before/after photos, videos, inspection reports, job evidence, invoices, and documents.
+
+### You & I Autos
+Vehicle sourcing, sales, and supply (not vehicle repair).
+- Vehicle stock, acquisition cost, landed/preparation costs where applicable, asking/sale price, status, and complete stock history.
+- Enquiries, customer CRM, reservations, sales, payment schedules, receipts, commissions, and expenses.
+- Upload vehicle photos, walkaround videos, inspection reports, ownership papers, invoices, and transaction documents.
+
+### Structural
+Civil engineering, construction, building projects, project management, and property development.
+- Project pipeline, client briefs, site inspections, estimates, quotations, contracts, schedules, milestones, and progress.
+- Materials, suppliers, labour/subcontractors, equipment, procurement, usage, and project cost tracking.
+- Payment certificates/milestones, deposits, receivables, expenses, and project profitability.
+- Upload drawings, plans, site photos/videos, reports, contracts, invoices, and other project files.
+
+## Group-wide controls
+
+- One login and one portal entry point, with a business switcher.
+- Group Owner/Group Admin can view all businesses; business users are restricted to assigned business scopes and permissions.
+- Enforce tenant scope in server-side data access. Never trust a business ID supplied only by the browser.
+- Shared customer/contact identity can be linked across businesses while each business retains its own transaction history and visibility rules.
+- Shared finance conventions: amounts stored as integer kobo for NGN; distinguish invoiced/sold amounts, cash actually received, outstanding receivables/credit, refunds, direct costs, expenses, gross profit, and net profit.
+- Date-filtered daily, monthly, quarterly, and yearly reporting, with export/print support.
+- Auditable edits to money, stock, customer records, and uploaded files.
+- One shared upload service with business-scoped permissions, record links, previews, metadata, and deletion/replacement audit history. All five workspaces support images, video, and documents according to business needs.
+- Mobile-first responsive interface suitable for use from a phone.
+
+## Implementation sequence
+
+1. **Foundation and safety:** preserve current public website and original branches; create this work on a dedicated development branch. Inventory current schemas, APIs, auth, storage, and route behavior. Do not run production migrations or alter production data.
+2. **Single portal shell:** consolidate login, group overview, business switcher, role-aware navigation, and business context into one admin deployment.
+3. **Shared data foundation:** add additive, reversible migrations for stock movements, expenses, receivables/credit, suppliers, project/job costing, record attachments, and audit history. Backfill only where mapping is unambiguous; retain legacy records.
+4. **Shared uploads:** replace provider-specific upload implementations with one configured object-storage adapter and record-level attachment metadata. Do not expose private documents through public URLs.
+5. **Business workspaces:** migrate and complete Creation, Management, Sweep Feet, Autos, and Structural workflows using the existing features as a base.
+6. **Finance and reports:** reconcile legacy payments and orders; introduce ledgers and reports that distinguish revenue, collections, credit, costs, expenses, and profit.
+7. **Verification:** automated tests for authentication, role permissions, tenant isolation, stock adjustments, payment arithmetic, upload access, and reporting. Test migrations against an isolated database branch before production.
+8. **Cutover:** deploy privately, verify with the owner, then migrate traffic only after approval. Do not delete or overwrite legacy portals until the consolidated portal is verified.
+
+## Current implementation evidence
+
+The existing repository already contains:
+- Creation product/variant administration and a finance API foundation.
+- Management talent, client, booking, contract, and payment models and APIs.
+- Sweep Feet service-request, product, order, and customer workspace foundations.
+- Autos vehicle, customer, sales, finance, and S3-compatible presigned upload foundations.
+- Shared Business, Customer, Product, Order, ServiceRequest, Payment, Conversation, ProjectUpdate, and AuditLog models.
+
+Known gaps from the source audit:
+- Upload code is provider-specific and inconsistent; Creation currently uses Vercel Blob while Autos uses S3-compatible storage.
+- Management's contract document is a URL field, not a complete shared attachment workflow.
+- Sweep Feet uploads are not yet a full job/inspection attachment system.
+- Structural lacks a dedicated complete admin workspace.
+- Finance and stock ledgers are not consistent across businesses; the existing general Payment model does not cover all manual expenses, credit, supplier balances, or cost accounting.
+- Autos uses legacy SQL table names alongside Prisma-managed models and needs a controlled reconciliation plan.
+- Existing business-admin dashboard configuration is tied to one `PORTAL_BUSINESS_SLUG`; consolidation must remove this deployment-per-business dependency without weakening tenant checks.
+
+## Non-negotiable safety rules
+
+- Do not modify `main`, `official-site-clone`, or the official public website.
+- Do not run migrations, seed data, or destructive database operations against the production database during development.
+- Do not invent existing business data or financial balances.
+- Do not cap stock quantities; every product and variant stock level remains editable by authorised admins.
+- Do not expose the admin portal publicly until authentication, authorization, and tenant-isolation tests pass.
+- Do not activate a paid storage provider or other paid service without explicit approval.
