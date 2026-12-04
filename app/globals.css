@@ -3446,3 +3446,113 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   }
   .business-landing-structural .landing-nav-cta{display:none}
 }
+
+
+/* STRUCTURAL — monochrome black, white and graphite identity */
+.business-landing-structural{
+  --landing-accent:#ffffff;
+  --structural-ink:#111111;
+  --structural-ivory:#ffffff;
+  --structural-champagne:#d9d9d9;
+  background:#ffffff;
+  color:#111111;
+}
+.business-landing-structural .landing-topline{
+  background:#080808;
+  color:#ededed;
+  letter-spacing:.2em;
+}
+.business-landing-structural .landing-topline a{color:#ffffff}
+.business-landing-structural .landing-nav{
+  background:rgba(255,255,255,.98);
+  border-bottom:1px solid #dedede;
+}
+.business-landing-structural .landing-nav nav a{color:#333333}
+.business-landing-structural .landing-nav nav a:hover{color:#000000}
+.business-landing-structural .landing-nav-cta{
+  background:#111111;
+  color:#ffffff;
+  border:1px solid #111111;
+  border-radius:2px;
+}
+.business-landing-structural .structural-wordmark-name{color:#111111}
+.business-landing-structural .structural-wordmark-rule{background:#111111}
+.business-landing-structural .structural-wordmark-caption{color:#666666}
+.business-landing-structural .landing-hero{
+  background:#111111;
+}
+.business-landing-structural .landing-hero:before{
+  filter:grayscale(100%);
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.52) 46%,rgba(0,0,0,.12) 100%),
+    linear-gradient(0deg,rgba(0,0,0,.28),rgba(0,0,0,.05)),
+    var(--landing-image) center 48%/cover no-repeat;
+}
+.business-landing-structural .landing-hero .landing-eyebrow{color:#d0d0d0!important}
+.business-landing-structural .landing-hero h1{color:#ffffff!important}
+.business-landing-structural .landing-hero h1 em{color:#d6d6d6!important}
+.business-landing-structural .landing-hero-copy>p:not(.landing-eyebrow){color:rgba(255,255,255,.9)!important}
+.business-landing-structural .landing-hero .landing-primary{
+  background:#ffffff!important;
+  border:1px solid #ffffff!important;
+  color:#111111!important;
+  border-radius:1px;
+  box-shadow:none;
+}
+.business-landing-structural .landing-hero .landing-secondary{
+  background:rgba(0,0,0,.2);
+  border:1px solid rgba(255,255,255,.75);
+  color:#ffffff!important;
+  border-radius:1px;
+}
+.business-landing-structural .landing-hero-caption{color:rgba(255,255,255,.75)!important}
+.business-landing-structural .landing-services,
+.business-landing-structural .landing-products{
+  background:#ffffff;
+  color:#111111;
+}
+.business-landing-structural .landing-section-head h2,
+.business-landing-structural .landing-products-heading h2{
+  color:#111111;
+}
+.business-landing-structural .landing-section-head h2 em,
+.business-landing-structural .landing-products-heading h2 em,
+.business-landing-structural .landing-section-head .landing-eyebrow,
+.business-landing-structural .landing-products-heading .landing-eyebrow{color:#666666!important}
+.business-landing-structural .landing-section-head>p,
+.business-landing-structural .landing-products-heading p{color:#666666}
+.business-landing-structural .landing-service-card{
+  background:#fafafa;
+  border:1px solid #dedede;
+  box-shadow:0 8px 26px rgba(0,0,0,.045);
+}
+.business-landing-structural .landing-service-card h3{color:#111111}
+.business-landing-structural .landing-card-action{color:#111111}
+.business-landing-structural .landing-contact{
+  background:#111111;
+  color:#ffffff;
+}
+.business-landing-structural .landing-contact .landing-eyebrow{color:#cfcfcf!important}
+.business-landing-structural .landing-contact h2{color:#ffffff}
+.business-landing-structural .landing-contact p{color:#d0d0d0}
+.business-landing-structural .landing-contact .landing-primary{
+  background:#ffffff;
+  color:#111111;
+  border:1px solid #ffffff;
+  border-radius:1px;
+  box-shadow:none;
+}
+.business-landing-structural .landing-footer{
+  background:#050505;
+  border-top:1px solid #333333;
+  color:#d8d8d8;
+}
+@media(max-width:760px){
+  .business-landing-structural .landing-hero:before{
+    filter:grayscale(100%);
+    background:
+      linear-gradient(90deg,rgba(0,0,0,.76),rgba(0,0,0,.36)),
+      linear-gradient(0deg,rgba(0,0,0,.32),rgba(0,0,0,.08)),
+      var(--landing-image) 58% center/cover no-repeat;
+  }
+}
