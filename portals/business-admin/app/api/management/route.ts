@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { auth } from "@/lib/auth/server";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
 
 export const runtime = "nodejs";
 type Body = Record<string, unknown>;
@@ -18,16 +18,14 @@ function money(v: unknown) {
   return n.toFixed(2);
 }
 async function context() {
-  const { data } = await auth.getSession();
-  const email = data?.user?.email?.toLowerCase() || "";
-  const allowed = [...(process.env.PORTAL_ADMIN_EMAILS || "").split(","), ...(process.env.PORTAL_GROUP_ADMIN_EMAILS || "").split(",")].map(x => x.trim().toLowerCase()).filter(Boolean);
-  if (!email || !allowed.includes(email)) return { response: NextResponse.json({ error: "Not authorised." }, { status: 403 }) };
-  if (process.env.PORTAL_BUSINESS_SLUG !== "management") return { response: NextResponse.json({ error: "Management portal only." }, { status: 403 }) };
-  if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
-  const sql = neon(process.env.DATABASE_URL);
-  const rows = await sql`SELECT "id" FROM public."Business" WHERE "slug"='management' AND "isActive"=true LIMIT 1` as any[];
-  if (!rows.length) return { response: NextResponse.json({ error: "Management business not found." }, { status: 404 }) };
-  return { sql, businessId: String(rows[0].id) };
+  const result = await getBusinessForSlug("management");
+  if (!result.ok) {
+    return { response: NextResponse.json({ error: result.error }, { status: result.status }) };
+  }
+  if (!process.env.DATABASE_URL) {
+    return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
+  }
+  return { sql: neon(process.env.DATABASE_URL), businessId: result.business.id };
 }
 async function checkRef(sql: any, table: "ManagementClient"|"ManagementTalent"|"ManagementBooking"|"ManagementContract", id: string|null, businessId: string) {
   if (!id) return;
