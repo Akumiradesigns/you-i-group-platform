@@ -3114,3 +3114,49 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .business-landing-structural .landing-brand{min-width:135px;min-height:64px}
  .business-landing-structural .landing-business-logo{width:130px;height:64px;max-width:130px}
 }
+
+
+/* Structural identity: a clean typographic wordmark that sits naturally in the light navigation. */
+.business-landing-structural .landing-brand{
+  min-width:190px;
+  min-height:54px;
+  justify-content:center;
+  align-items:flex-start;
+}
+.business-landing-structural .structural-wordmark{
+  display:grid;
+  grid-template-columns:auto;
+  justify-items:start;
+  gap:5px;
+  color:#202326;
+  line-height:1;
+  text-decoration:none;
+}
+.business-landing-structural .structural-wordmark-name{
+  font-family:var(--font-manrope),Arial,sans-serif;
+  font-size:clamp(17px,1.65vw,21px);
+  font-weight:600;
+  letter-spacing:.23em;
+  white-space:nowrap;
+}
+.business-landing-structural .structural-wordmark-rule{
+  display:block;
+  width:46px;
+  height:2px;
+  margin:2px 0 1px;
+  background:linear-gradient(90deg,#b78d52 0%,#d8c2a0 100%);
+}
+.business-landing-structural .structural-wordmark-caption{
+  font-family:var(--font-manrope),Arial,sans-serif;
+  font-size:8px;
+  font-weight:500;
+  letter-spacing:.28em;
+  color:#77736d;
+  white-space:nowrap;
+}
+@media(max-width:760px){
+  .business-landing-structural .landing-brand{min-width:136px;min-height:48px}
+  .business-landing-structural .structural-wordmark-name{font-size:15px;letter-spacing:.16em}
+  .business-landing-structural .structural-wordmark-caption{font-size:7px;letter-spacing:.19em}
+  .business-landing-structural .structural-wordmark-rule{width:36px}
+}
