@@ -97,6 +97,7 @@ model Business {
   inventoryMovements InventoryMovement[]
   businessNotifications BusinessNotification[]
   inventoryReservations InventoryReservation[]
+  attachments       BusinessAttachment[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
@@ -691,4 +692,25 @@ model InventoryMovement {
   @@index([productVariantId, occurredAt])
   @@index([serviceRequestId, occurredAt])
   @@index([businessId, movementType, occurredAt])
+}
+
+
+/// Private file metadata shared by all business workspaces. Object keys are never exposed as public URLs.
+model BusinessAttachment {
+  id                String   @id
+  businessId        String
+  uploadedByEmail   String
+  fileName          String
+  contentType       String
+  sizeBytes         BigInt
+  storageKey        String   @unique
+  category          String
+  relatedEntityType String?
+  relatedEntityId   String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  business          Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, category, createdAt])
+  @@index([businessId, relatedEntityType, relatedEntityId])
 }
