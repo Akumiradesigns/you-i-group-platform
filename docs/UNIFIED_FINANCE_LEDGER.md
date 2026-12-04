@@ -39,3 +39,11 @@ Amounts are stored as integer kobo. The current ledger accepts NGN only so month
 ## Release gate
 
 Before enabling this ledger in production, generate/validate the Prisma client, apply the additive migration to an isolated database, test all role and tenant boundaries, reconcile legacy records, and verify monthly totals against source transactions. No production migration or data conversion is authorised by this implementation.
+
+
+## Audit and error handling enhancement
+
+- New finance entries and their `AuditLog` event are now written in one PostgreSQL statement using a data-modifying CTE. If the audit event cannot be written, the finance entry is not committed independently.
+- The audit metadata records the entry category, amount in kobo, description, and authenticated login email. The shared business login model means this identifies the login used, not a specific staff member.
+- User-input validation failures return a client error. Unexpected database or server failures are logged server-side and return a generic server error rather than being misreported as invalid input.
+- Existing entries are not retroactively given audit events. No finance records were changed or migrated by this code update.
