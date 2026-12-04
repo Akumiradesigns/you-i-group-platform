@@ -12,6 +12,9 @@ type TrackingResult = {
   business: string;
   total?: string;
   serviceName?: string;
+  updatedAt?: string;
+  items?: { name: string; quantity: number }[];
+  updates?: { title: string; details: string; createdAt: string }[];
 };
 
 const statusLabel: Record<string, string> = {
@@ -91,7 +94,9 @@ export default function CustomerPortalPage() {
             <p>Status: <strong>{statusLabel[result.status] || result.status.replaceAll("_", " ")}</strong></p>
             {result.serviceName && <p>Service: {result.serviceName}</p>}
             {result.total && <p>Total: ₦{(Number(result.total) / 100).toLocaleString("en-NG")}</p>}
-            <small style={{ color: "#68635b" }}>Last record date: {new Date(result.createdAt).toLocaleString("en-NG")}</small>
+            {result.items && result.items.length > 0 && <div style={{ marginTop: 14 }}><strong>Items</strong><ul>{result.items.map((item, index) => <li key={item.name + index}>{item.name} × {item.quantity}</li>)}</ul></div>}
+            {result.updates && result.updates.length > 0 && <div style={{ marginTop: 18 }}><strong>Progress updates</strong><ol style={{ paddingLeft: 22 }}>{result.updates.map((update, index) => <li key={update.title + update.createdAt + index} style={{ marginTop: 12 }}><strong>{update.title}</strong><p style={{ margin: "4px 0", lineHeight: 1.5 }}>{update.details}</p><small style={{ color: "#68635b" }}>{new Date(update.createdAt).toLocaleString("en-NG")}</small></li>)}</ol></div>}
+            <small style={{ color: "#68635b" }}>Last updated: {new Date(result.updatedAt ?? result.createdAt).toLocaleString("en-NG")}</small>
           </div>}
         </section>
         <p style={{ marginTop: 28, color: "#777064", fontSize: 13 }}>To shop or book a service, return to the homepage and choose the relevant business section.</p>
