@@ -165,3 +165,13 @@ The user has confirmed that file and media handling must cover every business, n
 - Uploaded media is private to the business by default. A separate explicit approval/publish action is required before selected portfolio media can appear on the public customer-facing website. Ownership, customer personal, quotation, contract and other confidential documents must never be published as portfolio media.
 - Creation already supports up to ten product photos; this requirement is additional project/service media, not a replacement for product galleries.
 - The Creation project/service attachment interface and shared-storage integration remain implementation work; this requirement is recorded as part of the five-business scope.
+
+
+## You & I Creation — private interior service media manager
+
+- Added a Creation-only media workspace at `/dashboard/creation-media`, linked from the Creation business workspace.
+- The page resolves the signed-in account's Creation business access on the server and lists only that business's service request records.
+- Each service/project record supports multiple image, video and PDF attachments through the shared private attachment API. The uploader supports phone file selection and the shared per-file size limits.
+- Uploads are associated with the exact Creation `ServiceRequest` ID. The shared API verifies that the linked record belongs to the authenticated Creation business before issuing upload URLs and before registering completed files.
+- The interface describes the media as private. It does not publish attachments to the public website or create customer download links. Any future portfolio publishing must be a separate, explicit approval workflow.
+- This is source implementation only. Shared storage credentials, bucket CORS, database migration, build/test, and deployment remain unverified. The existing separate Creation portal has not been merged into the shared portal by this change.
