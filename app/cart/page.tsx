@@ -1,11 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
+
+type SubmittedOrder = {
+  reference: string;
+  businessSlug: string;
+  businessName: string;
+  whatsappNumber: string | null;
+  totalKobo: string;
+  items: { name: string; quantity: number; unitPriceKobo: string }[];
+  whatsappHref?: string;
+};
 
 export default function CartPage() {
   const { items, setQuantity, removeItem, clearCart } = useCart();
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState<SubmittedOrder[]>([]);
   const totalKobo = useMemo(
     () => items.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)),
     [items]
@@ -15,7 +31,59 @@ export default function CartPage() {
     for (const item of items) map.set(item.businessSlug, [...(map.get(item.businessSlug) ?? []), item]);
     return Array.from(map.entries());
   }, [items]);
+  const containsVehicle = items.some((item) => item.itemType === "vehicle");
 
+  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!items.length || containsVehicle) return;
+    setSubmitting(true);
+    setError("");
+    setSuccess([]);
+    try {
+      const orders = groups.map(([businessSlug, businessItems]) => ({
+        businessSlug,
+        items: businessItems.map((item) => ({
+          itemId: item.itemId,
+          variantId: item.variantId || null,
+          itemType: item.itemType,
+          quantity: item.quantity
+        }))
+      }));
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerName, customerPhone, deliveryAddress, orders })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to submit your order.");
+      const prepared: SubmittedOrder[] = (data.orders || []).map((order: SubmittedOrder) => {
+        const recipient = (order.whatsappNumber || "").replace(/[^0-9]/g, "");
+        const message = [
+          `New customer order for ${order.businessName}`,
+          `Order reference: ${order.reference}`,
+          `Customer: ${customerName}`,
+          `Phone: ${customerPhone}`,
+          `Address: ${deliveryAddress}`,
+          "Items:",
+          ...order.items.map((item) => `- ${item.name} x ${item.quantity} (₦${(Number(item.unitPriceKobo) / 100).toLocaleString("en-NG")})`),
+          `Order total: ₦${(Number(order.totalKobo) / 100).toLocaleString("en-NG")}`,
+          "Please confirm availability and payment instructions."
+        ].join("\n");
+        return {
+          ...order,
+          whatsappHref: recipient ? `https://wa.me/${recipient}?text=${encodeURIComponent(message)}` : undefined
+        };
+      });
+      setSuccess(prepared);
+      clearCart();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "We could not submit your order. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const inputStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: 13, border: "1px solid #cfc5b7", background: "#fff", color: "#292720", minWidth: 0, borderRadius: 4 };
   return (
     <main className="cart-page">
       <header className="cart-page-header">
@@ -25,7 +93,24 @@ export default function CartPage() {
       <div className="cart-content">
         <p className="eyebrow dark"><span /> YOUR SHOPPING CART</p>
         <h1>Your selected items.</h1>
-        {items.length === 0 ? (
+        {success.length > 0 ? (
+          <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(20px,4vw,34px)", marginTop: 22 }}>
+            <p style={{ color: "#397247", fontWeight: 700 }}>ORDER REQUEST SUBMITTED</p>
+            <h2 style={{ marginTop: 0 }}>Thank you. Your orders have been recorded.</h2>
+            <p style={{ color: "#68635b", lineHeight: 1.6 }}>Each business has a separate order reference. Availability and payment details must be confirmed by the business; no payment has been collected on this website.</p>
+            <div style={{ display: "grid", gap: 14, marginTop: 20 }}>
+              {success.map((order) => <article key={order.reference} style={{ border: "1px solid #e6dfd4", padding: 16 }}>
+                <strong>{order.businessName}</strong>
+                <p style={{ margin: "8px 0" }}>Order reference: <strong>{order.reference}</strong></p>
+                <p style={{ margin: "6px 0" }}>Total: ₦{(Number(order.totalKobo) / 100).toLocaleString("en-NG")}</p>
+                <ul>{order.items.map((item, index) => <li key={item.name + index}>{item.name} × {item.quantity}</li>)}</ul>
+                <Link href={`/customer?reference=${encodeURIComponent(order.reference)}#track-order`}>Track this order ↗</Link>
+                {order.whatsappHref ? <p><a className="gold-btn" href={order.whatsappHref} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", textDecoration: "none", marginTop: 12 }}>Send order to {order.businessName} on WhatsApp ↗</a><small style={{ display: "block", color: "#68635b", marginTop: 7 }}>WhatsApp opens with the order details prepared. Tap Send to notify the business.</small></p> : <p style={{ color: "#68635b", fontSize: 13 }}>This business has not configured a WhatsApp notification recipient. Your order is still saved.</p>}
+              </article>)}
+            </div>
+            <p style={{ marginTop: 22 }}><Link className="gold-btn" href="/#companies">Continue shopping</Link></p>
+          </section>
+        ) : items.length === 0 ? (
           <div className="cart-empty">
             <h2>Your cart is empty.</h2>
             <p>Browse products and available vehicles from our businesses and add what you need.</p>
@@ -58,10 +143,21 @@ export default function CartPage() {
             ))}
             <div className="cart-summary">
               <div><span>Subtotal</span><strong>₦{(Number(totalKobo) / 100).toLocaleString("en-NG")}</strong></div>
-              <p>Delivery charges, if applicable, will be confirmed at checkout.</p>
-              <button type="button" className="gold-btn" disabled>Secure checkout is being connected</button>
-              <small>Your cart is saved on this device. No order or payment has been submitted.</small>
-              <button type="button" className="cart-remove" onClick={clearCart}>Clear cart</button>
+              <p>Delivery charges, if applicable, will be confirmed by the business.</p>
+              {containsVehicle ? (
+                <p role="note" style={{ color: "#8a4b18", lineHeight: 1.6 }}>Vehicle requests are currently handled directly by You & I Autos. Remove vehicle items from this cart and use the Autos enquiry form to continue. Product orders can still be submitted here.</p>
+              ) : (
+                <form onSubmit={submitOrder} style={{ display: "grid", gap: 13, marginTop: 20 }}>
+                  <h2 style={{ margin: "0 0 3px", fontSize: 20 }}>Customer and delivery details</h2>
+                  <label style={{ display: "grid", gap: 7 }}>Full name<input required maxLength={100} autoComplete="name" value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Enter your full name" style={inputStyle} /></label>
+                  <label style={{ display: "grid", gap: 7 }}>Phone number<input required type="tel" maxLength={25} autoComplete="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="Enter your phone number" style={inputStyle} /></label>
+                  <label style={{ display: "grid", gap: 7 }}>Address<textarea required maxLength={1000} autoComplete="street-address" rows={3} value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} placeholder="Enter your delivery address" style={inputStyle} /></label>
+                  {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
+                  <button type="submit" className="gold-btn" disabled={submitting}>{submitting ? "Submitting order…" : "Submit order request"}</button>
+                  <small style={{ color: "#68635b", lineHeight: 1.5 }}>No online payment is taken. The business will confirm product availability, delivery and payment instructions. Your cart is cleared only after all business orders are saved successfully.</small>
+                </form>
+              )}
+              <button type="button" className="cart-remove" onClick={clearCart} style={{ marginTop: 16 }}>Clear cart</button>
             </div>
           </>
         )}
