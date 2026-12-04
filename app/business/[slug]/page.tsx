@@ -68,31 +68,31 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       {business.slug === "structural" && (
         <section className="impact-home impact-editorial" id="business-impact">
           <div className="impact-editorial-head">
-            <div><p className="impact-kicker">STRUCTURAL / OUR IMPACT</p><h2>Built through people.<br/><em>Measured in progress.</em></h2></div>
-            <p>Every project is a collective effort. Our numbers tell a story of people, delivery and an ambition to build with purpose.</p>
+            <div><p className="impact-kicker">STRUCTURAL / OUR IMPACT</p><h2>Engineering ambition.<br/><em>Built into every project.</em></h2></div>
+            <p>Our work is defined by the quality of our delivery, the strength of our expertise and the lasting value we create through engineering.</p>
             <span className="impact-edition">IMPACT REPORT <b>01 — 04</b></span>
           </div>
           <div className="impact-feature">
             <div className="impact-feature-image">
               <img src={serviceImage("structural","Building and Construction")} alt="Modern building and construction project" loading="lazy" />
               <span className="impact-image-index">STRUCTURAL / BUILT ENVIRONMENT</span>
-              <div className="impact-feature-number"><span>OUR PEOPLE</span><strong>50</strong><b>EMPLOYED STAFF</b></div>
+              <div className="impact-feature-number"><span>PROJECTS DELIVERED</span><strong>50</strong><b>COMPLETED PROJECTS</b></div>
             </div>
             <div className="impact-feature-copy">
               <span className="impact-red-rule"></span>
-              <p className="impact-kicker">THE PEOPLE BEHIND THE WORK</p>
-              <h3>Good work begins with the right people.</h3>
-              <p>A committed team brings the knowledge, coordination and care required to move each assignment forward.</p>
-              <span className="impact-copy-foot">01 <i></i> PEOPLE &amp; PURPOSE</span>
+              <p className="impact-kicker">OUR ENGINEERING APPROACH</p>
+              <h3>Built on expertise. Focused on lasting results.</h3>
+              <p>Structural delivers considered engineering and construction solutions, bringing technical capability, disciplined project execution and quality standards to every development.</p>
+              <span className="impact-copy-foot">01 <i></i> EXPERTISE &amp; DELIVERY</span>
             </div>
           </div>
           <div className="impact-data-band">
-            <div className="impact-data-intro"><span>THE RECORD SO FAR</span><p>Experience in motion.<br/>Progress you can see.</p></div>
-            <div className="impact-data-item"><strong>50</strong><span>PROJECTS COMPLETED</span><p>Planned and delivered with care.</p></div>
-            <div className="impact-data-item"><strong>2022</strong><span>YEAR ESTABLISHED</span><p>Built on a clear sense of purpose.</p></div>
-            <div className="impact-data-item"><strong>06</strong><span>CORE CAPABILITIES</span><p>Expertise across the project journey.</p></div>
+            <div className="impact-data-intro"><span>OUR COMPANY AT A GLANCE</span><p>A clear record.<br/>A commitment to progress.</p></div>
+            <div className="impact-data-item"><strong>50</strong><span>PROJECTS COMPLETED</span><p>Engineering and construction delivered with purpose.</p></div>
+            <div className="impact-data-item"><strong>2022</strong><span>YEAR ESTABLISHED</span><p>Established to deliver dependable solutions.</p></div>
+            <div className="impact-data-item"><strong>06</strong><span>CORE CAPABILITIES</span><p>Capabilities across the built environment.</p></div>
           </div>
-          <div className="impact-editorial-close"><span>OUR COMMITMENT</span><p>Every figure represents <em>people, effort and progress.</em></p><a href="#business-services">EXPLORE OUR EXPERTISE <b>↗</b></a></div>
+          <div className="impact-editorial-close"><span>OUR COMMITMENT</span><p>Every project reflects <em>our standards, expertise and commitment to excellence.</em></p><a href="#business-services">EXPLORE OUR EXPERTISE <b>↗</b></a></div>
         </section>
       )}
 
