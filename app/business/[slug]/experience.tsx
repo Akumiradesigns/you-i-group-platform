@@ -116,7 +116,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
       businessSlug: slug,
       customerName: String(form.get("customerName") ?? ""),
       customerPhone: String(form.get("customerPhone") ?? ""),
-      customerEmail: String(form.get("customerEmail") ?? ""),
+      customerAddress: String(form.get("customerAddress") ?? ""),
       serviceName: String(form.get("serviceName") ?? ""),
       description: String(form.get("description") ?? ""),
       website: String(form.get("website") ?? "")
@@ -388,7 +388,17 @@ export default function BusinessExperience({ slug, businessName, mode, services,
           <p className="eyebrow dark"><span /> {businessBookingEyebrow}</p>
           <h2>{businessBookingTitle}</h2>
           <p>{businessBookingDescription}</p>
-          {whatsappHref ? <a className="gold-btn" href={whatsappHref} target="_blank" rel="noreferrer">{businessBookingButton} ↗</a> : <p className="experience-muted">Contact details for this business will be available shortly.</p>}
+          <form className="business-enquiry-form" onSubmit={submitEnquiry}>
+            <label>Full name<input name="customerName" type="text" autoComplete="name" required maxLength={100} placeholder="Enter your full name" /></label>
+            <label>Phone number<input name="customerPhone" type="tel" autoComplete="tel" required maxLength={25} placeholder="Enter your phone number" /></label>
+            <label>Address<textarea name="customerAddress" autoComplete="street-address" required maxLength={1000} placeholder="Enter your delivery or service address" rows={3} /></label>
+            <label>What do you need?<select name="serviceName" required defaultValue=""><option value="" disabled>Select a service</option>{services.map((service) => <option key={service} value={service}>{service}</option>)}</select></label>
+            <label>Additional details (optional)<textarea name="description" maxLength={3000} rows={3} placeholder="Tell us what you need" /></label>
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="form-honeypot" />
+            <button className="gold-btn" type="submit" disabled={submitting}>{submitting ? "Submitting…" : "Submit Enquiry"}</button>
+            {notice && <p role="status" className={notice.kind === "success" ? "enquiry-success" : "enquiry-error"}>{notice.text}{reference && notice.kind === "success" ? ` Reference: ${reference}` : ""}</p>}
+            {reference && notice?.kind === "success" && <Link href={`/customer?reference=${encodeURIComponent(reference)}`}>Track your request ↗</Link>}
+          </form>
         </div>
       </div>}
     </section>
