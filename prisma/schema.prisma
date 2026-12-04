@@ -818,6 +818,7 @@ model ProjectPurchaseOrder {
   updatedAt        DateTime @updatedAt
   serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
   items            ProjectPurchaseOrderItem[]
+  goodsReceipts    ProjectGoodsReceipt[]
 
   @@index([serviceRequestId, status, createdAt])
   @@index([supplierName, status])
@@ -837,7 +838,39 @@ model ProjectPurchaseOrderItem {
   updatedAt         DateTime @updatedAt
   purchaseOrder     ProjectPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
   supplierQuote     ProjectSupplierQuote? @relation(fields: [supplierQuoteId], references: [id], onDelete: SetNull)
+  receiptItems      ProjectGoodsReceiptItem[]
 
   @@index([purchaseOrderId, createdAt])
   @@index([supplierQuoteId])
+}
+
+
+model ProjectGoodsReceipt {
+  id                 String   @id
+  purchaseOrderId    String
+  receiptReference   String?
+  deliveryNoteNumber String?
+  receivedByEmail    String
+  notes              String?  @db.Text
+  receivedAt         DateTime @default(now())
+  createdAt          DateTime @default(now())
+  purchaseOrder      ProjectPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  items              ProjectGoodsReceiptItem[]
+
+  @@index([purchaseOrderId, receivedAt])
+}
+
+model ProjectGoodsReceiptItem {
+  id             String   @id
+  goodsReceiptId String
+  purchaseOrderItemId String
+  quantityMilli  Int
+  condition      String   @default("GOOD")
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now())
+  goodsReceipt   ProjectGoodsReceipt @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
+  purchaseOrderItem ProjectPurchaseOrderItem @relation(fields: [purchaseOrderItemId], references: [id], onDelete: Restrict)
+
+  @@index([goodsReceiptId])
+  @@index([purchaseOrderItemId, createdAt])
 }
