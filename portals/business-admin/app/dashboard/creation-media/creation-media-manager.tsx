@@ -15,7 +15,7 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
 
 
   async function deleteFile(file: Attachment, recordId?: string) {
-    if (!window.confirm(`Delete “${file.fileName}” permanently from private business media?`)) return;
+    if (!window.confirm(`Delete “${file.fileName}” permanently from Creation media?`)) return;
     setDeletingFile(file.id);
     try {
       const response = await fetch("/api/attachments?business=creation&id=" + encodeURIComponent(file.id), { method: "DELETE" });
@@ -88,7 +88,7 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
   async function refreshGeneral() {
     const response = await fetch("/api/attachments?business=creation", { cache: "no-store" });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Unable to load general project media.");
+    if (!response.ok) throw new Error(result.error || "Unable to load Creation project media.");
     const attachments = await Promise.all((result.attachments || []).filter((file: Attachment & { relatedEntityId?: string | null }) => !file.relatedEntityId).map(async (file: Attachment) => {
       const linkResponse = await fetch("/api/attachments?business=creation&id=" + encodeURIComponent(file.id), { cache: "no-store" });
       const linkResult = await linkResponse.json();
@@ -115,7 +115,7 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
         uploaded++;
       }
       await refreshGeneral();
-      setGeneralMessage(uploaded + " file(s) uploaded to private Creation project media. They are not published to customers.");
+      setGeneralMessage(uploaded + " file(s) uploaded to Creation project media. They are not displayed on the public website.");
     } catch (error) {
       setGeneralError(error instanceof Error ? error.message : "Unable to upload project media.");
       await refreshGeneral().catch(() => undefined);
@@ -146,8 +146,8 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
         </div>
         <button type="button" onClick={() => setExpanded(open ? null : record.id)} style={{ justifySelf: "start", border: "1px solid #ccc", background: "#f8f8f6", borderRadius: 8, padding: "9px 12px", fontWeight: 650, cursor: "pointer" }}>{open ? "Hide" : "Manage"} interior photos & videos ({recordFiles.length})</button>
         {open && <div style={{ display: "grid", gap: 9, paddingTop: 8 }}>
-          <strong style={{ fontSize: 13 }}>Private project media and files</strong>
-          <p style={{ color: "#666", fontSize: 12, margin: 0 }}>Upload multiple room photos, design concepts, before-and-after images, renovation progress pictures, walkthrough videos and project PDFs. Files remain private to authorised Creation administrators.</p>
+          <strong style={{ fontSize: 13 }}>Project photos, videos and files</strong>
+          <p style={{ color: "#666", fontSize: 12, margin: 0 }}>Upload multiple room photos, design concepts, before-and-after images, renovation progress pictures, walkthrough videos and project PDFs. Files are available to authorised Creation administrators and are not displayed on the public website.</p>
           <label style={{ display: "grid", gap: 5, fontSize: 12, color: "#555" }}>
             <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm,application/pdf" disabled={busy === record.id} onChange={event => { upload(record, event.target.files); event.currentTarget.value = ""; }} />
             <span>Images up to 15 MB, videos up to 200 MB and PDFs up to 30 MB each. You can select multiple files from your phone.</span>
