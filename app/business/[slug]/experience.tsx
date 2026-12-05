@@ -15,6 +15,7 @@ type Product = {
   stock: number;
   category: { name: string; slug: string } | null;
   images: { url: string; altText: string | null }[];
+  videos: { url: string; fileName: string; contentType: string }[];
   variants: { id: string; sku: string; size: string | null; color: string | null; priceKobo: string; stock: number }[];
 };
 
@@ -313,6 +314,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       {activeProduct.images.length > 1 && <div className="product-detail-thumbnails">
                         {activeProduct.images.map((image, index) => <button type="button" key={image.url + index} className={selection.imageIndex === index ? "active" : ""} onClick={() => setProductSelections((current) => ({ ...current, [activeProduct.id]: { ...selection, imageIndex: index } }))} aria-label={"Show photo " + (index + 1)}><img src={image.url} alt={image.altText ?? (activeProduct.name + " photo " + (index + 1))} /></button>)}
                       </div>}
+                      {activeProduct.videos?.map((video) => <video key={video.url} src={video.url} controls playsInline preload="metadata" aria-label={video.fileName} style={{width:"100%",maxHeight:360,marginTop:12,borderRadius:12,background:"#111"}} />)}
                     </div>
                     <div className="product-detail-copy">
                       {activeProduct.category && <small>{activeProduct.category.name}</small>}
