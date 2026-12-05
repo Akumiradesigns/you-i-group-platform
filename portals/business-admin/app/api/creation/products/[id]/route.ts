@@ -45,7 +45,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const name = String(body.name || "").trim().slice(0,180);
     const description = String(body.description || "").trim().slice(0,5000);
     const sku = String(body.sku || "").trim().slice(0,80);
-    const categoryName = String(body.category || "").trim().slice(0,100);\n    const isActive = body.isActive === undefined ? true : body.isActive === true;
+    const categoryName = String(body.category || "").trim().slice(0,100);
+    const isActive = body.isActive === undefined ? true : body.isActive === true;
     const variants = Array.isArray(body.variants) ? body.variants : [];
     if (!name || !description || !sku || !categoryName || !variants.length || variants.length>100) return NextResponse.json({ error: "Enter a product name, description, SKU, category and at least one option." }, { status: 400 });
     const valid = variants.map((v:any)=>({id:String(v.id||""),size:String(v.size||"").trim().slice(0,80)||null,color:String(v.color||"").trim().slice(0,80)||null,price:Math.round(Number(v.price)*100),stock:Number(v.stock)}));
