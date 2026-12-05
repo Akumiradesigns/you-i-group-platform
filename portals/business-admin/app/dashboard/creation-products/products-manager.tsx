@@ -19,7 +19,8 @@ export default function CreationProductsManager({products,categories}:{products:
  const result=await response.json();if(!response.ok)throw new Error(result.error||"Stock update failed.");
  setStatus(s=>({...s,[p.id]:"Stock updated."}));setDrafts(s=>{const n={...s};delete n[p.id];return n;});router.refresh();
  }catch(e){setStatus(s=>({...s,[p.id]:e instanceof Error?e.message:"Stock update failed."}));}finally{setSaving(null);}}
- async function upload(p:Product,files:FileList|null){if(!files?.length)return;setStatus(s=>({...s,[p.id]:"Uploading private photos…"}));try{
+ async function removeProduct(p:Product){if(!window.confirm(`Delete “${p.name}” from the active catalogue? Existing orders and inventory history will be retained.`))return;setDeleting(p.id);setStatus(s=>({...s,[p.id]:""}));try{const response=await fetch("/api/creation/products/"+p.id,{method:"DELETE"});const result=await response.json();if(!response.ok)throw new Error(result.error||"Could not remove product.");setStatus(s=>({...s,[p.id]:"Product removed from the active catalogue. Historical records were retained."}));router.refresh();}catch(e){setStatus(s=>({...s,[p.id]:e instanceof Error?e.message:"Product deletion failed."}));}finally{setDeleting(null);}}
+ async function upload(p:Product,files:FileList|null){if(!files?.length)return;setStatus(s=>({...s,[p.id]:"Uploading product photos…"}));try{
  if(files.length>10)throw new Error("Select no more than 10 images at a time.");
  for(const file of Array.from(files)){if(!file.type.startsWith("image/"))throw new Error("Only image files are accepted here.");
  const prep=await fetch("/api/attachments?business=creation",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",fileName:file.name,contentType:file.type,sizeBytes:file.size,relatedEntityType:"Product",relatedEntityId:p.id})});
@@ -28,7 +29,7 @@ export default function CreationProductsManager({products,categories}:{products:
  const complete=await fetch("/api/attachments?business=creation",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"complete",storageKey:signed.storageKey,fileName:file.name,contentType:file.type,sizeBytes:file.size,category:signed.category,relatedEntityType:"Product",relatedEntityId:p.id})});
  const saved=await complete.json();if(!complete.ok)throw new Error(saved.error||"Image could not be registered.");
  }
- setStatus(s=>({...s,[p.id]:"Private photos uploaded. They are not published to customers."}));router.refresh();
+ setStatus(s=>({...s,[p.id]:"Product photos uploaded and added to the customer-facing listing. No separate media approval is needed."}));router.refresh();
  }catch(e){setStatus(s=>({...s,[p.id]:e instanceof Error?e.message:"Photo upload failed."}));}}
  return <div style={{display:"grid",gap:22}}>
  <section style={{background:"#fff",border:"1px solid #e7e7e2",borderRadius:14,padding:20}}>
@@ -56,9 +57,9 @@ export default function CreationProductsManager({products,categories}:{products:
  <h2 style={{marginTop:0}}>Product catalogue ({products.length})</h2>
  {!products.length?<p style={{color:"#666"}}>No products have been added yet.</p>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))",gap:13}}>
  {products.map(p=><article key={p.id} style={{border:"1px solid #e7e7e2",borderRadius:11,padding:13,display:"grid",gap:9}}>
- <strong>{p.name}</strong><span style={{fontSize:12,color:"#666"}}>SKU: {p.sku}</span><strong>From ₦{(p.priceKobo/100).toLocaleString("en-NG")}</strong><span style={{fontSize:12,color:"#666"}}>{p.variants.length} options · {p.images.length} private photos · {p.stock} total stock</span>
+ <strong>{p.name}</strong><span style={{fontSize:12,color:"#666"}}>SKU: {p.sku}</span><strong>From ₦{(p.priceKobo/100).toLocaleString("en-NG")}</strong><span style={{fontSize:12,color:"#666"}}>{p.variants.length} options · {p.images.length} photos · {p.stock} total stock</span>
  <label style={{fontSize:12,fontWeight:650}}>Add product photos (up to 10)<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={e=>{upload(p,e.target.files);e.currentTarget.value="";}} style={{display:"block",width:"100%",marginTop:6}}/></label>
- <div style={{borderTop:"1px solid #eee",paddingTop:9,display:"grid",gap:8}}><strong style={{fontSize:13}}>Adjust stock</strong>
+ <button type="button" disabled={deleting===p.id} onClick={()=>removeProduct(p)} style={{background:"#fff",color:"#a32121",padding:10,border:"1px solid #d9aaaa",borderRadius:8,fontWeight:700}}>{deleting===p.id?"Removing…":"Delete product"}</button><div style={{borderTop:"1px solid #eee",paddingTop:9,display:"grid",gap:8}}><strong style={{fontSize:13}}>Adjust stock</strong>
  {p.variants.map(v=><label key={v.id} style={{display:"grid",gridTemplateColumns:"1fr 95px",alignItems:"center",gap:8,fontSize:12}}><span>{[v.size,v.color].filter(Boolean).join(" · ")||"Standard option"}</span><input type="number" min="0" step="1" value={drafts[p.id]?.[v.id]??String(v.stock)} onChange={e=>setDrafts(s=>({...s,[p.id]:{...s[p.id],[v.id]:e.target.value}}))} style={input}/></label>)}
  <button disabled={saving===p.id||!p.variants.length} onClick={()=>saveStock(p)} style={{background:"#171717",color:"#fff",padding:10,border:0,borderRadius:8,fontWeight:700}}>{saving===p.id?"Saving…":"Save stock changes"}</button>
  {status[p.id]&&<p role="status" style={{fontSize:12,color:status[p.id].includes("failed")||status[p.id].includes("could not")?"#a32121":"#176b3a",margin:0}}>{status[p.id]}</p>}
