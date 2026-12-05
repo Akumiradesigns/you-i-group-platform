@@ -11,6 +11,24 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [messages, setMessages] = useState<Record<string, string>>({});
+  const [deletingFile, setDeletingFile] = useState<string | null>(null);
+
+
+  async function deleteFile(file: Attachment, recordId?: string) {
+    if (!window.confirm(`Delete “${file.fileName}” permanently from private business media?`)) return;
+    setDeletingFile(file.id);
+    try {
+      const response = await fetch("/api/attachments?business=creation&id=" + encodeURIComponent(file.id), { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to delete this file.");
+      if (recordId) await refresh(recordId);
+      else await refreshGeneral();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to delete this file.";
+      if (recordId) setErrors(current => ({ ...current, [recordId]: message }));
+      else setGeneralError(message);
+    } finally { setDeletingFile(null); }
+  }
 
   async function refresh(recordId: string) {
     const query = new URLSearchParams({ business: "creation", relatedEntityType: "ServiceRequest", relatedEntityId: recordId });
@@ -115,6 +133,7 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
       {generalFiles.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(110px,1fr))", gap: 10, paddingTop: 6 }}>{generalFiles.map(file => <div key={file.id} style={{ display: "grid", gap: 5, minWidth: 0 }}>
         {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: "100%", height: 88, objectFit: "cover", borderRadius: 7, border: "1px solid #ddd" }} /> : <div style={{ height: 88, display: "grid", placeItems: "center", background: "#f3f3f0", border: "1px solid #ddd", borderRadius: 7, fontSize: 12 }}>{file.category.toUpperCase()}</div>}
         {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11, overflowWrap: "anywhere" }}>{file.fileName}</span>}
+        <button type="button" disabled={deletingFile===file.id} onClick={() => deleteFile(file)} style={{ fontSize: 11, color: "#a32121", border: "1px solid #e0bcbc", background: "#fff", borderRadius: 6, padding: "5px 7px" }}>{deletingFile===file.id ? "Deleting…" : "Delete file"}</button>
       </div>)}</div>}
     </section>
     <section style={{ display: "grid", gap: 14 }}><h2 style={{ margin: 0, fontSize: 18 }}>Customer enquiries & project records</h2>{records.length === 0 ? <p style={{ color: "#666" }}>No Creation service or project enquiries are recorded yet. New customer service requests will appear here.</p> : records.map(record => {
@@ -139,6 +158,7 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
           {recordFiles.length > 0 && <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{recordFiles.map(file => <div key={file.id} style={{ width: 120, display: "grid", gap: 4 }}>
             {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: 116, height: 88, objectFit: "cover", borderRadius: 6, border: "1px solid #ddd" }} /> : <div style={{ width: 116, height: 88, display: "grid", placeItems: "center", background: "#f3f3f0", border: "1px solid #ddd", borderRadius: 6, fontSize: 12 }}>{file.category.toUpperCase()}</div>}
             {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11 }}>{file.fileName}</span>}
+            <button type="button" disabled={deletingFile===file.id} onClick={() => deleteFile(file, record.id)} style={{ fontSize: 11, color: "#a32121", border: "1px solid #e0bcbc", background: "#fff", borderRadius: 6, padding: "5px 7px" }}>{deletingFile===file.id ? "Deleting…" : "Delete file"}</button>
           </div>)}</div>}
         </div>}
       </article>;
