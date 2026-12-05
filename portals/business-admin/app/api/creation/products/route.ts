@@ -32,7 +32,8 @@ export async function POST(request: Request) {
     const name = String(body.name || "").trim().slice(0,180);
     const description = String(body.description || "").trim().slice(0,5000);
     const sku = String(body.sku || "").trim().slice(0,80);
-    const categoryName = String(body.category || "").trim().slice(0,100);\n    const isActive = body.isActive === undefined ? true : body.isActive === true;
+    const categoryName = String(body.category || "").trim().slice(0,100);
+    const isActive = body.isActive === undefined ? true : body.isActive === true;
     const variants = Array.isArray(body.variants) ? body.variants : [];
     if (!name || !description || !sku || !categoryName || !variants.length || variants.length>100) return NextResponse.json({ error: "Enter a product name, description, SKU, category and at least one option." }, { status: 400 });
     const valid: Array<{ size: string | null; color: string | null; price: number; stock: number }> = variants.map((v: any)=>({size:String(v.size||"").trim().slice(0,80)||null,color:String(v.color||"").trim().slice(0,80)||null,price:Math.round(Number(v.price)*100),stock:Number(v.stock)}));
