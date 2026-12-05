@@ -25,7 +25,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     const sql = neon(databaseUrl);
-    const productRows = await sql`SELECT "id" FROM public."Product" WHERE "id" = ${id} AND "businessId" = 'cuid_creation' AND "isActive" = true LIMIT 1`;
+    const businessRows = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'creation' LIMIT 1`;
+    if (!businessRows.length) return NextResponse.json({ error: "You & I Creation business record was not found." }, { status: 500 });
+    const businessId = String(businessRows[0].id);
+    const productRows = await sql`SELECT "id" FROM public."Product" WHERE "id" = ${id} AND "businessId" = ${businessId} AND "isActive" = true LIMIT 1`;
     if (!productRows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
 
     const existingRows = await sql`SELECT "id" FROM public."ProductVariant" WHERE "productId" = ${id} AND "isActive" = true`;
@@ -40,7 +43,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       totalStock += quantity;
       await sql`UPDATE public."ProductVariant" SET "stock" = ${quantity}, "updatedAt" = NOW() WHERE "id" = ${String(variant.id)} AND "productId" = ${id}`;
     }
-    await sql`UPDATE public."Product" SET "stock" = ${totalStock}, "updatedAt" = NOW() WHERE "id" = ${id} AND "businessId" = 'cuid_creation'`;
+    await sql`UPDATE public."Product" SET "stock" = ${totalStock}, "updatedAt" = NOW() WHERE "id" = ${id} AND "businessId" = ${businessId}`;
     return NextResponse.json({ ok: true, stock: totalStock });
   } catch (error) {
     console.error("Product stock update failed", error);
