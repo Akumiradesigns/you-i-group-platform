@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
       ), audited AS (
         INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
         SELECT ${auditId}, m."businessId", NULL, 'BUSINESS_LOGIN_PROVISIONED', 'BusinessMembership', m."userId",
-          jsonb_build_object('loginEmail',${email},'businessSlug',${slug},'role',m."role",'provisionedBy',${ctx.email}), NOW()
+          jsonb_build_object('loginEmail',(${email})::text,'businessSlug',(${slug})::text,'role',m."role"::text,'provisionedBy',(${ctx.email})::text), NOW()
         FROM member m RETURNING "id"
       )
       SELECT m."userId",m."businessId",m."role" FROM member m JOIN audited a ON TRUE
