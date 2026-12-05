@@ -254,6 +254,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       </div>
                     )}
                     {!featured && (
+                      <>
                       <div className="creation-product-rail creation-product-grid">
                         {categoryProducts.slice(0, 8).map((product) => {
                           const firstImage = product.images[0];
@@ -291,6 +292,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                         {categoryProducts.length === 0 && <p className="creation-empty-category">New pieces in this collection will appear here soon.</p>}
                       </div>
                       <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>See More <b>→</b></Link>
+                      </>
                     )}
                   </section>
                 );
