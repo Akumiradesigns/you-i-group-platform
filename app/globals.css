@@ -4999,3 +4999,33 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing-structural .landing-nav > .landing-nav-group-home{padding-inline:9px;font-size:9px}
   .business-landing-structural .structural-wordmark-name{font-size:25px}
 }
+
+
+/* Compact mobile headers for Creation, Management and Sweep Feet only.
+   Keep Structural's separate two-row header and Autos' independent header untouched. */
+@media(max-width:760px){
+  .business-landing:not(.business-landing-structural) .landing-nav{
+    min-height:64px;
+    padding:4px 12px;
+    gap:8px;
+  }
+  .business-landing:not(.business-landing-structural) .landing-business-logo{
+    height:48px;
+  }
+  .business-landing:not(.business-landing-structural) .landing-nav-group-home{
+    min-height:34px;
+    padding:7px 8px;
+    font-size:8px;
+    letter-spacing:.35px;
+  }
+}
+@media(max-width:390px){
+  .business-landing:not(.business-landing-structural) .landing-nav{
+    min-height:60px;
+    padding:3px 9px;
+    gap:6px;
+  }
+  .business-landing:not(.business-landing-structural) .landing-business-logo{
+    height:44px;
+  }
+}
