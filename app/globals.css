@@ -5350,9 +5350,12 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 }
 @media(max-width:760px){
   .business-landing-management .landing-hero{
-    min-height:520px;
-    padding:58px 22px 76px;
+    min-height:540px;
+    padding:24px 22px 76px;
     align-items:flex-start;
+  }
+  .business-landing-management .landing-hero-copy{
+    margin-top:54px;
   }
   .business-landing-management .landing-hero:before{
     background:
@@ -5368,8 +5371,8 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing-management .landing-hero h1{
     max-width:100%;
     margin:0 0 17px;
-    font-size:clamp(40px,10.2vw,55px);
-    line-height:1.04;
+    font-size:clamp(38px,9.2vw,48px);
+    line-height:1.02;
     letter-spacing:-.035em;
   }
   .business-landing-management .landing-hero-copy>p:not(.landing-eyebrow){
