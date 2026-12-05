@@ -5466,3 +5466,17 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   transform:scale(1.16)!important;
   transform-origin:center 45%!important;
 }
+
+
+/* Creation catalogue: always show the complete product without zoom or clipping. */
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-image{
+  padding:10px!important;
+  overflow:hidden!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-image img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:none!important;
+}
