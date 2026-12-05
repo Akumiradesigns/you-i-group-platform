@@ -46,8 +46,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </nav>
         {business.slug !== "structural" && (
           <details className="landing-mobile-menu">
-            <summary aria-label="Open navigation menu"><span className="landing-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></summary>
-            <nav className="landing-mobile-links">
+            <summary aria-label="Toggle navigation menu" role="button" tabIndex={0}><span className="landing-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+            <nav className="landing-mobile-links" aria-label="Mobile navigation">
               <a href="#business-home">Home</a>
               <a href="#business-services">Services</a>
               {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
