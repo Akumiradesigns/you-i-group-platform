@@ -258,15 +258,32 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                         const firstImage = product.images[0];
                         return (
                           <article className="creation-rail-card" key={product.id}>
-                            <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
+                            <button className="creation-product-image-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
                               <span className="creation-rail-image">
                                 {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
                               </span>
-                              <span className="creation-rail-copy">
+                            </button>
+                            <div className="creation-rail-copy">
+                              <div className="creation-product-info">
                                 <strong>{product.name}</strong>
                                 <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
-                              </span>
-                            </button>
+                              </div>
+                              <button
+                                className="creation-quick-add"
+                                type="button"
+                                aria-label={"Add " + product.name + " to cart"}
+                                disabled={product.stock < 1}
+                                onClick={() => {
+                                  if (product.variants.length > 1) {
+                                    setActiveProduct(product);
+                                    return;
+                                  }
+                                  const variant = product.variants[0];
+                                  addItem({ businessSlug: slug, businessName, itemType: "product", itemId: product.id, variantId: variant?.id ?? null, sizeLabel: variant?.size ?? null, colorLabel: variant?.color ?? null, name: product.name, priceKobo: variant?.priceKobo ?? product.priceKobo, maxQuantity: variant?.stock ?? product.stock, imageUrl: firstImage?.url ?? null, quantity: 1 });
+                                  setAddedMessage(product.name + " added to your cart.");
+                                }}
+                              >+</button>
+                            </div>
                           </article>
                         );
                       })}
