@@ -5386,3 +5386,63 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     line-height:1.8;
   }
 }
+
+
+/* YOU & I MANAGEMENT — complete editorial homepage system */
+.business-landing-management{background:#f2eee7;color:#171613;--management-gold:#c4a45c;--management-ink:#171613}
+.business-landing-management .landing-nav{background:#f7f4ee;border-bottom:1px solid rgba(32,29,23,.13)}
+.business-landing-management .landing-nav-group-home{border-color:rgba(32,29,23,.3)}
+.business-landing-management .landing-hero{min-height:570px}
+.business-landing-management .management-intro{padding:clamp(48px,7vw,92px) clamp(22px,7vw,100px);background:#f2eee7}
+.business-landing-management .management-intro-index,.business-landing-management .management-section-head>div>span,.business-landing-management .management-statement>span{font:600 9px/1.5 Arial,sans-serif;letter-spacing:.22em;color:#87734e}
+.business-landing-management .management-intro-index span{padding:0 8px;color:#b7a27b}
+.business-landing-management .management-intro-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:7vw;align-items:end;margin-top:32px}
+.business-landing-management .management-intro-grid h2,.business-landing-management .management-section-head h2,.business-landing-management .management-statement h2{margin:0;font:400 clamp(38px,5.4vw,68px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#171613}
+.business-landing-management .management-intro-grid h2 em,.business-landing-management .management-section-head h2 em,.business-landing-management .management-statement h2 em{color:#9b8050;font-weight:400}
+.business-landing-management .management-intro-grid>div p{max-width:440px;margin:0 0 25px;color:#615c53;font:15px/1.85 Arial,sans-serif}
+.business-landing-management .management-intro-grid>div a{display:inline-flex;gap:18px;align-items:center;padding-bottom:9px;border-bottom:1px solid #a78d5c;color:#28251e;font:700 9px Arial,sans-serif;letter-spacing:.16em}
+.business-landing-management .management-services{padding:clamp(50px,7vw,88px) clamp(22px,7vw,100px);background:#171715;color:#f5f1e9}
+.business-landing-management .management-section-head{display:flex;justify-content:space-between;align-items:end;gap:35px;margin-bottom:38px}
+.business-landing-management .management-section-head>div>span{color:#c5aa70}
+.business-landing-management .management-section-head h2{margin-top:17px;color:#f5f1e9}
+.business-landing-management .management-section-head h2 em{color:#c5aa70}
+.business-landing-management .management-section-head>p{max-width:350px;margin:0 0 5px;color:#c1bcb1;font:14px/1.8 Arial,sans-serif}
+.business-landing-management .management-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
+.business-landing-management .management-service-card{display:block;min-width:0;color:#f6f1e8;text-decoration:none}
+.business-landing-management .management-service-image{height:clamp(190px,22vw,290px);position:relative;overflow:hidden;background:#282621}
+.business-landing-management .management-service-image:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(0,0,0,.35),transparent)}
+.business-landing-management .management-service-image img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .65s ease}
+.business-landing-management .management-service-card:hover .management-service-image img{transform:scale(1.045)}
+.business-landing-management .management-service-image>span{position:absolute;z-index:1;left:15px;top:14px;color:#fff;font:10px Arial,sans-serif;letter-spacing:.12em}
+.business-landing-management .management-service-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 1px 0;border-top:1px solid rgba(231,219,194,.25);margin-top:12px}
+.business-landing-management .management-service-meta h3{margin:0;color:#f5f1e9;font:400 18px/1.3 Georgia,"Times New Roman",serif}
+.business-landing-management .management-service-meta b{color:#c5aa70;font-size:17px;font-weight:400}
+.business-landing-management .management-statement{display:grid;grid-template-columns:.65fr 1.35fr;gap:7vw;padding:clamp(52px,8vw,100px) clamp(22px,7vw,100px);background:#e4ded2}
+.business-landing-management .management-statement>span{padding-top:10px}
+.business-landing-management .management-statement h2{font-size:clamp(34px,4.5vw,58px)}
+.business-landing-management .management-statement p{max-width:600px;margin:25px 0 0;color:#625c51;font:14px/1.9 Arial,sans-serif}
+.business-landing-management .landing-contact{background:#171715;padding:clamp(38px,6vw,72px) clamp(22px,7vw,100px)}
+.business-landing-management .landing-contact .landing-eyebrow{color:#c5aa70}
+.business-landing-management .landing-contact h2{font:400 clamp(34px,4.5vw,56px)/1.1 Georgia,"Times New Roman",serif}
+.business-landing-management .landing-contact .landing-primary{background:#c5aa70;color:#171613;border:1px solid #c5aa70;border-radius:0}
+.business-landing-management .landing-footer{background:#10100f;border-top:1px solid #34312b;color:#c7c0b3}
+@media(max-width:760px){
+ .business-landing-management .landing-hero{min-height:0}
+ .business-landing-management .management-intro{padding:43px 21px 48px}
+ .business-landing-management .management-intro-grid{grid-template-columns:1fr;gap:23px;margin-top:22px}
+ .business-landing-management .management-intro-grid h2{font-size:39px}
+ .business-landing-management .management-intro-grid>div p{font-size:14px;line-height:1.75;margin-bottom:19px}
+ .business-landing-management .management-services{padding:47px 18px 52px}
+ .business-landing-management .management-section-head{display:block;margin-bottom:25px}
+ .business-landing-management .management-section-head h2{font-size:40px;margin-top:13px}
+ .business-landing-management .management-section-head>p{margin-top:17px;font-size:13px}
+ .business-landing-management .management-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+ .business-landing-management .management-service-image{height:clamp(145px,48vw,215px)}
+ .business-landing-management .management-service-meta{margin-top:9px;padding-top:10px;align-items:flex-start}
+ .business-landing-management .management-service-meta h3{font-size:15px}
+ .business-landing-management .management-service-meta b{font-size:15px}
+ .business-landing-management .management-statement{grid-template-columns:1fr;gap:17px;padding:47px 21px 51px}
+ .business-landing-management .management-statement h2{font-size:36px}
+ .business-landing-management .management-statement p{font-size:13px;line-height:1.8;margin-top:18px}
+ .business-landing-management .landing-contact{padding:38px 21px}
+}
