@@ -17,7 +17,7 @@ export default async function DashboardPage() {
     return <main style={{ maxWidth: 680, margin: "10vh auto", padding: 24 }}><h1>Access not authorised</h1><p>This account is signed in but has not been granted access to the You &amp; I Creation portal.</p></main>;
   }
 
-  let products: { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: { id: string; size: string | null; color: string | null; stock: number }[]; stock: number }[] = [];
+  let products: { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: { id: string; size: string | null; color: string | null; stock: number }[]; stock: number; isActive: boolean }[] = [];
   let categories: string[] = [];
   let totalStock = 0;
   let outOfStockProducts = 0;
@@ -28,8 +28,8 @@ export default async function DashboardPage() {
     const businessRows = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'creation' LIMIT 1`;
     if (!businessRows.length) throw new Error("You & I Creation business record was not found.");
     const businessId = String(businessRows[0].id);
-    const productRows = await sql`SELECT p."id", p."name", p."sku", p."description", p."priceKobo" AS price, p."stock", COALESCE((SELECT json_agg(i."url" ORDER BY i."sortOrder") FROM public."ProductImage" i WHERE i."productId" = p."id"), '[]'::json) AS images, COALESCE((SELECT json_agg(json_build_object('id', v."id", 'size', v."size", 'color', v."color", 'stock', v."stock") ORDER BY v."createdAt") FROM public."ProductVariant" v WHERE v."productId" = p."id" AND v."isActive" = true), '[]'::json) AS variants FROM public."Product" p WHERE p."businessId" = ${businessId} AND p."isActive" = true ORDER BY p."createdAt" DESC`;
-    products = productRows.map((p: any) => ({ ...p, price: Number(p.price), stock: Number(p.stock), variants: Array.isArray(p.variants) ? p.variants.map((v: any) => ({ ...v, stock: Number(v.stock) })) : [], images: Array.isArray(p.images) ? p.images : [] }));
+    const productRows = await sql`SELECT p."id", p."name", p."sku", p."description", p."priceKobo" AS price, p."stock", p."isActive", COALESCE((SELECT json_agg(i."url" ORDER BY i."sortOrder") FROM public."ProductImage" i WHERE i."productId" = p."id"), '[]'::json) AS images, COALESCE((SELECT json_agg(json_build_object('id', v."id", 'size', v."size", 'color', v."color", 'stock', v."stock") ORDER BY v."createdAt") FROM public."ProductVariant" v WHERE v."productId" = p."id" AND v."isActive" = true), '[]'::json) AS variants FROM public."Product" p WHERE p."businessId" = ${businessId} ORDER BY p."createdAt" DESC`;
+    products = productRows.map((p: any) => ({ ...p, price: Number(p.price), stock: Number(p.stock), isActive: Boolean(p.isActive), variants: Array.isArray(p.variants) ? p.variants.map((v: any) => ({ ...v, stock: Number(v.stock) })) : [], images: Array.isArray(p.images) ? p.images : [] }));
     const categoryRows = await sql`SELECT "name" FROM public."Category" WHERE "businessId" = ${businessId} ORDER BY "name"`;
     categories = categoryRows.map((c: any) => String(c.name));
     const inventoryRows = await sql`SELECT COALESCE(SUM("stock"),0)::text AS "totalStock", COUNT(*) FILTER (WHERE "stock" <= 0)::int AS "outOfStock" FROM public."Product" WHERE "businessId" = ${businessId} AND "isActive" = true`;
