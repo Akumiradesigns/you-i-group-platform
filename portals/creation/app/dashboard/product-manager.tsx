@@ -23,6 +23,9 @@ export default function ProductManager({ products, categories }: { products: Pro
   const [stockDrafts, setStockDrafts] = useState<Record<string, Record<string, string>>>({});
   const [savingStock, setSavingStock] = useState<string | null>(null);
   const [stockMessage, setStockMessage] = useState<Record<string, string>>({});
+  const [imageFiles, setImageFiles] = useState<Record<string, FileList | null>>({});
+  const [savingImages, setSavingImages] = useState<string | null>(null);
+  const [imageMessage, setImageMessage] = useState<Record<string, string>>({});
 
   function updateVariant(index: number, key: keyof Variant, value: string) {
     setVariants(current => current.map((v, i) => i === index ? { ...v, [key]: value } : v));
@@ -61,6 +64,41 @@ export default function ProductManager({ products, categories }: { products: Pro
       setStockMessage(current => ({ ...current, [product.id]: e instanceof Error ? e.message : "Stock update failed." }));
     } finally {
       setSavingStock(null);
+    }
+  }
+
+  async function saveProductImages(product: Product) {
+    const selected = imageFiles[product.id];
+    if (!selected || selected.length < 1 || selected.length > 4) {
+      setImageMessage(current => ({ ...current, [product.id]: "Select 1 to 4 replacement pictures." }));
+      return;
+    }
+    setSavingImages(product.id);
+    setImageMessage(current => ({ ...current, [product.id]: "" }));
+    try {
+      const imageUrls: string[] = [];
+      for (const file of Array.from(selected)) {
+        const form = new FormData();
+        form.append("file", file);
+        const response = await fetch("/api/uploads", { method: "POST", body: form });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Image upload failed.");
+        imageUrls.push(result.url);
+      }
+      const response = await fetch(`/api/products/${product.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ images: imageUrls })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Product pictures could not be updated.");
+      setImageMessage(current => ({ ...current, [product.id]: "Product pictures updated. The existing product listing was kept." }));
+      setImageFiles(current => ({ ...current, [product.id]: null }));
+      router.refresh();
+    } catch (e) {
+      setImageMessage(current => ({ ...current, [product.id]: e instanceof Error ? e.message : "Picture update failed." }));
+    } finally {
+      setSavingImages(null);
     }
   }
 
@@ -136,7 +174,12 @@ export default function ProductManager({ products, categories }: { products: Pro
             {p.images[0] ? <img src={p.images[0]} alt={p.name} style={{ width: "100%", height: 220, objectFit: "contain", display: "block", background: "#f7f6f2", padding: 12 }} /> : null}
             <div style={{ padding: 13 }}><strong>{p.name}</strong><p style={{ color: "#666", fontSize: 13, margin: "6px 0" }}>SKU: {p.sku}</p><strong>From ₦{(p.price / 100).toLocaleString("en-NG")}</strong><p style={{ color: "#666", fontSize: 13, marginBottom: 10 }}>{p.variants.length} options · {p.images.length} photos · {p.stock.toLocaleString("en-NG")} total in stock</p><p style={{ display: "inline-block", margin: "0 0 10px", padding: "5px 9px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: p.stock > 0 ? "#eaf5ec" : "#fff0ef", color: p.stock > 0 ? "#236b38" : "#a32121" }}>{p.stock > 0 ? "IN STOCK" : "OUT OF STOCK"}</p>
               <div style={{ borderTop: "1px solid #eee", paddingTop: 10, display: "grid", gap: 9 }}>
-                <strong style={{ fontSize: 13 }}>Manage stock</strong>
+                <strong style={{ fontSize: 13 }}>Change product pictures</strong>
+                <input aria-label={`Replacement pictures for ${p.name}`} type="file" accept="image/*" multiple onChange={e => setImageFiles(current => ({ ...current, [p.id]: e.target.files }))} style={{ ...inputStyle, padding: 9 }} />
+                <span style={{ color: "#777", fontSize: 12 }}>Choose 1–4 new photos. This updates the pictures on this product; it does not create another product listing.</span>
+                <button type="button" disabled={savingImages === p.id || !imageFiles[p.id]?.length} onClick={() => saveProductImages(p)} style={{ background: "#6a542e", color: "#fff", border: 0, borderRadius: 8, padding: "10px 12px", fontWeight: 700, cursor: "pointer" }}>{savingImages === p.id ? "Updating pictures…" : "Update existing product pictures"}</button>
+                {imageMessage[p.id] && <p role="status" style={{ margin: 0, color: imageMessage[p.id].includes("updated") ? "#176b3a" : "#a32121", fontSize: 12 }}>{imageMessage[p.id]}</p>}
+                <strong style={{ fontSize: 13, marginTop: 8 }}>Manage stock</strong>
                 {p.variants.map(variant => <label key={variant.id} style={{ display: "grid", gridTemplateColumns: "1fr 92px", alignItems: "center", gap: 8, fontSize: 12, color: "#555" }}>
                   <span>{[variant.size, variant.color].filter(Boolean).join(" · ") || "Standard option"}</span>
                   <input aria-label={"Stock for " + p.name + " " + (variant.size ?? "") + " " + (variant.color ?? "")} type="number" min="0" step="1" value={stockValue(p, variant)} onChange={e => setStockDrafts(current => ({ ...current, [p.id]: { ...current[p.id], [variant.id]: e.target.value } }))} style={{ ...inputStyle, padding: "8px 9px", fontSize: 13 }} />
