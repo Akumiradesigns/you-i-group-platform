@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const name = String(body.name || "").trim().slice(0,180);
     const description = String(body.description || "").trim().slice(0,5000);
     const sku = String(body.sku || "").trim().slice(0,80);
-    const categoryName = String(body.category || "").trim().slice(0,100);
+    const categoryName = String(body.category || "").trim().slice(0,100);\n    const isActive = body.isActive === undefined ? true : body.isActive === true;
     const variants = Array.isArray(body.variants) ? body.variants : [];
     if (!name || !description || !sku || !categoryName || !variants.length || variants.length>100) return NextResponse.json({ error: "Enter a product name, description, SKU, category and at least one option." }, { status: 400 });
     const valid: Array<{ size: string | null; color: string | null; price: number; stock: number }> = variants.map((v: any)=>({size:String(v.size||"").trim().slice(0,80)||null,color:String(v.color||"").trim().slice(0,80)||null,price:Math.round(Number(v.price)*100),stock:Number(v.stock)}));
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     const categoryId = String(categoryRows[0].id);
     const productId=crypto.randomUUID();
     const basePrice=Math.min(...valid.map(v=>v.price));
-    await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive","updatedAt") VALUES (${productId},${access.business.id},${categoryId},${sku},${name},${description},${basePrice},${valid.reduce((n,v)=>n+v.stock,0)},true,NOW())`;
+    await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive","updatedAt") VALUES (${productId},${access.business.id},${categoryId},${sku},${name},${description},${basePrice},${valid.reduce((n,v)=>n+v.stock,0)},${isActive},NOW())`;
     for(let i=0;i<valid.length;i++){
       const v=valid[i], variantId=crypto.randomUUID();
       await sql`INSERT INTO public."ProductVariant" ("id","productId","sku","size","color","priceKobo","stock","isActive","updatedAt") VALUES (${variantId},${productId},${sku+"-"+(i+1)},${v.size},${v.color},${v.price},${v.stock},true,NOW())`;
