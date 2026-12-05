@@ -5269,3 +5269,19 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     pointer-events:auto;
   }
 }
+
+
+/* You & I Management mobile hero: keep the headline fully below the header
+   after removing the eyebrow; preserve the existing typography and artwork. */
+@media(max-width:760px){
+  .business-landing-management .landing-hero{
+    min-height:590px;
+    padding:88px 22px 82px;
+    align-items:flex-start;
+    box-sizing:border-box;
+  }
+  .business-landing-management .landing-hero-copy{
+    width:100%;
+    margin-top:0;
+  }
+}
