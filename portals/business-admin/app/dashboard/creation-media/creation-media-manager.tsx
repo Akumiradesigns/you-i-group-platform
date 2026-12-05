@@ -63,8 +63,61 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
     } finally { setBusy(null); }
   }
 
+  const [generalFiles, setGeneralFiles] = useState<Attachment[]>([]);
+  const [generalBusy, setGeneralBusy] = useState(false);
+  const [generalError, setGeneralError] = useState("");
+  const [generalMessage, setGeneralMessage] = useState("");
+  async function refreshGeneral() {
+    const response = await fetch("/api/attachments?business=creation", { cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to load general project media.");
+    const attachments = await Promise.all((result.attachments || []).filter((file: Attachment & { relatedEntityId?: string | null }) => !file.relatedEntityId).map(async (file: Attachment) => {
+      const linkResponse = await fetch("/api/attachments?business=creation&id=" + encodeURIComponent(file.id), { cache: "no-store" });
+      const linkResult = await linkResponse.json();
+      return { ...file, downloadUrl: linkResponse.ok ? linkResult.attachment?.downloadUrl : undefined };
+    }));
+    setGeneralFiles(attachments);
+  }
+  useEffect(() => { refreshGeneral().catch(error => setGeneralError(error instanceof Error ? error.message : "Unable to load general project media.")); }, []);
+  async function uploadGeneral(selected: FileList | null) {
+    if (!selected?.length) return;
+    if (selected.length > 10) { setGeneralError("Select no more than 10 files at a time."); return; }
+    setGeneralBusy(true); setGeneralError(""); setGeneralMessage("");
+    try {
+      let uploaded = 0;
+      for (const file of Array.from(selected)) {
+        const prepare = await fetch("/api/attachments?business=creation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "prepare", fileName: file.name, contentType: file.type, sizeBytes: file.size }) });
+        const signed = await prepare.json();
+        if (!prepare.ok) throw new Error(signed.error || "Unable to prepare the upload.");
+        const put = await fetch(signed.uploadUrl, { method: "PUT", headers: signed.headers, body: file });
+        if (!put.ok) throw new Error("Upload failed for " + file.name + ". Check the private storage connection.");
+        const complete = await fetch("/api/attachments?business=creation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete", storageKey: signed.storageKey, fileName: file.name, contentType: file.type, sizeBytes: file.size, category: signed.category }) });
+        const saved = await complete.json();
+        if (!complete.ok) throw new Error(saved.error || "The uploaded file could not be registered.");
+        uploaded++;
+      }
+      await refreshGeneral();
+      setGeneralMessage(uploaded + " file(s) uploaded to private Creation project media. They are not published to customers.");
+    } catch (error) {
+      setGeneralError(error instanceof Error ? error.message : "Unable to upload project media.");
+      await refreshGeneral().catch(() => undefined);
+    } finally { setGeneralBusy(false); }
+  }
+
   return <div style={{ display: "grid", gap: 14 }}>
-    {records.length === 0 ? <p style={{ color: "#666" }}>No Creation service or project enquiries are recorded yet. New customer service requests will appear here.</p> : records.map(record => {
+    <section style={{ border: "1px solid #e4e4df", borderRadius: 12, padding: 16, background: "#fff", display: "grid", gap: 10 }}>
+      <div><strong style={{ fontSize: 16 }}>General project media</strong><p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "6px 0 0" }}>Upload photos and videos for your Creation portfolio or projects even when there is no customer enquiry yet. These files are private and are not displayed on the public website.</p></div>
+      <label style={{ display: "grid", gap: 7, fontSize: 13, fontWeight: 650 }}><span>Select photos or videos</span><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm" disabled={generalBusy} onChange={event => { uploadGeneral(event.target.files); event.currentTarget.value = ""; }} /></label>
+      <span style={{ color: "#777", fontSize: 12 }}>Select up to 10 files at a time. Images up to 15 MB and videos up to 200 MB each.</span>
+      {generalBusy && <span style={{ color: "#666", fontSize: 12 }}>Uploading… keep this page open.</span>}
+      {generalError && <span role="alert" style={{ color: "#a32121", fontSize: 12 }}>{generalError}</span>}
+      {generalMessage && <span role="status" style={{ color: "#176b3a", fontSize: 12 }}>{generalMessage}</span>}
+      {generalFiles.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(110px,1fr))", gap: 10, paddingTop: 6 }}>{generalFiles.map(file => <div key={file.id} style={{ display: "grid", gap: 5, minWidth: 0 }}>
+        {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: "100%", height: 88, objectFit: "cover", borderRadius: 7, border: "1px solid #ddd" }} /> : <div style={{ height: 88, display: "grid", placeItems: "center", background: "#f3f3f0", border: "1px solid #ddd", borderRadius: 7, fontSize: 12 }}>{file.category.toUpperCase()}</div>}
+        {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11, overflowWrap: "anywhere" }}>{file.fileName}</span>}
+      </div>)}</div>}
+    </section>
+    <section style={{ display: "grid", gap: 14 }}><h2 style={{ margin: 0, fontSize: 18 }}>Customer enquiries & project records</h2>{records.length === 0 ? <p style={{ color: "#666" }}>No Creation service or project enquiries are recorded yet. New customer service requests will appear here.</p> : records.map(record => {
       const recordFiles = files[record.id] || [];
       const open = expanded === record.id;
       return <article key={record.id} style={{ border: "1px solid #e4e4df", borderRadius: 12, padding: 16, background: "#fff", display: "grid", gap: 9 }}>
@@ -90,5 +143,6 @@ export default function CreationMediaManager({ records }: { records: ServiceReco
         </div>}
       </article>;
     })}
+    </section>
   </div>;
 }
