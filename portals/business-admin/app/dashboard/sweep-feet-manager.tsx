@@ -91,12 +91,12 @@ function ServiceAttachments({ serviceId, reference }: { serviceId: string; refer
 }
 
 export default function SweepFeetManager({section}:{section:Section}) {
-  const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[]}>({services:[],products:[],orders:[],customers:[]});
+  const [data,setData]=useState<{services:RecordItem[];products:RecordItem[];orders:RecordItem[];customers:RecordItem[];categories:string[]}>({services:[],products:[],orders:[],customers:[],categories:[]});
   const [form,setForm]=useState<Record<string,any>>(blank); const [editing,setEditing]=useState<RecordItem|null>(null);
   const [categoryFilter,setCategoryFilter]=useState("All"); const [showForm,setShowForm]=useState(false); const [busy,setBusy]=useState(false); const [uploading,setUploading]=useState(false); const [error,setError]=useState(""); const [message,setMessage]=useState("");
   async function load(){const r=await fetch("/api/sweep-feet",{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Unable to load records.");setData(j);}
   useEffect(()=>{load().catch(e=>setError(e.message));},[]);
-  useEffect(()=>{const category=new URLSearchParams(window.location.search).get("category");if(category&&sweepCategories.includes(category))setCategoryFilter(category);},[]);
+  useEffect(()=>{const category=new URLSearchParams(window.location.search).get("category");if(category&&data.categories.includes(category))setCategoryFilter(category);},[data.categories]);
   function begin(item?:RecordItem){setEditing(item||null);setError("");setMessage("");
     if(section==="services"||section==="inspections")setForm(item?{...blank,...item,inspectionAt:item.inspectionAt?new Date(item.inspectionAt).toISOString().slice(0,16):"",quotationNaira:item.quotationKobo?String(Number(item.quotationKobo)/100):""}:{...blank});
     else if(section==="products")setForm(item?{...blank,...item,priceNaira:String(Number(item.priceKobo)/100),stock:String(item.stock),categoryName:item.categoryName||"Cleaning Chemicals",imagesText:(item.images||[]).map((image:RecordItem)=>image.url).join("\n"),variants:(item.variants||[]).map((variant:RecordItem)=>({id:variant.id,sku:variant.sku||"",size:variant.size||"",priceNaira:String(Number(variant.priceKobo||0)/100),stock:String(variant.stock??0)}))}:{...blank});
@@ -143,7 +143,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
   return <section>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap",marginBottom:18}}>
       <div><h2 style={{fontSize:21,margin:"0 0 5px"}}>{titles[section]}</h2><p style={{color:"#707068",fontSize:13,margin:0}}>{items.length} records</p></div>
-      {section==="products"&&<div style={{display:"flex",gap:8,flexWrap:"wrap",width:"100%",marginBottom:12}}>{["All",...sweepCategories].map(category=><button key={category} type="button" onClick={()=>setCategoryFilter(category)} style={{...buttonStyle,background:categoryFilter===category?"#20251f":"#eee",color:categoryFilter===category?"#fff":"#222"}}>{category}</button>)}</div>}{(section==="services"||section==="products")&&<button style={buttonStyle} onClick={()=>begin()}>＋ Add {section==="services"?"service enquiry":"product"}</button>}
+      {section==="products"&&<div style={{display:"flex",gap:8,flexWrap:"wrap",width:"100%",marginBottom:12}}>{["All",...data.categories].map(category=><button key={category} type="button" onClick={()=>setCategoryFilter(category)} style={{...buttonStyle,background:categoryFilter===category?"#20251f":"#eee",color:categoryFilter===category?"#fff":"#222"}}>{category}</button>)}</div>}{(section==="services"||section==="products")&&<button style={buttonStyle} onClick={()=>begin()}>＋ Add {section==="services"?"service enquiry":"product"}</button>}
     </div>
     {error&&<p role="alert" style={{background:"#fff0ef",color:"#9e2820",padding:12,borderRadius:8}}>{error}</p>}
     {message&&<p role="status" style={{background:"#eef7ef",color:"#236b38",padding:12,borderRadius:8}}>{message}</p>}
@@ -162,7 +162,7 @@ export default function SweepFeetManager({section}:{section:Section}) {
       </>:<>
         {form.categoryName!=="Cleaning Chemicals"&&<label style={labelStyle}>SKU<input required style={inputStyle} value={form.sku||""} onChange={e=>setForm({...form,sku:e.target.value})}/></label>}
         <label style={labelStyle}>Product name<input required style={inputStyle} value={form.name||""} onChange={e=>setForm({...form,name:e.target.value})}/></label>
-        <label style={labelStyle}>Category<select required style={inputStyle} value={form.categoryName||"Cleaning Chemicals"} onChange={e=>setForm({...form,categoryName:e.target.value})}>{sweepCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>
+        <label style={labelStyle}>Category<select required style={inputStyle} value={form.categoryName||"Cleaning Chemicals"} onChange={e=>setForm({...form,categoryName:e.target.value})}>{data.categories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>
         {form.categoryName!=="Cleaning Chemicals"&&<label style={labelStyle}>Price (₦)<input required type="number" min="0" step="0.01" style={inputStyle} value={form.priceNaira||""} onChange={e=>setForm({...form,priceNaira:e.target.value})}/></label>}
         {form.categoryName!=="Cleaning Chemicals"&&<label style={labelStyle}>Stock quantity<input required type="number" min="0" step="1" style={inputStyle} value={form.stock??"0"} onChange={e=>setForm({...form,stock:e.target.value})}/></label>}
         {form.categoryName==="Cleaning Chemicals"&&<div style={{gridColumn:"1/-1",display:"grid",gap:10,border:"1px solid #ddd",borderRadius:10,padding:12}}>
