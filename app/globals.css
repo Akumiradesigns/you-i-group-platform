@@ -5236,18 +5236,20 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 }
 
 
-/* Make the mobile disclosure menu reliably tappable and keep it before Group Home. */
+/* Keep the two mobile header controls together at the right:
+   Group Home first, navigation menu second. */
 @media(max-width:760px){
-  .business-landing:not(.business-landing-structural) .landing-mobile-menu{
-    order:2;
-    margin-left:0!important;
-    z-index:50;
-    align-self:center;
-  }
   .business-landing:not(.business-landing-structural) .landing-nav-group-home{
-    order:3;
+    order:2;
+    margin-left:auto;
     position:relative;
     z-index:2;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu{
+    order:3;
+    margin-left:8px!important;
+    z-index:50;
+    align-self:center;
   }
   .business-landing:not(.business-landing-structural) .landing-mobile-menu summary{
     position:relative;
