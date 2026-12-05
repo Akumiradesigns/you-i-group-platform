@@ -66,6 +66,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       })
     ]);
 
+    const productVideos = await prisma.$queryRaw<Array<{ productId: string; id: string; fileName: string; contentType: string }>>`
+      SELECT a."relatedEntityId" AS "productId", a."id", a."fileName", a."contentType"
+      FROM public."BusinessAttachment" a
+      INNER JOIN public."Product" p ON p."id"=a."relatedEntityId" AND p."businessId"=a."businessId"
+      WHERE a."businessId"=${business.id} AND a."relatedEntityType"='Product'
+        AND a."category"='video' AND a."contentType" LIKE 'video/%' AND p."isActive"=true
+      ORDER BY a."createdAt" ASC
+    `;
+    const videosByProduct = new Map<string, typeof productVideos>();
+    for (const video of productVideos) {
+      const existing = videosByProduct.get(video.productId) ?? [];
+      existing.push(video);
+      videosByProduct.set(video.productId, existing);
+    }
+
     return NextResponse.json({
       business,
       categories,
@@ -78,6 +93,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         stock: product.stock,
         category: product.category,
         images: product.images,
+        videos: (videosByProduct.get(product.id) ?? []).map((video) => ({ url: `https://you-i-group-admin-production.up.railway.app/api/public/product-media/${video.id}`, fileName: video.fileName, contentType: video.contentType })),
         variants: product.variants.map((variant) => ({ ...variant, priceKobo: variant.priceKobo.toString() }))
       }))
     }, {
