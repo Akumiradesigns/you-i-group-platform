@@ -175,7 +175,7 @@ export async function POST(request: Request) {
         ), audited AS (
           INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
           SELECT ${randomUUID()},${ctx.business.id},NULL,'BUSINESS_FILE_UPLOADED','BusinessAttachment',saved."id",
-            jsonb_build_object('fileName',saved."fileName",'category',saved."category",'uploadedBy',${ctx.email}),NOW()
+            jsonb_build_object('fileName',saved."fileName",'category',saved."category",'uploadedBy',${ctx.email}::text),NOW()
           FROM saved RETURNING "id"
         )
         SELECT saved.* FROM saved INNER JOIN audited ON TRUE
