@@ -49,7 +49,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
       <section className="landing-hero" id="business-home">
         <div className="landing-hero-copy">
-          <p className="landing-eyebrow">{business.slug === "creation" ? business.name : <>{business.name} <span>/</span> {business.accent}</>}</p>
+          <p className="landing-eyebrow">{business.slug === "creation" || business.slug === "sweep-feet" ? business.name : <>{business.name} <span>/</span> {business.accent}</>}</p>
           <h1>{business.slug === "creation" ? <>Spaces shaped<br/><em>around you.</em></> : business.slug === "sweep-feet" ? <>A cleaner space.<br/><em>A better standard.</em></> : business.slug === "management" ? <>Ideas with influence.<br/><em>Brands with direction.</em></> : <>Built on purpose.<br/><em>Delivered with care.</em></>}</h1>
           <p>{business.summary}</p>
           <div className="landing-hero-actions">
