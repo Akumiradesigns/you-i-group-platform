@@ -12,25 +12,61 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   try {
     const { id } = await params;
     const sql = neon(process.env.DATABASE_URL);
+    const owned = await sql`SELECT "id","name","sku","isActive" FROM public."Product" WHERE "id"=${id} AND "businessId"=${access.business.id} LIMIT 1`;
+    if (!owned.length) return NextResponse.json({ error: "Product not found in this business." }, { status: 404 });
+    const product = owned[0];
+
+    if (product.isActive) {
+      const rows = await sql`
+        WITH removed AS (
+          UPDATE public."Product"
+          SET "isActive"=false,"updatedAt"=NOW()
+          WHERE "id"=${id} AND "businessId"=${access.business.id} AND "isActive"=true
+          RETURNING "id","name","sku"
+        ), audited AS (
+          INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+          SELECT ${crypto.randomUUID()},${access.business.id},NULL,'PRODUCT_REMOVED_FROM_CATALOGUE','Product',removed."id",
+            jsonb_build_object('name',removed."name",'sku',removed."sku",'retainedHistoricalRecords',true),NOW()
+          FROM removed RETURNING "id"
+        )
+        SELECT removed."id" FROM removed INNER JOIN audited ON TRUE
+      `;
+      if (!rows.length) return NextResponse.json({ error: "Product could not be removed. Refresh and try again." }, { status: 409 });
+      return NextResponse.json({ ok: true, archived: true, retainedHistoricalRecords: true });
+    }
+
     const rows = await sql`
-      WITH removed AS (
-        UPDATE public."Product"
-        SET "isActive"=false, "updatedAt"=NOW()
-        WHERE "id"=${id} AND "businessId"=${access.business.id} AND "isActive"=true
-        RETURNING "id","name","sku"
+      WITH target AS MATERIALIZED (
+        SELECT "id","name","sku" FROM public."Product"
+        WHERE "id"=${id} AND "businessId"=${access.business.id} AND "isActive"=false
+      ), reservation_check AS MATERIALIZED (
+        SELECT COUNT(*)::int AS total FROM public."InventoryReservation" r JOIN target t ON r."productId"=t."id"
+      ), removed_media AS (
+        DELETE FROM public."BusinessAttachment" a USING target t,reservation_check rc
+        WHERE a."businessId"=${access.business.id} AND a."relatedEntityType"='Product'
+          AND a."relatedEntityId"=t."id" AND rc.total=0
+        RETURNING a."id"
+      ), removed AS (
+        DELETE FROM public."Product" p USING target t,reservation_check rc
+        WHERE p."id"=t."id" AND p."businessId"=${access.business.id} AND p."isActive"=false AND rc.total=0
+        RETURNING p."id",p."name",p."sku"
       ), audited AS (
         INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
-        SELECT ${crypto.randomUUID()},${access.business.id},NULL,'PRODUCT_REMOVED_FROM_CATALOGUE','Product',removed."id",
-          jsonb_build_object('name',removed."name",'sku',removed."sku",'retainedHistoricalRecords',true),NOW()
+        SELECT ${crypto.randomUUID()},${access.business.id},NULL,'DRAFT_PRODUCT_DELETED','Product',removed."id",
+          jsonb_build_object('name',removed."name",'sku',removed."sku",'deletedDraft',true),NOW()
         FROM removed RETURNING "id"
       )
       SELECT removed."id" FROM removed INNER JOIN audited ON TRUE
     `;
-    if (!rows.length) return NextResponse.json({ error: "Product not found in this business, or it has already been removed." }, { status: 404 });
-    return NextResponse.json({ ok: true, retainedHistoricalRecords: true });
+    if (!rows.length) {
+      const reservations = await sql`SELECT COUNT(*)::int AS total FROM public."InventoryReservation" WHERE "productId"=${id}`;
+      if (Number(reservations[0]?.total || 0) > 0) return NextResponse.json({ error: "This draft has inventory reservations and cannot be permanently deleted until they are resolved." }, { status: 409 });
+      return NextResponse.json({ error: "Draft product could not be deleted. Refresh the catalogue and try again." }, { status: 409 });
+    }
+    return NextResponse.json({ ok: true, deleted: true, retainedOrderHistory: true });
   } catch (error) {
-    console.error("Creation product removal failed", error);
-    return NextResponse.json({ error: "Unable to remove this product from the catalogue." }, { status: 500 });
+    console.error("Creation product deletion failed", error);
+    return NextResponse.json({ error: "Unable to delete this product. No other product listing was changed." }, { status: 500 });
   }
 }
 
