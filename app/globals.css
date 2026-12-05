@@ -5534,3 +5534,116 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     max-width:320px!important;
   }
 }
+
+
+/* You & I Creation homepage product collections: four columns by two rows. */
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  gap:22px!important;
+  overflow:visible!important;
+  padding:2px 0 14px!important;
+  scroll-snap-type:none!important;
+  scrollbar-width:none!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-card{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  flex:none!important;
+  display:flex!important;
+  align-self:stretch!important;
+  border:1px solid #e8e1d6!important;
+  border-radius:2px!important;
+  background:#fff!important;
+  overflow:hidden!important;
+  box-shadow:none!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .catalog-card-open{
+  width:100%!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  text-align:left!important;
+  background:#fff!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-image{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+  display:grid!important;
+  place-items:center!important;
+  padding:12px!important;
+  background:#fff!important;
+  overflow:hidden!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-image img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy{
+  min-height:78px!important;
+  flex:1 0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:7px!important;
+  padding:12px 14px 14px!important;
+  text-align:left!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy strong{
+  min-height:2.6em!important;
+  font-size:clamp(13px,1.15vw,16px)!important;
+  line-height:1.3!important;
+  font-weight:600!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy b{
+  font-size:14px!important;
+  line-height:1.3!important;
+  font-weight:700!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-category-featured .creation-category-shop-bottom{
+  margin-top:16px!important;
+}
+@media(max-width:700px){
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid{
+    display:grid!important;
+    grid-auto-flow:column!important;
+    grid-auto-columns:minmax(72vw,72vw)!important;
+    grid-template-columns:none!important;
+    grid-template-rows:repeat(2,auto)!important;
+    gap:14px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    overscroll-behavior-x:contain!important;
+    scroll-snap-type:x mandatory!important;
+    scrollbar-width:thin!important;
+    padding:2px 16px 16px 2px!important;
+    margin-right:-16px!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-card{
+    min-width:0!important;
+    scroll-snap-align:start!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-image{
+    aspect-ratio:1/1!important;
+    padding:9px!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy{
+    min-height:68px!important;
+    padding:10px 10px 12px!important;
+    gap:5px!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy strong{
+    min-height:2.5em!important;
+    font-size:13px!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy b{
+    font-size:13px!important;
+  }
+}
