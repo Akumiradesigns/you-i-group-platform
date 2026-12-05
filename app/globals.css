@@ -5057,3 +5057,101 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     font-size:8px;
   }
 }
+
+
+/* Mobile navigation: logo left; menu and Group Home controls together on the right. */
+.landing-mobile-menu{display:none}
+@media(max-width:760px){
+  .business-landing:not(.business-landing-structural) .landing-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:72px;
+    min-height:72px;
+    max-height:72px;
+    padding:0 12px;
+    gap:10px;
+  }
+  .business-landing:not(.business-landing-structural) .landing-brand{
+    flex:0 1 auto;
+    min-width:0;
+    min-height:0;
+  }
+  .business-landing:not(.business-landing-structural) .landing-business-logo{
+    display:block;
+    width:104px;
+    max-width:104px;
+    height:54px;
+    object-fit:contain;
+    object-position:left center;
+  }
+  .business-landing:not(.business-landing-structural) .landing-desktop-links{display:none!important}
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu{
+    display:block;
+    position:relative;
+    flex:0 0 42px;
+    width:42px;
+    height:42px;
+    margin-left:auto;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu summary{
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    list-style:none;
+    cursor:pointer;
+    border:1px solid #242424;
+    border-radius:3px;
+    background:#fff;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu summary::-webkit-details-marker{display:none}
+  .business-landing:not(.business-landing-structural) .landing-menu-icon{
+    display:flex;
+    width:19px;
+    flex-direction:column;
+    gap:5px;
+  }
+  .business-landing:not(.business-landing-structural) .landing-menu-icon i{
+    display:block;
+    width:19px;
+    height:2px;
+    background:#171717;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-links{
+    display:flex;
+    position:absolute;
+    top:50px;
+    right:0;
+    z-index:30;
+    min-width:190px;
+    flex-direction:column;
+    gap:0;
+    padding:8px 0;
+    background:#fff;
+    border:1px solid rgba(0,0,0,.14);
+    box-shadow:0 12px 28px rgba(0,0,0,.16);
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-links a{
+    display:block;
+    padding:13px 18px;
+    color:#222;
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-links a+a{border-top:1px solid #eee}
+  .business-landing:not(.business-landing-structural) .landing-nav-group-home{
+    flex:0 0 auto;
+    min-height:42px;
+    padding:0 12px;
+    font-size:10px;
+    letter-spacing:.65px;
+  }
+  .business-landing:not(.business-landing-structural) .landing-nav-group-home span{font-size:15px}
+}
+@media(max-width:390px){
+  .business-landing:not(.business-landing-structural) .landing-nav{padding:0 9px;gap:7px}
+  .business-landing:not(.business-landing-structural) .landing-business-logo{width:94px;max-width:94px}
+  .business-landing:not(.business-landing-structural) .landing-nav-group-home{padding:0 9px;font-size:9px}
+}
