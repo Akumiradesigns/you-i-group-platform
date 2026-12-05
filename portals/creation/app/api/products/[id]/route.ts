@@ -41,3 +41,27 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Could not update product pictures. The existing product details were not changed." }, { status: 500 });
   }
 }
+
+
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  if (!(await authorised())) return NextResponse.json({ error: "Not authorised" }, { status: 401 });
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) return NextResponse.json({ error: "Database is not configured" }, { status: 500 });
+
+  try {
+    const { id } = await params;
+    const sql = neon(databaseUrl);
+    const businessRows = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'creation' LIMIT 1`;
+    if (!businessRows.length) return NextResponse.json({ error: "You & I Creation business record was not found." }, { status: 500 });
+    const businessId = String(businessRows[0].id);
+    const productRows = await sql`SELECT "id", "isActive" FROM public."Product" WHERE "id" = ${id} AND "businessId" = ${businessId} LIMIT 1`;
+    if (!productRows.length) return NextResponse.json({ error: "Product not found in You & I Creation." }, { status: 404 });
+    if (productRows[0].isActive) return NextResponse.json({ error: "Only draft products can be deleted here. Published products must first be unpublished." }, { status: 409 });
+
+    await sql`DELETE FROM public."Product" WHERE "id" = ${id} AND "businessId" = ${businessId} AND "isActive" = false`;
+    return NextResponse.json({ ok: true, deletedProductId: id });
+  } catch (error) {
+    console.error("Creation draft product deletion failed", error);
+    return NextResponse.json({ error: "Could not delete this draft product. No product pictures were intentionally changed." }, { status: 500 });
+  }
+}
