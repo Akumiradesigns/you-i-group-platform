@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
       SELECT 'audit_' || gen_random_uuid()::text, updated."id", NULL,
         'BUSINESS_WHATSAPP_RECIPIENT_UPDATED', 'BusinessNotificationSettings', updated."id",
-        jsonb_build_object('updatedBy', ${ctx.access.email}, 'recipientConfigured', (updated."whatsappNumber" IS NOT NULL)),
+        jsonb_build_object('updatedBy', (${ctx.access.email})::text, 'recipientConfigured', (updated."whatsappNumber" IS NOT NULL)),
         NOW()
       FROM updated
       RETURNING "businessId"
