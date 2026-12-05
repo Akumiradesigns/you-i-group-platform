@@ -34,16 +34,13 @@ export async function POST(request: Request) {
     const sku = String(body.sku || "").trim().slice(0,80);
     const categoryName = String(body.category || "").trim().slice(0,100);
     const variants = Array.isArray(body.variants) ? body.variants : [];
-    if (!name || !description || !sku || !variants.length || variants.length>100) return NextResponse.json({ error: "Enter a product name, description, SKU and at least one option." }, { status: 400 });
+    if (!name || !description || !sku || !categoryName || !variants.length || variants.length>100) return NextResponse.json({ error: "Enter a product name, description, SKU, category and at least one option." }, { status: 400 });
     const valid: Array<{ size: string | null; color: string | null; price: number; stock: number }> = variants.map((v: any)=>({size:String(v.size||"").trim().slice(0,80)||null,color:String(v.color||"").trim().slice(0,80)||null,price:Math.round(Number(v.price)*100),stock:Number(v.stock)}));
     if (valid.some(v=>!Number.isSafeInteger(v.price)||v.price<1||!Number.isSafeInteger(v.stock)||v.stock<0)) return NextResponse.json({ error: "Each option needs a valid price and non-negative whole-number stock." }, { status: 400 });
     const sql = neon(process.env.DATABASE_URL);
-    let categoryId: string | null = null;
-    if (categoryName) {
-      const slug=categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-      const rows=await sql`INSERT INTO public."Category" ("id","businessId","name","slug") VALUES (${crypto.randomUUID()},${access.business.id},${categoryName},${slug}) ON CONFLICT ("businessId","slug") DO UPDATE SET "name"=EXCLUDED."name" RETURNING "id"`;
-      categoryId=String(rows[0].id);
-    }
+    const categoryRows = await sql`SELECT "id" FROM public."Category" WHERE "businessId"=${access.business.id} AND "name"=${categoryName} LIMIT 1`;
+    if (!categoryRows.length) return NextResponse.json({ error: "Select one of the existing You & I Creation categories." }, { status: 400 });
+    const categoryId = String(categoryRows[0].id);
     const productId=crypto.randomUUID();
     const basePrice=Math.min(...valid.map(v=>v.price));
     await sql`INSERT INTO public."Product" ("id","businessId","categoryId","sku","name","description","priceKobo","stock","isActive","updatedAt") VALUES (${productId},${access.business.id},${categoryId},${sku},${name},${description},${basePrice},${valid.reduce((n,v)=>n+v.stock,0)},true,NOW())`;
