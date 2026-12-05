@@ -5350,8 +5350,8 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 }
 @media(max-width:760px){
   .business-landing-management .landing-hero{
-    min-height:410px;
-    padding:36px 22px 58px;
+    min-height:350px;
+    padding:16px 22px 46px;
     align-items:flex-start;
   }
   .business-landing-management .landing-hero-copy{
@@ -5389,7 +5389,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing-management .landing-hero-caption{
     left:22px;
     right:18px;
-    bottom:18px;
+    bottom:14px;
     font-size:8px;
     line-height:1.7;
     letter-spacing:.17em;
