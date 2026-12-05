@@ -5446,3 +5446,16 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .business-landing-management .management-statement p{font-size:13px;line-height:1.8;margin-top:18px}
  .business-landing-management .landing-contact{padding:38px 21px}
 }
+
+
+/* You & I Creation product imagery: use the full card image area instead of letterboxing photos. */
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-image{
+  padding:0!important;
+  overflow:hidden!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-image img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
