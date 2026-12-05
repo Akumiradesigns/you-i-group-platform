@@ -5350,12 +5350,12 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 }
 @media(max-width:760px){
   .business-landing-management .landing-hero{
-    min-height:540px;
-    padding:24px 22px 76px;
+    min-height:410px;
+    padding:36px 22px 58px;
     align-items:flex-start;
   }
   .business-landing-management .landing-hero-copy{
-    margin-top:54px;
+    margin-top:0;
   }
   .business-landing-management .landing-hero:before{
     background:
