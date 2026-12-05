@@ -43,8 +43,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
           <a href="#enquiry">Contact</a>
-          <Link href="/" className="landing-nav-group-link" aria-label="Return to You & I Group homepage">← Group</Link>
         </nav>
+        <Link href="/" className="landing-nav-group-link" aria-label="Return to You & I Group homepage">← Group</Link>
       </header>
 
       <section className="landing-hero" id="business-home">
