@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, HeadObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
 
@@ -112,6 +112,39 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Shared attachment list/download failed", error);
     return NextResponse.json({ error: "Unable to load this file." }, { status: 500 });
+  }
+}
+
+
+export async function DELETE(request: Request) {
+  try {
+    const ctx = await context(request);
+    if ("error" in ctx) return ctx.error;
+    if (ctx.business.role === "STAFF" && !ctx.isGroupAdmin) return NextResponse.json({ error: "Administrator access is required to delete business media." }, { status: 403 });
+    const id = clean(new URL(request.url).searchParams.get("id"));
+    if (!id) return NextResponse.json({ error: "Choose a file to delete." }, { status: 400 });
+    const rows = await ctx.sql`SELECT "id","storageKey","fileName","relatedEntityType","relatedEntityId","category" FROM public."BusinessAttachment" WHERE "id"=${id} AND "businessId"=${ctx.business.id} LIMIT 1`;
+    if (!rows.length) return NextResponse.json({ error: "File not found in this business." }, { status: 404 });
+    const file = rows[0];
+    await ctx.bucket.client.send(new DeleteObjectCommand({ Bucket: ctx.bucket.bucket, Key: String(file.storageKey) }));
+    if (file.relatedEntityType === "Product" && file.relatedEntityId && file.category === "image") {
+      const publicImageUrl = "https://you-i-group-admin-production.up.railway.app/api/public/product-media/" + id;
+      await ctx.sql`DELETE FROM public."ProductImage" WHERE "productId"=${file.relatedEntityId} AND "url"=${publicImageUrl}`;
+    }
+    await ctx.sql`
+      WITH removed AS (
+        DELETE FROM public."BusinessAttachment" WHERE "id"=${id} AND "businessId"=${ctx.business.id}
+        RETURNING "id","fileName","category"
+      )
+      INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+      SELECT ${randomUUID()},${ctx.business.id},NULL,'BUSINESS_FILE_DELETED','BusinessAttachment',removed."id",
+        jsonb_build_object('fileName',removed."fileName",'category',removed."category"),NOW()
+      FROM removed
+    `;
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Shared attachment deletion failed", error);
+    return NextResponse.json({ error: "Unable to delete this file." }, { status: 500 });
   }
 }
 
