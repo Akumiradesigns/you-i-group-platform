@@ -116,6 +116,8 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
 .cart-shortcut{display:flex;justify-content:flex-end;margin:-10px 0 22px}.cart-shortcut a{font-size:13px;color:#7d5b1d;border-bottom:1px solid #c4a05d;padding-bottom:4px}
 .cart-add-button{display:block;width:100%;margin-top:12px;border:1px solid #b78a34;border-radius:24px;padding:10px 14px;background:#17130c;color:#f6d98f;font:600 12px var(--sans);cursor:pointer}
 .cart-add-button:disabled{opacity:.45;cursor:not-allowed}.cart-added-notice{margin:12px 0;padding:12px 16px;background:#e5f3e7;border-radius:8px;color:#1c5a2a;font-size:13px}.cart-added-notice a{font-weight:700;text-decoration:underline}
+/* Cart page owns its header: keep it in document flow so it cannot cover the page title. */
+.cart-page-header{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;inset:auto!important;z-index:1!important;box-sizing:border-box!important;width:100%!important;flex:0 0 76px!important}
 .cart-page{min-height:100vh;background:#f6efe2;color:#1b1710}.cart-page-header{height:76px;padding:0 max(24px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;background:#090b10;color:#f8e9c9;border-bottom:1px solid #b78a34}
 .cart-page-header a{font-size:13px}.cart-brand{font:700 17px var(--serif);letter-spacing:1px}.cart-content{width:min(1000px,calc(100% - 40px));margin:48px auto 80px}.cart-content>h1{font:600 clamp(32px,5vw,52px) var(--serif);margin:10px 0 30px}
 .cart-empty{padding:36px;background:#fffaf2;border:1px solid #dfd0b5;border-radius:14px}.cart-empty h2{font:600 25px var(--serif)}.cart-empty p{color:#6c6255;line-height:1.6}
