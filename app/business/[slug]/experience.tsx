@@ -230,7 +230,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                 const featured = index === 1 || index === 2 || index === 5;
                 const featureFallbacks: Record<string, string> = {
                   "decor-pieces": "https://images.squarespace-cdn.com/content/v1/58a9c86a37c581c0130f3589/1700570944216-RY4TD9M42TZUH7KI9NIG/LOUNGE_SCHEME%2B2.jpg",
-                    "lighting-chandeliers": "https://www.costantinidesign.com/cdn/shop/files/Nebula_60_Pendant_Natural_by_Mirei_Monticelli_00_WBG.jpg?v=1784208258&width=3840",
+                  "lighting-chandeliers": "https://www.costantinidesign.com/cdn/shop/files/Nebula_60_Pendant_Natural_by_Mirei_Monticelli_00_WBG.jpg?v=1784208258&width=3840",
                   "curtains-soft-furnishings": "https://cdn.shopify.com/s/files/1/0726/7182/2131/files/Ultra-realistic_editorial_style_living_room_interior_in_a_bright_modern_USA_home_soft_natural_morning_light_pouring_through_oversized_linen_curtains_luxurious_layered_sofa_styling_wit.png?v=1778577404",
                   "fluted-walls-panels": "https://sculptform.com/hubfs/Imported_Blog_Media/Upper-House_SB_100_landscape.jpg",
                   "sculptures": "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1400&q=90"
@@ -239,7 +239,6 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                 return (
                   <section className={featured ? "creation-category creation-category-featured" : "creation-category"} key={category.id}>
                     {featured ? (
-                      <>
                       <Link className="creation-feature-link" href={`/business/${slug}/category/${category.slug}`} aria-label={`Discover more in ${category.name}`}>
                         {featureImage ? <img className="creation-feature-photo" src={featureImage} alt={category.name} loading="lazy" decoding="async" /> : <span className="creation-feature-photo creation-feature-photo-empty" />}
                         <span className="creation-feature-shade" />
@@ -249,36 +248,31 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                           <span className="creation-category-action">Discover More <b>→</b></span>
                         </span>
                       </Link>
-                      <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>Shop More from {category.name} <b>→</b></Link>
-                      </>
                     ) : (
-                      <>
-                        <div className="creation-category-heading">
-                          <div><p className="creation-category-kicker">COLLECTION 0{index + 1}</p><h3>{category.name}</h3></div>
-                          <Link className="creation-category-shop-link" href={`/business/${slug}/category/${category.slug}`}>Shop More <b>→</b></Link>
-                        </div>
-                        <div className="creation-product-rail">
-                          {categoryProducts.slice(0, 7).map((product) => {
-                            const firstImage = product.images[0];
-                            return (
-                              <article className="creation-rail-card" key={product.id}>
-                                <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
-                                  <span className="creation-rail-image">
-                                    {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
-                                  </span>
-                                  <span className="creation-rail-copy">
-                                    <strong>{product.name}</strong>
-                                    <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
-                                  </span>
-                                </button>
-                              </article>
-                            );
-                          })}
-                          {categoryProducts.length === 0 && <p className="creation-empty-category">New pieces in this collection will appear here soon.</p>}
-                        </div>
-                        <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>Shop More from {category.name} <b>→</b></Link>
-                      </>
+                      <div className="creation-category-heading">
+                        <div><p className="creation-category-kicker">COLLECTION 0{index + 1}</p><h3>{category.name}</h3></div>
+                      </div>
                     )}
+                    <div className="creation-product-rail creation-product-grid">
+                      {categoryProducts.slice(0, 8).map((product) => {
+                        const firstImage = product.images[0];
+                        return (
+                          <article className="creation-rail-card" key={product.id}>
+                            <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
+                              <span className="creation-rail-image">
+                                {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
+                              </span>
+                              <span className="creation-rail-copy">
+                                <strong>{product.name}</strong>
+                                <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
+                              </span>
+                            </button>
+                          </article>
+                        );
+                      })}
+                      {categoryProducts.length === 0 && <p className="creation-empty-category">New pieces in this collection will appear here soon.</p>}
+                    </div>
+                    <Link className="creation-category-shop-bottom" href={`/business/${slug}/category/${category.slug}`}>See More <b>→</b></Link>
                   </section>
                 );
               })}
