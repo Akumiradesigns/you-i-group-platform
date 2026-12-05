@@ -5155,3 +5155,82 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing:not(.business-landing-structural) .landing-business-logo{width:94px;max-width:94px}
   .business-landing:not(.business-landing-structural) .landing-nav-group-home{padding:0 9px;font-size:9px}
 }
+
+
+/* You & I Creation: warmer, more editorial luxury-interior hero treatment. */
+.business-landing-creation .landing-hero{
+  min-height:540px;
+  padding-top:76px;
+  padding-bottom:82px;
+}
+.business-landing-creation .landing-hero:before{
+  background:
+    linear-gradient(90deg,rgba(16,13,9,.88) 0%,rgba(16,13,9,.67) 39%,rgba(16,13,9,.28) 72%,rgba(16,13,9,.10) 100%),
+    var(--landing-image) 66% center/cover no-repeat;
+}
+.business-landing-creation .landing-hero-copy{max-width:700px}
+.business-landing-creation .landing-hero .landing-eyebrow{
+  color:#d6b77b;
+  letter-spacing:3.4px;
+}
+.business-landing-creation .landing-hero h1{
+  max-width:680px;
+  font-size:clamp(46px,6.4vw,78px);
+  line-height:1.04;
+  letter-spacing:-1.2px;
+  margin:18px 0 20px;
+}
+.business-landing-creation .landing-hero h1 em{color:#d7b875}
+.business-landing-creation .landing-hero-copy>p:not(.landing-eyebrow){
+  max-width:560px;
+  color:#f4efe7;
+  font-size:18px;
+  line-height:1.7;
+}
+.business-landing-creation .landing-hero-actions{gap:14px;margin-top:30px}
+.business-landing-creation .landing-hero .landing-primary,
+.business-landing-creation .landing-hero .landing-secondary{
+  min-height:52px;
+  padding:0 25px;
+  border-radius:2px;
+  letter-spacing:.15px;
+}
+.business-landing-creation .landing-hero .landing-primary{background:#c8a15a;color:#17120b}
+.business-landing-creation .landing-hero .landing-secondary{border-color:rgba(255,255,255,.78);background:rgba(20,17,12,.16)}
+.business-landing-creation .landing-hero-caption{
+  color:rgba(255,255,255,.78);
+  letter-spacing:2.2px;
+}
+@media(max-width:760px){
+  .business-landing-creation .landing-hero{
+    min-height:510px;
+    padding:54px 22px 82px;
+    align-items:center;
+  }
+  .business-landing-creation .landing-hero:before{
+    background:
+      linear-gradient(90deg,rgba(16,13,9,.84) 0%,rgba(16,13,9,.62) 54%,rgba(16,13,9,.24) 100%),
+      var(--landing-image) 66% center/cover no-repeat;
+  }
+  .business-landing-creation .landing-hero h1{
+    font-size:clamp(42px,10.5vw,58px);
+    line-height:1.06;
+    margin:16px 0 18px;
+  }
+  .business-landing-creation .landing-hero-copy>p:not(.landing-eyebrow){font-size:16px;line-height:1.65}
+  .business-landing-creation .landing-hero-actions{gap:10px;margin-top:24px}
+  .business-landing-creation .landing-hero .landing-primary,
+  .business-landing-creation .landing-hero .landing-secondary{
+    min-height:48px;
+    padding:0 17px;
+    font-size:11px;
+  }
+  .business-landing-creation .landing-hero-caption{
+    left:22px;
+    right:22px;
+    bottom:19px;
+    font-size:8px;
+    line-height:1.7;
+    letter-spacing:1.5px;
+  }
+}
