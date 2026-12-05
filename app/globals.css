@@ -5234,3 +5234,36 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     letter-spacing:1.5px;
   }
 }
+
+
+/* Make the mobile disclosure menu reliably tappable and keep it before Group Home. */
+@media(max-width:760px){
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu{
+    order:2;
+    margin-left:0!important;
+    z-index:50;
+    align-self:center;
+  }
+  .business-landing:not(.business-landing-structural) .landing-nav-group-home{
+    order:3;
+    position:relative;
+    z-index:2;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu summary{
+    position:relative;
+    z-index:52;
+    pointer-events:auto;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu:not([open]) .landing-mobile-links{
+    display:none!important;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu[open] .landing-mobile-links{
+    display:flex!important;
+  }
+  .business-landing:not(.business-landing-structural) .landing-mobile-links{
+    z-index:60;
+    pointer-events:auto;
+  }
+}
