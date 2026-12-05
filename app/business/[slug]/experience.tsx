@@ -270,21 +270,6 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                                   <strong>{product.name}</strong>
                                   <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
                                 </div>
-                                <button
-                                  className="creation-quick-add"
-                                  type="button"
-                                  aria-label={"Add " + product.name + " to cart"}
-                                  disabled={product.stock < 1}
-                                  onClick={() => {
-                                    if (product.variants.length > 1) {
-                                      setActiveProduct(product);
-                                      return;
-                                    }
-                                    const variant = product.variants[0];
-                                    addItem({ businessSlug: slug, businessName, itemType: "product", itemId: product.id, variantId: variant?.id ?? null, sizeLabel: variant?.size ?? null, colorLabel: variant?.color ?? null, name: product.name, priceKobo: variant?.priceKobo ?? product.priceKobo, maxQuantity: variant?.stock ?? product.stock, imageUrl: firstImage?.url ?? null, quantity: 1 });
-                                    setAddedMessage(product.name + " added to your cart.");
-                                  }}
-                                >+</button>
                               </div>
                             </article>
                           );
