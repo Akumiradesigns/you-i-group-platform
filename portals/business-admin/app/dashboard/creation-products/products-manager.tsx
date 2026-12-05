@@ -38,7 +38,7 @@ export default function CreationProductsManager({products,categories}:{products:
  <label>Description<textarea required rows={3} value={description} onChange={e=>setDescription(e.target.value)} style={input}/></label>
  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>
  <label>SKU / product code<input required value={sku} onChange={e=>setSku(e.target.value)} style={input}/></label>
- <label>Category<input list="creation-product-categories" value={category} onChange={e=>setCategory(e.target.value)} style={input}/><datalist id="creation-product-categories">{categories.map(c=><option key={c} value={c}/>)}</datalist></label>
+ <label>Category<select required value={category} onChange={e=>setCategory(e.target.value)} style={input}><option value="">Select a category</option>{categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
  </div>
  <h3 style={{margin:"8px 0 0"}}>Options, prices and stock</h3>
  {variants.map((v,i)=><div key={i} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(125px,1fr))",gap:8,background:"#f7f7f5",padding:10,borderRadius:9}}>
