@@ -5271,14 +5271,14 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 }
 
 
-/* YOU & I MANAGEMENT — dedicated editorial hero redesign */
+/* YOU & I MANAGEMENT — editorial hero, with content-led mobile composition */
 .business-landing-management{
   --management-gold:#d7b95f;
   --management-ink:#11100e;
 }
 .business-landing-management .landing-hero{
-  min-height:590px;
-  padding:88px clamp(26px,7vw,96px) 82px;
+  min-height:560px;
+  padding:76px clamp(26px,7vw,96px) 48px;
   align-items:center;
   background:#11100e;
 }
@@ -5319,10 +5319,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   line-height:1.8;
   letter-spacing:.01em;
 }
-.business-landing-management .landing-hero-actions{
-  margin-top:30px;
-  gap:12px;
-}
+.business-landing-management .landing-hero-actions{margin-top:28px;gap:12px}
 .business-landing-management .landing-hero .landing-primary{
   min-height:52px;
   padding:0 24px;
@@ -5335,63 +5332,57 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   letter-spacing:.09em;
   text-transform:uppercase;
 }
-.business-landing-management .landing-hero .landing-primary span{
-  font-size:16px;
-  margin-left:6px;
-}
+.business-landing-management .landing-hero .landing-primary span{font-size:16px;margin-left:6px}
 .business-landing-management .landing-hero-caption{
-  left:clamp(26px,7vw,96px);
-  right:26px;
-  bottom:25px;
+  position:static;
+  margin:28px 0 0 26px;
   color:rgba(250,248,242,.72);
   font-family:Arial,sans-serif;
   font-size:9px;
   letter-spacing:.25em;
+  line-height:1.8;
 }
 @media(max-width:760px){
   .business-landing-management .landing-hero{
-    min-height:350px;
-    padding:16px 22px 46px;
+    min-height:0;
+    height:auto;
+    padding:34px 22px 32px;
     align-items:flex-start;
-  }
-  .business-landing-management .landing-hero-copy{
-    margin-top:0;
   }
   .business-landing-management .landing-hero:before{
     background:
-      linear-gradient(90deg,rgba(12,12,11,.88) 0%,rgba(12,12,11,.70) 58%,rgba(12,12,11,.38) 100%),
-      linear-gradient(0deg,rgba(12,12,11,.42),rgba(12,12,11,.04)),
+      linear-gradient(90deg,rgba(12,12,11,.90) 0%,rgba(12,12,11,.76) 62%,rgba(12,12,11,.48) 100%),
+      linear-gradient(0deg,rgba(12,12,11,.28),rgba(12,12,11,.12)),
       var(--landing-image) 62% center/cover no-repeat;
   }
   .business-landing-management .landing-hero-copy{
+    width:100%;
     max-width:100%;
     padding-left:15px;
-    border-left-width:2px;
+    border-left:2px solid rgba(215,185,95,.82);
   }
   .business-landing-management .landing-hero h1{
     max-width:100%;
     margin:0 0 17px;
-    font-size:clamp(38px,9.2vw,48px);
+    font-size:clamp(37px,9.6vw,43px);
     line-height:1.02;
     letter-spacing:-.035em;
   }
   .business-landing-management .landing-hero-copy>p:not(.landing-eyebrow){
     max-width:100%;
     font-size:14px;
-    line-height:1.7;
+    line-height:1.65;
   }
-  .business-landing-management .landing-hero-actions{margin-top:23px}
+  .business-landing-management .landing-hero-actions{margin-top:20px}
   .business-landing-management .landing-hero .landing-primary{
     min-height:48px;
     padding:0 19px;
     font-size:10px;
   }
   .business-landing-management .landing-hero-caption{
-    left:22px;
-    right:18px;
-    bottom:14px;
+    margin:22px 0 0;
     font-size:8px;
-    line-height:1.7;
-    letter-spacing:.17em;
+    letter-spacing:.15em;
+    line-height:1.8;
   }
 }
