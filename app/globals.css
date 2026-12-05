@@ -5681,3 +5681,133 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     transform:scale(1.2)!important;
   }
 }
+
+
+/* You & I Creation: remove boxed product tiles; keep photography, details and quick-add cleanly separated. */
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-card{
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  width:100%!important;
+  max-width:none!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-image-open{
+  display:block!important;
+  width:100%!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  cursor:pointer!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-image{
+  display:grid!important;
+  width:100%!important;
+  aspect-ratio:1 / 1!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  place-items:center!important;
+  overflow:visible!important;
+  background:transparent!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:flex-end!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  width:100%!important;
+  min-height:76px!important;
+  padding:12px 0 4px!important;
+  margin:0!important;
+  background:transparent!important;
+  text-align:left!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-info{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-info strong{
+  min-height:0!important;
+  font-size:clamp(13px,1.1vw,16px)!important;
+  line-height:1.3!important;
+  font-weight:600!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-info b{
+  font-size:14px!important;
+  line-height:1.3!important;
+  font-weight:700!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-quick-add{
+  display:grid!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:38px!important;
+  place-items:center!important;
+  padding:0!important;
+  border:1px solid #d8c69e!important;
+  border-radius:0!important;
+  background:#f8f2e8!important;
+  color:#604b27!important;
+  font-size:25px!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-quick-add:disabled{
+  opacity:.4!important;
+  cursor:not-allowed!important;
+}
+@media(max-width:700px){
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-card{
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-image{
+    aspect-ratio:1 / 1!important;
+    padding:0!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-grid .creation-rail-copy{
+    min-height:74px!important;
+    padding:10px 0 2px!important;
+    gap:8px!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-info strong{
+    font-size:13px!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-product-info b{
+    font-size:13px!important;
+  }
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-quick-add{
+    flex-basis:34px!important;
+    width:34px!important;
+    height:34px!important;
+  }
+}
