@@ -105,28 +105,52 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         </section>
       )}
 
-      <section className="landing-services" id="business-services">
-        <div className="landing-section-head">
-          <div><p className="landing-eyebrow">{business.slug === "structural" ? "WHAT WE OFFER" : "WHAT WE OFFER"}</p><h2>Our <em>{business.slug === "structural" ? "Expertise" : "Services"}</em></h2></div>
-          <p>{business.slug === "structural" ? "Explore the technical capabilities and professional expertise we bring to every project." : "Choose the service you need. Send an enquiry or start a conversation with the relevant team."}</p>
-        </div>
-        {business.slug === "structural" ? (
-          <StructuralServices services={business.services.map((service) => ({
-            title: service,
-            image: serviceImage(business.slug, service) ?? "",
-          }))} />
-        ) : (
-          <div className="landing-service-grid">
-            {business.services.map((service) => (
-              <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
-                <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} loading="lazy" decoding="async" />
-                <h3>{service}</h3>
-                <span className="landing-card-action">Explore & enquire <b>→</b></span>
-              </Link>
-            ))}
+      {business.slug === "management" ? (
+        <>
+          <section className="management-intro">
+            <div className="management-intro-index">YOU &amp; I MANAGEMENT <span> / </span> OUR APPROACH</div>
+            <div className="management-intro-grid">
+              <h2>We shape presence.<br/><em>We move ideas forward.</em></h2>
+              <div><p>People, brands and culture deserve more than noise. We bring representation, strategy and creative communication together to help every story find its direction.</p><a href="#business-services">DISCOVER WHAT WE DO <b>↘</b></a></div>
+            </div>
+          </section>
+          <section className="management-services" id="business-services">
+            <div className="management-section-head"><div><span>01 / OUR EXPERTISE</span><h2>Strategy with<br/><em>creative purpose.</em></h2></div><p>From individual talent to ambitious brands, our services connect clear positioning with thoughtful execution.</p></div>
+            <div className="management-service-grid">
+              {business.services.map((service, index) => (
+                <Link className="management-service-card" href={`/business/management/services/${serviceSlug(service)}`} key={service}>
+                  <div className="management-service-image"><img src={serviceImage("management", service)} alt={service} loading="lazy" decoding="async"/><span>0{index + 1}</span></div>
+                  <div className="management-service-meta"><h3>{service}</h3><b aria-hidden="true">↗</b></div>
+                </Link>
+              ))}
+            </div>
+          </section>
+          <section className="management-statement">
+            <span>02 / THE YOU &amp; I PERSPECTIVE</span>
+            <div><h2>Good work gets noticed.<br/><em>Great direction gives it meaning.</em></h2><p>We work at the intersection of talent, brand identity, public relations and modern media—building the right connections between a message and the people it needs to reach.</p></div>
+          </section>
+        </>
+      ) : (
+        <section className="landing-services" id="business-services">
+          <div className="landing-section-head">
+            <div><p className="landing-eyebrow">WHAT WE OFFER</p><h2>Our <em>{business.slug === "structural" ? "Expertise" : "Services"}</em></h2></div>
+            <p>{business.slug === "structural" ? "Explore the technical capabilities and professional expertise we bring to every project." : "Choose the service you need. Send an enquiry or start a conversation with the relevant team."}</p>
           </div>
-        )}
-      </section>
+          {business.slug === "structural" ? (
+            <StructuralServices services={business.services.map((service) => ({title:service,image:serviceImage(business.slug,service) ?? ""}))} />
+          ) : (
+            <div className="landing-service-grid">
+              {business.services.map((service) => (
+                <Link className="landing-service-card" href={`/business/${business.slug}/services/${serviceSlug(service)}`} key={service}>
+                  <img className="service-card-photo" src={serviceImage(business.slug, service)} alt={`${service} service`} loading="lazy" decoding="async" />
+                  <h3>{service}</h3>
+                  <span className="landing-card-action">Explore &amp; enquire <b>→</b></span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
 
 
