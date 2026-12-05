@@ -5002,11 +5002,12 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 
 
 /* Compact mobile headers for Creation, Management and Sweep Feet only.
-   Keep Structural's separate two-row header and Autos' independent header untouched. */
+   Preserve the full-size Group Home control; reduce unused header space instead.
+   Structural's separate two-row header and Autos' independent header are untouched. */
 @media(max-width:760px){
   .business-landing:not(.business-landing-structural) .landing-nav{
-    min-height:52px;
-    padding:2px 10px;
+    min-height:48px;
+    padding:0 10px;
     gap:6px;
   }
   .business-landing:not(.business-landing-structural) .landing-business-logo{
@@ -5019,19 +5020,19 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     font-size:9px;
   }
   .business-landing:not(.business-landing-structural) .landing-nav-group-home{
-    min-height:29px;
-    padding:5px 7px;
-    font-size:7.5px;
-    letter-spacing:.2px;
+    min-height:38px;
+    padding:8px 9px;
+    font-size:9px;
+    letter-spacing:.55px;
   }
   .business-landing:not(.business-landing-structural) .landing-nav-group-home span{
-    font-size:11px;
+    font-size:13px;
   }
 }
 @media(max-width:390px){
   .business-landing:not(.business-landing-structural) .landing-nav{
-    min-height:48px;
-    padding:2px 8px;
+    min-height:46px;
+    padding:0 8px;
     gap:5px;
   }
   .business-landing:not(.business-landing-structural) .landing-business-logo{
@@ -5044,10 +5045,5 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   }
   .business-landing:not(.business-landing-structural) .landing-nav nav a{
     font-size:8px;
-  }
-  .business-landing:not(.business-landing-structural) .landing-nav-group-home{
-    min-height:27px;
-    padding:4px 6px;
-    font-size:7px;
   }
 }
