@@ -5480,3 +5480,57 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   object-position:center!important;
   transform:none!important;
 }
+
+
+/* You & I Creation catalogue — clean product tiles based on the approved reference. */
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-card{
+  flex:0 0 clamp(190px,22vw,250px)!important;
+  border:1px solid #e8e1d6!important;
+  border-radius:10px!important;
+  overflow:hidden!important;
+  background:#fff!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-card .catalog-card-open{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  height:100%!important;
+  padding:10px!important;
+  background:#fff!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-image{
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:6px!important;
+  background:#fffaf2!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-image img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:none!important;
+  background:#fffaf2!important;
+}
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:7px!important;
+  margin:0!important;
+  padding:12px 3px 4px!important;
+  text-align:left!important;
+}
+@media(max-width:720px){
+  .creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-card{
+    flex:0 0 min(78vw,320px)!important;
+    max-width:320px!important;
+  }
+}
