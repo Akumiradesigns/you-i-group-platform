@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 type Variant = { size: string; color: string; price: string; stock: string };
 type SavedVariant = { id: string; size: string | null; color: string | null; stock: number };
-type Product = { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: SavedVariant[]; stock: number };
+type Product = { id: string; name: string; sku: string; description: string; price: number; images: string[]; variants: SavedVariant[]; stock: number; isActive: boolean };
 
 const inputStyle: React.CSSProperties = { width: "100%", padding: "12px 13px", border: "1px solid #d8d8d3", borderRadius: 9, fontSize: 15, boxSizing: "border-box", background: "#fff" };
 
@@ -26,6 +26,8 @@ export default function ProductManager({ products, categories }: { products: Pro
   const [imageFiles, setImageFiles] = useState<Record<string, FileList | null>>({});
   const [savingImages, setSavingImages] = useState<string | null>(null);
   const [imageMessage, setImageMessage] = useState<Record<string, string>>({});
+  const [deletingProduct, setDeletingProduct] = useState<string | null>(null);
+  const [deleteMessage, setDeleteMessage] = useState<Record<string, string>>({});
 
   function updateVariant(index: number, key: keyof Variant, value: string) {
     setVariants(current => current.map((v, i) => i === index ? { ...v, [key]: value } : v));
@@ -64,6 +66,25 @@ export default function ProductManager({ products, categories }: { products: Pro
       setStockMessage(current => ({ ...current, [product.id]: e instanceof Error ? e.message : "Stock update failed." }));
     } finally {
       setSavingStock(null);
+    }
+  }
+
+  async function deleteDraftProduct(product: Product) {
+    if (product.isActive) return;
+    const confirmed = window.confirm(`Delete the draft product “${product.name}” (SKU: ${product.sku})? This removes this draft listing and its attached photos/options. It will not affect other products.`);
+    if (!confirmed) return;
+    setDeletingProduct(product.id);
+    setDeleteMessage(current => ({ ...current, [product.id]: "" }));
+    try {
+      const response = await fetch(`/api/products/${product.id}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Draft product could not be deleted.");
+      setDeleteMessage(current => ({ ...current, [product.id]: "Draft product deleted." }));
+      router.refresh();
+    } catch (e) {
+      setDeleteMessage(current => ({ ...current, [product.id]: e instanceof Error ? e.message : "Draft deletion failed." }));
+    } finally {
+      setDeletingProduct(null);
     }
   }
 
@@ -172,9 +193,9 @@ export default function ProductManager({ products, categories }: { products: Pro
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
           {products.map(p => <article key={p.id} style={{ border: "1px solid #eee", borderRadius: 12, overflow: "hidden" }}>
             {p.images[0] ? <img src={p.images[0]} alt={p.name} style={{ width: "100%", height: 220, objectFit: "contain", display: "block", background: "#f7f6f2", padding: 12 }} /> : null}
-            <div style={{ padding: 13 }}><strong>{p.name}</strong><p style={{ color: "#666", fontSize: 13, margin: "6px 0" }}>SKU: {p.sku}</p><strong>From ₦{(p.price / 100).toLocaleString("en-NG")}</strong><p style={{ color: "#666", fontSize: 13, marginBottom: 10 }}>{p.variants.length} options · {p.images.length} photos · {p.stock.toLocaleString("en-NG")} total in stock</p><p style={{ display: "inline-block", margin: "0 0 10px", padding: "5px 9px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: p.stock > 0 ? "#eaf5ec" : "#fff0ef", color: p.stock > 0 ? "#236b38" : "#a32121" }}>{p.stock > 0 ? "IN STOCK" : "OUT OF STOCK"}</p>
+            <div style={{ padding: 13 }}><strong>{p.name}</strong><p style={{ color: "#666", fontSize: 13, margin: "6px 0" }}>SKU: {p.sku}</p>{!p.isActive && <p style={{ display: "inline-block", margin: "0 0 10px", padding: "5px 9px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: "#fff3df", color: "#8a5b16" }}>DRAFT · NOT VISIBLE TO CUSTOMERS</p>}<strong>From ₦{(p.price / 100).toLocaleString("en-NG")}</strong><p style={{ color: "#666", fontSize: 13, marginBottom: 10 }}>{p.variants.length} options · {p.images.length} photos · {p.stock.toLocaleString("en-NG")} total in stock</p><p style={{ display: "inline-block", margin: "0 0 10px", padding: "5px 9px", borderRadius: 20, fontSize: 11, fontWeight: 700, background: p.stock > 0 ? "#eaf5ec" : "#fff0ef", color: p.stock > 0 ? "#236b38" : "#a32121" }}>{p.stock > 0 ? "IN STOCK" : "OUT OF STOCK"}</p>
               <div style={{ borderTop: "1px solid #eee", paddingTop: 10, display: "grid", gap: 9 }}>
-                <strong style={{ fontSize: 13 }}>Change product pictures</strong>
+                {!p.isActive && <div style={{ display: "grid", gap: 7, marginBottom: 8 }}><button type="button" disabled={deletingProduct === p.id} onClick={() => deleteDraftProduct(p)} style={{ background: "#fff", color: "#a32121", border: "1px solid #d9a5a5", borderRadius: 8, padding: "11px 12px", fontWeight: 700, cursor: "pointer" }}>{deletingProduct === p.id ? "Deleting draft…" : "Delete draft product"}</button>{deleteMessage[p.id] && <p role="status" style={{ margin: 0, color: deleteMessage[p.id].includes("deleted") ? "#176b3a" : "#a32121", fontSize: 12 }}>{deleteMessage[p.id]}</p>}</div>}<strong style={{ fontSize: 13 }}>Change product pictures</strong>
                 <input aria-label={`Replacement pictures for ${p.name}`} type="file" accept="image/*" multiple onChange={e => setImageFiles(current => ({ ...current, [p.id]: e.target.files }))} style={{ ...inputStyle, padding: 9 }} />
                 <span style={{ color: "#777", fontSize: 12 }}>Choose 1–4 new photos. This updates the pictures on this product; it does not create another product listing.</span>
                 <button type="button" disabled={savingImages === p.id || !imageFiles[p.id]?.length} onClick={() => saveProductImages(p)} style={{ background: "#6a542e", color: "#fff", border: 0, borderRadius: 8, padding: "10px 12px", fontWeight: 700, cursor: "pointer" }}>{savingImages === p.id ? "Updating pictures…" : "Update existing product pictures"}</button>
