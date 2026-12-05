@@ -5459,3 +5459,10 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   object-fit:cover!important;
   object-position:center!important;
 }
+
+
+/* Tighten the crop on Creation product photos to remove baked-in top whitespace. */
+.creation-catalog-block:not(.sweep-feet-catalog-block) .creation-rail-image img{
+  transform:scale(1.16)!important;
+  transform-origin:center 45%!important;
+}
