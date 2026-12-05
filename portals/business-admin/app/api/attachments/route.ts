@@ -180,6 +180,15 @@ export async function POST(request: Request) {
         )
         SELECT saved.* FROM saved INNER JOIN audited ON TRUE
       `;
+      if (entityType === "Product" && entityId && spec.category === "image") {
+        const product = await ctx.sql`SELECT "id" FROM public."Product" WHERE "id"=${entityId} AND "businessId"=${ctx.business.id} AND "isActive"=true LIMIT 1`;
+        if (product.length) {
+          const countRows = await ctx.sql`SELECT COUNT(*)::int AS count FROM public."ProductImage" WHERE "productId"=${entityId}`;
+          const sortOrder = Number(countRows[0]?.count || 0);
+          const publicImageUrl = "https://you-i-group-admin-production.up.railway.app/api/public/product-media/" + id;
+          await ctx.sql`INSERT INTO public."ProductImage" ("id","productId","url","altText","sortOrder") VALUES (${randomUUID()},${entityId},${publicImageUrl},${fileName},${sortOrder})`;
+        }
+      }
       return NextResponse.json({ attachment: rows[0] }, { status: 201 });
     }
     return NextResponse.json({ error: "Choose a valid upload action." }, { status: 400 });
