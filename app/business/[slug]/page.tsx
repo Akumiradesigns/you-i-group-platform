@@ -36,7 +36,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <img className="landing-business-logo" src={`/logos/${business.slug}.svg`} alt={`${business.name} logo`} />
           )}
         </Link>
-        <nav>
+        <nav className="landing-desktop-links">
           <a href="#business-home">Home</a>
           {business.slug === "structural" && <><Link href="/business/structural/about">About Us</Link><a href="#business-impact">Our Impact</a></>}
           <a href="#business-services">Services</a>
@@ -44,6 +44,18 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
           <a href="#enquiry">Contact</a>
         </nav>
+        {business.slug !== "structural" && (
+          <details className="landing-mobile-menu">
+            <summary aria-label="Open navigation menu"><span className="landing-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+            <nav className="landing-mobile-links">
+              <a href="#business-home">Home</a>
+              <a href="#business-services">Services</a>
+              {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
+              {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
+              <a href="#enquiry">Contact</a>
+            </nav>
+          </details>
+        )}
         <Link href="/" className="landing-nav-group-home" aria-label="Return to You & I Group homepage"><span aria-hidden="true">←</span> GROUP HOME</Link>
       </header>
 
