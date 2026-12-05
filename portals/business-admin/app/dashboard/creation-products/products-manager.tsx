@@ -10,7 +10,7 @@ export default function CreationProductsManager({products,categories}:{products:
  async function create(e:React.FormEvent){e.preventDefault();setError("");setMessage("");setBusy(true);try{
  const response=await fetch("/api/creation/products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,description,sku,category,variants:variants.map(v=>({...v,price:Number(v.price),stock:Number(v.stock)}))})});
  const result=await response.json();if(!response.ok)throw new Error(result.error||"Could not create product.");
- setMessage("Product created. You can now add its photos below.");setName("");setDescription("");setSku("");setCategory("");setVariants([{size:"",color:"",price:"",stock:"0"}]);router.refresh();
+ setMessage("Product created. You can now add its photos or videos below.");setName("");setDescription("");setSku("");setCategory("");setVariants([{size:"",color:"",price:"",stock:"0"}]);router.refresh();
  }catch(e){setError(e instanceof Error?e.message:"Product creation failed.");}finally{setBusy(false);}}
  async function saveStock(p:Product){setSaving(p.id);setStatus(s=>({...s,[p.id]:""}));try{
  const variantStocks=p.variants.map(v=>({id:v.id,stock:Number(drafts[p.id]?.[v.id]??v.stock)}));
@@ -27,12 +27,12 @@ export default function CreationProductsManager({products,categories}:{products:
  for(const file of Array.from(files)){if(!file.type.startsWith("image/"))throw new Error("Only image files are accepted here.");
  const prep=await fetch("/api/attachments?business=creation",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",fileName:file.name,contentType:file.type,sizeBytes:file.size,relatedEntityType:"Product",relatedEntityId:p.id})});
  const signed=await prep.json();if(!prep.ok)throw new Error(signed.error||"Private upload could not be prepared.");
- const put=await fetch(signed.uploadUrl,{method:"PUT",headers:signed.headers,body:file});if(!put.ok)throw new Error("Private image upload failed.");
+ const put=await fetch(signed.uploadUrl,{method:"PUT",headers:signed.headers,body:file});if(!put.ok)throw new Error("Private media upload failed.");
  const complete=await fetch("/api/attachments?business=creation",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"complete",storageKey:signed.storageKey,fileName:file.name,contentType:file.type,sizeBytes:file.size,category:signed.category,relatedEntityType:"Product",relatedEntityId:p.id})});
- const saved=await complete.json();if(!complete.ok)throw new Error(saved.error||"Image could not be registered.");
+ const saved=await complete.json();if(!complete.ok)throw new Error(saved.error||"Media could not be registered.");
  }
- setStatus(s=>({...s,[p.id]:"Product photos uploaded and added to the customer-facing listing. No separate media approval is needed."}));router.refresh();
- }catch(e){setStatus(s=>({...s,[p.id]:e instanceof Error?e.message:"Photo upload failed."}));}}
+ setStatus(s=>({...s,[p.id]:"Product media uploaded. Images and videos are available on the customer-facing listing for this active product."}));router.refresh();
+ }catch(e){setStatus(s=>({...s,[p.id]:e instanceof Error?e.message:"Media upload failed."}));}}
  return <div style={{display:"grid",gap:22}}>
  <section style={{background:"#fff",border:"1px solid #e7e7e2",borderRadius:14,padding:20}}>
  <h2 style={{marginTop:0}}>Add a product</h2><p style={{color:"#666",fontSize:13}}>Add the product details, then attach up to 10 private product photos after saving.</p>
@@ -70,7 +70,7 @@ export default function CreationProductsManager({products,categories}:{products:
  {editDraft.variants.map((v:any,i:number)=><div key={v.id||i} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(110px,1fr))",gap:7}}><input placeholder="Size" value={v.size} onChange={e=>setEditDraft((d:any)=>({...d,variants:d.variants.map((x:any,n:number)=>n===i?{...x,size:e.target.value}:x)}))} style={input}/><input placeholder="Colour" value={v.color} onChange={e=>setEditDraft((d:any)=>({...d,variants:d.variants.map((x:any,n:number)=>n===i?{...x,color:e.target.value}:x)}))} style={input}/><input type="number" min="0.01" step="0.01" placeholder="Price ₦" value={v.price} onChange={e=>setEditDraft((d:any)=>({...d,variants:d.variants.map((x:any,n:number)=>n===i?{...x,price:e.target.value}:x)}))} style={input}/><input type="number" min="0" step="1" placeholder="Stock" value={v.stock} onChange={e=>setEditDraft((d:any)=>({...d,variants:d.variants.map((x:any,n:number)=>n===i?{...x,stock:e.target.value}:x)}))} style={input}/>{editDraft.variants.length>1&&<button type="button" onClick={()=>setEditDraft((d:any)=>({...d,variants:d.variants.filter((_:any,n:number)=>n!==i)}))}>Remove option</button>}</div>)}
  <button type="button" onClick={()=>setEditDraft((d:any)=>({...d,variants:[...d.variants,{size:"",color:"",price:"",stock:"0"}]}))}>+ Add option</button>
  <button type="button" disabled={editBusy} onClick={()=>saveEdit(p)} style={{background:"#171717",color:"#fff",padding:10,border:0,borderRadius:8,fontWeight:700}}>{editBusy?"Saving…":"Save product changes"}</button></div>}
- <label style={{fontSize:12,fontWeight:650}}>Add product photos (up to 10)<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={e=>{upload(p,e.target.files);e.currentTarget.value="";}} style={{display:"block",width:"100%",marginTop:6}}/></label>
+ <label style={{fontSize:12,fontWeight:650}}>Add product photos or videos (up to 10)<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm" multiple onChange={e=>{upload(p,e.target.files);e.currentTarget.value="";}} style={{display:"block",width:"100%",marginTop:6}}/></label>
  <button type="button" disabled={deleting===p.id} onClick={()=>removeProduct(p)} style={{background:"#fff",color:"#a32121",padding:10,border:"1px solid #d9aaaa",borderRadius:8,fontWeight:700}}>{deleting===p.id?"Removing…":"Delete product"}</button><div style={{borderTop:"1px solid #eee",paddingTop:9,display:"grid",gap:8}}><strong style={{fontSize:13}}>Adjust stock</strong>
  {p.variants.map(v=><label key={v.id} style={{display:"grid",gridTemplateColumns:"1fr 95px",alignItems:"center",gap:8,fontSize:12}}><span>{[v.size,v.color].filter(Boolean).join(" · ")||"Standard option"}</span><input type="number" min="0" step="1" value={drafts[p.id]?.[v.id]??String(v.stock)} onChange={e=>setDrafts(s=>({...s,[p.id]:{...s[p.id],[v.id]:e.target.value}}))} style={input}/></label>)}
  <button disabled={saving===p.id||!p.variants.length} onClick={()=>saveStock(p)} style={{background:"#171717",color:"#fff",padding:10,border:0,borderRadius:8,fontWeight:700}}>{saving===p.id?"Saving…":"Save stock changes"}</button>
