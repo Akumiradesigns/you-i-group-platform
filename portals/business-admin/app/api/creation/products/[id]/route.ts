@@ -45,7 +45,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const name = String(body.name || "").trim().slice(0,180);
     const description = String(body.description || "").trim().slice(0,5000);
     const sku = String(body.sku || "").trim().slice(0,80);
-    const categoryName = String(body.category || "").trim().slice(0,100);
+    const categoryName = String(body.category || "").trim().slice(0,100);\n    const isActive = body.isActive === undefined ? true : body.isActive === true;
     const variants = Array.isArray(body.variants) ? body.variants : [];
     if (!name || !description || !sku || !categoryName || !variants.length || variants.length>100) return NextResponse.json({ error: "Enter a product name, description, SKU, category and at least one option." }, { status: 400 });
     const valid = variants.map((v:any)=>({id:String(v.id||""),size:String(v.size||"").trim().slice(0,80)||null,color:String(v.color||"").trim().slice(0,80)||null,price:Math.round(Number(v.price)*100),stock:Number(v.stock)}));
@@ -53,14 +53,14 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const sql = neon(process.env.DATABASE_URL);
     const categoryRows = await sql`SELECT "id" FROM public."Category" WHERE "businessId"=${access.business.id} AND "name"=${categoryName} LIMIT 1`;
     if (!categoryRows.length) return NextResponse.json({ error: "Select one of the existing You & I Creation categories." }, { status: 400 });
-    const owned = await sql`SELECT "id" FROM public."Product" WHERE "id"=${id} AND "businessId"=${access.business.id} AND "isActive"=true LIMIT 1`;
+    const owned = await sql`SELECT "id" FROM public."Product" WHERE "id"=${id} AND "businessId"=${access.business.id} LIMIT 1`;
     if (!owned.length) return NextResponse.json({ error: "Product not found in this business." }, { status: 404 });
     const duplicate = await sql`SELECT "id" FROM public."Product" WHERE "businessId"=${access.business.id} AND "sku"=${sku} AND "id"<>${id} LIMIT 1`;
     if (duplicate.length) return NextResponse.json({ error: "That SKU is already used by another product." }, { status: 409 });
     const existing = await sql`SELECT "id","sku","stock" FROM public."ProductVariant" WHERE "productId"=${id} AND "isActive"=true`;
     const oldById = new Map(existing.map((v:any)=>[String(v.id),v]));
     if(valid.some((v:any)=>v.id && !oldById.has(v.id))) return NextResponse.json({error:"One of the selected options is invalid. Refresh and try again."},{status:400});
-    await sql`UPDATE public."Product" SET "name"=${name},"description"=${description},"sku"=${sku},"categoryId"=${String(categoryRows[0].id)},"priceKobo"=${Math.min(...valid.map((v:any)=>v.price))},"stock"=${valid.reduce((n:number,v:any)=>n+v.stock,0)},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${access.business.id}`;
+    await sql`UPDATE public."Product" SET "name"=${name},"description"=${description},"sku"=${sku},"categoryId"=${String(categoryRows[0].id)},"priceKobo"=${Math.min(...valid.map((v:any)=>v.price))},"stock"=${valid.reduce((n:number,v:any)=>n+v.stock,0)},"isActive"=${isActive},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${access.business.id}`;
     const keep:string[]=[];
     for(let i=0;i<valid.length;i++){
       const v=valid[i];
