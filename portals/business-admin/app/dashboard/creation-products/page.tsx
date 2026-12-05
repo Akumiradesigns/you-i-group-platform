@@ -17,7 +17,7 @@ export default async function CreationProductsPage(){
  const products=rows.map((p:any)=>({id:String(p.id),name:String(p.name),sku:String(p.sku),description:String(p.description||""),priceKobo:Number(p.priceKobo),stock:Number(p.stock),variants:Array.isArray(p.variants)?p.variants.map((v:any)=>({...v,id:String(v.id),priceKobo:Number(v.priceKobo),stock:Number(v.stock)})):[],images:Array.isArray(p.images)?p.images:[]}));
  return <main style={{maxWidth:1120,margin:"0 auto",padding:"30px 18px 60px"}}>
  <p><Link href="/dashboard?business=creation" style={{color:"#555"}}>← You &amp; I Creation workspace</Link></p>
- <header style={{margin:"20px 0 24px"}}><p style={{color:"#777",letterSpacing:1.5,fontSize:11,fontWeight:700}}>YOU &amp; I CREATION · PRIVATE CATALOGUE</p><h1 style={{fontSize:29,margin:"0 0 8px"}}>Products, variants &amp; stock</h1><p style={{color:"#666",lineHeight:1.6}}>Create products, manage unlimited stock quantities and maintain inventory records. Product photos uploaded here remain private until explicitly approved for public display.</p></header>
+ <header style={{margin:"20px 0 24px"}}><p style={{color:"#777",letterSpacing:1.5,fontSize:11,fontWeight:700}}>YOU &amp; I CREATION · PRIVATE CATALOGUE</p><h1 style={{fontSize:29,margin:"0 0 8px"}}>Products, variants &amp; stock</h1><p style={{color:"#666",lineHeight:1.6}}>Create products, manage unlimited stock quantities and maintain inventory records. Product photos uploaded here are added to the customer-facing listing automatically for active products. No separate media approval is required.</p></header>
  <CreationProductsManager products={products} categories={categories.map((c:any)=>String(c.name))}/>
  </main>;
 }
