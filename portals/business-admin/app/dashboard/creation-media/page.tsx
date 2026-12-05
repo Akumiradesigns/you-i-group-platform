@@ -24,9 +24,9 @@ export default async function CreationMediaPage() {
   return <main style={{ maxWidth: 1000, margin: "0 auto", padding: "30px 18px 60px" }}>
     <p style={{ margin: "0 0 14px" }}><Link href={"/dashboard?business=creation"} style={{ color: "#555" }}>← You &amp; I Creation workspace</Link></p>
     <header style={{ marginBottom: 22 }}>
-      <p style={{ color: "#777", letterSpacing: 1.5, fontSize: 11, fontWeight: 700 }}>PRIVATE BUSINESS MEDIA</p>
+      <p style={{ color: "#777", letterSpacing: 1.5, fontSize: 11, fontWeight: 700 }}>YOU &amp; I CREATION MEDIA MANAGER</p>
       <h1 style={{ margin: "0 0 8px", fontSize: 28 }}>Interior service photos &amp; videos</h1>
-      <p style={{ color: "#666", lineHeight: 1.6 }}>Add multiple photos and videos to each Creation service enquiry or project record. Uploads are private by default and are not published to customers.</p>
+      <p style={{ color: "#666", lineHeight: 1.6 }}>Add multiple photos and videos to each Creation service enquiry or project record. Uploads are saved to the relevant Creation service or project record. They are not displayed on the public website unless separately published.</p>
     </header>
     <CreationMediaManager records={records.map((record: any) => ({ id: String(record.id), reference: String(record.reference), serviceName: String(record.serviceName), status: String(record.status), createdAt: new Date(record.createdAt).toISOString() }))} />
   </main>;
