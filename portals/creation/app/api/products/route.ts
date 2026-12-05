@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       const rows = await sql`INSERT INTO public."Category" ("id", "businessId", "name", "slug") VALUES (${crypto.randomUUID()}, ${businessId}, ${categoryName}, ${slug}) ON CONFLICT ("businessId", "slug") DO UPDATE SET "name" = EXCLUDED."name" RETURNING "id"`;
       categoryId = String(rows[0].id);
     }
-    const duplicateRows = await sql`SELECT p."id", p."isActive" FROM public."Product" p WHERE p."businessId" = ${businessId} AND lower(trim(p."name")) = lower(trim(${name})) AND p."categoryId" IS NOT DISTINCT FROM ${categoryId}::text LIMIT 1`;
+    const duplicateRows = await sql`SELECT p."id", p."isActive" FROM public."Product" p WHERE p."businessId" = ${businessId} AND (lower(trim(p."sku")) = lower(trim(${sku})) OR (lower(trim(p."name")) = lower(trim(${name})) AND p."categoryId" IS NOT DISTINCT FROM ${categoryId}::text)) LIMIT 1`;
     if (duplicateRows.length) return NextResponse.json({ error: "A product with this name already exists in this category. Use Change product pictures on the existing listing instead of adding it again.", existingProductId: String(duplicateRows[0].id), active: Boolean(duplicateRows[0].isActive) }, { status: 409 });
     const validVariants = variants.map((v: any) => ({
       size: String(v.size || "").trim() || null,
