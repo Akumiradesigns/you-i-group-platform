@@ -56,7 +56,9 @@ export async function POST(request: Request) {
       CacheControl: "public, max-age=31536000, immutable"
     });
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 600 });
-    const imageUrl = `${endpoint.replace(/\/$/, "")}/${bucket}/${key}`;
+    const publicBase = process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "";
+    if (!publicBase) return NextResponse.json({ error: "Public image delivery is not configured." }, { status: 500 });
+    const imageUrl = `${publicBase}/api/sweep-feet/image?key=${encodeURIComponent(key)}`;
 
     return NextResponse.json({
       uploadUrl,
