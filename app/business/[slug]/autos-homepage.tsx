@@ -27,7 +27,7 @@ const slides = [
     eyebrow: "YOU & I AUTOS  •  VEHICLE SOURCING, SUPPLY & RENTAL",
     title: <>Find the right car.<br /><em>Make your next move.</em></>,
     copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
-    image: `${MEDIA_BASE}F3A58424-632E-4F62-B7BD-EF1CBA684F42.png`,
+    image: `${MEDIA_BASE}mercedes-hero-blue.webp`,
     primary: "Explore Services",
     primaryHref: "#autos-service-page",
     secondary: "Browse Vehicles",
