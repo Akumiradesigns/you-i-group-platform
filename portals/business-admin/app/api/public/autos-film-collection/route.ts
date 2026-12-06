@@ -28,8 +28,10 @@ export async function GET() {
       LEFT JOIN public."Vehicle" v ON v."id"=a."relatedEntityId" AND a."relatedEntityType"='Vehicle'
       WHERE a."category"='video'
         AND a."contentType" LIKE 'video/%'
-        AND a."relatedEntityType"='Vehicle'
-        AND v."isActive"=TRUE
+        AND (
+          (a."relatedEntityType"='Vehicle' AND v."isActive"=TRUE)
+          OR (a."relatedEntityType"='AutosGallery' AND a."relatedEntityId"='auto-film-collection')
+        )
       ORDER BY a."createdAt" DESC
       LIMIT 100
     `;
