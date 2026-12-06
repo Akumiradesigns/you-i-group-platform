@@ -72,6 +72,11 @@ export async function PATCH(request:Request) {
       WHERE "id"=${id} AND "businessId"=${ctx.business.id}
       RETURNING "id","title","serviceId","description","location","isPublic"`;
     if (!rows.length) return NextResponse.json({error:"Project not found."},{status:404});
+    if (typeof body.isPublic === "boolean") {
+      await ctx.sql`UPDATE public."BusinessAttachment" SET "isPublic"=${body.isPublic}, "updatedAt"=NOW()
+        WHERE "businessId"=${ctx.business.id} AND "relatedEntityType"='CreationProject' AND "relatedEntityId"=${id}
+          AND "category" IN ('image','video')`;
+    }
     return NextResponse.json({project:rows[0]});
   } catch(e) { console.error("Creation project update failed",e); return NextResponse.json({error:"Unable to update project."},{status:500}); }
 }
