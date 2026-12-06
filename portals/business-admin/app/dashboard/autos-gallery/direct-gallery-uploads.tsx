@@ -7,7 +7,7 @@ const categories:Record<Gallery,string>={brand:"brand-new-preorder",foreign:"for
 const names:Record<Gallery,string>={brand:"Brand New & Pre-Order",foreign:"Foreign Used",nigerian:"Nigerian Used",all:"Full Car Collection",films:"Auto Film Collection"};
 const styles:Record<string,React.CSSProperties>={button:{border:0,borderRadius:8,padding:"12px 16px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"},card:{background:"#fff",border:"1px solid #e5e5e0",borderRadius:10,padding:14}};
 export default function DirectAutosGalleryUploads({tab}:{tab:Gallery}){
- const [items,setItems]=useState<Media[]>([]),[vehicles,setVehicles]=useState<VehicleOption[]>([]),[selectedVehicleId,setSelectedVehicleId]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [items,setItems]=useState<Media[]>([]),[vehicles,setVehicles]=useState<VehicleOption[]>([]),[selectedVehicleId,setSelectedVehicleId]=useState(""),[filmTitle,setFilmTitle]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  async function load(){
   const id=categories[tab];
   const q=tab==="films"?"?business=autos":"?business=autos&relatedEntityType=AutosGallery&relatedEntityId="+id;
@@ -20,17 +20,17 @@ export default function DirectAutosGalleryUploads({tab}:{tab:Gallery}){
  }
  useEffect(()=>{setItems([]);setError("");setNotice("");load().catch(e=>setError(e instanceof Error?e.message:"Could not load gallery media."));if(tab==="films"){fetch("/api/autos/vehicles",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load vehicle inventory.");setVehicles((d.vehicles||[]).filter((v:VehicleOption)=>v.is_active));}).catch(e=>setError(e instanceof Error?e.message:"Could not load vehicle inventory."));}},[tab]);
  async function upload(files:FileList|null){
-  if(!files?.length)return;setBusy(true);setError("");setNotice("");
+  if(!files?.length)return;if(tab==="films"&&!selectedVehicleId&&!filmTitle.trim()){setError("Enter a title for standalone videos, or link them to a vehicle.");return;}setBusy(true);setError("");setNotice("");
   try{
    for(const file of Array.from(files)){
     const video=tab==="films";
     if(video?!file.type.startsWith("video/"):!file.type.startsWith("image/"))throw new Error(video?"Auto Film Collection accepts videos only.":"This gallery accepts photos only.");
     const relatedEntityType=video&&selectedVehicleId?"Vehicle":"AutosGallery";
     const relatedEntityId=video&&selectedVehicleId?selectedVehicleId:categories[tab];
-    const prepared=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",fileName:file.name,contentType:file.type,sizeBytes:file.size,relatedEntityType,relatedEntityId})});
+    const prepared=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",fileName:file.name,contentType:file.type,sizeBytes:file.size,relatedEntityType,relatedEntityId,filmTitle:video&&!selectedVehicleId?filmTitle.trim():""})});
     const p=await prepared.json();if(!prepared.ok)throw new Error(p.error||"Could not prepare upload.");
     const put=await fetch(p.uploadUrl,{method:"PUT",headers:p.headers,body:file});if(!put.ok)throw new Error("Upload failed for "+file.name+".");
-    const done=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"complete",storageKey:p.storageKey,fileName:file.name,contentType:file.type,sizeBytes:file.size,category:p.category,relatedEntityType,relatedEntityId})});
+    const done=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"complete",storageKey:p.storageKey,fileName:file.name,contentType:file.type,sizeBytes:file.size,category:p.category,relatedEntityType,relatedEntityId,filmTitle:video&&!selectedVehicleId?filmTitle.trim():""})});
     const result=await done.json();if(!done.ok)throw new Error(result.error||"Could not save "+file.name+".");
    }
    await load();setNotice(tab==="films"?"Videos uploaded to Auto Film Collection.":"Photos uploaded to "+names[tab]+".");
@@ -42,7 +42,7 @@ export default function DirectAutosGalleryUploads({tab}:{tab:Gallery}){
  return <section style={{...styles.card,marginTop:16}}>
   <h3 style={{margin:"0 0 6px",fontSize:19}}>{video?"Upload videos directly":"Upload photos directly"}</h3>
   <p style={{margin:"0 0 14px",color:"#666",fontSize:13,lineHeight:1.55}}>{video?"Choose multiple vehicle videos. They are added directly to the public Auto Film Collection.":"Choose multiple photos. They are added directly to this public gallery."} You do not need to create a vehicle listing first.</p>
-  {video&&<div style={{margin:"0 0 14px",maxWidth:520}}><label htmlFor="autos-film-vehicle" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:6}}>Link video to a vehicle (optional)</label><select id="autos-film-vehicle" value={selectedVehicleId} onChange={e=>setSelectedVehicleId(e.target.value)} disabled={busy} style={{width:"100%",padding:"11px 12px",border:"1px solid #d5d5d0",borderRadius:8,background:"#fff",fontSize:14}}><option value="">Standalone video — no vehicle linked</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.make} {v.model} ({v.model_year})</option>)}</select><p style={{fontSize:11,color:"#777",margin:"6px 0 0"}}>Choose a vehicle already in your inventory. Its brand alone will appear as the public video title.</p></div>}
+  {video&&<div style={{margin:"0 0 14px",maxWidth:520}}><label htmlFor="autos-film-vehicle" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:6}}>Link video to a vehicle (optional)</label><select id="autos-film-vehicle" value={selectedVehicleId} onChange={e=>setSelectedVehicleId(e.target.value)} disabled={busy} style={{width:"100%",padding:"11px 12px",border:"1px solid #d5d5d0",borderRadius:8,background:"#fff",fontSize:14}}><option value="">Standalone video — no vehicle linked</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.make} {v.model} ({v.model_year})</option>)}</select><p style={{fontSize:11,color:"#777",margin:"6px 0 0"}}>Choose a vehicle already in your inventory. Its brand alone will appear as the public video title. Leave this blank for a standalone video and enter its title below.</p>{!selectedVehicleId&&<div style={{marginTop:12}}><label htmlFor="autos-film-title" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:6}}>Standalone video title</label><input id="autos-film-title" type="text" value={filmTitle} onChange={e=>setFilmTitle(e.target.value)} maxLength={120} placeholder="e.g. Luxury SUV Collection" disabled={busy} style={{width:"100%",padding:"11px 12px",border:"1px solid #d5d5d0",borderRadius:8,fontSize:14}}/><p style={{fontSize:11,color:"#777",margin:"6px 0 0"}}>Required when no vehicle is linked. This is the title customers will see.</p></div>}</div>}
   <label style={{...styles.button,display:"inline-flex",alignItems:"center",gap:8,cursor:busy?"wait":"pointer",opacity:busy?.65:1}}>
    {busy?"Uploading…":video?"＋ Select videos":"＋ Select photos"}
    <input type="file" accept={accept} multiple disabled={busy} onChange={e=>{void upload(e.target.files);e.currentTarget.value="";}} style={{display:"none"}}/>
