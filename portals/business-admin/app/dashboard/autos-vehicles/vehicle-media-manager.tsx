@@ -23,13 +23,13 @@ export default function VehicleMediaManager({vehicleId,vehicleLabel,onClose}:{ve
     const complete=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"complete",storageKey:p.storageKey,fileName:file.name,contentType:file.type,sizeBytes:file.size,category:p.category,relatedEntityType:"Vehicle",relatedEntityId:vehicleId})});
     const done=await complete.json();if(!complete.ok)throw new Error(done.error||"Could not finish upload.");
    }
-   await load();setNotice("Private vehicle media uploaded and verified. It is not visible to customers.");
+   await load();setNotice("Vehicle media uploaded. Photos appear on the vehicle listing and videos appear in the Auto Film Collection immediately.");
   }catch(e){setError(e instanceof Error?e.message:"Upload could not be completed.");}
   finally{setBusy(false);}
  }
  return <section style={panel}>
   <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}>
-   <div><h3 style={{margin:"0 0 4px"}}>Private vehicle photos &amp; videos</h3><p style={{margin:0,color:"#777",fontSize:12}}>{vehicleLabel} · Admin-only media library</p></div>
+   <div><h3 style={{margin:"0 0 4px"}}>Vehicle photos &amp; videos</h3><p style={{margin:0,color:"#777",fontSize:12}}>{vehicleLabel} · Visible on the public vehicle listing and Auto Film Collection</p></div>
    <button type="button" onClick={onClose} style={{...action,background:"#eee",color:"#222"}}>Close</button>
   </div>
   {error&&<p role="alert" style={{background:"#fff1ef",color:"#922",padding:10,borderRadius:8}}>{error}</p>}
@@ -38,7 +38,7 @@ export default function VehicleMediaManager({vehicleId,vehicleLabel,onClose}:{ve
    {busy?"Uploading…":"＋ Upload photos or videos"}
    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm" multiple disabled={busy} onChange={e=>{void upload(e.target.files);e.currentTarget.value="";}} style={{display:"none"}}/>
   </label>
-  <p style={{fontSize:12,color:"#777",lineHeight:1.5}}>Images: up to 15 MB each. Videos: up to 200 MB each. Files remain private. Public use requires a separate approval process and is not enabled here.</p>
+  <p style={{fontSize:12,color:"#777",lineHeight:1.5}}>Images: up to 15 MB each. Videos: up to 200 MB each. Vehicle photos and videos become public immediately after upload. Do not upload ownership documents here; those remain restricted.</p>
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(170px,1fr))",gap:12,marginTop:14}}>
    {items.map(item=><article key={item.id} style={{border:"1px solid #e7e7e2",borderRadius:9,overflow:"hidden"}}>
     {item.downloadUrl&&item.contentType.startsWith("image/")?<img src={item.downloadUrl} alt={item.fileName} style={{width:"100%",height:140,objectFit:"cover",display:"block"}}/>:item.downloadUrl&&item.contentType.startsWith("video/")?<video src={item.downloadUrl} controls preload="metadata" style={{width:"100%",height:140,objectFit:"cover",display:"block"}}/>:<div style={{height:140,display:"grid",placeItems:"center",background:"#f4f4f1",color:"#777"}}>Media preview unavailable</div>}
