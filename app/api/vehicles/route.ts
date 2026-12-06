@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
         ...(yearTo > 0 ? { year: { lte: yearTo } } : {}),
         ...(maxPriceKobo && /^\d+$/.test(maxPriceKobo) ? { priceKobo: { lte: BigInt(maxPriceKobo) } } : {})
       },
-      include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true } } },
+      include: { images: { orderBy: { sortOrder: "asc" }, select: { url: true, altText: true, mediaType: true } } },
       orderBy: [{ year: "desc" }, { createdAt: "desc" }]
     });
 
