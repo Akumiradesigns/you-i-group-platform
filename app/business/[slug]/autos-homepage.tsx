@@ -382,7 +382,7 @@ export default function AutosHomepage() {
         .af-see-more span{font-size:18px;line-height:1}
         .af-vehicle-card{min-width:0;background:#fff;border:1px solid #e6e6e3;box-shadow:0 8px 24px #1616160a;color:inherit;text-decoration:none}
         .af-vehicle-image{height:clamp(280px,30vw,420px);position:relative;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px}
-        .af-vehicle-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+        .af-vehicle-image img,.af-vehicle-image video{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
         .af-vehicle-image small{position:absolute;top:14px;left:14px;background:#fff;padding:8px 11px;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
         .af-no-image{position:absolute;inset:0;display:none;place-items:center;color:#888;font-size:14px;font-weight:700;letter-spacing:2px;background:#f2f2f0}.af-no-image.is-visible{display:grid}
         .af-vehicle-copy{padding:22px;display:flex;flex-direction:column;align-items:flex-start}
