@@ -180,7 +180,7 @@ export async function POST(request: Request) {
         RETURNING "id","fileName","isPublic","relatedEntityId"`;
       if (!rows.length) return NextResponse.json({ error: "Creation service media file not found." }, { status: 404 });
       await ctx.sql`INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
-        VALUES (${randomUUID()},${ctx.business.id},NULL,${published ? "CREATION_MEDIA_PUBLISHED" : "CREATION_MEDIA_UNPUBLISHED"},"BusinessAttachment",${fileId},
+        VALUES (${randomUUID()},${ctx.business.id},NULL,${published ? "CREATION_MEDIA_PUBLISHED" : "CREATION_MEDIA_UNPUBLISHED"},'BusinessAttachment',${fileId},
           jsonb_build_object('fileName',${rows[0].fileName},'serviceId',${rows[0].relatedEntityId}),NOW())`;
       return NextResponse.json({ ok: true, attachment: rows[0] });
     }
