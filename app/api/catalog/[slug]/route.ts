@@ -100,7 +100,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             const businessIndex = segments.indexOf("businesses");
             if (businessIndex < 0) return image;
             const key = segments.slice(businessIndex).join("/");
-            if (!/^businesses\\/[A-Za-z0-9_-]+\\/products\\/[A-Za-z0-9._-]+$/.test(key)) return image;
+            const keyParts = key.split("/");
+            if (keyParts.length !== 4 || keyParts[0] !== "businesses" || keyParts[2] !== "products" || !keyParts[1] || !keyParts[3]) return image;
             return { ...image, url: `https://you-i-group-admin-production.up.railway.app/api/sweep-feet/image?key=${encodeURIComponent(key)}` };
           } catch {
             return image;
