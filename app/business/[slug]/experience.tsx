@@ -32,7 +32,8 @@ type CreationProject = { id: string; title: string; service: string; description
 type SweepFeetJob = { id: string; serviceName: string; createdAt: string; media: { id: string; fileName: string; contentType: string; url: string }[] };
 
 type Props = {
-  creationProjects?: CreationProject[];\n  sweepFeetJobs?: SweepFeetJob[];
+  creationProjects?: CreationProject[];
+  sweepFeetJobs?: SweepFeetJob[];
   slug: string;
   businessName: string;
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
