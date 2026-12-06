@@ -48,6 +48,12 @@ async function context(request: Request) {
 async function relatedRecordExists(sql: any, businessId: string, entityType: string | null, entityId: string | null) {
   if (!entityType && !entityId) return true;
   if (!entityType || !entityId) return false;
+  if (entityType === "CreationService") {
+    const allowed = ["interior-design", "interior-decoration", "space-planning", "renovation", "3d-visualisation"];
+    if (!allowed.includes(entityId || "")) return false;
+    const businesses = await sql`SELECT "id" FROM public."Business" WHERE "id"=${businessId} AND "slug"='creation' LIMIT 1`;
+    return businesses.length > 0;
+  }
   if (entityType === "ServiceRequest") {
     const rows = await sql`SELECT "id" FROM public."ServiceRequest" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
     return rows.length > 0;
