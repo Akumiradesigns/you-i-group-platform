@@ -25,6 +25,10 @@ function formatPrice(priceKobo: string) {
     : "Contact for price";
 }
 
+function normalizeFacet(value: string) {
+  return value.trim().toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
 export default function AutosVehicleGalleryPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,14 +39,15 @@ export default function AutosVehicleGalleryPage() {
   const [year, setYear] = useState("All years");
   const [conditionFilter, setConditionFilter] = useState("");
 
-  const popularMakes = ["Acura", "Audi", "Bentley", "BMW", "Buick", "Cadillac", "Changan", "Chevrolet", "Chrysler", "Dodge", "Ford", "GAC", "Geely", "GMC", "Honda", "Hyundai", "Infiniti", "Isuzu", "Jaguar", "Jeep", "Kia", "Land Rover", "Lexus", "Lincoln", "Maserati", "Mazda", "Mercedes-Benz", "MG", "Mini", "Mitsubishi", "Nissan", "Peugeot", "Porsche", "Range Rover", "Renault", "Rolls-Royce", "Subaru", "Suzuki", "Tesla", "Toyota", "Volkswagen", "Volvo"];
+  // Build filter choices from live inventory only. This prevents empty options
+  // (for example, a hard-coded body style that has no matching listings).
   const makes = useMemo(() => {
-    const values = [...popularMakes, ...vehicles.map((v) => v.make)].filter(Boolean);
-    return ["All makes", ...Array.from(new Map(values.map((value) => [value.toLowerCase().replace(/[^a-z0-9]/g, ""), value])).values()).sort((a, b) => a.localeCompare(b))];
+    const values = vehicles.map((v) => v.make?.trim()).filter((value): value is string => Boolean(value));
+    return ["All makes", ...Array.from(new Map(values.map((value) => [normalizeFacet(value), value])).values()).sort((a, b) => a.localeCompare(b))];
   }, [vehicles]);
   const bodyTypes = useMemo(() => {
-    const values = ["SUV", "Sedan", "Mini Van", "Minivan", "Pickup", "Pickup Truck", "Hatchback", "Coupe", "Wagon", "Convertible", "Van", "Bus", ...vehicles.map((v) => v.vehicleType)].filter(Boolean);
-    return ["All body types", ...Array.from(new Map(values.map((value) => [value.toLowerCase().replace(/[^a-z0-9]/g, ""), value])).values()).sort((a, b) => a.localeCompare(b))];
+    const values = vehicles.map((v) => v.vehicleType?.trim()).filter((value): value is string => Boolean(value));
+    return ["All body types", ...Array.from(new Map(values.map((value) => [normalizeFacet(value), value])).values()).sort((a, b) => a.localeCompare(b))];
   }, [vehicles]);
   const years = useMemo(() => ["All years", ...Array.from(new Set(vehicles.map((v) => String(v.year)).filter(Boolean))).sort((a, b) => Number(b) - Number(a))], [vehicles]);
 
@@ -66,11 +71,11 @@ export default function AutosVehicleGalleryPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const makeKey = make.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const bodyKey = bodyType.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const makeKey = normalizeFacet(make);
+    const bodyKey = normalizeFacet(bodyType);
     return vehicles.filter((v) => {
-      const matchesMake = make === "All makes" || v.make.toLowerCase().replace(/[^a-z0-9]/g, "") === makeKey;
-      const matchesBody = bodyType === "All body types" || v.vehicleType.toLowerCase().replace(/[^a-z0-9]/g, "") === bodyKey;
+      const matchesMake = make === "All makes" || normalizeFacet(v.make) === makeKey;
+      const matchesBody = bodyType === "All body types" || normalizeFacet(v.vehicleType) === bodyKey;
       const matchesYear = year === "All years" || String(v.year) === year;
       const conditionKey = v.condition.toLowerCase().replace(/[^a-z0-9]/g, "");
       const requiredCondition = conditionFilter.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -172,7 +177,7 @@ export default function AutosVehicleGalleryPage() {
             <span className="amg-empty-mark">Y&amp;I</span>
             <h3>{vehicles.length ? "No vehicles match these filters yet." : "Vehicle listings are being updated."}</h3>
             <p>{vehicles.length ? "Try another make, body type or year, or clear your filters to see the collection." : "This is the dedicated vehicle gallery. New listings will appear here as they are published in the Autos inventory."}</p>
-            {vehicles.length > 0 && <button type="button" onClick={() => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); }}>CLEAR FILTERS</button>}
+            {vehicles.length > 0 && <button type="button" onClick={() => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); }}>RESET FILTERS</button>}
           </div>
         )}
       </section>
@@ -187,22 +192,22 @@ export default function AutosVehicleGalleryPage() {
       <style jsx global>{`
         #autos-marketplace-gallery{min-height:100vh;background:#0b0d10;color:#f3f1eb;font-family:Arial,Helvetica,sans-serif}
         #autos-marketplace-gallery *{box-sizing:border-box}
-        #autos-marketplace-gallery .amg-hero{position:relative;min-height:390px;overflow:hidden;background:linear-gradient(115deg,#08090b 0%,#15191e 68%,#24282d 100%);color:#fff}
-        #autos-marketplace-gallery .amg-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 75%);pointer-events:none}
+        #autos-marketplace-gallery .amg-hero{position:relative;min-height:300px;overflow:hidden;background:#101317;color:#fff;border-bottom:1px solid #292d32}
+        #autos-marketplace-gallery .amg-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(0,0,0,.18),transparent 72%);pointer-events:none}
         #autos-marketplace-gallery .amg-topline{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(20px,6vw,84px);border-bottom:1px solid rgba(255,255,255,.13)}
         #autos-marketplace-gallery .amg-back{color:#e9e7e1;text-decoration:none;font-size:13px;letter-spacing:.2px}
         #autos-marketplace-gallery .amg-back span{margin-left:7px}
         #autos-marketplace-gallery .amg-wordmark{font-size:11px;letter-spacing:2.4px;font-weight:700}
         #autos-marketplace-gallery .amg-wordmark b{color:#c9a66b}
-        #autos-marketplace-gallery .amg-hero-copy{position:relative;z-index:2;max-width:760px;padding:66px clamp(20px,8vw,112px) 68px}
+        #autos-marketplace-gallery .amg-hero-copy{position:relative;z-index:2;max-width:720px;padding:48px clamp(20px,8vw,112px) 48px}
         #autos-marketplace-gallery .amg-eyebrow,#autos-marketplace-gallery .amg-section-label{font-size:9px;letter-spacing:2.6px;font-weight:700;color:#c9a66b;margin:0 0 16px}
-        #autos-marketplace-gallery .amg-hero h1{font-size:clamp(42px,6.4vw,72px);line-height:1.02;letter-spacing:-2px;margin:0 0 18px;font-weight:650;color:#fff}
+        #autos-marketplace-gallery .amg-hero h1{font-size:clamp(36px,5vw,56px);line-height:1.06;letter-spacing:-1.4px;margin:0 0 14px;font-weight:550;color:#fff}
         #autos-marketplace-gallery .amg-hero h1 em,#autos-marketplace-gallery .amg-heading-row h2 em,#autos-marketplace-gallery .amg-footer h2 em{font-family:Georgia,serif;font-weight:400}
         #autos-marketplace-gallery .amg-hero-copy>p:not(.amg-eyebrow){max-width:540px;font-size:14px;line-height:1.8;color:#c4c5c6;margin:0 0 24px}
         #autos-marketplace-gallery .amg-hero-cta{display:inline-flex;align-items:center;gap:24px;color:#e2c28a;text-decoration:none;padding:12px 0;border-bottom:1px solid #8b7048;font-size:9px;letter-spacing:1.7px;font-weight:700}
         #autos-marketplace-gallery .amg-hero-cta span{font-size:15px}
-        #autos-marketplace-gallery .amg-hero-mark{position:absolute;z-index:1;right:7%;bottom:-85px;font-family:Georgia,serif;font-size:clamp(200px,32vw,430px);font-style:italic;color:rgba(255,255,255,.035);line-height:1}
-        #autos-marketplace-gallery .amg-inventory{max-width:1500px;margin:0 auto;padding:58px clamp(18px,6vw,84px) 78px;background:#0b0d10}
+        #autos-marketplace-gallery .amg-hero-mark{display:none}
+        #autos-marketplace-gallery .amg-inventory{max-width:1500px;margin:0 auto;padding:42px clamp(18px,6vw,84px) 68px;background:#0b0d10}
         #autos-marketplace-gallery .amg-heading-row{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:27px}
         #autos-marketplace-gallery .amg-section-label{margin-bottom:11px}
         #autos-marketplace-gallery .amg-heading-row h2{font-size:clamp(30px,4vw,46px);letter-spacing:-1.4px;line-height:1.08;margin:0 0 10px;color:#f2efe8}
@@ -210,15 +215,16 @@ export default function AutosVehicleGalleryPage() {
         #autos-marketplace-gallery .amg-total{display:flex;flex-direction:column;align-items:flex-end;border-bottom:1px solid #8d744d;padding-bottom:8px;min-width:75px}
         #autos-marketplace-gallery .amg-total strong{font-size:27px;line-height:1;color:#f2efe8}
         #autos-marketplace-gallery .amg-total span{font-size:8px;letter-spacing:1.8px;color:#99958c;margin-top:7px}
-        #autos-marketplace-gallery .amg-toolbar{display:flex;flex-direction:column;gap:13px;padding:14px 0;border-top:1px solid #303237;border-bottom:1px solid #303237;margin-bottom:30px}
+        #autos-marketplace-gallery .amg-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);align-items:center;gap:22px;padding:15px 0;border-top:1px solid #303237;border-bottom:1px solid #303237;margin-bottom:26px}
         #autos-marketplace-gallery .amg-search{display:flex;align-items:center;gap:10px;max-width:460px}
         #autos-marketplace-gallery .amg-search>span{font-size:24px;color:#a99a7f}
         #autos-marketplace-gallery .amg-search input{width:100%;border:0;outline:0;background:transparent;font-size:13px;color:#f2efe8;padding:9px 0}
         #autos-marketplace-gallery .amg-search input::placeholder{color:#85878a}
-        #autos-marketplace-gallery .amg-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-        #autos-marketplace-gallery .amg-filter{display:flex;align-items:center;gap:12px;min-width:0}
+        #autos-marketplace-gallery .amg-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+        #autos-marketplace-gallery .amg-filter{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
         #autos-marketplace-gallery .amg-filter>span{font-size:8px;letter-spacing:1.4px;color:#aaa69e;font-weight:700;white-space:nowrap}
-        #autos-marketplace-gallery .amg-filter select{width:100%;min-width:0;border:1px solid #414146;background:#15181c;padding:10px 28px 10px 11px;color:#e9e6df;font-size:11px}
+        #autos-marketplace-gallery .amg-filter select{width:100%;min-width:0;min-height:40px;border:1px solid #3a3e43;border-radius:2px;background:#15181c;padding:9px 28px 9px 10px;color:#e9e6df;font-size:12px;cursor:pointer;outline-offset:2px}
+        #autos-marketplace-gallery .amg-filter select:focus-visible,#autos-marketplace-gallery .amg-search input:focus-visible{outline:1px solid #c9a66b}
         #autos-marketplace-gallery .amg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 28px}
         #autos-marketplace-gallery .amg-card{min-width:0;background:transparent;border:0;box-shadow:none}
         #autos-marketplace-gallery .amg-photo{position:relative;display:block;aspect-ratio:16/10;background:#15181c;overflow:hidden;text-decoration:none}
@@ -255,10 +261,10 @@ export default function AutosVehicleGalleryPage() {
         #autos-marketplace-gallery .amg-footer>a:not(:last-child){display:inline-flex;gap:18px;align-items:center;padding:13px 18px;background:#b51f2a;color:#fff;text-decoration:none;font-size:9px;letter-spacing:1.4px;font-weight:700}
         #autos-marketplace-gallery .amg-footer>a:last-child{display:block;margin-top:25px;color:#c4c1ba;text-decoration:none;font-size:10px;letter-spacing:.5px}
         @media(max-width:760px){
-          #autos-marketplace-gallery .amg-hero{min-height:370px}
+          #autos-marketplace-gallery .amg-hero{min-height:320px}
           #autos-marketplace-gallery .amg-topline{padding:19px 18px}
           #autos-marketplace-gallery .amg-wordmark{font-size:9px;letter-spacing:1.5px}
-          #autos-marketplace-gallery .amg-hero-copy{padding:61px 22px 54px}
+          #autos-marketplace-gallery .amg-hero-copy{padding:46px 22px 42px}
           #autos-marketplace-gallery .amg-hero h1{font-size:clamp(39px,9vw,58px);letter-spacing:-1.4px}
           #autos-marketplace-gallery .amg-hero-copy>p:not(.amg-eyebrow){font-size:13px}
           #autos-marketplace-gallery .amg-inventory{padding:42px 18px 54px}
@@ -267,8 +273,10 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-intro{font-size:11px;max-width:260px}
           #autos-marketplace-gallery .amg-total{min-width:52px}
           #autos-marketplace-gallery .amg-total strong{font-size:22px}
-          #autos-marketplace-gallery .amg-filter-grid{grid-template-columns:1fr;gap:8px}
-          #autos-marketplace-gallery .amg-filter>span{min-width:75px}
+          #autos-marketplace-gallery .amg-toolbar{grid-template-columns:1fr;gap:12px}
+          #autos-marketplace-gallery .amg-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+          #autos-marketplace-gallery .amg-filter>span{font-size:7px;letter-spacing:1px}
+          #autos-marketplace-gallery .amg-filter select{font-size:10px;padding:9px 5px;min-height:38px}
           #autos-marketplace-gallery .amg-grid{gap:25px 13px}
           #autos-marketplace-gallery .amg-photo{aspect-ratio:4/3}
           #autos-marketplace-gallery .amg-card-body{padding-top:9px}
