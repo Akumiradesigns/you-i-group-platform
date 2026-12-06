@@ -88,7 +88,8 @@ function ServiceAttachments({ serviceId, reference }: { serviceId: string; refer
   return <div style={{ marginTop: 10, padding: 11, background: "#f7f7f4", borderRadius: 9, display: "grid", gap: 8 }}>
     <button type="button" onClick={() => setExpanded(value => !value)} style={{ border: 0, background: "transparent", padding: 0, textAlign: "left", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{expanded ? "Hide" : "View / add"} job photos, before-and-after pictures, videos and documents ({files.length})</button>
     {expanded && <>
-    <strong style={{ fontSize: 12 }}>Job photos and videos</strong>\n    <span style={{ fontSize: 11, color: "#666" }}>Only approved photos and videos from completed jobs appear in the public Sweep Feet gallery. Do not publish customer details, faces without permission, addresses or private documents.</span>
+    <strong style={{ fontSize: 12 }}>Job photos and videos</strong>
+    <span style={{ fontSize: 11, color: "#666" }}>Only approved photos and videos from completed jobs appear in the public Sweep Feet gallery. Do not publish customer details, faces without permission, addresses or private documents.</span>
     <label style={{ display: "grid", gap: 5, fontSize: 12, color: "#555" }}>
       <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/quicktime,video/webm,application/pdf" disabled={busy} onChange={e => { upload(e.target.files); e.currentTarget.value = ""; }} />
       <span>Choose multiple files from your phone. Images up to 15 MB, videos up to 200 MB and PDFs up to 30 MB each.</span>
