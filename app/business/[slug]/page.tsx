@@ -75,8 +75,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <a href="#business-home">Home</a>
           {business.slug === "structural" && <><Link href="/business/structural/about">About Us</Link><a href="#business-impact">Our Impact</a></>}
           <a href="#business-services">Services</a>
-          {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
           {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
+          {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
           <a href="#enquiry">Contact</a>
         </nav>
@@ -86,8 +86,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <nav className="landing-mobile-links" aria-label="Mobile navigation">
               <a href="#business-home">Home</a>
               <a href="#business-services">Services</a>
-              {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
               {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
+              {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
               {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
               <a href="#enquiry">Contact</a>
             </nav>
@@ -191,6 +191,17 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
 
 
+      )}
+
+      {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
+        <section className="landing-products" id="business-products">
+          <div className="landing-products-heading">
+            <div><p className="landing-eyebrow">{business.mode === "vehicles" ? "VEHICLE MARKETPLACE" : "SHOP THE COLLECTION"}</p><h2>{business.mode === "vehicles" ? <>Buy a <em>Vehicle</em></> : <>Explore our <em>Products</em></>}</h2><p>{business.mode === "vehicles" ? "Browse available vehicles, review their details and make a purchase enquiry." : "Browse products separately from our service offerings. Add your selections to the cart and continue to checkout."}</p></div>
+          </div>
+          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} creationProjects={creationProjects} sweepFeetJobs={sweepFeetJobs} />
+        </section>
+      )}
+
       {business.slug === "sweep-feet" && (
         <section className="creation-project-gallery sweep-feet-job-gallery" id="sweep-feet-job-gallery" aria-labelledby="sweep-feet-job-gallery-title">
           <div className="creation-project-gallery-heading">
@@ -226,16 +237,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             </div>
           )}
         </section>
-      )}
-
-      {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
-        <section className="landing-products" id="business-products">
-          <div className="landing-products-heading">
-            <div><p className="landing-eyebrow">{business.mode === "vehicles" ? "VEHICLE MARKETPLACE" : "SHOP THE COLLECTION"}</p><h2>{business.mode === "vehicles" ? <>Buy a <em>Vehicle</em></> : <>Explore our <em>Products</em></>}</h2><p>{business.mode === "vehicles" ? "Browse available vehicles, review their details and make a purchase enquiry." : "Browse products separately from our service offerings. Add your selections to the cart and continue to checkout."}</p></div>
-          </div>
-          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} creationProjects={creationProjects} sweepFeetJobs={sweepFeetJobs} />
-        </section>
-      )}
 
       {business.mode !== "commerce-and-services" && business.mode !== "vehicles" && (
         <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
