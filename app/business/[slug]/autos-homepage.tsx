@@ -200,7 +200,7 @@ export default function AutosHomepage() {
 
       <section className="af-video" id="vehicle-videos">
         <div className="af-video-poster" aria-hidden="true" style={featuredFilm?.poster ? { backgroundImage: `url("${AUTOS_ADMIN}${featuredFilm.poster}")` } : undefined} />
-        <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label={featuredFilm?.title || "Featured You & I Autos film"} key={featuredFilm?.src || "autos-film-fallback"}><source src="/autos-media/AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpQ.mov" type="video/quicktime" /></video>
+        <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label={featuredFilm?.title || "Featured You & I Autos film"} key={featuredFilm?.src || "autos-film-fallback"}><source src="/autos-media/autos-showcase-optimized.mp4" type="video/mp4" /></video>
         <div className="af-video-shade" />
       </section>
       <div className="af-video-cta"><Link href="/business/autos/videos">Discover More <span>↗</span></Link></div>
