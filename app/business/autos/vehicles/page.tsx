@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AutosDirectUploadGalleries from "./gallery-uploads";
-import AutosDirectUploadGalleries from "./gallery-uploads";
 
 type Vehicle = {
   id: string;
