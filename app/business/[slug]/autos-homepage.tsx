@@ -205,9 +205,9 @@ export default function AutosHomepage() {
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <>
-            <div className="af-vehicle-row" ref={vehicleTrackRef} aria-label="Swipe horizontally to explore vehicles" aria-live="polite">{visibleVehicles.slice(0, 12).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
+            <div className="af-vehicle-row" ref={vehicleTrackRef} aria-label="Available vehicles" aria-live="polite">{visibleVehicles.slice(0, 12).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
               <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt="" aria-hidden="true" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU & I AUTOS</div></> : <div className="af-no-image is-visible">YOU & I AUTOS</div>}</div>
-              <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>Vehicle Details <span aria-hidden="true">↗</span></Link></div>
+              <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}</p><p className="af-vehicle-condition">{vehicle.condition.replace(/_/g, " ")}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>Vehicle Details <span aria-hidden="true">↗</span></Link></div>
             </article>)}</div><div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View More Vehicles <span aria-hidden="true">↗</span></Link></div>
           </>
         ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
@@ -757,20 +757,102 @@ export default function AutosHomepage() {
         }
 
 
-        /* Three full-width vehicle previews per horizontal row. */
-        .autos-fresh .af-vehicle-row{display:flex!important;gap:18px!important;overflow-x:auto!important}
-        .autos-fresh .af-vehicle-card{flex:0 0 calc((100% - 36px)/3)!important;min-width:0!important}
-        .autos-fresh .af-vehicle-image{height:clamp(210px,27vw,340px)!important;padding:0!important;aspect-ratio:auto!important}
-        .autos-fresh .af-vehicle-image img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+        /* Homepage vehicle preview: 3 columns across and up to 4 rows, with compact details. */
+        .autos-fresh .af-vehicle-row{
+          display:grid!important;
+          grid-template-columns:repeat(3,minmax(0,1fr))!important;
+          gap:22px 18px!important;
+          overflow:visible!important;
+          padding:0!important;
+          scroll-snap-type:none!important;
+          touch-action:auto!important;
+        }
+        .autos-fresh .af-vehicle-card{
+          min-width:0!important;
+          flex:none!important;
+          background:transparent!important;
+          border:0!important;
+          box-shadow:none!important;
+          scroll-snap-align:none!important;
+        }
+        .autos-fresh .af-vehicle-image{
+          width:100%!important;
+          height:auto!important;
+          aspect-ratio:4/3!important;
+          padding:0!important;
+          background:transparent!important;
+        }
+        .autos-fresh .af-vehicle-image img{
+          width:100%!important;
+          height:100%!important;
+          object-fit:contain!important;
+          object-position:center!important;
+          display:block!important;
+        }
+        .autos-fresh .af-vehicle-copy{
+          padding:8px 0 0!important;
+          display:flex!important;
+          flex-direction:column!important;
+          align-items:flex-start!important;
+        }
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta{
+          font-size:10px!important;
+          line-height:1.3!important;
+          margin:0 0 3px!important;
+          color:#74777a!important;
+        }
+        .autos-fresh .af-vehicle-copy p.af-vehicle-condition{
+          font-size:9px!important;
+          line-height:1.25!important;
+          letter-spacing:.07em!important;
+          text-transform:uppercase!important;
+          color:#8b8b8b!important;
+          margin:0 0 4px!important;
+        }
+        .autos-fresh .af-vehicle-copy h3{
+          font-size:15px!important;
+          line-height:1.2!important;
+          min-height:0!important;
+          margin:0 0 5px!important;
+          font-weight:500!important;
+        }
+        .autos-fresh .af-vehicle-copy strong{
+          font-size:13px!important;
+          line-height:1.25!important;
+          margin:0 0 6px!important;
+          font-weight:500!important;
+        }
+        .autos-fresh .af-vehicle-copy .af-vehicle-details{
+          width:auto!important;
+          min-height:0!important;
+          padding:0!important;
+          background:transparent!important;
+          color:#a91e29!important;
+          justify-content:flex-start!important;
+          gap:5px!important;
+          font-size:10px!important;
+          font-weight:500!important;
+        }
+        .autos-fresh .af-vehicle-copy .af-vehicle-details:hover{
+          background:transparent!important;
+          text-decoration:underline!important;
+        }
+        .autos-fresh .af-see-more-wrap{margin-top:26px!important}
+        .autos-fresh .af-see-more{padding:11px 18px!important;font-size:10px!important}
         @media(max-width:720px){
-          .autos-fresh .af-vehicle-row{gap:12px!important}
-          .autos-fresh .af-vehicle-card{flex:0 0 calc((100% - 24px)/3)!important}
-          .autos-fresh .af-vehicle-image{height:190px!important;padding:0!important}
-          .autos-fresh .af-vehicle-copy{padding:10px 8px!important}
-          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:9px!important;margin-bottom:5px!important}
-          .autos-fresh .af-vehicle-copy h3{font-size:11px!important;line-height:1.2!important;min-height:0!important;margin-bottom:7px!important}
-          .autos-fresh .af-vehicle-copy strong{font-size:10px!important;margin-bottom:8px!important}
-          .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:9px!important;min-height:0!important}
+          .autos-fresh .af-vehicle-row{
+            grid-template-columns:repeat(3,minmax(0,1fr))!important;
+            gap:18px 10px!important;
+          }
+          .autos-fresh .af-vehicle-image{aspect-ratio:4/3!important}
+          .autos-fresh .af-vehicle-copy{padding:7px 0 0!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:8px!important;margin-bottom:3px!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-condition{font-size:7px!important;margin-bottom:4px!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:10px!important;line-height:1.18!important;margin-bottom:4px!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:9px!important;margin-bottom:5px!important}
+          .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:8px!important}
+          .autos-fresh .af-see-more-wrap{margin-top:22px!important}
+          .autos-fresh .af-see-more{padding:10px 14px!important;font-size:9px!important}
         }
 
       `}
