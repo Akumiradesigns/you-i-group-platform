@@ -26,6 +26,21 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const image = serviceImage(business.slug, serviceName);
   const isCreation = business.slug === "creation";
   const isEditorialService = ["creation", "management", "sweep-feet"].includes(business.slug);
+  let publishedCreationMedia: { id: string; fileName: string; contentType: string; url: string }[] = [];
+  if (isCreation) {
+    try {
+      const mediaResponse = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/creation-service-media?service=" + encodeURIComponent(serviceSlug(serviceName)), { cache: "no-store" });
+      if (mediaResponse.ok) {
+        const mediaData = await mediaResponse.json();
+        publishedCreationMedia = (mediaData.media || []).map((item: { id: string; fileName: string; contentType: string; url: string }) => ({
+          ...item,
+          url: "https://you-i-group-admin-production.up.railway.app" + item.url
+        }));
+      }
+    } catch (error) {
+      console.error("Creation service gallery unavailable", error);
+    }
+  }
 
   return (
     <main className={`service-detail-page service-theme-${business.slug} ${isCreation ? "creation-service-detail" : ""} ${isEditorialService ? "editorial-service-detail" : ""}`}>
@@ -114,6 +129,17 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               ))}
             </div>
           </section>
+          {publishedCreationMedia.length > 0 && <section className="creation-service-gallery" style={{ padding: "54px 6%", background: "#f7f5f1" }}>
+            <div className="creation-service-section-heading" style={{ marginBottom: 24 }}>
+              <p className="creation-section-kicker">OUR WORK</p>
+              <h2>Spaces brought to life.</h2>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 18 }}>
+              {publishedCreationMedia.map((item) => <figure key={item.id} style={{ margin: 0 }}>
+                {item.contentType.startsWith("video/") ? <video src={item.url} controls playsInline preload="metadata" style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", background: "#111" }} /> : <img src={item.url} alt={serviceName + " — You & I Creation"} loading="lazy" style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} />}
+              </figure>)}
+            </div>
+          </section>}
           <section className="creation-service-process">
             <div className="creation-service-section-heading">
               <p className="creation-section-kicker">A CLEAR WAY FORWARD</p>
