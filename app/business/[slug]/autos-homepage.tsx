@@ -1040,6 +1040,49 @@ export default function AutosHomepage() {
           .autos-fresh{scroll-behavior:auto}
         }
 
+        /* Keep the opening hero as one viewport-sized slide, with its two
+           collection shortcuts contained inside the slide rather than below it. */
+        .autos-fresh>.af-hero{
+          height:100svh!important;
+          min-height:100svh!important;
+          margin-bottom:0!important;
+        }
+        .autos-fresh .af-market-panels{
+          bottom:22px!important;
+          width:min(920px,calc(100% - 44px))!important;
+          grid-template-columns:repeat(2,minmax(0,1fr))!important;
+          border-radius:10px!important;
+        }
+        .autos-fresh .af-market-card{
+          min-height:112px!important;
+          padding:13px 18px!important;
+        }
+        .autos-fresh .af-market-card+.af-market-card{
+          border-top:0!important;
+          border-left:1px solid #e9e9e9!important;
+        }
+        .autos-fresh .af-indicators{bottom:150px!important}
+        @media(max-width:720px){
+          .autos-fresh .af-market-panels{
+            bottom:14px!important;
+            width:calc(100% - 32px)!important;
+          }
+          .autos-fresh .af-market-card{
+            min-height:108px!important;
+            padding:10px 11px!important;
+            gap:7px!important;
+          }
+          .autos-fresh .af-market-card small{font-size:8px!important;letter-spacing:1px!important}
+          .autos-fresh .af-market-card strong{font-size:14px!important;line-height:1.2!important}
+          .autos-fresh .af-market-card .af-market-action{
+            min-width:0!important;min-height:30px!important;padding:7px 8px!important;
+            gap:6px!important;font-size:8px!important;letter-spacing:0!important;
+          }
+          .autos-fresh .af-market-card .af-market-action b{width:20px!important;height:20px!important;font-size:13px!important}
+          .autos-fresh .af-indicators{bottom:132px!important}
+          .autos-fresh .af-copy{transform:translateY(-34px)}
+        }
+
       `}
 </style>
     </main>
