@@ -29,9 +29,10 @@ type Vehicle = {
 };
 
 type CreationProject = { id: string; title: string; service: string; description?: string | null; location?: string | null; media: { id: string; fileName: string; contentType: string; url: string }[] };
+type SweepFeetJob = { id: string; serviceName: string; createdAt: string; media: { id: string; fileName: string; contentType: string; url: string }[] };
 
 type Props = {
-  creationProjects?: CreationProject[];
+  creationProjects?: CreationProject[];\n  sweepFeetJobs?: SweepFeetJob[];
   slug: string;
   businessName: string;
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
@@ -40,7 +41,7 @@ type Props = {
   showQuickBooking?: boolean;
 };
 
-export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true, creationProjects = [] }: Props) {
+export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true, creationProjects = [], sweepFeetJobs = [] }: Props) {
   const { addItem, items } = useCart();
   const count = items.filter((item) => item.businessSlug === slug).reduce((total, item) => total + item.quantity, 0);
   const businessCopy = getBusiness(slug);
@@ -322,6 +323,40 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                     <span>PROJECT PORTFOLIO</span>
                     <h3>New spaces. Thoughtfully considered.</h3>
                     <p>Our completed interior design, decoration, space planning and renovation projects will be showcased here.</p>
+                  </div>
+                )}
+              </section>}
+              {slug === "sweep-feet" && <section className="creation-project-gallery sweep-feet-job-gallery" id="sweep-feet-job-gallery" aria-labelledby="sweep-feet-job-gallery-title">
+                <div className="creation-project-gallery-heading">
+                  <div className="creation-project-gallery-title">
+                    <p className="landing-eyebrow">SWEEP FEET / OUR WORK</p>
+                    <h2 id="sweep-feet-job-gallery-title">Our Cleaning Projects</h2>
+                  </div>
+                  <p className="creation-project-gallery-intro">A look at the cleaning work we deliver across homes, workplaces and commercial spaces.</p>
+                </div>
+                {sweepFeetJobs.length > 0 ? (
+                  <div className="creation-project-grid">
+                    {sweepFeetJobs.map((job) => (
+                      <article className="creation-project-card" key={job.id}>
+                        <div className={job.media.length === 1 ? "creation-project-media creation-project-media-single" : "creation-project-media"}>
+                          {job.media.map((item) => (
+                            <div className={item.contentType.startsWith("video/") ? "creation-project-media-item creation-project-video-item" : "creation-project-media-item"} key={item.id}>
+                              {item.contentType.startsWith("video/") ? <video className="creation-project-video" src={item.url} controls playsInline preload="metadata" aria-label={job.serviceName + " cleaning job video"} /> : <img src={item.url} alt={job.serviceName + " completed cleaning work"} loading="lazy" decoding="async" />}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="creation-project-caption">
+                          <div className="creation-project-name-row"><h3>{job.serviceName}</h3><span>COMPLETED JOB</span></div>
+                          <p className="creation-project-location">{new Date(job.createdAt).toLocaleDateString("en-NG", { month: "long", year: "numeric" })}</p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="creation-project-empty">
+                    <span>SWEEP FEET / PROJECT GALLERY</span>
+                    <h3>Clean spaces. Work you can see.</h3>
+                    <p>Photos and videos from completed cleaning jobs will be showcased here.</p>
                   </div>
                 )}
               </section>}
