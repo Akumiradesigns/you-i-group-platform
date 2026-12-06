@@ -192,7 +192,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
 
       {business.slug === "sweep-feet" && (
-        {slug === "sweep-feet" && <section className="creation-project-gallery sweep-feet-job-gallery" id="sweep-feet-job-gallery" aria-labelledby="sweep-feet-job-gallery-title">
+        <section className="creation-project-gallery sweep-feet-job-gallery" id="sweep-feet-job-gallery" aria-labelledby="sweep-feet-job-gallery-title">
           <div className="creation-project-gallery-heading">
             <div className="creation-project-gallery-title">
               <p className="landing-eyebrow">SWEEP FEET / OUR WORK</p>
@@ -225,7 +225,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
               <p>Photos and videos from completed cleaning jobs will be showcased here.</p>
             </div>
           )}
-        </section>}
+        </section>
       )}
 
       {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
