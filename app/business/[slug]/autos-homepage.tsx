@@ -689,31 +689,39 @@ export default function AutosHomepage() {
           gap:12px!important;
           font-size:12px!important;
         }
+        /* Homepage preview: exactly three vehicles across, four rows maximum. */
+        .autos-fresh .af-vehicle-row{
+          grid-template-columns:repeat(3,minmax(0,1fr))!important;
+          gap:clamp(12px,2vw,24px)!important;
+          align-items:start!important;
+        }
+        .autos-fresh .af-vehicle-card{min-width:0!important}
+        .autos-fresh .af-vehicle-image{
+          height:auto!important;
+          aspect-ratio:1.28!important;
+          background:transparent!important;
+        }
+        .autos-fresh .af-vehicle-image img,
+        .autos-fresh .af-vehicle-image video{
+          width:100%!important;height:100%!important;object-fit:contain!important;
+        }
+        .autos-fresh .af-vehicle-copy{padding:10px 0 0!important}
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:10px!important;line-height:1.25!important;margin-bottom:5px!important}
+        .autos-fresh .af-vehicle-copy h3{font-size:clamp(12px,1.2vw,17px)!important;line-height:1.2!important;margin-bottom:5px!important}
+        .autos-fresh .af-vehicle-copy strong{font-size:clamp(11px,1.1vw,15px)!important;margin-bottom:7px!important}
+        .autos-fresh .af-vehicle-copy .af-vehicle-details{
+          min-height:0!important;padding:5px 0!important;border-bottom:1px solid #b9b5ad;
+          font-size:9px!important;align-self:flex-start!important;
+        }
         @media(max-width:720px){
-          .autos-fresh .af-vehicle-row{
-            grid-template-columns:minmax(0,1fr)!important;
-            gap:28px!important;
-          }
-          .autos-fresh .af-vehicle-image{
-            height:clamp(205px,58vw,285px)!important;
-          }
-          .autos-fresh .af-vehicle-copy{
-            padding:12px 2px 0!important;
-          }
-          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{
-            font-size:11px!important;
-          }
-          .autos-fresh .af-vehicle-copy h3{
-            font-size:19px!important;
-            line-height:1.2!important;
-          }
-          .autos-fresh .af-vehicle-copy strong{
-            font-size:16px!important;
-          }
-          .autos-fresh .af-vehicle-copy .af-vehicle-details{
-            min-height:38px!important;
-            font-size:11px!important;
-          }
+          .autos-fresh .af-vehicle-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+          .autos-fresh .af-vehicle-image{aspect-ratio:1.08!important}
+          .autos-fresh .af-vehicle-copy{padding:7px 0 0!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:8px!important;line-height:1.2!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:clamp(10px,2.7vw,13px)!important;line-height:1.15!important;overflow-wrap:anywhere}
+          .autos-fresh .af-vehicle-copy strong{font-size:clamp(9px,2.5vw,12px)!important;line-height:1.2!important}
+          .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:8px!important;padding:5px 0!important;min-height:0!important}
+          .autos-fresh .af-vehicle-image small{top:4px!important;left:4px!important;padding:3px 4px!important;font-size:6px!important}
         }
 
       `}
