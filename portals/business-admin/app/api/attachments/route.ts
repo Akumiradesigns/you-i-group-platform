@@ -101,7 +101,7 @@ export async function GET(request: Request) {
     if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
     if (entityType && !(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
     const rows = await ctx.sql`
-      SELECT "id","fileName","contentType",CAST("sizeBytes" AS TEXT) AS "sizeBytes","category","relatedEntityType","relatedEntityId","createdAt","storageKey"
+      SELECT "id","fileName","contentType",CAST("sizeBytes" AS TEXT) AS "sizeBytes","category","relatedEntityType","relatedEntityId","isPublic","createdAt","storageKey"
       FROM public."BusinessAttachment"
       WHERE "businessId"=${ctx.business.id}
         AND (${id}='' OR "id"=${id})
@@ -161,6 +161,25 @@ export async function POST(request: Request) {
     if (ctx.business.slug === "autos" && ctx.business.role === "STAFF") return NextResponse.json({ error: "Administrator access is required to manage private vehicle media." }, { status: 403 });
     const body = await request.json() as Record<string, unknown>;
     const action = clean(body.action);
+    if (action === "publish") {
+      if (ctx.business.slug !== "creation" || ctx.business.role === "STAFF" && !ctx.isGroupAdmin) {
+        return NextResponse.json({ error: "Creation administrator access is required to publish service media." }, { status: 403 });
+      }
+      const fileId = clean(body.id);
+      const published = body.isPublic === true;
+      if (!fileId) return NextResponse.json({ error: "Choose a media file." }, { status: 400 });
+      const rows = await ctx.sql`UPDATE public."BusinessAttachment"
+        SET "isPublic"=${published}, "updatedAt"=NOW()
+        WHERE "id"=${fileId} AND "businessId"=${ctx.business.id}
+          AND "relatedEntityType"='CreationService'
+          AND "category" IN ('image','video')
+        RETURNING "id","fileName","isPublic","relatedEntityId"`;
+      if (!rows.length) return NextResponse.json({ error: "Creation service media file not found." }, { status: 404 });
+      await ctx.sql`INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
+        VALUES (${randomUUID()},${ctx.business.id},NULL,${published ? "CREATION_MEDIA_PUBLISHED" : "CREATION_MEDIA_UNPUBLISHED"},"BusinessAttachment",${fileId},
+          jsonb_build_object('fileName',${rows[0].fileName},'serviceId',${rows[0].relatedEntityId}),NOW())`;
+      return NextResponse.json({ ok: true, attachment: rows[0] });
+    }
     if (action === "prepare") {
       const contentType = clean(body.contentType);
       const spec = types[contentType];
