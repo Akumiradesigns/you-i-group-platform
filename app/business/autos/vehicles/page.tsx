@@ -164,7 +164,7 @@ export default function AutosVehicleGalleryPage() {
                     <Link className="amg-view" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>EXPLORE VEHICLE <span>↗</span></Link>
                   </div>
                 </article>
-              );              );
+              );
             })}
           </div>
         ) : (
