@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
+
+const publicHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Cache-Control": "no-store" };
 export const dynamic = "force-dynamic";
+export async function OPTIONS() { return new NextResponse(null, { status: 204, headers: publicHeaders }); }
 export async function GET() {
   try {
-    if (!process.env.DATABASE_URL) return NextResponse.json({ films: [] }, { headers: { "Cache-Control": "no-store" } });
+    if (!process.env.DATABASE_URL) return NextResponse.json({ films: [] }, { headers: publicHeaders });
     const sql = neon(process.env.DATABASE_URL);
     await sql`
       INSERT INTO public."VehicleImage" ("id","vehicleId","url","altText","sortOrder")
@@ -43,9 +46,9 @@ export async function GET() {
       contentType: row.contentType,
       src: "/api/public/autos-vehicle-media/" + row.id,
       createdAt: row.createdAt
-    })) }, { headers: { "Cache-Control": "no-store" } });
+    })) }, { headers: publicHeaders });
   } catch (error) {
     console.error("Public Autos film collection failed", error);
-    return NextResponse.json({ films: [] }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ films: [] }, { headers: publicHeaders });
   }
 }
