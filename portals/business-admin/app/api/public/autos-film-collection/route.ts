@@ -1,3 +1,4 @@
+// Public media routes share the same Autos database as the private business portal.
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 
