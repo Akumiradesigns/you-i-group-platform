@@ -96,7 +96,7 @@ export default function AutosHomepage() {
     const observer = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
       if (isVisible) startPlayback();
-    }, { threshold: 0.15 });
+    }, { threshold: 0.01 });
 
     const onPlaying = () => video.classList.add("is-playing");
     const onPause = () => video.classList.remove("is-playing");
