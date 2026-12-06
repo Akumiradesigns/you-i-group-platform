@@ -146,7 +146,7 @@ export default function AutosVehicleGalleryPage() {
                     ) : (
                       <div className="amg-photo-fallback"><span>YOU &amp; I AUTOS</span><small>VEHICLE PHOTOGRAPH</small></div>
                     )}
-                    <span className="amg-condition">{(vehicle.condition || "AVAILABLE").replace(/_/g, " ")}</span>
+                    
                     {vehicle.images?.length > 1 && <span className="amg-photo-count">{vehicle.images.length} PHOTOS</span>}
                   </Link>
                   <div className="amg-card-body">
