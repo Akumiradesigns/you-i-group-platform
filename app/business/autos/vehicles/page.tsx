@@ -66,7 +66,28 @@ export default function AutosVehicleGalleryPage() {
       .then((data) => { if (active) setVehicles(data.vehicles ?? []); })
       .catch(() => { if (active) setVehicles([]); })
       .finally(() => { if (active) setLoading(false); });
-    return (
+    return () => { active = false; };
+  }, []);
+
+  const markImageFailed = (vehicleId: string) => {
+    setFailedImages((current) => current.includes(vehicleId) ? current : [...current, vehicleId]);
+  };
+
+  const filtered = useMemo(() => {
+    return vehicles.filter((vehicle) => {
+      const query = search.trim().toLocaleLowerCase();
+      const matchesSearch = !query || [vehicle.make, vehicle.model, vehicle.trim ?? "", vehicle.vehicleType, String(vehicle.year)].join(" ").toLocaleLowerCase().includes(query);
+      const matchesMake = make === "All makes" || normalizeFacet(vehicle.make) === normalizeFacet(make);
+      const matchesBody = bodyType === "All body types" || normalizeFacet(vehicle.vehicleType) === normalizeFacet(bodyType);
+      const matchesYear = year === "All years" || String(vehicle.year) === year;
+      const normalizedCondition = conditionFilter.toLocaleLowerCase().replace(/[^a-z]/g, "");
+      const vehicleCondition = vehicle.condition.toLocaleLowerCase().replace(/[^a-z]/g, "");
+      const matchesCondition = !normalizedCondition || vehicleCondition.includes(normalizedCondition) || (normalizedCondition === "brandnew" && vehicleCondition.includes("new"));
+      return matchesSearch && matchesMake && matchesBody && matchesYear && matchesCondition;
+    });
+  }, [vehicles, search, make, bodyType, year, conditionFilter]);
+
+  return (
     <main id="autos-marketplace-gallery">
       <header className="index-masthead">
         <Link href="/business/autos" className="index-back">← GROUP / AUTOS</Link>
