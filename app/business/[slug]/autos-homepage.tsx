@@ -44,9 +44,13 @@ export default function AutosHomepage() {
   const [category, setCategory] = useState("Popular");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
-  const vehicleTrackRef = useRef<HTMLDivElement>(null);
+  const vehicleTracksRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { vehicleTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" }); }, [category]);
+  useEffect(() => {
+    vehicleTracksRef.current?.querySelectorAll<HTMLElement>(".af-vehicle-row").forEach((track) => {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    });
+  }, [category]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
@@ -144,6 +148,10 @@ export default function AutosHomepage() {
     });
   }, [vehicles, category]);
 
+  const vehicleRows = useMemo(
+    () => [0, 1, 2].map((row) => visibleVehicles.slice(row * 3, row * 3 + 3)).filter((row) => row.length > 0),
+    [visibleVehicles]
+  );
 
   return (
     <main className="autos-fresh">
@@ -205,10 +213,25 @@ export default function AutosHomepage() {
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <>
-            <div className="af-vehicle-row" ref={vehicleTrackRef} aria-label="Available vehicles" aria-live="polite">{visibleVehicles.slice(0, 12).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
-              <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt="" aria-hidden="true" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU & I AUTOS</div></> : <div className="af-no-image is-visible">YOU & I AUTOS</div>}</div>
-              <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}</p><p className="af-vehicle-condition">{vehicle.condition.replace(/_/g, " ")}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>Vehicle Details <span aria-hidden="true">↗</span></Link></div>
-            </article>)}</div><div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View More Vehicles <span aria-hidden="true">↗</span></Link></div>
+            <div className="af-vehicle-rows" ref={vehicleTracksRef} aria-label="Featured vehicles">
+              {vehicleRows.map((row, rowIndex) => (
+                <div className="af-vehicle-row" key={`vehicle-row-${rowIndex}`} aria-label={`Vehicle row ${rowIndex + 1}`}>
+                  {row.map((vehicle) => (
+                    <article className="af-vehicle-card" key={vehicle.id}>
+                      <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU & I AUTOS</div></> : <div className="af-no-image is-visible">YOU & I AUTOS</div>}</div>
+                      <div className="af-vehicle-copy">
+                        <h3>{vehicle.make} {vehicle.model}</h3>
+                        <p className="af-vehicle-condition">{vehicle.condition.replace(/_/g, " ")}</p>
+                        <p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}{vehicle.fuelType ? <> <span>·</span> {vehicle.fuelType}</> : null}</p>
+                        <strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
+                        <Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>EXPLORE THIS VEHICLE <span aria-hidden="true">▸</span></Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View All Vehicles <span aria-hidden="true">▸</span></Link></div>
           </>
         ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
       </section>
@@ -864,6 +887,109 @@ export default function AutosHomepage() {
           .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:9px!important}
           .autos-fresh .af-see-more-wrap{margin-top:22px!important}
           .autos-fresh .af-see-more{padding:10px 14px!important;font-size:9px!important}
+        }
+
+
+        /* Three mobile-first vehicle carousel rows: three listings per row, with the next card peeking. */
+        .autos-fresh .af-vehicle-rows{display:flex!important;flex-direction:column!important;gap:22px!important;width:100%!important}
+        .autos-fresh .af-vehicle-row{
+          display:flex!important;flex-flow:row nowrap!important;gap:14px!important;
+          width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+          padding:0 18px 8px!important;box-sizing:border-box!important;
+          scroll-snap-type:x mandatory!important;scroll-padding-left:18px!important;
+          -webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
+          touch-action:pan-x!important;
+        }
+        .autos-fresh .af-vehicle-row::-webkit-scrollbar{display:none!important}
+        .autos-fresh .af-vehicle-card{
+          display:flex!important;flex:0 0 74vw!important;width:74vw!important;max-width:300px!important;
+          min-width:0!important;box-sizing:border-box!important;flex-direction:column!important;
+          padding:18px!important;background:#fff!important;border:1px solid #ebebeb!important;
+          border-radius:8px!important;box-shadow:none!important;scroll-snap-align:start!important;
+        }
+        .autos-fresh .af-vehicle-image{
+          width:100%!important;height:155px!important;min-height:155px!important;
+          aspect-ratio:auto!important;padding:0!important;margin:0 0 14px!important;
+          display:flex!important;align-items:center!important;justify-content:center!important;
+          background:#fff!important;overflow:hidden!important;
+        }
+        .autos-fresh .af-vehicle-image img{
+          display:block!important;width:100%!important;height:100%!important;
+          object-fit:contain!important;object-position:center!important;
+        }
+        .autos-fresh .af-vehicle-image .af-no-image{
+          display:none;align-items:center;justify-content:center;width:100%;height:100%;
+          color:#858585;font-size:10px;letter-spacing:2px;background:#f7f7f7;
+        }
+        .autos-fresh .af-vehicle-image .af-no-image.is-visible{display:flex!important}
+        .autos-fresh .af-vehicle-copy{
+          display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+          align-items:stretch!important;min-height:0!important;padding:0!important;
+        }
+        .autos-fresh .af-vehicle-copy h3{
+          margin:0 0 5px!important;color:#141414!important;
+          font-family:var(--font-space-grotesk),Arial,sans-serif!important;
+          font-size:17px!important;font-weight:700!important;line-height:1.2!important;
+          letter-spacing:.015em!important;text-transform:uppercase!important;
+        }
+        .autos-fresh .af-vehicle-copy p.af-vehicle-condition{
+          margin:0 0 7px!important;color:#828282!important;font-size:13px!important;
+          font-weight:400!important;line-height:1.35!important;letter-spacing:0!important;
+        }
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta{
+          margin:0 0 9px!important;color:#141414!important;font-size:13px!important;
+          font-weight:600!important;line-height:1.35!important;
+        }
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta span{padding:0 3px;color:#828282!important}
+        .autos-fresh .af-vehicle-copy strong{
+          margin:0 0 13px!important;color:#141414!important;font-size:16px!important;
+          font-family:var(--font-space-grotesk),Arial,sans-serif!important;font-weight:700!important;
+          line-height:1.25!important;
+        }
+        .autos-fresh .af-vehicle-copy .af-vehicle-details{
+          display:flex!important;align-items:center!important;justify-content:center!important;
+          width:100%!important;min-height:44px!important;height:44px!important;
+          margin-top:auto!important;padding:0 12px!important;box-sizing:border-box!important;
+          background:#141414!important;border:0!important;border-radius:4px!important;
+          color:#fff!important;font-size:11px!important;font-weight:600!important;
+          letter-spacing:.07em!important;text-align:center!important;
+        }
+        .autos-fresh .af-vehicle-copy .af-vehicle-details:hover{background:#303030!important;text-decoration:none!important}
+        .autos-fresh .af-see-more-wrap{display:flex!important;justify-content:flex-end!important;margin:4px 18px 0!important}
+        .autos-fresh .af-see-more{
+          display:inline-flex!important;align-items:center!important;gap:7px!important;
+          padding:0!important;background:transparent!important;border:0!important;
+          color:#141414!important;font-size:13.5px!important;font-weight:600!important;
+          letter-spacing:0!important;
+        }
+        .autos-fresh .af-see-more:hover{background:transparent!important;text-decoration:underline!important}
+        .autos-fresh .af-categories{
+          display:flex!important;flex-wrap:nowrap!important;gap:10px!important;
+          overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;
+          margin:26px 0 20px!important;padding:0 18px 4px!important;
+          border:0!important;scrollbar-width:none!important;
+        }
+        .autos-fresh .af-categories::-webkit-scrollbar{display:none!important}
+        .autos-fresh .af-categories button{
+          flex:0 0 auto!important;padding:7px 14px!important;border:0!important;
+          border-radius:5px!important;background:transparent!important;
+          color:#141414!important;font-size:13px!important;font-weight:500!important;
+          line-height:1.2!important;letter-spacing:0!important;
+        }
+        .autos-fresh .af-categories button.active{
+          background:#1c1c1c!important;color:#fff!important;border:0!important;
+        }
+        @media(max-width:720px){
+          .autos-fresh .af-vehicle-rows{gap:18px!important}
+          .autos-fresh .af-vehicle-row{padding-left:18px!important;padding-right:18px!important}
+          .autos-fresh .af-vehicle-card{flex-basis:74vw!important;width:74vw!important;max-width:300px!important}
+          .autos-fresh .af-vehicle-image{height:155px!important;min-height:155px!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:17px!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-condition,
+          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:13px!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:16px!important}
+          .autos-fresh .af-vehicle-copy .af-vehicle-details{height:44px!important;min-height:44px!important}
+          .autos-fresh .af-categories{margin-top:22px!important;margin-bottom:18px!important}
         }
 
       `}
