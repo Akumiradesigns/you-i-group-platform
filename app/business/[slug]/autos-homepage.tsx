@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const MEDIA_BASE = "/autos-media/";
@@ -37,13 +37,10 @@ const slides = [
   }
 ];
 
-const categories = ["Popular", "SUV", "Sedan", "Pickup", "EV / Hybrid"];
-
 export default function AutosHomepage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [slide, setSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [category, setCategory] = useState("Popular");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [featuredFilm, setFeaturedFilm] = useState<FeaturedFilm | null>(null);
@@ -59,10 +56,6 @@ export default function AutosHomepage() {
       .catch(() => { /* Keep the existing cinematic fallback if no uploaded film is available. */ });
     return () => { active = false; };
   }, []);
-  const vehicleTrackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => { vehicleTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" }); }, [category]);
-
   useEffect(() => {
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
     return () => window.clearInterval(timer);
@@ -149,17 +142,7 @@ export default function AutosHomepage() {
     return () => { active = false; };
   }, []);
 
-  const visibleVehicles = useMemo(() => {
-    if (category === "Popular") return vehicles;
-    const key = category === "EV / Hybrid" ? "electric" : category.toLowerCase();
-    return vehicles.filter((vehicle) => {
-      const type = vehicle.vehicleType.toLowerCase();
-      const fuel = (vehicle.fuelType ?? "").toLowerCase();
-      return category === "EV / Hybrid" ? fuel.includes("electric") || fuel.includes("hybrid") : type.includes(key);
-    });
-  }, [vehicles, category]);
 
-  const hasMoreVehicles = visibleVehicles.length > 12;
 
   return (
     <main className="autos-fresh">
@@ -204,7 +187,7 @@ export default function AutosHomepage() {
           </article>
           <article className="af-market-card">
             <div className="af-market-text">
-              <small>FOREIGN &amp; NIGERIAN USED</small>
+              <small>FAIRLY USED &amp; NIGERIAN USED</small>
               <strong>Explore carefully selected vehicles, ready for the road</strong>
               <a className="af-market-action" href="/business/autos/vehicles?condition=USED">Explore Used Collection <b aria-hidden="true">→</b></a>
             </div>
@@ -218,10 +201,9 @@ export default function AutosHomepage() {
       <section className="af-catalogue" id="buy-vehicle">
         <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>Explore Our Full Collection</h2><p>Browse every available vehicle — brand new, pre-order, foreign-used and Nigerian-used — all in one place.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
 
-        <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
-        {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
+        {loading ? <p className="af-empty">Loading available vehicles…</p> : vehicles.length ? (
           <>
-            <div className="af-vehicle-row" aria-label="Featured vehicle collection" aria-live="polite">{visibleVehicles.slice(0, 12).map((vehicle) => <Link className="af-vehicle-card" key={vehicle.id} href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`} aria-label={`View details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
+            <div className="af-vehicle-row" aria-label="Full vehicle marketplace" aria-live="polite">{vehicles.slice(0, 12).map((vehicle) => <Link className="af-vehicle-card" key={vehicle.id} href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`} aria-label={`View details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
               <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU &amp; I AUTOS</div></> : <div className="af-no-image is-visible">YOU &amp; I AUTOS</div>}<small>{vehicle.condition}</small></div>
               <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><span className="af-vehicle-details">View Details <span aria-hidden="true">↗</span></span></div>
             </Link>)}</div>
@@ -386,7 +368,7 @@ export default function AutosHomepage() {
         .af-categories{display:flex;gap:32px;overflow-x:auto;border-bottom:1px solid #dedfdf;margin:42px 0 30px;white-space:nowrap}
         .af-categories button{border:0;background:none;padding:0 0 17px;font-size:17px;font-weight:600;color:#62676c;cursor:pointer}
         .af-categories button.active{color:#b51f2a;border-bottom:3px solid #b51f2a;font-weight:750}
-        .af-vehicle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}.af-vehicle-row .af-vehicle-card{display:flex;flex-direction:column;min-width:0;scroll-snap-align:unset;transition:transform .25s ease,box-shadow .25s ease}.af-vehicle-row .af-vehicle-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px #16161618}
+        .af-vehicle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:22px;align-items:stretch}.af-vehicle-row .af-vehicle-card{display:flex;flex-direction:column;min-width:0;scroll-snap-align:unset;transition:transform .25s ease,box-shadow .25s ease}.af-vehicle-row .af-vehicle-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px #16161618}
         .af-carousel-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:22px auto 0}.af-carousel-hint{font-size:13px;color:#777}
         .af-carousel-arrow{width:42px;height:42px;border:1px solid #17191c;background:transparent;border-radius:50%;font-size:22px;cursor:pointer}
         .af-carousel-steps{display:flex;align-items:center;gap:10px}
@@ -500,8 +482,8 @@ export default function AutosHomepage() {
           .af-catalogue-head>a{display:block;margin-top:20px;font-size:15px}
           .af-categories{gap:24px;margin:32px 0 24px}
           .af-categories button{font-size:16px;padding-bottom:15px}
-          .af-vehicle-row{gap:14px;padding-bottom:10px}
-          .af-vehicle-card{flex:0 0 82%;min-width:0}
+          .af-vehicle-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-bottom:10px}
+          .af-vehicle-card{flex:none;min-width:0}
           .af-vehicle-image{height:clamp(105px,27vw,170px);padding:5px}
           .af-vehicle-image small{top:8px;left:8px;padding:6px 7px;font-size:10px}
           .af-vehicle-copy{padding:9px;min-height:0}
