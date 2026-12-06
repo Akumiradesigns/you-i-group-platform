@@ -316,7 +316,6 @@ export default function AutosVehicleGalleryPage() {
         @media(max-width:360px){
           #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
         }
-      `}
         /* Dark, borderless luxury vehicle gallery. */
         #autos-marketplace-gallery{background:#090b0e!important;color:#f3f0e9!important}
         #autos-marketplace-gallery .amg-hero{background:linear-gradient(112deg,#070809 0%,#111419 62%,#202329 100%)!important}
@@ -344,6 +343,8 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-card h3{font-size:14px!important}
           #autos-marketplace-gallery .amg-price{font-size:12px!important}
         }
+
+      `}
 </style>
     </main>
   );
