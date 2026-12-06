@@ -26,7 +26,8 @@ export async function GET() {
     `;
     const rows = await sql`
       SELECT a."id",a."fileName",a."contentType",a."createdAt",
-        v."make",v."model",v."year",v."condition"
+        v."make",v."model",v."year",v."condition",
+        (SELECT i."url" FROM public."VehicleImage" i WHERE i."vehicleId"=v."id" ORDER BY i."sortOrder" ASC LIMIT 1) AS "posterUrl"
       FROM public."BusinessAttachment" a
       INNER JOIN public."Business" b ON b."id"=a."businessId" AND b."slug"='autos'
       LEFT JOIN public."Vehicle" v ON v."id"=a."relatedEntityId" AND a."relatedEntityType"='Vehicle'
@@ -45,6 +46,7 @@ export async function GET() {
       category: String(row.condition || "VEHICLE SHOWCASE").replaceAll("_"," ").toUpperCase(),
       description: "Vehicle film from the You & I Autos collection.",
       contentType: row.contentType,
+      poster: row.posterUrl || null,
       src: "/api/public/autos-vehicle-media/" + row.id,
       createdAt: row.createdAt
     })) }, { headers: publicHeaders });
