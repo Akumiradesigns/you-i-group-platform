@@ -7,16 +7,6 @@ const WA = "https://wa.me/2349162534308?text=";
 const vehicleMessage = (message: string) => WA + encodeURIComponent("Hello You & I Autos, " + message);
 
 export default function AutosExperiencePage() {
-  return () => { active = false; };
-  }, []);
-
-  const models = vehicles.slice(0, 8);
-  const selectedModel = models.length ? models[activeModel % models.length] : null;
-  const moveModel = (direction: number) => {
-    if (!models.length) return;
-    setActiveModel((current) => (current + direction + models.length) % models.length);
-  };
-
   return (
     <main className="autos-experience">
       <header className="ae-nav">
@@ -121,6 +111,7 @@ export default function AutosExperiencePage() {
         .ae-offers-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.12) 60%,rgba(0,0,0,.2))}
         .ae-offers-copy{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(90%,620px);text-align:center}
         .ae-offers-copy h2{margin-bottom:20px}
+        .ae-prev{left:2%}.ae-next{right:2%}
         .ae-footer{display:flex;justify-content:space-between;gap:20px;padding:28px clamp(20px,4vw,55px);border-top:1px solid rgba(255,255,255,.12);font-size:10px;letter-spacing:2px}
         .ae-footer a{color:#c8b5a7;text-decoration:none}
         @media(max-width:700px){
@@ -140,15 +131,6 @@ export default function AutosExperiencePage() {
           .ae-pathway-card span{font-size:14px;bottom:17px}
           .ae-offers{height:560px;min-height:500px}
           .ae-offers-copy{bottom:11%}
-          .ae-model-range{min-height:610px;padding:48px 12px 40px}
-          .ae-model-heading h2{font-size:29px}
-          .ae-model-stage{height:300px}
-          .ae-model-stage img{width:84%}
-          .ae-model-arrow{width:34px;height:34px;font-size:23px}
-          .ae-model-details{flex-wrap:wrap;gap:13px;margin-top:4px}
-          .ae-model-details h3{font-size:18px}
-          .ae-model-index{width:100%}
-          .ae-model-actions{width:100%;justify-content:center}
           .ae-footer{flex-direction:column;align-items:center;text-align:center;font-size:9px}
         }
       `}</style>
