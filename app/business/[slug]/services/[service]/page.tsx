@@ -5,6 +5,8 @@ import { getServiceContent, serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 import MainMenuLink from "@/components/main-menu-link";
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
   return businesses.flatMap((business) => business.services.map((service) => ({
     slug: business.slug,
@@ -29,7 +31,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   let publishedCreationMedia: { id: string; fileName: string; contentType: string; url: string }[] = [];
   if (isCreation) {
     try {
-      const mediaResponse = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/creation-service-media?service=" + encodeURIComponent(serviceSlug(serviceName)), { cache: "no-store" });
+      const mediaResponse = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/creation-service-media?service=" + encodeURIComponent(service === "3d-visualization" ? "3d-visualisation" : serviceSlug(serviceName)), { cache: "no-store" });
       if (mediaResponse.ok) {
         const mediaData = await mediaResponse.json();
         publishedCreationMedia = (mediaData.media || []).map((item: { id: string; fileName: string; contentType: string; url: string }) => ({
