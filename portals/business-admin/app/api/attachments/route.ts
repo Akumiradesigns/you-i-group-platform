@@ -94,6 +94,10 @@ async function relatedRecordExists(sql: any, businessId: string, entityType: str
     const rows = await sql`SELECT "id" FROM public."Vehicle" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
     return rows.length > 0;
   }
+  if (entityType === "AutosGallery") {
+    const business = await sql`SELECT "id" FROM public."Business" WHERE "id"=${businessId} AND "slug"='autos' LIMIT 1`;
+    return business.length > 0 && ["brand-new-preorder","foreign-used","nigerian-used","full-car-collection","auto-film-collection"].includes(entityId || "");
+  }
   return false;
 }
 
@@ -263,9 +267,9 @@ export async function POST(request: Request) {
       `;
       // Autos vehicle photos and videos are public storefront media immediately after upload.
       // Ownership documents remain private and never enter the vehicle media collection.
-      if (ctx.business.slug === "autos" && entityType === "Vehicle" && entityId && (spec.category === "image" || spec.category === "video")) {
+      if (ctx.business.slug === "autos" && (entityType === "Vehicle" || entityType === "AutosGallery") && entityId && (spec.category === "image" || spec.category === "video")) {
         await ctx.sql`UPDATE public."BusinessAttachment" SET "isPublic"=TRUE,"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${ctx.business.id}`;
-        if (spec.category === "image") {
+        if (entityType === "Vehicle" && spec.category === "image") {
           const publicImageUrl = "https://you-i-group-admin-production.up.railway.app/api/public/autos-vehicle-media/" + id;
           const existing = await ctx.sql`SELECT "id" FROM public."VehicleImage" WHERE "url"=${publicImageUrl} LIMIT 1`;
           if (!existing.length) {
