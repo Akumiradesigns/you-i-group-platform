@@ -191,7 +191,7 @@ export default function AutosHomepage() {
             <div className="af-market-text">
               <small>FOREIGN &amp; NIGERIAN USED</small>
               <strong>Explore carefully selected vehicles, ready for the road</strong>
-              <a className="af-market-action" href="/business/autos/vehicles?condition=USED">Explore Used Collection <b aria-hidden="true">→</b></a>
+              <div className="af-market-actions"><a className="af-market-action" href="/business/autos/vehicles?condition=FOREIGN_USED">Foreign Used Cars <b aria-hidden="true">→</b></a><a className="af-market-action" href="/business/autos/vehicles?condition=NIGERIAN_USED">Nigerian Used Cars <b aria-hidden="true">→</b></a></div>
             </div>
           </article>
         </div>
@@ -314,7 +314,7 @@ export default function AutosHomepage() {
         .af-copy{max-width:670px}
         .af-eyebrow{font-size:10px;letter-spacing:3px;font-weight:700;color:#e6e7e8;margin:0 0 23px}
         .af-eyebrow.dark{color:#b51f2a}
-        .af-copy h1{font-family:Didot,"Bodoni MT","Times New Roman",serif;font-size:clamp(46px,6.6vw,88px);line-height:1.02;letter-spacing:-1.7px;font-weight:400;margin:0 0 25px}
+        .af-copy h1{font-size:clamp(46px,6.6vw,88px);line-height:.98;letter-spacing:-3px;font-weight:600;margin:0 0 25px}
         .af-copy h1 em,.af-section-head h2 em{font-family:Georgia,serif;font-weight:400}
         .af-description{max-width:490px;font-size:16px;line-height:1.8;color:#e7e7e7;margin:0 0 32px}
         .af-actions{display:flex;gap:13px;flex-wrap:wrap}
@@ -329,9 +329,9 @@ export default function AutosHomepage() {
         .af-market-card+.af-market-card{border-top:1px solid #e9e9e9}
         .af-market-text{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
         .af-market-card small{font-size:10px;letter-spacing:1.7px;color:#999;font-weight:600}
-        .af-market-card strong{font-family:Didot,"Bodoni MT","Times New Roman",serif;font-size:clamp(18px,1.7vw,21px);font-weight:400;letter-spacing:-.2px;line-height:1.28;color:#17191c}
+        .af-market-card strong{font-size:clamp(16px,1.55vw,19px);font-weight:600;line-height:1.25;color:#17191c}
         .af-market-card button{margin-top:5px;padding:0;border:0;background:transparent;color:#17191c;font:600 16px Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;gap:18px;cursor:pointer}
-        .af-market-card .af-market-action{margin-top:8px;padding:10px 15px;border:0;background:#b51f2a;color:#fff;font:700 11px Arial,Helvetica,sans-serif;letter-spacing:.55px;display:inline-flex;align-items:center;justify-content:space-between;gap:16px;text-decoration:none;cursor:pointer;min-width:190px;min-height:40px;box-shadow:0 4px 10px #b51f2a18;transition:background .2s ease,transform .2s ease}.af-market-card .af-market-action:hover{background:#8f1720;transform:translateY(-1px)}.af-market-card .af-market-action b{width:27px;height:27px;border:1px solid #ffffff99;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:400;flex:0 0 auto}
+        .af-market-card  .af-market-actions{display:flex;flex-wrap:wrap;gap:10px 20px}\n        .af-market-action{margin-top:8px;padding:10px 15px;border:0;background:#b51f2a;color:#fff;font:700 11px Arial,Helvetica,sans-serif;letter-spacing:.55px;display:inline-flex;align-items:center;justify-content:space-between;gap:16px;text-decoration:none;cursor:pointer;min-width:190px;min-height:40px;box-shadow:0 4px 10px #b51f2a18;transition:background .2s ease,transform .2s ease}.af-market-card .af-market-action:hover{background:#8f1720;transform:translateY(-1px)}.af-market-card .af-market-action b{width:27px;height:27px;border:1px solid #ffffff99;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:400;flex:0 0 auto}
         .af-market-card button b{width:42px;height:42px;border:1.5px solid #17191c;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:400}
         .af-market-image{width:min(28%,190px);height:95px;object-fit:contain;flex:0 0 auto}
         .af-showroom-banner{width:100%;background:#090b0e;line-height:0}.af-showroom-banner img{display:block;width:100%;height:auto}
@@ -457,7 +457,7 @@ export default function AutosHomepage() {
           .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
           .af-description{font-size:14px;line-height:1.7}
           .af-indicators{left:25px;bottom:178px}
-          .af-market-panels{top:auto;bottom:-148px;width:min(560px,calc(100% - 52px));border-radius:14px}
+          .af-market-panels{top:auto;bottom:-132px;width:calc(100% - 28px);border-radius:14px}
           .af-market-card{min-height:112px;padding:14px 18px;gap:8px}
           .af-market-card strong{font-size:15px;line-height:1.28;max-width:290px}
           .af-market-card button{font-size:13px;gap:12px;margin-top:3px}
@@ -587,20 +587,12 @@ export default function AutosHomepage() {
         .autos-fresh .af-service-page-head h2,
         .autos-fresh .af-finance h2{font-size:clamp(40px,4.8vw,62px)!important}
         .autos-fresh .af-vehicle-copy h3,
-        .autos-fresh .af-service-page-copy h3{
+        .autos-fresh .af-service-page-copy h3,
+        .autos-fresh .af-market-card strong{
           font-family:var(--font-barlow-condensed),sans-serif!important;
           font-weight:500!important;
           letter-spacing:.045em!important;
           text-transform:uppercase;
-        }
-        /* Isolated typography refinement: only the two text headings in the white marketplace banner. */
-        .autos-fresh .af-market-card strong{
-          font-family:Didot,"Bodoni MT","Times New Roman",serif!important;
-          font-size:clamp(18px,1.7vw,21px)!important;
-          font-weight:400!important;
-          letter-spacing:-.02em!important;
-          line-height:1.28!important;
-          text-transform:none!important;
         }
         .autos-fresh .af-vehicle-copy h3{font-size:clamp(24px,2.1vw,29px)!important;line-height:1.12!important}
         .autos-fresh .af-vehicle-copy strong,
@@ -643,23 +635,6 @@ export default function AutosHomepage() {
           font-weight:500!important;letter-spacing:.16em!important;
         }
         .autos-fresh .af-contact h2{font-size:clamp(36px,4.2vw,52px)!important}
-
-        /* Refined service-card titles: understated luxury serif, lighter and smaller. */
-        .autos-fresh .af-service-page-copy h3{
-          font-family:"Bodoni Moda",Didot,"Bodoni MT",serif!important;
-          font-size:clamp(19px,1.55vw,23px)!important;
-          font-weight:400!important;
-          letter-spacing:.005em!important;
-          line-height:1.16!important;
-          text-transform:none!important;
-        }
-        @media(max-width:720px){
-          .autos-fresh .af-service-page-copy h3{
-            font-size:20px!important;
-            line-height:1.18!important;
-            font-weight:400!important;
-          }
-        }
         @media(max-width:720px){
           .autos-fresh .af-copy h1{font-size:clamp(44px,10.5vw,60px)!important}
           .autos-fresh .af-catalogue-head h2{font-size:clamp(34px,8vw,44px)!important}
