@@ -1145,9 +1145,9 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   width:100%;
   height:auto !important;
   aspect-ratio:1 / 1;
-  padding:14px;
-  overflow:hidden;
-  background:#eeeeee;
+  padding:0;
+  overflow:visible;
+  background:transparent;
 }
 .sweep-feet-catalog-block .creation-rail-image img{
   display:block;
@@ -1189,7 +1189,9 @@ header{height:90px;position:absolute;top:0;left:0;right:0;z-index:5;background:l
   .sweep-feet-catalog-block .creation-rail-image{
     aspect-ratio:1 / 1;
     height:auto !important;
-    padding:13px;
+    padding:0;
+    overflow:visible;
+    background:transparent;
   }
   .sweep-feet-catalog-block .creation-rail-copy{padding:12px 3px 5px;}
   .sweep-feet-catalog-block .creation-rail-copy strong{font-size:14px;}
