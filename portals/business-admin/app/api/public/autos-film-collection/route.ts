@@ -42,7 +42,7 @@ export async function GET() {
     `;
     return NextResponse.json({ films: rows.map((row:any) => ({
       id: row.id,
-      title: [row.year,row.make,row.model].filter(Boolean).join(" ") || "Featured vehicle film",
+      title: row.make || "Featured Vehicle Film",
       category: row.condition ? String(row.condition).replaceAll("_"," ").toUpperCase() : "",
       description: "Vehicle film from the You & I Autos collection.",
       contentType: row.contentType,
