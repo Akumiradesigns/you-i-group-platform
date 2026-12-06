@@ -178,11 +178,13 @@ export async function POST(request: Request) {
       if ((!isCreation && !isSweepFeetJob) || (ctx.business.role === "STAFF" && !ctx.isGroupAdmin)) {
         return NextResponse.json({ error: "Business administrator access is required to publish job media." }, { status: 403 });
       }
-      const allowedTypes = isCreation ? ["CreationService","CreationProject"] : ["ServiceRequest"];
       const rows = await ctx.sql`UPDATE public."BusinessAttachment"
         SET "isPublic"=${published}, "updatedAt"=NOW()
         WHERE "id"=${fileId} AND "businessId"=${ctx.business.id}
-          AND "relatedEntityType"=${isCreation ? "CreationProject" : "ServiceRequest"}
+          AND (
+            (${isCreation} AND "relatedEntityType" IN ('CreationService','CreationProject'))
+            OR (${isSweepFeetJob} AND "relatedEntityType"='ServiceRequest')
+          )
           AND "category" IN ('image','video')
           AND ("contentType" LIKE 'image/%' OR "contentType" LIKE 'video/%')
         RETURNING "id","fileName","isPublic","relatedEntityId"`;
