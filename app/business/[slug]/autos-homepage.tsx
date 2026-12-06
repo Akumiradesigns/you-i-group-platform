@@ -27,7 +27,7 @@ const slides = [
     eyebrow: "YOU & I AUTOS  •  VEHICLE SOURCING, SUPPLY & RENTAL",
     title: <>Find the right car.<br /><em>Make your next move.</em></>,
     copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
-    image: `${MEDIA_BASE}mercedes-hero-blue.webp`,
+    image: `${MEDIA_BASE}mercedes-hero-blue-portrait.webp`,
     primary: "Explore Services",
     primaryHref: "#autos-service-page",
     secondary: "Browse Vehicles",
@@ -1008,7 +1008,7 @@ export default function AutosHomepage() {
         .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important;background:#080b10!important}
         .autos-fresh .af-slide-image-second{
           inset:0!important;width:100%!important;height:100%!important;
-          object-fit:cover!important;object-position:center center!important;
+          object-fit:contain!important;object-position:center center!important;
           background:#080b10!important;
         }
       `}
