@@ -686,7 +686,6 @@ export default function AutosHomepage() {
           .af-see-more-wrap{margin-top:22px}
           .af-see-more{padding:10px 14px;font-size:9px}
         }
-      `}
         /* Foreign-used preview: dark editorial automotive treatment, no card frames. */
         .autos-fresh .af-catalogue{background:#0b0c0e!important;color:#f4f1eb!important}
         .autos-fresh .af-catalogue-head h2{color:#f4f1eb!important}
@@ -708,6 +707,8 @@ export default function AutosHomepage() {
           .autos-fresh .af-vehicle-copy h3{font-size:11px!important;line-height:1.18!important}
           .autos-fresh .af-vehicle-copy strong{font-size:10px!important}
         }
+
+      `}
 </style>
     </main>
   );
