@@ -316,7 +316,35 @@ export default function AutosVehicleGalleryPage() {
         @media(max-width:360px){
           #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
         }
-      `}</style>
+      `}
+        /* Dark, borderless luxury vehicle gallery. */
+        #autos-marketplace-gallery{background:#090b0e!important;color:#f3f0e9!important}
+        #autos-marketplace-gallery .amg-hero{background:linear-gradient(112deg,#070809 0%,#111419 62%,#202329 100%)!important}
+        #autos-marketplace-gallery .amg-inventory{background:#090b0e!important}
+        #autos-marketplace-gallery .amg-heading-row h2{color:#f3f0e9!important}
+        #autos-marketplace-gallery .amg-intro{color:#aaa8a2!important}
+        #autos-marketplace-gallery .amg-total strong{color:#f3f0e9!important}
+        #autos-marketplace-gallery .amg-toolbar{border-color:#34363a!important}
+        #autos-marketplace-gallery .amg-search input{color:#f3f0e9!important}
+        #autos-marketplace-gallery .amg-search input::placeholder{color:#777a7e!important}
+        #autos-marketplace-gallery .amg-filter>span{color:#aaa69e!important}
+        #autos-marketplace-gallery .amg-filter select{background:#14171b!important;color:#eeeae2!important;border-color:#45413a!important}
+        #autos-marketplace-gallery .amg-card{background:transparent!important;border:0!important;box-shadow:none!important}
+        #autos-marketplace-gallery .amg-card:hover{transform:none!important;box-shadow:none!important}
+        #autos-marketplace-gallery .amg-photo{background:transparent!important}
+        #autos-marketplace-gallery .amg-photo img,#autos-marketplace-gallery .amg-photo video{object-fit:contain!important}
+        #autos-marketplace-gallery .amg-card h3{color:#f2efe8!important}
+        #autos-marketplace-gallery .amg-meta,#autos-marketplace-gallery .amg-trim,#autos-marketplace-gallery .amg-specs{color:#aaa69e!important}
+        #autos-marketplace-gallery .amg-price{color:#d3b57c!important}
+        #autos-marketplace-gallery .amg-view{color:#d3b57c!important;text-decoration:none!important;border-bottom:1px solid #74603c!important}
+        #autos-marketplace-gallery .amg-footer{background:#111419!important}
+        #autos-marketplace-gallery .amg-empty{background:transparent!important;border:0!important;color:#eee!important}
+        @media(max-width:640px){
+          #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+          #autos-marketplace-gallery .amg-card h3{font-size:14px!important}
+          #autos-marketplace-gallery .amg-price{font-size:12px!important}
+        }
+</style>
     </main>
   );
 }
