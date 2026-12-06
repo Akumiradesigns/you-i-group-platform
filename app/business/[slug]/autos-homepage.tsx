@@ -841,16 +841,27 @@ export default function AutosHomepage() {
         .autos-fresh .af-see-more{padding:11px 18px!important;font-size:10px!important}
         @media(max-width:720px){
           .autos-fresh .af-vehicle-row{
-            grid-template-columns:repeat(3,minmax(0,1fr))!important;
-            gap:18px 10px!important;
+            grid-template-columns:repeat(2,minmax(0,1fr))!important;
+            gap:22px 14px!important;
           }
-          .autos-fresh .af-vehicle-image{aspect-ratio:4/3!important}
-          .autos-fresh .af-vehicle-copy{padding:7px 0 0!important}
-          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:8px!important;margin-bottom:3px!important}
-          .autos-fresh .af-vehicle-copy p.af-vehicle-condition{font-size:7px!important;margin-bottom:4px!important}
-          .autos-fresh .af-vehicle-copy h3{font-size:10px!important;line-height:1.18!important;margin-bottom:4px!important}
-          .autos-fresh .af-vehicle-copy strong{font-size:9px!important;margin-bottom:5px!important}
-          .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:8px!important}
+          .autos-fresh .af-vehicle-card{min-width:0!important}
+          .autos-fresh .af-vehicle-image{
+            width:100%!important;
+            aspect-ratio:5/4!important;
+            height:auto!important;
+          }
+          .autos-fresh .af-vehicle-image img{
+            width:100%!important;
+            height:100%!important;
+            object-fit:contain!important;
+            object-position:center!important;
+          }
+          .autos-fresh .af-vehicle-copy{padding:8px 0 0!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:9px!important;line-height:1.3!important;margin-bottom:3px!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-condition{font-size:8px!important;line-height:1.25!important;margin-bottom:4px!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:12px!important;line-height:1.2!important;margin-bottom:4px!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:11px!important;line-height:1.25!important;margin-bottom:5px!important}
+          .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:9px!important}
           .autos-fresh .af-see-more-wrap{margin-top:22px!important}
           .autos-fresh .af-see-more{padding:10px 14px!important;font-size:9px!important}
         }
