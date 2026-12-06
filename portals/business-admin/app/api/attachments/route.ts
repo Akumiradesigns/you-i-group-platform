@@ -252,6 +252,19 @@ export async function POST(request: Request) {
         )
         SELECT saved.* FROM saved INNER JOIN audited ON TRUE
       `;
+      // Autos vehicle photos and videos are public storefront media immediately after upload.
+      // Ownership documents remain private and never enter the vehicle media collection.
+      if (ctx.business.slug === "autos" && entityType === "Vehicle" && entityId && (spec.category === "image" || spec.category === "video")) {
+        await ctx.sql`UPDATE public."BusinessAttachment" SET "isPublic"=TRUE,"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${ctx.business.id}`;
+        if (spec.category === "image") {
+          const publicImageUrl = "https://you-i-group-admin-production.up.railway.app/api/public/autos-vehicle-media/" + id;
+          const existing = await ctx.sql`SELECT "id" FROM public."VehicleImage" WHERE "url"=${publicImageUrl} LIMIT 1`;
+          if (!existing.length) {
+            const countRows = await ctx.sql`SELECT COUNT(*)::int AS count FROM public."VehicleImage" WHERE "vehicleId"=${entityId}`;
+            await ctx.sql`INSERT INTO public."VehicleImage" ("id","vehicleId","url","altText","sortOrder") VALUES (${randomUUID()},${entityId},${publicImageUrl},${fileName},${Number(countRows[0]?.count || 0)})`;
+          }
+        }
+      }
       if (entityType === "Product" && entityId && spec.category === "image") {
         const product = await ctx.sql`SELECT "id" FROM public."Product" WHERE "id"=${entityId} AND "businessId"=${ctx.business.id} AND "isActive"=true LIMIT 1`;
         if (product.length) {
