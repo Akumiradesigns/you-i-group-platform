@@ -5,6 +5,7 @@ import Link from "next/link";
 
 const MEDIA_BASE = "/autos-media/";
 const AUTOS_ADMIN = "https://you-i-group-admin-production.up.railway.app";
+const AUTOS_ADMIN = "https://you-i-group-admin-production.up.railway.app";
 type FeaturedFilm = { src: string; poster?: string | null; contentType?: string; title?: string };
 
 type Vehicle = {
@@ -117,7 +118,7 @@ export default function AutosHomepage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/vehicles?business=autos", { cache: "no-store" })
+    fetch(AUTOS_ADMIN + "/api/public/autos-vehicles", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Inventory unavailable");
         return response.json();
