@@ -17,7 +17,7 @@ function facet(value: string) { return value.trim().toLocaleLowerCase().replace(
 export default function AutosVehicleGalleryPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [failedImages, setFailedImages] = useState<string[]>([]);
+  const [imageIndexes, setImageIndexes] = useState<Record<string, number>>({});
   const [search, setSearch] = useState("");
   const [make, setMake] = useState("All makes");
   const [bodyType, setBodyType] = useState("All body types");
@@ -48,7 +48,7 @@ export default function AutosVehicleGalleryPage() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
-  const markImageFailed = (id: string) => setFailedImages(current => current.includes(id) ? current : [...current, id]);
+  const advanceVehicleImage = (id: string) => setImageIndexes(current => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
   const filtered = useMemo(() => vehicles.filter(vehicle => {
     const q = search.trim().toLocaleLowerCase();
     const matchesSearch = !q || [vehicle.make, vehicle.model, vehicle.trim ?? "", vehicle.vehicleType, String(vehicle.year)].join(" ").toLocaleLowerCase().includes(q);
@@ -88,12 +88,12 @@ export default function AutosVehicleGalleryPage() {
           <div className="vehicle-grid" aria-label="Loading vehicles">{Array.from({length:4}).map((_,i)=><div className="vehicle-skeleton" key={i}><div/><span/><span/></div>)}</div>
         ) : filtered.length ? (
           <div className="vehicle-grid">{filtered.map((vehicle,index) => {
-            const image = vehicle.images?.[0]; const failed = failedImages.includes(vehicle.id);
+            const imageIndex = imageIndexes[vehicle.id] ?? 0; const image = vehicle.images?.[imageIndex];
             const detailHref = "/business/autos/vehicles/" + encodeURIComponent(vehicle.id);
             return (
               <article className="vehicle-entry" key={vehicle.id}>
                 <Link className="vehicle-photo" href={detailHref} aria-label={"View " + vehicle.year + " " + vehicle.make + " " + vehicle.model}>
-                  {image?.url && !failed ? <img src={image.url} alt={image.altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading={index < 4 ? "eager" : "lazy"} onError={() => markImageFailed(vehicle.id)}/> : <div className="photo-placeholder">YOU &amp; I AUTOS</div>}
+                  {image?.url ? <img src={image.url} alt={image.altText ?? (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading={index < 4 ? "eager" : "lazy"} onError={() => advanceVehicleImage(vehicle.id)}/> : <div className="photo-placeholder">YOU &amp; I AUTOS</div>}
                   <span className="photo-index">{String(index+1).padStart(2,"0")} <i>/</i> {String(filtered.length).padStart(2,"0")}</span>
                   {vehicle.images?.length > 1 && <span className="photo-count">{vehicle.images.length} PHOTOGRAPHS</span>}
                   <span className="photo-open">VIEW <b>↗</b></span>
