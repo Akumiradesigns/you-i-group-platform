@@ -16,7 +16,8 @@ const sections: { id: Section; label: string; detail: string }[] = [
 
 export default function AutosManagementWorkspace({ canManage, showCosts }: { canManage: boolean; showCosts: boolean }) {
   const [active, setActive] = useState<Section>("brand_new");
-  const current = sections.find((section) => section.id === active)!;
+  const visibleSections = canManage ? sections : sections.slice(0, 3);
+  const current = visibleSections.find((section) => section.id === active) || visibleSections[0];
 
   return (
     <section style={{ marginTop: 26 }}>
@@ -27,7 +28,7 @@ export default function AutosManagementWorkspace({ canManage, showCosts }: { can
       </header>
 
       <nav aria-label="Autos vehicle collections" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(155px,1fr))", gap: 9, marginBottom: 16 }}>
-        {sections.map((section) => (
+        {visibleSections.map((section) => (
           <button key={section.id} type="button" onClick={() => setActive(section.id)} aria-pressed={active === section.id}
             style={{ border: "1px solid " + (active === section.id ? "#171717" : "#deded8"), borderRadius: 10, padding: "13px 14px", background: active === section.id ? "#171717" : "#fff", color: active === section.id ? "#fff" : "#222", textAlign: "left", cursor: "pointer", minHeight: 68 }}>
             <strong style={{ display: "block", fontSize: 13 }}>{section.label}</strong>
