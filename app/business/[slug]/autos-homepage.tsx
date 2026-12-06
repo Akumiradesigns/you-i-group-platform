@@ -172,7 +172,8 @@ export default function AutosHomepage() {
         <div className="af-slides">
           {slides.map((item, index) => (
             <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} aria-hidden={index !== slide}>
-              <img className="af-slide-image" src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "You & I Autos luxury showroom"} />
+              {index === 0 && <img className="af-slide-backdrop" src={item.image} alt="" aria-hidden="true" />}
+              <img className={index === 0 ? "af-slide-image af-slide-image-first" : "af-slide-image"} src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "You & I Autos luxury showroom"} />
               <div className="af-slide-shade" />
               <div className="af-copy">
                 <p className="af-eyebrow">{item.eyebrow}</p>
@@ -469,9 +470,17 @@ export default function AutosHomepage() {
           .af-menu{display:block}
           .af-nav{display:none;position:absolute;top:76px;left:0;right:0;background:#101114;padding:24px;flex-direction:column;align-items:flex-start;gap:22px}
           .af-nav.is-open{display:flex}
-          .af-slide{padding:120px 25px 190px}.af-slide-image{object-position:60% center}
-          .af-copy h1{font-size:clamp(43px,11vw,62px);letter-spacing:-1.8px}
-          .af-description{font-size:14px;line-height:1.7}
+          .af-slide{padding:112px 25px 190px;align-items:flex-start}
+          .af-slide-image{object-position:60% center}
+          .af-slide-backdrop{position:absolute;z-index:0;inset:-5%;width:110%;height:110%;object-fit:cover;object-position:center;filter:blur(18px) brightness(.58);transform:scale(1.04)}
+          .af-slide-image-first{z-index:1!important;object-fit:contain!important;object-position:center center!important}
+          .af-slide-shade{z-index:2;background:linear-gradient(180deg,rgba(5,7,10,.72) 0%,rgba(5,7,10,.28) 42%,rgba(5,7,10,.08) 100%)}
+          .af-copy{z-index:3;max-width:470px}
+          .af-eyebrow{font-size:9px;line-height:1.6;letter-spacing:2px;margin:0 0 17px}
+          .af-copy h1{font-size:clamp(38px,9.2vw,48px);line-height:1.08;letter-spacing:-1.1px;margin:0 0 17px}
+          .af-description{max-width:340px;font-size:14px;line-height:1.65;margin:0 0 22px}
+          .af-actions{gap:11px;max-width:330px}
+          .af-primary,.af-secondary{min-height:46px;padding:0 17px;justify-content:space-between;gap:14px;font-size:10px}
           .af-indicators{left:25px;bottom:178px}
           .af-market-panels{top:auto;bottom:-148px;width:min(560px,calc(100% - 52px));border-radius:14px}
           .af-market-card{min-height:112px;padding:14px 18px;gap:8px}
