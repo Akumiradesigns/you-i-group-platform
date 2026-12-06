@@ -227,6 +227,7 @@ export default function AutosVehiclesManager({ canManage, showCosts, condition }
             <label style={label}>Model<input required maxLength={100} style={input} value={draft.model} onChange={(event) => update("model", event.target.value)} /></label>
             <label style={label}>Year<input required type="number" min="1900" max="2100" style={input} value={draft.model_year} onChange={(event) => update("model_year", event.target.value)} /></label>
             <label style={label}>Vehicle type<select style={input} value={draft.vehicle_type} onChange={(event) => update("vehicle_type", event.target.value)}>{["Car", "SUV", "Truck", "Bus", "Van", "Other"].map((value) => <option key={value}>{value}</option>)}</select></label>
+            <label style={label}>Condition<input readOnly value={conditionLabels[condition]} style={{ ...input, background: "#f5f5f2", color: "#666" }} /></label>
             <label style={label}>Mileage (km)<input type="number" min="0" style={input} value={draft.mileage_km} onChange={(event) => update("mileage_km", event.target.value)} /></label>
             <label style={label}>Asking price (₦)<input required type="number" min="0" step="0.01" style={input} value={draft.price_ngn} onChange={(event) => update("price_ngn", event.target.value)} /></label>
             {showCosts && <label style={label}>Purchase cost (₦)<input type="number" min="0" step="0.01" style={input} value={draft.purchase_cost_ngn} onChange={(event) => update("purchase_cost_ngn", event.target.value)} /></label>}
