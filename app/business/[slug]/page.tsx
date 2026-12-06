@@ -236,6 +236,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             </div>
           )}
         </section>
+      )}
 
       {business.mode !== "commerce-and-services" && business.mode !== "vehicles" && (
         <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} />
