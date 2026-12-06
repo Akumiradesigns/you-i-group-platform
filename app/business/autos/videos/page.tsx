@@ -57,13 +57,15 @@ export default function AutosVideoGalleryPage() {
                     Your browser does not support this video.
                   </video>
                 ) : (
-                  <button className="av-film-preview" type="button" onClick={() => setPlayingFilm(video.id)} aria-label={`Play ${video.title}`}>
+                  <button className="av-film-preview" type="button" onClick={() => setPlayingFilm(video.id)} aria-label={`View full video: ${video.title}`}>
                     <video className="av-film-preview-video" muted autoPlay loop playsInline preload="metadata" aria-hidden="true">
                       <source src={video.src} type={video.contentType || "video/mp4"} />
                     </video>
-                    <span className="av-film-play" aria-hidden="true"><span>▶</span></span>
                   </button>
                 )}
+                {playingFilm !== video.id ? (
+                  <button className="av-film-view" type="button" onClick={() => setPlayingFilm(video.id)}>VIEW FULL VIDEO <span>▶</span></button>
+                ) : null}
                 <span className="av-film-index">FILM {String(index + 1).padStart(2, "0")}</span>
               </div>
               <div className="av-film-info">
@@ -113,9 +115,10 @@ export default function AutosVideoGalleryPage() {
         .av-film-preview{position:relative;display:block;width:100%;height:auto;padding:0;border:0;background:#f4f3f0;cursor:pointer;overflow:hidden}
         .av-film-preview-video,.av-film-active{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:transparent}
         .av-film-preview-video{pointer-events:none}
-        .av-film-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.18),transparent 48%);pointer-events:none}
-        .av-film-play{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:66px;height:66px;border:1px solid rgba(255,255,255,.95);border-radius:50%;background:rgba(12,14,17,.48);color:#fff;font-size:19px;box-shadow:0 8px 28px rgba(0,0,0,.25);transition:transform .2s ease,background .2s ease;pointer-events:none}.av-film-play span{padding-left:3px}
-        .av-film-preview:hover .av-film-play{transform:translate(-50%,-50%) scale(1.08);background:rgba(181,31,42,.92)}
+        .av-film-preview:hover{outline:2px solid rgba(181,31,42,.55);outline-offset:-2px}
+        .av-film-view{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;padding:15px 18px;border:0;border-top:1px solid #e4e2de;background:#fff;color:#25282b;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:1.8px;transition:background .2s ease,color .2s ease}
+        .av-film-view:hover{background:#b51f2a;color:#fff}
+        .av-film-view span{font-size:13px}
         .av-film-active{background:transparent}
         .av-film-index{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.68);color:#fff;padding:8px 10px;font-size:10px;letter-spacing:1.8px;pointer-events:none}
         .av-film-info{padding:23px 25px 26px}
