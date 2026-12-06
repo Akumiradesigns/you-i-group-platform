@@ -11,7 +11,7 @@ export async function GET() {
       FROM public."BusinessAttachment" a
       INNER JOIN public."Business" b ON b."id"=a."businessId" AND b."slug"='autos'
       LEFT JOIN public."Vehicle" v ON v."id"=a."relatedEntityId" AND a."relatedEntityType"='Vehicle'
-      WHERE a."isPublic"=TRUE AND a."category"='video'
+      WHERE a."category"='video'
         AND a."contentType" LIKE 'video/%'
         AND a."relatedEntityType"='Vehicle'
         AND v."isActive"=TRUE
