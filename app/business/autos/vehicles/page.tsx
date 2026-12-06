@@ -292,6 +292,41 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-empty{padding:34px 18px}
           #autos-marketplace-gallery .amg-footer{padding:56px 18px 42px}
         }
+        /* Borderless editorial vehicle gallery: two vehicles per row. */
+        #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(20px,3vw,42px)!important}
+        #autos-marketplace-gallery .amg-card{
+          background:transparent!important;border:0!important;box-shadow:none!important;
+          border-radius:0!important;overflow:visible!important;
+        }
+        #autos-marketplace-gallery .amg-card:hover{transform:none!important;box-shadow:none!important}
+        #autos-marketplace-gallery .amg-photo{
+          aspect-ratio:1.42!important;background:transparent!important;
+        }
+        #autos-marketplace-gallery .amg-photo img,
+        #autos-marketplace-gallery .amg-photo video{
+          object-fit:contain!important;padding:0!important;
+        }
+        #autos-marketplace-gallery .amg-card-body{padding:14px 0 0!important}
+        #autos-marketplace-gallery .amg-card h3{font-size:clamp(18px,2vw,25px)!important;font-weight:400!important}
+        #autos-marketplace-gallery .amg-card-bottom{border-top:0!important;padding:8px 0 12px!important}
+        #autos-marketplace-gallery .amg-view{
+          display:inline-flex!important;width:auto!important;border-top:0!important;
+          border-bottom:1px solid #aaa49a!important;padding:6px 0!important;
+          font-size:9px!important;letter-spacing:1.1px!important;
+        }
+        #autos-marketplace-gallery .amg-condition{
+          background:rgba(12,14,17,.78)!important;color:#fff!important;
+          font-size:8px!important;padding:7px 9px!important;
+        }
+        @media(max-width:640px){
+          #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px 13px!important}
+          #autos-marketplace-gallery .amg-photo{aspect-ratio:1.12!important}
+          #autos-marketplace-gallery .amg-card-body{padding:10px 0 0!important}
+          #autos-marketplace-gallery .amg-card h3{font-size:clamp(14px,4vw,18px)!important;line-height:1.18!important}
+          #autos-marketplace-gallery .amg-price{font-size:clamp(12px,3.4vw,16px)!important}
+          #autos-marketplace-gallery .amg-view{font-size:7px!important;padding:5px 0!important}
+        }
+
         /* Foreign-used gallery refinement */
         #autos-marketplace-gallery .amg-inventory{max-width:1480px;padding-top:68px}
         #autos-marketplace-gallery .amg-grid{
