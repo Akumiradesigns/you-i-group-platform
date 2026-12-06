@@ -236,3 +236,25 @@ export async function PATCH(request:Request) {
     return NextResponse.json({error:"Unknown Sweep Feet record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to update record.";return NextResponse.json({error:message},{status:400});}
 }
+
+export async function DELETE(request:Request) {
+  try {
+    const ctx=await context();if("response" in ctx)return ctx.response;
+    const b=await request.json() as Body;
+    const id=str(b.id);
+    if(!id)return NextResponse.json({error:"Product ID is required."},{status:400});
+    const sql=ctx.sql,businessId=ctx.businessId;
+    const products=await sql`SELECT "id" FROM public."Product" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`;
+    if(!products.length)return NextResponse.json({error:"Product not found."},{status:404});
+    const linkedOrders=await sql`SELECT 1 FROM public."OrderItem" oi INNER JOIN public."Order" o ON o."id"=oi."orderId" WHERE oi."productId"=${id} AND o."businessId"=${businessId} LIMIT 1`;
+    if(linkedOrders.length){
+      await sql`UPDATE public."Product" SET "isActive"=false,"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId}`;
+      return NextResponse.json({archived:true,message:"This product is linked to order history, so it has been archived and hidden from customers rather than permanently deleted."});
+    }
+    await sql`DELETE FROM public."Product" WHERE "id"=${id} AND "businessId"=${businessId}`;
+    return NextResponse.json({deleted:true,message:"Product deleted."});
+  } catch(error) {
+    console.error("Sweep Feet product deletion failed",error);
+    return NextResponse.json({error:"Unable to delete this product. It may have active stock reservations or related records."},{status:409});
+  }
+}
