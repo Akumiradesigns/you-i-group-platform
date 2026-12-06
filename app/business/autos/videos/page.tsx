@@ -1,24 +1,16 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
-const AUTOS_ADMIN = "https://you-i-group-admin-production.up.railway.app";
-
-type VehicleFilm = { id:string; title:string; category:string; description:string; src:string; poster?:string|null; contentType?:string };
+const vehicleVideos = [
+  {
+    title: "Featured Vehicle Film",
+    category: "VEHICLE SHOWCASE",
+    description: "Take a closer look at the vehicles presented by You & I Autos.",
+    src: "/autos-media/AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpQ.mov",
+    poster: "/autos-media/IMG_9850.jpeg",
+  },
+];
 
 export default function AutosVideoGalleryPage() {
-  const [vehicleVideos,setVehicleVideos] = useState<VehicleFilm[]>([]);
-  const [loading,setLoading] = useState(true);
-  useEffect(() => {
-    let active = true;
-    fetch(AUTOS_ADMIN + "/api/public/autos-film-collection", { cache: "no-store" })
-      .then(async response => { if (!response.ok) throw new Error("Film collection unavailable"); return response.json(); })
-      .then(data => { if (active) setVehicleVideos((data.films || []).map((film:VehicleFilm) => ({...film,src:AUTOS_ADMIN+film.src}))); })
-      .catch(() => { if (active) setVehicleVideos([]); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
   return (
     <main className="autos-film-page">
       <section className="av-hero">
@@ -43,15 +35,15 @@ export default function AutosVideoGalleryPage() {
             <h2>Featured <em>films</em></h2>
             <span className="av-subtitle">A closer look at the vehicles we bring to you.</span>
           </div>
-          <span className="av-count">{loading ? "—" : String(vehicleVideos.length).padStart(2, "0")} FILM{vehicleVideos.length === 1 ? "" : "S"}</span>
+          <span className="av-count">{String(vehicleVideos.length).padStart(2, "0")} FILM{vehicleVideos.length === 1 ? "" : "S"}</span>
         </div>
 
         <div className="av-film-grid">
           {vehicleVideos.map((video, index) => (
             <article className="av-film-card" key={video.src}>
               <div className="av-film-player">
-                <video controls playsInline preload="metadata" poster={video.poster || undefined} aria-label={video.title}>
-                  <source src={video.src} type={video.contentType || "video/mp4"} />
+                <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
+                  <source src={video.src} type="video/quicktime" />
                   Your browser does not support this video.
                 </video>
                 <span className="av-film-index">FILM {String(index + 1).padStart(2, "0")}</span>
@@ -64,7 +56,10 @@ export default function AutosVideoGalleryPage() {
             </article>
           ))}
         </div>
-        {loading ? <div className="av-gallery-note"><span className="av-note-line" /><p>Loading the latest vehicle films…</p></div> : !vehicleVideos.length ? <div className="av-gallery-note"><span className="av-note-line" /><p>New vehicle films will appear here as they are uploaded by You &amp; I Autos.</p></div> : null}
+        <div className="av-gallery-note">
+          <span className="av-note-line" />
+          <p>New vehicle films will be added here as they are released.</p>
+        </div>
       </section>
 
       <section className="av-bottom-cta">
