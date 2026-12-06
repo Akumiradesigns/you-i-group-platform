@@ -170,22 +170,26 @@ export async function POST(request: Request) {
     const body = await request.json() as Record<string, unknown>;
     const action = clean(body.action);
     if (action === "publish") {
-      if (ctx.business.slug !== "creation" || ctx.business.role === "STAFF" && !ctx.isGroupAdmin) {
-        return NextResponse.json({ error: "Creation administrator access is required to publish service media." }, { status: 403 });
-      }
       const fileId = clean(body.id);
       const published = body.isPublic === true;
       if (!fileId) return NextResponse.json({ error: "Choose a media file." }, { status: 400 });
+      const isCreation = ctx.business.slug === "creation";
+      const isSweepFeetJob = ctx.business.slug === "sweep-feet";
+      if ((!isCreation && !isSweepFeetJob) || (ctx.business.role === "STAFF" && !ctx.isGroupAdmin)) {
+        return NextResponse.json({ error: "Business administrator access is required to publish job media." }, { status: 403 });
+      }
+      const allowedTypes = isCreation ? ["CreationService","CreationProject"] : ["ServiceRequest"];
       const rows = await ctx.sql`UPDATE public."BusinessAttachment"
         SET "isPublic"=${published}, "updatedAt"=NOW()
         WHERE "id"=${fileId} AND "businessId"=${ctx.business.id}
-          AND "relatedEntityType" IN ('CreationService','CreationProject')
+          AND "relatedEntityType"=${isCreation ? "CreationProject" : "ServiceRequest"}
           AND "category" IN ('image','video')
+          AND ("contentType" LIKE 'image/%' OR "contentType" LIKE 'video/%')
         RETURNING "id","fileName","isPublic","relatedEntityId"`;
-      if (!rows.length) return NextResponse.json({ error: "Creation service media file not found." }, { status: 404 });
+      if (!rows.length) return NextResponse.json({ error: "Eligible job media file not found." }, { status: 404 });
       await ctx.sql`INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
-        VALUES (${randomUUID()},${ctx.business.id},NULL,${published ? "CREATION_MEDIA_PUBLISHED" : "CREATION_MEDIA_UNPUBLISHED"},'BusinessAttachment',${fileId},
-          jsonb_build_object('fileName',${rows[0].fileName},'serviceId',${rows[0].relatedEntityId}),NOW())`;
+        VALUES (${randomUUID()},${ctx.business.id},NULL,${published ? (isCreation ? "CREATION_MEDIA_PUBLISHED" : "SWEEP_FEET_JOB_MEDIA_PUBLISHED") : (isCreation ? "CREATION_MEDIA_UNPUBLISHED" : "SWEEP_FEET_JOB_MEDIA_UNPUBLISHED")},'BusinessAttachment',${fileId},
+          jsonb_build_object('fileName',${rows[0].fileName},'relatedEntityId',${rows[0].relatedEntityId}),NOW())`;
       return NextResponse.json({ ok: true, attachment: rows[0] });
     }
     if (action === "prepare") {
