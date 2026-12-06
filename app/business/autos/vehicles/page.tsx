@@ -76,8 +76,9 @@ export default function AutosVehicleGalleryPage() {
       const conditionKey = v.condition.toLowerCase().replace(/[^a-z0-9]/g, "");
       const requiredCondition = conditionFilter.toLowerCase().replace(/[^a-z0-9]/g, "");
       const isForeignUsed = conditionKey.includes("foreignused");
+      const isFairlyUsed = conditionKey.includes("fairlyused");
       const isNigerianUsed = conditionKey.includes("nigerianused");
-      const isUsed = isForeignUsed || isNigerianUsed || conditionKey === "used";
+      const isUsed = isForeignUsed || isFairlyUsed || isNigerianUsed || conditionKey === "used";
       const isNewOrPreOrder = conditionKey === "new" || conditionKey.includes("brandnew") || conditionKey.includes("preorder") || conditionKey.includes("preordered");
       const matchesCondition = !requiredCondition
         || conditionKey === requiredCondition
@@ -224,7 +225,7 @@ export default function AutosVehicleGalleryPage() {
         #autos-marketplace-gallery .amg-filter{display:flex;align-items:center;gap:12px;min-width:0}
         #autos-marketplace-gallery .amg-filter>span{font-size:8px;letter-spacing:2px;color:#77716b;font-weight:700;white-space:nowrap}
         #autos-marketplace-gallery .amg-filter select{width:100%;min-width:0;border:1px solid #dedbd5;border-radius:0;background:#fff;padding:12px 14px;color:#292a2c;font-family:Georgia,serif;font-size:13px}
-        #autos-marketplace-gallery .amg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+        #autos-marketplace-gallery .amg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
         #autos-marketplace-gallery .amg-card{min-width:0;background:#fff;border:1px solid #e7e3dc;transition:transform .25s ease,box-shadow .25s ease}
         #autos-marketplace-gallery .amg-card:hover{transform:translateY(-4px);box-shadow:0 20px 45px rgba(25,22,18,.09)}
         #autos-marketplace-gallery .amg-photo{position:relative;display:block;aspect-ratio:1.34;background:#e9e7e2;overflow:hidden;text-decoration:none}
@@ -296,7 +297,6 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-empty{padding:34px 18px}
           #autos-marketplace-gallery .amg-footer{padding:56px 18px 42px}
         }
-        @media(max-width:360px){#autos-marketplace-gallery .amg-grid{grid-template-columns:1fr}}
       `}</style>
     </main>
   );
