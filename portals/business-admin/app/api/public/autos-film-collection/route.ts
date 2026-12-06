@@ -25,7 +25,7 @@ export async function GET() {
       ON CONFLICT DO NOTHING
     `;
     const rows = await sql`
-      SELECT a."id",a."fileName",a."contentType",a."createdAt",
+      SELECT a."id",a."fileName",a."filmTitle",a."contentType",a."createdAt",
         v."make",v."model",v."year",v."condition",
         (SELECT i."url" FROM public."VehicleImage" i WHERE i."vehicleId"=v."id" ORDER BY i."sortOrder" ASC LIMIT 1) AS "posterUrl"
       FROM public."BusinessAttachment" a
@@ -42,7 +42,7 @@ export async function GET() {
     `;
     return NextResponse.json({ films: rows.map((row:any) => ({
       id: row.id,
-      title: row.make || "Featured Vehicle Film",
+      title: row.make || row.filmTitle || "Featured Vehicle Film",
       category: row.condition ? String(row.condition).replaceAll("_"," ").toUpperCase() : "",
       description: "Vehicle film from the You & I Autos collection.",
       contentType: row.contentType,
