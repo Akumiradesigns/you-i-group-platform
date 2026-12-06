@@ -69,7 +69,7 @@ export default function AutosVideoGalleryPage() {
                 <span className="av-film-index">FILM {String(index + 1).padStart(2, "0")}</span>
               </div>
               <div className="av-film-info">
-                <p>{video.category}</p>
+                {video.category && <p>{video.category}</p>}
                 <h3>{video.title}</h3>
                 <span>{video.description}</span>
               </div>
@@ -116,9 +116,9 @@ export default function AutosVideoGalleryPage() {
         .av-film-preview-video,.av-film-active{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:transparent}
         .av-film-preview-video{pointer-events:none}
         .av-film-preview:hover{outline:2px solid rgba(181,31,42,.55);outline-offset:-2px}
-        .av-film-view{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;padding:15px 18px;border:0;border-top:1px solid #e4e2de;background:#fff;color:#25282b;cursor:pointer;font-size:10px;font-weight:700;letter-spacing:1.8px;transition:background .2s ease,color .2s ease}
-        .av-film-view:hover{background:#b51f2a;color:#fff}
-        .av-film-view span{font-size:13px}
+        .av-film-view{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:62px;padding:19px 22px;border:0;border-top:1px solid #8f1720;background:#b51f2a;color:#fff;cursor:pointer;font-size:13px;font-weight:800;letter-spacing:1.9px;transition:background .2s ease,transform .2s ease;box-shadow:0 5px 16px rgba(181,31,42,.2)}
+        .av-film-view:hover{background:#8f1720;color:#fff;transform:translateY(-1px)}
+        .av-film-view span{font-size:16px}
         .av-film-active{background:transparent}
         .av-film-index{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.68);color:#fff;padding:8px 10px;font-size:10px;letter-spacing:1.8px;pointer-events:none}
         .av-film-info{padding:23px 25px 26px}
@@ -146,7 +146,7 @@ export default function AutosVideoGalleryPage() {
           .av-subtitle{font-size:13px}
           .av-count{font-size:9px}
           .av-film-grid{grid-template-columns:1fr;gap:18px}
-          .av-film-info{padding:18px 19px 21px}
+          .av-film-info{padding:18px 19px 21px}\n          .av-film-view{min-height:64px;font-size:13px;letter-spacing:1.6px}
           .av-film-info h3{font-size:20px}
           .av-bottom-cta{padding:42px 20px 48px}
         }
