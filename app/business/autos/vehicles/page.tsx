@@ -198,42 +198,42 @@ export default function AutosVehicleGalleryPage() {
         }
         @media(max-width:600px){
           #autos-showroom .showroom-header{height:56px;padding:0 14px;grid-template-columns:1fr auto}
-          #autos-showroom .back-link{font-size:7px;letter-spacing:.8px}
+          #autos-showroom .back-link{font-size:10px;letter-spacing:.7px}
           #autos-showroom .back-link span{margin-right:4px}
-          #autos-showroom .showroom-wordmark{font-size:9px;letter-spacing:1.7px}
-          #autos-showroom .showroom-wordmark i{font-size:7px;letter-spacing:.8px;margin-left:2px}
+          #autos-showroom .showroom-wordmark{font-size:11px;letter-spacing:1.2px}
+          #autos-showroom .showroom-wordmark i{font-size:9px;letter-spacing:.5px;margin-left:2px}
           #autos-showroom .header-contact{display:none}
           #autos-showroom .showroom-intro{padding:30px 17px 24px;gap:10px}
-          #autos-showroom .eyebrow{font-size:7px;letter-spacing:1.3px;margin-bottom:12px}
-          #autos-showroom .showroom-intro h1{font-size:clamp(30px,8.3vw,43px);letter-spacing:-1.2px}
-          #autos-showroom .intro-copy{font-size:10px;max-width:230px;margin-top:9px}
+          #autos-showroom .eyebrow{font-size:10px;letter-spacing:1px;margin-bottom:12px}
+          #autos-showroom .showroom-intro h1{font-size:clamp(36px,9vw,48px);letter-spacing:-1.2px}
+          #autos-showroom .intro-copy{font-size:13px;max-width:250px;margin-top:9px}
           #autos-showroom .inventory-total{gap:6px}
           #autos-showroom .inventory-total strong{font-size:37px}
-          #autos-showroom .inventory-total span{font-size:6px;letter-spacing:.7px}
+          #autos-showroom .inventory-total span{font-size:9px;letter-spacing:.5px}
           #autos-showroom .inventory-section{padding:0 13px 45px}
-          #autos-showroom .filter-heading{padding:20px 0 12px;font-size:7px;letter-spacing:1px}
-          #autos-showroom .filter-bar{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:19px}
+          #autos-showroom .filter-heading{padding:20px 0 12px;font-size:11px;letter-spacing:.8px}
+          #autos-showroom .filter-bar{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:19px}
           #autos-showroom .search-field{padding:10px 0}
-          #autos-showroom .search-field>span,#autos-showroom .filter-field>span{font-size:8px;letter-spacing:.8px}
-          #autos-showroom .search-field input,#autos-showroom .filter-field select{font-size:9px}
+          #autos-showroom .search-field>span,#autos-showroom .filter-field>span{font-size:11px;letter-spacing:.5px}
+          #autos-showroom .search-field input,#autos-showroom .filter-field select{font-size:14px}
           #autos-showroom .filter-field{padding:9px 5px}
           #autos-showroom .filter-field:nth-of-type(2){padding-left:0}
-          #autos-showroom .reset-button{grid-column:1/-1;justify-self:end;padding:8px 0 0;font-size:6px}
+          #autos-showroom .reset-button{grid-column:1/-1;justify-self:end;padding:8px 0 0;font-size:10px}
           #autos-showroom .vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:11px;row-gap:26px}
           #autos-showroom .vehicle-photo{aspect-ratio:1.05}
-          #autos-showroom .photo-index{top:7px;left:7px;font-size:6px;letter-spacing:.6px}
-          #autos-showroom .photo-count{left:6px;bottom:6px;padding:4px 5px;font-size:5px;letter-spacing:.5px}
-          #autos-showroom .photo-open{right:6px;bottom:6px;font-size:5px;gap:4px}
-          #autos-showroom .photo-open b{width:20px;height:20px;font-size:11px}
+          #autos-showroom .photo-index{top:8px;left:8px;font-size:10px;letter-spacing:.5px}
+          #autos-showroom .photo-count{left:7px;bottom:7px;padding:5px 6px;font-size:10px;letter-spacing:.3px}
+          #autos-showroom .photo-open{right:7px;bottom:7px;font-size:10px;gap:5px}
+          #autos-showroom .photo-open b{width:22px;height:22px;font-size:13px}
           #autos-showroom .vehicle-details{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:8px}
-          #autos-showroom .vehicle-title p{font-size:6px;letter-spacing:.6px;margin-bottom:4px}
-          #autos-showroom .vehicle-title h2{font-size:12px;letter-spacing:-.2px;line-height:1.2}
-          #autos-showroom .vehicle-title small{font-size:8px;margin-top:3px}
+          #autos-showroom .vehicle-title p{font-size:10px;letter-spacing:.4px;margin-bottom:5px}
+          #autos-showroom .vehicle-title h2{font-size:17px;letter-spacing:-.25px;line-height:1.2}
+          #autos-showroom .vehicle-title small{font-size:11px;margin-top:4px}
           #autos-showroom .vehicle-price{align-items:flex-start;gap:3px;padding-top:0}
-          #autos-showroom .vehicle-price span{font-size:6px}
-          #autos-showroom .vehicle-price strong{font-size:11px}
-          #autos-showroom .vehicle-specs{gap:5px 8px;padding:7px 0;font-size:6px;letter-spacing:.25px}
-          #autos-showroom .vehicle-more{font-size:6px;letter-spacing:.55px}
+          #autos-showroom .vehicle-price span{font-size:10px}
+          #autos-showroom .vehicle-price strong{font-size:15px}
+          #autos-showroom .vehicle-specs{gap:6px 8px;padding:8px 0;font-size:10px;letter-spacing:.2px}
+          #autos-showroom .vehicle-more{font-size:10px;letter-spacing:.5px}
           #autos-showroom .vehicle-more span{font-size:12px}
           #autos-showroom .showroom-footer{grid-template-columns:1fr;padding:30px 17px;gap:18px}
           #autos-showroom .showroom-footer h2{font-size:31px}
