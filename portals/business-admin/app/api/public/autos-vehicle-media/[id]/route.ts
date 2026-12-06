@@ -25,7 +25,11 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
       INNER JOIN public."Business" b ON b."id"=a."businessId" AND b."slug"='autos'
       WHERE a."id"=${id}
         AND a."category" IN ('image','video')
-        AND (a."relatedEntityType"='Vehicle')
+        AND a."isPublic"=TRUE
+        AND (
+          a."relatedEntityType"='Vehicle'
+          OR (a."relatedEntityType"='AutosGallery' AND a."relatedEntityId" IN ('brand-new-preorder','foreign-used','nigerian-used','full-car-collection','auto-film-collection'))
+        )
       LIMIT 1
     `;
     if(!rows.length)return NextResponse.json({error:"Media not found."},{status:404});
