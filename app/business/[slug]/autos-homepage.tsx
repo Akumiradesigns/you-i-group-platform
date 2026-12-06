@@ -236,14 +236,12 @@ export default function AutosHomepage() {
         ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
       </section>
 
-      <section className="af-video-page" id="autos-video-page">
       <section className="af-video" id="vehicle-videos">
         <div className="af-video-poster" aria-hidden="true" />
         <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
         <div className="af-video-shade" />
       </section>
       <div className="af-video-cta"><Link href="/business/autos/videos">Discover More <span>↗</span></Link></div>
-      </section>
 
       <section className="af-service-page" id="autos-service-page">
         <div className="af-service-page-head">
@@ -286,7 +284,6 @@ export default function AutosHomepage() {
         <div className="af-finance-image" role="img" aria-label="Vehicle financing concept with a luxury car and finance card" />
       </section>
 
-      <section className="af-contact-page" id="autos-contact-page">
       <section className="af-contact" id="autos-contact"><div><p className="af-eyebrow">LET’S FIND YOUR NEXT CAR</p><h2>Ready when you are.</h2><p>Speak with You & I Autos about vehicle sourcing, supply, rental or a car you would like to purchase.</p></div><a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat with our team ↗</a></section>
       <footer className="af-footer" id="autos-footer">
         <div className="af-footer-shell">
@@ -308,7 +305,6 @@ export default function AutosHomepage() {
           <div className="af-footer-bottom"><span>© {new Date().getFullYear()} YOU &amp; I AUTOS. ALL RIGHTS RESERVED.</span><Link href="/">A MEMBER OF YOU &amp; I GROUP OF COMPANIES</Link><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top">↑</button></div>
         </div>
       </footer>
-      </section>
 
       <style jsx global>{`
         .autos-fresh{background:#090b0e;color:#f4f1eb;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
@@ -994,93 +990,6 @@ export default function AutosHomepage() {
           .autos-fresh .af-vehicle-copy strong{font-size:16px!important}
           .autos-fresh .af-vehicle-copy .af-vehicle-details{height:44px!important;min-height:44px!important}
           .autos-fresh .af-categories{margin-top:22px!important;margin-bottom:18px!important}
-        }
-
-
-        /* Vertical full-page Autos experience: each major section is a slide.
-           Tall panels remain scrollable; the next panel snaps into view after them. */
-        .autos-fresh{
-          height:100svh!important;
-          min-height:100svh!important;
-          overflow-x:hidden!important;
-          overflow-y:auto!important;
-          overscroll-behavior-y:contain;
-          scroll-snap-type:y mandatory;
-          scroll-behavior:smooth;
-          scrollbar-width:none;
-          -webkit-overflow-scrolling:touch;
-        }
-        .autos-fresh::-webkit-scrollbar{display:none}
-        .autos-fresh>.af-hero,
-        .autos-fresh>.af-catalogue,
-        .autos-fresh>.af-video-page,
-        .autos-fresh>.af-service-page,
-        .autos-fresh>.af-finance,
-        .autos-fresh>.af-contact-page{
-          scroll-snap-align:start;
-          scroll-snap-stop:always;
-          position:relative;
-          min-height:100svh;
-        }
-        .autos-fresh>.af-video-page,
-        .autos-fresh>.af-contact-page{
-          display:flex;
-          flex-direction:column;
-          justify-content:center;
-        }
-        .autos-fresh>.af-video-page .af-video{
-          flex:1 1 auto;
-          min-height:calc(100svh - 96px);
-          height:auto!important;
-        }
-        .autos-fresh>.af-video-page .af-video-cta{flex:0 0 auto}
-        .autos-fresh>.af-contact-page .af-contact{min-height:36svh}
-        .autos-fresh>.af-contact-page .af-footer{flex:1 0 auto}
-        @media(prefers-reduced-motion:reduce){
-          .autos-fresh{scroll-behavior:auto}
-        }
-
-        /* Keep the opening hero as one viewport-sized slide, with its two
-           collection shortcuts contained inside the slide rather than below it. */
-        .autos-fresh>.af-hero{
-          height:100svh!important;
-          min-height:100svh!important;
-          margin-bottom:0!important;
-        }
-        .autos-fresh .af-market-panels{
-          bottom:22px!important;
-          width:min(920px,calc(100% - 44px))!important;
-          grid-template-columns:repeat(2,minmax(0,1fr))!important;
-          border-radius:10px!important;
-        }
-        .autos-fresh .af-market-card{
-          min-height:112px!important;
-          padding:13px 18px!important;
-        }
-        .autos-fresh .af-market-card+.af-market-card{
-          border-top:0!important;
-          border-left:1px solid #e9e9e9!important;
-        }
-        .autos-fresh .af-indicators{bottom:150px!important}
-        @media(max-width:720px){
-          .autos-fresh .af-market-panels{
-            bottom:14px!important;
-            width:calc(100% - 32px)!important;
-          }
-          .autos-fresh .af-market-card{
-            min-height:108px!important;
-            padding:10px 11px!important;
-            gap:7px!important;
-          }
-          .autos-fresh .af-market-card small{font-size:8px!important;letter-spacing:1px!important}
-          .autos-fresh .af-market-card strong{font-size:14px!important;line-height:1.2!important}
-          .autos-fresh .af-market-card .af-market-action{
-            min-width:0!important;min-height:30px!important;padding:7px 8px!important;
-            gap:6px!important;font-size:8px!important;letter-spacing:0!important;
-          }
-          .autos-fresh .af-market-card .af-market-action b{width:20px!important;height:20px!important;font-size:13px!important}
-          .autos-fresh .af-indicators{bottom:132px!important}
-          .autos-fresh .af-copy{transform:translateY(-34px)}
         }
 
       `}
