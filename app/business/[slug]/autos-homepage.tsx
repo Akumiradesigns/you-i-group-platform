@@ -284,7 +284,7 @@ export default function AutosHomepage() {
       </footer>
 
       <style jsx global>{`
-        .autos-fresh{background:#f6f6f4;color:#17191c;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+        .autos-fresh{background:#090b0e;color:#f4f1eb;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
         .autos-fresh a{color:inherit;text-decoration:none}
         .af-hero{height:min(900px,92svh);min-height:700px;position:relative;margin-bottom:292px;background:#090b0e;color:#fff}
         .af-top{position:fixed;z-index:100;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:rgba(8,10,13,.94);backdrop-filter:blur(12px)}
