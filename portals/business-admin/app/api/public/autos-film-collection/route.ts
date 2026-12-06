@@ -5,6 +5,21 @@ export async function GET() {
   try {
     if (!process.env.DATABASE_URL) return NextResponse.json({ films: [] }, { headers: { "Cache-Control": "no-store" } });
     const sql = neon(process.env.DATABASE_URL);
+    await sql`
+      INSERT INTO public."VehicleImage" ("id","vehicleId","url","altText","sortOrder")
+      SELECT md5(a."id" || '-autos-public-photo'),a."relatedEntityId",
+        'https://you-i-group-admin-production.up.railway.app/api/public/autos-vehicle-media/' || a."id",
+        a."fileName",
+        COALESCE((SELECT MAX(i."sortOrder")+1 FROM public."VehicleImage" i WHERE i."vehicleId"=a."relatedEntityId"),0)
+          + ROW_NUMBER() OVER (PARTITION BY a."relatedEntityId" ORDER BY a."createdAt",a."id")::int - 1
+      FROM public."BusinessAttachment" a
+      INNER JOIN public."Business" b ON b."id"=a."businessId" AND b."slug"='autos'
+      INNER JOIN public."Vehicle" v ON v."id"=a."relatedEntityId" AND v."businessId"=a."businessId"
+      WHERE a."category"='image' AND a."contentType" LIKE 'image/%'
+        AND a."relatedEntityType"='Vehicle'
+        AND NOT EXISTS (SELECT 1 FROM public."VehicleImage" i WHERE i."url"='https://you-i-group-admin-production.up.railway.app/api/public/autos-vehicle-media/' || a."id")
+      ON CONFLICT DO NOTHING
+    `;
     const rows = await sql`
       SELECT a."id",a."fileName",a."contentType",a."createdAt",
         v."make",v."model",v."year",v."condition"
