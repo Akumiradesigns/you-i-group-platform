@@ -136,6 +136,9 @@ model Vehicle {
   mileageKm   Int?
   condition   VehicleCondition
   priceKobo   BigInt
+  purchaseCostKobo BigInt?
+  soldPriceKobo BigInt?
+  saleDate DateTime?
   description String              @db.Text
   transmission String?
   fuelType    String?
