@@ -46,16 +46,16 @@ export default function AutosWorkspace({ canManage, canSeeFinance }:{canManage:b
   ];
   const sections = [
     {href:"/dashboard/autos-vehicles",title:"Vehicle inventory",desc:"Add vehicles, edit specifications, set asking prices and manage availability.",action:"Manage inventory"},
-    {href:"/dashboard/autos-gallery",title:"Vehicle photos & videos",desc:"Choose a vehicle, upload multiple photos or films, and preview its customer-facing gallery.",action:"Open media centre"},
+    ...(canManage ? [{href:"/dashboard/autos-gallery",title:"Vehicle photos & videos",desc:"Choose a vehicle, upload multiple photos or films, and preview its customer-facing gallery.",action:"Open media centre"}] : []),
     {href:"/dashboard/autos-sales",title:"Sales & customers",desc:"Record a sale, capture customer details, deposits and instalments, and track balances.",action:"Manage sales"},
     ...(canSeeFinance ? [{href:"/dashboard/autos-costs",title:"Vehicle expenses",desc:"Record purchase, clearing, transport, inspection, repairs and preparation expenses.",action:"Manage expenses"}] : []),
     ...(canSeeFinance ? [{href:"/dashboard/autos-profitability",title:"Business performance",desc:"Review sales value, money received, outstanding balances, recorded costs and margins.",action:"View performance"}] : []),
-    {href:"/dashboard/project-media?business=autos",title:"Private business files",desc:"Internal project photos and videos only. These files are not part of vehicle listings and are not shown to customers.",action:"Open private files"}
+    ...(canManage ? [{href:"/dashboard/project-media?business=autos",title:"Private business files",desc:"Internal project photos and videos only. These files are not part of vehicle listings and are not shown to customers.",action:"Open private files"}] : [])
   ];
-  return <main style={{maxWidth:1180,margin:"0 auto",padding:"28px 18px 64px"}}>
+  return <section style={{maxWidth:1180,margin:"0 auto",padding:"28px 18px 64px"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:16,flexWrap:"wrap",marginBottom:24}}>
       <div><p style={{...label,color:"#9a3d32",margin:"0 0 8px"}}>YOU &amp; I AUTOS · BUSINESS ADMIN</p><h1 style={{fontSize:32,letterSpacing:-1,margin:"0 0 8px"}}>Autos dashboard</h1><p style={{color:"#686868",margin:0,lineHeight:1.55}}>Your vehicle stock, customer sales and business records in one place.</p></div>
-      <div style={{display:"flex",gap:9,flexWrap:"wrap"}}><Link href="/dashboard/autos-vehicles" style={{background:"#171717",color:"#fff",padding:"12px 16px",borderRadius:9,textDecoration:"none",fontWeight:700}}>＋ Add a vehicle</Link><Link href="/dashboard" style={{border:"1px solid #d8d6d0",background:"#fff",color:"#171717",padding:"12px 16px",borderRadius:9,textDecoration:"none",fontWeight:700}}>All workspaces</Link></div>
+      {canManage&&<Link href="/dashboard/autos-vehicles" style={{background:"#171717",color:"#fff",padding:"12px 16px",borderRadius:9,textDecoration:"none",fontWeight:700}}>＋ Add a vehicle</Link>}
     </header>
     {error&&<p role="alert" style={{background:"#fff1ef",color:"#922",padding:13,borderRadius:10}}>{error}</p>}
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:10,marginBottom:22}}>
@@ -74,5 +74,5 @@ export default function AutosWorkspace({ canManage, canSeeFinance }:{canManage:b
     <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(245px,1fr))",gap:12}}>
       {sections.map(item=><Link key={item.href} href={item.href} style={link}><strong style={{fontSize:17}}>{item.title}</strong><span style={{fontSize:13,color:"#666",lineHeight:1.5,flex:1}}>{item.desc}</span><span style={{fontSize:12,fontWeight:800,color:"#9a3d32"}}>{item.action} →</span></Link>)}
     </section>
-  </main>;
+  </section>;
 }
