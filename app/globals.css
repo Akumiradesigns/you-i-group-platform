@@ -5979,3 +5979,32 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .business-landing-creation .creation-project-empty h3{font-size:27px;line-height:1.12}
   .business-landing-creation .creation-project-empty p{font-size:13px;line-height:1.65}
 }
+
+
+/* Creation project videos: play inline automatically and preserve the source frame. */
+.business-landing-creation .creation-project-video-item{
+  aspect-ratio:auto !important;
+  height:auto;
+  overflow:visible;
+  background:#111;
+}
+.business-landing-creation .creation-project-video-item video.creation-project-video{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:contain;
+  background:#111;
+}
+@media (max-width: 760px){
+  .business-landing-creation .creation-project-video-item{
+    aspect-ratio:auto !important;
+  }
+  .business-landing-creation .creation-project-video-item video.creation-project-video{
+    width:100%;
+    height:auto;
+    max-height:none;
+    object-fit:contain;
+  }
+}
