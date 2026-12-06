@@ -294,8 +294,6 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-card h3{font-size:14px}
           #autos-marketplace-gallery .amg-price{font-size:12px}
         }
-      `}
-
         /* THE PRIVATE COLLECTION — editorial showroom direction */
         #autos-marketplace-gallery{background:#eeece6;color:#171817}
         #autos-marketplace-gallery .amg-hero{background:#e8e4da;color:#171817;border-bottom:1px solid #c9c2b4;overflow:hidden}
@@ -373,6 +371,8 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-edition b{font-size:40px}
           #autos-marketplace-gallery .amg-hero h1{font-size:29px}
         }
+      `}
+
 </style>
     </main>
   );
