@@ -686,7 +686,29 @@ export default function AutosHomepage() {
           .af-see-more-wrap{margin-top:22px}
           .af-see-more{padding:10px 14px;font-size:9px}
         }
-      `}</style>
+      `}
+        /* Foreign-used preview: dark editorial automotive treatment, no card frames. */
+        .autos-fresh .af-catalogue{background:#0b0c0e!important;color:#f4f1eb!important}
+        .autos-fresh .af-catalogue-head h2{color:#f4f1eb!important}
+        .autos-fresh .af-catalogue-head p:not(.af-eyebrow){color:#aaa9a5!important}
+        .autos-fresh .af-catalogue-head>a{color:#c9a96e!important}
+        .autos-fresh .af-vehicle-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(12px,2vw,24px)!important}
+        .autos-fresh .af-vehicle-card{background:transparent!important;border:0!important;box-shadow:none!important}
+        .autos-fresh .af-vehicle-image{background:transparent!important;aspect-ratio:4/3!important}
+        .autos-fresh .af-vehicle-image img,.autos-fresh .af-vehicle-image video{object-fit:contain!important}
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta{color:#aaa69e!important}
+        .autos-fresh .af-vehicle-copy h3{color:#f1eee8!important}
+        .autos-fresh .af-vehicle-copy strong{color:#d2b47b!important}
+        .autos-fresh .af-vehicle-copy .af-vehicle-details{color:#d2b47b!important;border-color:#6c5b3d!important}
+        .autos-fresh .af-see-more{background:transparent!important;color:#d2b47b!important;border:1px solid #8a7046!important}
+        .autos-fresh .af-see-more:hover{background:#d2b47b!important;color:#101010!important}
+        @media(max-width:720px){
+          .autos-fresh .af-vehicle-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px 10px!important}
+          .autos-fresh .af-vehicle-image{aspect-ratio:4/3!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:11px!important;line-height:1.18!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:10px!important}
+        }
+</style>
     </main>
   );
 }
