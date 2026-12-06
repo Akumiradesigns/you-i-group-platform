@@ -5,6 +5,8 @@ import BusinessExperience from "./experience";
 import AutosHomepage from "./autos-homepage";
 import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
+
+export const dynamic = "force-dynamic";
 import StructuralServices from "./structural-services";
 
 export function generateStaticParams() {
