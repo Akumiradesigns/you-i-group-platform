@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useState} from "react";
 type Gallery="brand"|"foreign"|"nigerian"|"all"|"films";
-type Media={id:string;fileName:string;contentType:string;sizeBytes:string;category:string;createdAt:string;relatedEntityType?:string|null;relatedEntityId?:string|null;downloadUrl?:string};\ntype VehicleOption={id:string;make:string;model:string;model_year:number;is_active:boolean};
+type Media={id:string;fileName:string;contentType:string;sizeBytes:string;category:string;createdAt:string;relatedEntityType?:string|null;relatedEntityId?:string|null;downloadUrl?:string};
+type VehicleOption={id:string;make:string;model:string;model_year:number;is_active:boolean};
 const categories:Record<Gallery,string>={brand:"brand-new-preorder",foreign:"foreign-used",nigerian:"nigerian-used",all:"full-car-collection",films:"auto-film-collection"};
 const names:Record<Gallery,string>={brand:"Brand New & Pre-Order",foreign:"Foreign Used",nigerian:"Nigerian Used",all:"Full Car Collection",films:"Auto Film Collection"};
 const styles:Record<string,React.CSSProperties>={button:{border:0,borderRadius:8,padding:"12px 16px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"},card:{background:"#fff",border:"1px solid #e5e5e0",borderRadius:10,padding:14}};
@@ -24,7 +25,9 @@ export default function DirectAutosGalleryUploads({tab}:{tab:Gallery}){
    for(const file of Array.from(files)){
     const video=tab==="films";
     if(video?!file.type.startsWith("video/"):!file.type.startsWith("image/"))throw new Error(video?"Auto Film Collection accepts videos only.":"This gallery accepts photos only.");
-    const relatedEntityType=video&&selectedVehicleId?"Vehicle":"AutosGallery";\n    const relatedEntityId=video&&selectedVehicleId?selectedVehicleId:categories[tab];\n    const prepared=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",fileName:file.name,contentType:file.type,sizeBytes:file.size,relatedEntityType,relatedEntityId})});
+    const relatedEntityType=video&&selectedVehicleId?"Vehicle":"AutosGallery";
+    const relatedEntityId=video&&selectedVehicleId?selectedVehicleId:categories[tab];
+    const prepared=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",fileName:file.name,contentType:file.type,sizeBytes:file.size,relatedEntityType,relatedEntityId})});
     const p=await prepared.json();if(!prepared.ok)throw new Error(p.error||"Could not prepare upload.");
     const put=await fetch(p.uploadUrl,{method:"PUT",headers:p.headers,body:file});if(!put.ok)throw new Error("Upload failed for "+file.name+".");
     const done=await fetch("/api/attachments?business=autos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"complete",storageKey:p.storageKey,fileName:file.name,contentType:file.type,sizeBytes:file.size,category:p.category,relatedEntityType,relatedEntityId})});
@@ -39,7 +42,8 @@ export default function DirectAutosGalleryUploads({tab}:{tab:Gallery}){
  return <section style={{...styles.card,marginTop:16}}>
   <h3 style={{margin:"0 0 6px",fontSize:19}}>{video?"Upload videos directly":"Upload photos directly"}</h3>
   <p style={{margin:"0 0 14px",color:"#666",fontSize:13,lineHeight:1.55}}>{video?"Choose multiple vehicle videos. They are added directly to the public Auto Film Collection.":"Choose multiple photos. They are added directly to this public gallery."} You do not need to create a vehicle listing first.</p>
-  {video&&<div style={{margin:"0 0 14px",maxWidth:520}}><label htmlFor="autos-film-vehicle" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:6}}>Link video to a vehicle (optional)</label><select id="autos-film-vehicle" value={selectedVehicleId} onChange={e=>setSelectedVehicleId(e.target.value)} disabled={busy} style={{width:"100%",padding:"11px 12px",border:"1px solid #d5d5d0",borderRadius:8,background:"#fff",fontSize:14}}><option value="">Standalone video — no vehicle linked</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.make} {v.model} ({v.model_year})</option>)}</select><p style={{fontSize:11,color:"#777",margin:"6px 0 0"}}>Choose a vehicle already in your inventory. Its brand alone will appear as the public video title.</p></div>}\n  <label style={{...styles.button,display:"inline-flex",alignItems:"center",gap:8,cursor:busy?"wait":"pointer",opacity:busy?.65:1}}>
+  {video&&<div style={{margin:"0 0 14px",maxWidth:520}}><label htmlFor="autos-film-vehicle" style={{display:"block",fontSize:13,fontWeight:700,marginBottom:6}}>Link video to a vehicle (optional)</label><select id="autos-film-vehicle" value={selectedVehicleId} onChange={e=>setSelectedVehicleId(e.target.value)} disabled={busy} style={{width:"100%",padding:"11px 12px",border:"1px solid #d5d5d0",borderRadius:8,background:"#fff",fontSize:14}}><option value="">Standalone video — no vehicle linked</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.make} {v.model} ({v.model_year})</option>)}</select><p style={{fontSize:11,color:"#777",margin:"6px 0 0"}}>Choose a vehicle already in your inventory. Its brand alone will appear as the public video title.</p></div>}
+  <label style={{...styles.button,display:"inline-flex",alignItems:"center",gap:8,cursor:busy?"wait":"pointer",opacity:busy?.65:1}}>
    {busy?"Uploading…":video?"＋ Select videos":"＋ Select photos"}
    <input type="file" accept={accept} multiple disabled={busy} onChange={e=>{void upload(e.target.files);e.currentTarget.value="";}} style={{display:"none"}}/>
   </label>
