@@ -54,7 +54,11 @@ export default function AutosGalleryManager() {
           <button type="button" onClick={() => setSelected(v)} style={{ border: 0, borderRadius: 8, padding: "9px 12px", background: "#171717", color: "#fff", fontWeight: 700, cursor: "pointer" }}>{tab === "films" ? "Manage vehicle films" : "Manage vehicle photos"}</button>
         </article>)}
       </div>
-      {!visible.length && <p style={{ background: "#fff", border: "1px solid #e5e5e0", borderRadius: 10, padding: 18, color: "#777" }}>No vehicles are currently listed in this gallery. Add a vehicle in Vehicle Inventory first.</p>}
+      {!visible.length && <div style={{ background: "#fff", border: "1px solid #e5e5e0", borderRadius: 10, padding: 18 }}>
+        <strong style={{ display: "block", marginBottom: 6 }}>No vehicle is linked to this gallery yet.</strong>
+        <p style={{ color: "#777", margin: "0 0 14px", lineHeight: 1.5, fontSize: 13 }}>Add the vehicle details first. Once it is saved, return here, select that vehicle and the photo or video upload controls will appear. This links every upload to the correct vehicle and lets it appear in the right public collection.</p>
+        <a href="/dashboard/autos-vehicles" style={{ display: "inline-flex", alignItems: "center", background: "#171717", color: "#fff", borderRadius: 8, padding: "11px 15px", textDecoration: "none", fontWeight: 700, fontSize: 13 }}>＋ Add vehicle in Vehicle Inventory</a>
+      </div>}
     </>}
     {selected && <VehicleMediaManager key={selected.id + tab} vehicleId={selected.id} vehicleLabel={selected.model_year + " " + selected.make + " " + selected.model} mode={tab === "films" ? "video" : "image"} onClose={() => setSelected(null)} />}
     {tab === "brand" && <p style={{ color: "#777", fontSize: 11, lineHeight: 1.5, marginTop: 18 }}>Pre-order is grouped with Brand New in this gallery. The current vehicle database does not yet store a separate pre-order status.</p>}
