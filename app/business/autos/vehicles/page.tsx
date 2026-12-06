@@ -75,14 +75,11 @@ export default function AutosVehicleGalleryPage() {
       const matchesYear = year === "All years" || String(v.year) === year;
       const conditionKey = v.condition.toLowerCase().replace(/[^a-z0-9]/g, "");
       const requiredCondition = conditionFilter.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const isForeignUsed = conditionKey.includes("foreignused");
       const isFairlyUsed = conditionKey.includes("fairlyused");
       const isNigerianUsed = conditionKey.includes("nigerianused");
-      const isUsed = isForeignUsed || isFairlyUsed || isNigerianUsed || conditionKey === "used";
+      const isUsed = isFairlyUsed || isNigerianUsed;
       const isNewOrPreOrder = conditionKey === "new" || conditionKey.includes("brandnew") || conditionKey.includes("preorder") || conditionKey.includes("preordered");
       const matchesCondition = !requiredCondition
-        || conditionKey === requiredCondition
-        || (requiredCondition === "foreignused" && isForeignUsed)
         || (requiredCondition === "used" && isUsed)
         || (requiredCondition === "brandnew" && isNewOrPreOrder)
         || (requiredCondition === "new" && isNewOrPreOrder);
@@ -103,7 +100,7 @@ export default function AutosVehicleGalleryPage() {
         <div className="amg-hero-copy">
           <p className="amg-eyebrow">{conditionFilter.toLowerCase().replace(/_/g, " ") === "brand_new" || conditionFilter.toLowerCase() === "brand new" ? "THE LUXURY NEW & PRE-ORDER COLLECTION" : conditionFilter.toLowerCase() === "used" ? "THE FOREIGN & NIGERIAN USED COLLECTION" : "THE YOU & I AUTOS COLLECTION"}</p>
           <h1>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <>Luxury arrivals<br /><em>worth waiting for.</em></> : conditionFilter.toLowerCase() === "used" ? <>Pre-owned icons<br /><em>ready for the road.</em></> : <>Find your next<br /><em>statement drive.</em></>}</h1>
-          <p>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Discover premium brand-new vehicles and exclusive pre-order opportunities selected for discerning drivers." : conditionFilter.toLowerCase() === "used" ? "Explore our foreign-used and Nigerian-used vehicles, with details and direct enquiries for every listing." : "Explore our carefully presented selection of available vehicles. Find the right fit, view the details and speak with our team."}</p>
+          <p>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Discover premium brand-new vehicles and exclusive pre-order opportunities selected for discerning drivers." : conditionFilter.toLowerCase() === "used" ? "Explore our fairly used and Nigerian-used vehicles, with details and direct enquiries for every listing." : "Explore our carefully presented selection of available vehicles. Find the right fit, view the details and speak with our team."}</p>
           <a href="#amg-inventory" className="amg-hero-cta">EXPLORE THE COLLECTION <span>↓</span></a>
         </div>
         <div className="amg-hero-mark" aria-hidden="true">Y&amp;I</div>
@@ -113,8 +110,8 @@ export default function AutosVehicleGalleryPage() {
         <div className="amg-heading-row">
           <div>
             <p className="amg-section-label">{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "CURATED LUXURY SELECTION" : conditionFilter.toLowerCase() === "used" ? "PRE-OWNED SELECTION" : "AVAILABLE NOW"}</p>
-            <h2>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <>Luxury new &amp; <em>pre-order.</em></> : conditionFilter.toLowerCase() === "used" ? <>Foreign &amp; Nigerian <em>used.</em></> : <>The vehicle <em>collection</em></>}</h2>
-            <p className="amg-intro">{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Browse premium brand-new arrivals and vehicles available to reserve by pre-order." : conditionFilter.toLowerCase() === "used" ? "Browse foreign-used and Nigerian-used vehicles in one dedicated collection." : "Browse available cars and enquire directly about a vehicle."}</p>
+            <h2>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <>Luxury new &amp; <em>pre-order.</em></> : conditionFilter.toLowerCase() === "used" ? <>Fairly used &amp; Nigerian <em>used.</em></> : <>The vehicle <em>collection</em></>}</h2>
+            <p className="amg-intro">{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Browse premium brand-new arrivals and vehicles available to reserve by pre-order." : conditionFilter.toLowerCase() === "used" ? "Browse fairly used and Nigerian-used vehicles in one dedicated collection." : "Browse available cars and enquire directly about a vehicle."}</p>
           </div>
           <div className="amg-total"><strong>{loading ? "—" : String(filtered.length).padStart(2, "0")}</strong><span>VEHICLES</span></div>
         </div>
