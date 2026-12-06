@@ -20,11 +20,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
-    const bucket = process.env.SWEEP_FEET_IMAGE_BUCKET;
-    const endpoint = process.env.AWS_ENDPOINT_URL_S3;
-    const region = process.env.AWS_REGION;
-    const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
-    const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
+    // Sweep Feet uses the same shared object-storage credentials as the other business portals.
+    // Keep the legacy Sweep Feet variables as fallbacks for deployments that still define them.
+    const bucket = process.env.SWEEP_FEET_IMAGE_BUCKET || process.env.GROUP_UPLOAD_BUCKET;
+    const endpoint = process.env.GROUP_UPLOAD_ENDPOINT || process.env.AWS_ENDPOINT_URL_S3;
+    const region = process.env.GROUP_UPLOAD_REGION || process.env.AWS_REGION;
+    const accessKeyId = process.env.GROUP_UPLOAD_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.GROUP_UPLOAD_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY;
     if (!bucket || !endpoint || !region || !accessKeyId || !secretAccessKey) {
       return NextResponse.json({ error: "Product image storage is not configured." }, { status: 500 });
     }
@@ -43,7 +45,7 @@ export async function POST(request: Request) {
     const key = `businesses/${access.business.id}/products/${randomUUID()}.${extension}`;
     const client = new S3Client({
       region,
-      endpoint,
+      endpoint: endpoint.replace(/\\/$/, ""),
       forcePathStyle: true,
       credentials: { accessKeyId, secretAccessKey }
     });
