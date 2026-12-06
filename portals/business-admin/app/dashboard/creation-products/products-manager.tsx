@@ -7,11 +7,22 @@ const input:React.CSSProperties={width:"100%",padding:11,border:"1px solid #d8d8
 export default function CreationProductsManager({products,categories}:{products:Product[];categories:string[]}){
  const router=useRouter(),[editing,setEditing]=useState<string|null>(null),[editDraft,setEditDraft]=useState<any>(null),[editBusy,setEditBusy]=useState(false),[name,setName]=useState(""),[description,setDescription]=useState(""),[sku,setSku]=useState(""),[category,setCategory]=useState(""),[createActive,setCreateActive]=useState(true),[variants,setVariants]=useState([{size:"",color:"",price:"",stock:"0"}]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState(""),[drafts,setDrafts]=useState<Record<string,Record<string,string>>>({}),[saving,setSaving]=useState<string|null>(null),[status,setStatus]=useState<Record<string,string>>({}),[deleting,setDeleting]=useState<string|null>(null);
  function update(i:number,key:"size"|"color"|"price"|"stock",value:string){setVariants(v=>v.map((x,n)=>n===i?{...x,[key]:value}:x));}
- async function create(e:React.FormEvent){e.preventDefault();setError("");setMessage("");setBusy(true);try{
- const response=await fetch("/api/creation/products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,description,sku,category,isActive:createActive,variants:variants.map(v=>({...v,price:Number(v.price),stock:Number(v.stock)}))})});
- const result=await response.json();if(!response.ok)throw new Error(result.error||"Could not create product.");
- setMessage("Product created. You can now add its photos or videos below.");setName("");setDescription("");setSku("");setCategory("");setCreateActive(true);setVariants([{size:"",color:"",price:"",stock:"0"}]);router.refresh();
- }catch(e){setError(e instanceof Error?e.message:"Product creation failed.");}finally{setBusy(false);}}
+ async function create(e:React.FormEvent){
+ e.preventDefault();setError("");setMessage("");
+ if(!name.trim()||!description.trim()||!sku.trim()||!category){setError("Complete the product name, description, SKU and category before saving.");return;}
+ if(!variants.length){setError("Add at least one price and stock option.");return;}
+ const normalized=variants.map(v=>({...v,price:Number(v.price),stock:Number(v.stock)}));
+ if(normalized.some(v=>!Number.isFinite(v.price)||v.price<=0)){setError("Enter a valid price greater than zero for every option.");return;}
+ if(normalized.some(v=>!Number.isSafeInteger(v.stock)||v.stock<0)){setError("Enter a whole-number stock quantity of zero or more for every option.");return;}
+ setBusy(true);
+ try{
+ const response=await fetch("/api/creation/products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name.trim(),description:description.trim(),sku:sku.trim(),category,isActive:createActive,variants:normalized})});
+ const raw=await response.text();let result:any={};
+ try{result=raw?JSON.parse(raw):{};}catch{throw new Error("The server returned an unreadable response. Your product has not been confirmed as saved; check the catalogue before trying again.");}
+ if(!response.ok)throw new Error(result.error||`Product save failed (HTTP ${response.status}). Please try again.`);
+ setMessage("Product created successfully. You can now attach its photos or videos below.");setName("");setDescription("");setSku("");setCategory("");setCreateActive(true);setVariants([{size:"",color:"",price:"",stock:"0"}]);router.refresh();
+ }catch(e){setError(e instanceof TypeError?"Could not reach the server. Check your connection and try again.":e instanceof Error?e.message:"Product creation failed. Please try again.");}finally{setBusy(false);}
+ }
  async function saveStock(p:Product){setSaving(p.id);setStatus(s=>({...s,[p.id]:""}));try{
  const variantStocks=p.variants.map(v=>({id:v.id,stock:Number(drafts[p.id]?.[v.id]??v.stock)}));
  if(variantStocks.some(v=>!Number.isSafeInteger(v.stock)||v.stock<0))throw new Error("Use whole-number stock quantities of zero or more.");
@@ -37,7 +48,7 @@ export default function CreationProductsManager({products,categories}:{products:
  return <div style={{display:"grid",gap:22}}>
  <section style={{background:"#fff",border:"1px solid #e7e7e2",borderRadius:14,padding:20}}>
  <h2 style={{marginTop:0}}>Add a product</h2><p style={{color:"#666",fontSize:13}}>Add the product details, then attach up to 10 private product photos after saving.</p>
- <form onSubmit={create} style={{display:"grid",gap:13}}>
+ <form noValidate onSubmit={create} style={{display:"grid",gap:13}}>
  <label>Product name<input required value={name} onChange={e=>setName(e.target.value)} style={input}/></label>
  <label>Description<textarea required rows={3} value={description} onChange={e=>setDescription(e.target.value)} style={input}/></label>
  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>
