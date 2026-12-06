@@ -24,24 +24,21 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     ? `https://wa.me/${business.whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I would like to contact the ${business.name} team. Please assist me.`)}`
     : "#enquiry";
 
-  const creationWork = business.slug === "creation"
-    ? (await Promise.all(business.services.map(async (service) => {
-        const id = service === "3D Visualization" ? "3d-visualisation" : serviceSlug(service);
+  const creationProjects = business.slug === "creation"
+    ? await (async () => {
         try {
-          const response = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/creation-service-media?service=" + encodeURIComponent(id), { cache: "no-store" });
-          if (!response.ok) return { service, items: [] as { id: string; fileName: string; contentType: string; url: string }[] };
+          const response = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/creation-projects", { cache: "no-store" });
+          if (!response.ok) return [];
           const data = await response.json();
-          return {
-            service,
-            items: (data.media || []).map((item: { id: string; fileName: string; contentType: string; url: string }) => ({
-              ...item,
-              url: "https://you-i-group-admin-production.up.railway.app" + item.url
-            }))
-          };
+          return (data.projects || []).map((project: { id: string; title: string; serviceId: string; description?: string | null; location?: string | null; media: { id: string; fileName: string; contentType: string; url: string }[] }) => ({
+            ...project,
+            service: business.services.find((name) => serviceSlug(name) === project.serviceId) || project.serviceId,
+            media: (project.media || []).map((item) => ({ ...item, url: "https://you-i-group-admin-production.up.railway.app" + item.url }))
+          })).filter((project: { media: unknown[] }) => project.media.length > 0);
         } catch {
-          return { service, items: [] as { id: string; fileName: string; contentType: string; url: string }[] };
+          return [];
         }
-      }))).filter((group) => group.items.length > 0)
+      })()
     : [];
 
   return (
@@ -176,31 +173,32 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
 
 
-      {business.slug === "creation" && creationWork.length > 0 && (
-        <section className="creation-home-work" aria-labelledby="creation-home-work-title" style={{ padding: "clamp(52px,7vw,92px) clamp(22px,5vw,72px)", background: "#f7f4ed" }}>
+      {business.slug === "creation" && creationProjects.length > 0 && (
+        <section className="creation-project-gallery" aria-labelledby="creation-project-gallery-title" style={{ padding: "clamp(58px,8vw,112px) clamp(22px,5vw,72px)", background: "#f7f6f3", color: "#17130e" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: 18, marginBottom: 30 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.15fr) minmax(240px,.85fr)", alignItems: "end", gap: 28, marginBottom: 42 }}>
               <div>
-                <p className="landing-eyebrow">YOU &amp; I CREATION / SELECTED WORK</p>
-                <h2 id="creation-home-work-title" style={{ fontFamily: "Georgia,serif", fontSize: "clamp(32px,5vw,54px)", lineHeight: 1.08, margin: "10px 0 0", color: "#17130e" }}>Spaces brought to life.</h2>
+                <p className="landing-eyebrow">YOU &amp; I CREATION / OUR WORK</p>
+                <h2 id="creation-project-gallery-title" style={{ fontFamily: "Georgia,serif", fontSize: "clamp(42px,7vw,76px)", lineHeight: .98, letterSpacing: "-.04em", margin: "12px 0 0" }}>Our Projects</h2>
               </div>
-              <p style={{ maxWidth: 420, color: "#655d51", lineHeight: 1.65, margin: 0 }}>Explore selected interior projects and ideas, organised by service.</p>
+              <p style={{ maxWidth: 440, color: "#655d51", lineHeight: 1.75, margin: "0 0 4px" }}>A collection of spaces shaped with considered design, thoughtful details and a clear sense of place.</p>
             </div>
-            <div style={{ display: "grid", gap: 34 }}>
-              {creationWork.map((group) => (
-                <section key={group.service} aria-label={group.service}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14 }}>
-                    <h3 style={{ margin: 0, fontSize: "clamp(18px,2.4vw,24px)", color: "#211c15" }}>{group.service}</h3>
-                    <Link href={`/business/creation/services/${serviceSlug(group.service)}`} style={{ color: "#8b6826", textDecoration: "none", fontSize: 13 }}>Explore service ↗</Link>
-                  </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 16 }}>
-                    {group.items.map((item: { id: string; fileName: string; contentType: string; url: string }) => (
-                      <figure key={item.id} style={{ margin: 0, background: "#e9e2d4", overflow: "hidden" }}>
-                        {item.contentType.startsWith("video/") ? <video src={item.url} controls playsInline preload="metadata" style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} /> : <img src={item.url} alt={group.service + " — You & I Creation"} loading="lazy" style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} />}
-                      </figure>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,440px),1fr))", gap: "clamp(24px,4vw,52px)" }}>
+              {creationProjects.map((project: { id: string; title: string; service: string; description?: string | null; location?: string | null; media: { id: string; fileName: string; contentType: string; url: string }[] }) => (
+                <article key={project.id} style={{ minWidth: 0 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1.35fr .85fr", gridTemplateRows: "repeat(2,minmax(110px,1fr))", gap: 9, minHeight: 250 }}>
+                    {project.media.slice(0,3).map((item, index) => (
+                      <div key={item.id} style={{ gridColumn: index === 0 ? "1" : "2", gridRow: index === 0 ? "1 / span 2" : String(index), overflow: "hidden", background: "#e7e1d7", minHeight: 0 }}>
+                        {item.contentType.startsWith("video/") ? <video src={item.url} controls playsInline preload="metadata" style={{ width: "100%", height: "100%", minHeight: 110, objectFit: "cover", display: "block" }} /> : <img src={item.url} alt={project.title + " — You & I Creation"} loading="lazy" style={{ width: "100%", height: "100%", minHeight: 110, objectFit: "cover", display: "block" }} />}
+                      </div>
                     ))}
                   </div>
-                </section>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, paddingTop: 17, borderBottom: "1px solid #cfc8bc", paddingBottom: 13 }}>
+                    <h3 style={{ margin: 0, fontFamily: "Georgia,serif", fontSize: "clamp(22px,3vw,30px)", fontWeight: 500 }}>{project.title}</h3>
+                    <span style={{ color: "#8b6826", fontSize: 12, whiteSpace: "nowrap" }}>{project.service}</span>
+                  </div>
+                  {(project.location || project.description) && <p style={{ color: "#655d51", lineHeight: 1.6, margin: "10px 0 0", fontSize: 14 }}>{[project.location, project.description].filter(Boolean).join(" · ")}</p>}
+                </article>
               ))}
             </div>
           </div>
