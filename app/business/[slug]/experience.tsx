@@ -28,7 +28,10 @@ type Vehicle = {
   exteriorColor: string | null; images: { url: string; altText: string | null }[];
 };
 
+type CreationProject = { id: string; title: string; service: string; description?: string | null; location?: string | null; media: { id: string; fileName: string; contentType: string; url: string }[] };
+
 type Props = {
+  creationProjects?: CreationProject[];
   slug: string;
   businessName: string;
   mode: "commerce-and-services" | "services" | "vehicles" | "projects";
@@ -37,7 +40,7 @@ type Props = {
   showQuickBooking?: boolean;
 };
 
-export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true }: Props) {
+export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true, creationProjects = [] }: Props) {
   const { addItem, count } = useCart();
   const businessCopy = getBusiness(slug);
   const businessBookingEyebrow = businessCopy?.bookingEyebrow ?? "BUSINESS CONSULTATION";
@@ -283,6 +286,39 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                 );
               })}
               <Link className="creation-shop-all" href={`/business/${slug}/category/all`}>Shop All Products <span>Explore all seven collections</span><b>→</b></Link>
+              <section className="creation-project-gallery" id="creation-project-gallery" aria-labelledby="creation-project-gallery-title" style={{ marginTop: "clamp(54px,7vw,96px)", padding: "clamp(48px,7vw,88px) 0 0", borderTop: "1px solid #d8d2c8", color: "#17130e" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.15fr) minmax(240px,.85fr)", alignItems: "end", gap: 28, marginBottom: 38 }}>
+                  <div><p className="landing-eyebrow">YOU &amp; I CREATION / OUR WORK</p><h2 id="creation-project-gallery-title" style={{ fontFamily: "Georgia,serif", fontSize: "clamp(42px,7vw,76px)", lineHeight: .98, letterSpacing: "-.04em", margin: "12px 0 0" }}>Our Projects</h2></div>
+                  <p style={{ maxWidth: 440, color: "#655d51", lineHeight: 1.75, margin: "0 0 4px" }}>A collection of spaces shaped with considered design, thoughtful details and a clear sense of place.</p>
+                </div>
+                {creationProjects.length > 0 ? (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,440px),1fr))", gap: "clamp(26px,4vw,54px)" }}>
+                    {creationProjects.map((project) => (
+                      <article key={project.id} style={{ minWidth: 0 }}>
+                        <div style={{ display: "grid", gridTemplateColumns: project.media.length === 1 ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", gap: 9, alignItems: "stretch" }}>
+                          {project.media.map((item) => (
+                            <div key={item.id} style={{ overflow: "hidden", background: "#e7e1d7", minWidth: 0, aspectRatio: project.media.length === 1 ? "16 / 10" : "4 / 3" }}>
+                              {item.contentType.startsWith("video/") ? <video src={item.url} controls playsInline preload="metadata" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <img src={item.url} alt={project.title + " — You & I Creation"} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+                            </div>
+                          ))}
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 12, paddingTop: 17, borderBottom: "1px solid #cfc8bc", paddingBottom: 13 }}>
+                          <h3 style={{ margin: 0, fontFamily: "Georgia,serif", fontSize: "clamp(22px,3vw,30px)", fontWeight: 500 }}>{project.title}</h3>
+                          <span style={{ color: "#8b6826", fontSize: 12 }}>{project.service}</span>
+                        </div>
+                        {project.location && <p style={{ color: "#655d51", lineHeight: 1.6, margin: "10px 0 0", fontSize: 14 }}>{project.location}</p>}
+                        {project.description && <p style={{ color: "#655d51", lineHeight: 1.6, margin: "6px 0 0", fontSize: 14 }}>{project.description}</p>}
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ border: "1px solid #d8d0c3", padding: "clamp(28px,5vw,54px)", background: "#fff", textAlign: "center" }}>
+                    <p style={{ color: "#9a742c", letterSpacing: ".22em", fontSize: 11, fontWeight: 700 }}>PROJECT SHOWCASE</p>
+                    <h3 style={{ fontFamily: "Georgia,serif", fontSize: "clamp(26px,4vw,38px)", fontWeight: 500, margin: "10px 0" }}>Our project gallery is being curated.</h3>
+                    <p style={{ color: "#655d51", lineHeight: 1.7, maxWidth: 560, margin: "0 auto" }}>Explore completed interior design, decoration, space planning and renovation projects here. New project features will appear in this collection.</p>
+                  </div>
+                )}
+              </section>
             </div>
           )}
           {activeProduct && (() => {
