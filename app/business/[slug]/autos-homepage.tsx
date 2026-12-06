@@ -17,7 +17,7 @@ const slides = [
     eyebrow: "YOU & I AUTOS  •  DRIVE YOUR DREAM WITH CONFIDENCE",
     title: <>Drive your dream.<br /><em>With confidence.</em></>,
     copy: "Find the vehicle that moves you. We make sourcing, buying and renting easier.",
-    image: `${MEDIA_BASE}mercedes-hero-fire.PNG`,
+    image: `${MEDIA_BASE}mercedes-hero-fire-portrait.PNG`,
     primary: "Book A Test Drive",
     primaryHref: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20book%20a%20test%20drive.",
     secondary: "Explore Vehicles",
@@ -326,7 +326,7 @@ export default function AutosHomepage() {
         .af-menu span{display:block;width:26px;height:2px;background:#fff;margin:5px}
         .af-slides{position:absolute;inset:0}
         .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
-        .af-slide-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+        .af-slide-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}.af-slide-image-first{object-fit:contain;object-position:center center;background:#050505}
         .af-slide-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.56) 43%,rgba(5,7,10,.08) 100%)}
         .af-slide.active{opacity:1;visibility:visible;animation:af-slide-in .9s cubic-bezier(.2,.7,.2,1) both}
         .af-copy{position:relative;z-index:2}
@@ -475,7 +475,7 @@ export default function AutosHomepage() {
           .af-nav.is-open{display:flex}
           .af-slide{padding:112px 25px 190px;align-items:flex-start}
           .af-slide-image{object-position:center center}
-          .af-slide-image-first{z-index:0!important;object-fit:cover!important;object-position:center center!important}
+          .af-slide-image-first{z-index:0!important;object-fit:contain!important;object-position:center center!important}
           .af-slide-shade{z-index:1;background:linear-gradient(180deg,rgba(5,7,10,.58) 0%,rgba(5,7,10,.28) 48%,rgba(5,7,10,.12) 100%)}
           .af-copy{z-index:3;max-width:470px}
           .af-slide-first .af-copy{transform:translateY(42px)}
