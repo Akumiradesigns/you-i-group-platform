@@ -659,7 +659,6 @@ export default function AutosHomepage() {
           .autos-fresh .af-vehicle-copy h3{font-size:23px!important}
           .autos-fresh .af-vehicle-copy strong{font-size:19px!important}
         }
-      `}
 
         /* Autos homepage: restrained, borderless 3-by-4 vehicle preview. */
         .af-vehicle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;overflow:visible;padding:0;scroll-snap-type:none;touch-action:auto}
@@ -667,7 +666,7 @@ export default function AutosHomepage() {
         .af-vehicle-image{height:auto;aspect-ratio:4/3;padding:0;background:transparent;display:block}
         .af-vehicle-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
         .af-vehicle-image small{top:7px;left:7px;padding:5px 7px;font-size:8px;letter-spacing:.4px}
-        .af-vehicle-copy{padding:9px 0 0;display:flex;align-items:flex-start}
+        .af-vehicle-copy{padding:9px 0 0;display:flex;flex-direction:column;align-items:flex-start}
         .af-vehicle-copy p.af-vehicle-meta{font-size:10px;margin:0 0 5px}
         .af-vehicle-copy h3{font-size:clamp(12px,1.25vw,17px);line-height:1.2;min-height:0;margin:0 0 6px;font-weight:600}
         .af-vehicle-copy strong{font-size:clamp(11px,1.2vw,16px);margin:0 0 8px}
@@ -687,8 +686,7 @@ export default function AutosHomepage() {
           .af-see-more-wrap{margin-top:22px}
           .af-see-more{padding:10px 14px;font-size:9px}
         }
-
-      </style>
+      `}</style>
     </main>
   );
 }
