@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import AutosDirectUploadGalleries from "./gallery-uploads";
 
 type Vehicle = {
   id: string;
@@ -176,6 +177,8 @@ export default function AutosVehicleGalleryPage() {
           </div>
         )}
       </section>
+
+      <AutosDirectUploadGalleries />
 
       <section className="amg-footer">
         <p className="amg-section-label">YOUR NEXT DRIVE STARTS HERE</p>
