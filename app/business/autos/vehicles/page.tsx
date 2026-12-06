@@ -97,7 +97,7 @@ export default function AutosVehicleGalleryPage() {
           <span className="amg-wordmark">YOU &amp; I <b>AUTOS</b></span>
         </div>
         <div className="amg-hero-copy">
-          <p className="amg-eyebrow">{conditionFilter.toLowerCase().replace(/_/g, " ") === "brand_new" || conditionFilter.toLowerCase() === "brand new" ? "THE LUXURY NEW & PRE-ORDER COLLECTION" : conditionFilter.toLowerCase() === "used" ? "THE FOREIGN & NIGERIAN USED COLLECTION" : "THE YOU & I AUTOS COLLECTION"}</p>
+          <p className="amg-eyebrow">{conditionFilter.toLowerCase().replace(/_/g, " ") === "brand_new" || conditionFilter.toLowerCase() === "brand new" ? "THE LUXURY NEW & PRE-ORDER COLLECTION" : conditionFilter.toLowerCase() === "used" ? "THE FAIRLY USED & NIGERIAN USED COLLECTION" : "THE YOU & I AUTOS COLLECTION"}</p>
           <h1>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? <>Luxury arrivals<br /><em>worth waiting for.</em></> : conditionFilter.toLowerCase() === "used" ? <>Pre-owned icons<br /><em>ready for the road.</em></> : <>Find your next<br /><em>statement drive.</em></>}</h1>
           <p>{conditionFilter.toLowerCase().replace(/_/g, "") === "brandnew" ? "Discover premium brand-new vehicles and exclusive pre-order opportunities selected for discerning drivers." : conditionFilter.toLowerCase() === "used" ? "Explore our fairly used and Nigerian-used vehicles, with details and direct enquiries for every listing." : "Explore our carefully presented selection of available vehicles. Find the right fit, view the details and speak with our team."}</p>
           <a href="#amg-inventory" className="amg-hero-cta">EXPLORE THE COLLECTION <span>↓</span></a>
