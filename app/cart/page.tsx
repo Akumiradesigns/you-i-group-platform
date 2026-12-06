@@ -1,35 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 export default function CartPage() {
   const { items, setQuantity, removeItem, clearCart } = useCart();
+  const [businessSlug, setBusinessSlug] = useState<string | null>(null);
+  const [scopeReady, setScopeReady] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setBusinessSlug(params.get("business"));
+    setScopeReady(true);
+  }, []);
+
+  const visibleItems = useMemo(
+    () => businessSlug ? items.filter((item) => item.businessSlug === businessSlug) : items,
+    [items, businessSlug]
+  );
   const totalKobo = useMemo(
-    () => items.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)),
-    [items]
+    () => visibleItems.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)),
+    [visibleItems]
   );
   const groups = useMemo(() => {
-    const map = new Map<string, typeof items>();
-    for (const item of items) map.set(item.businessSlug, [...(map.get(item.businessSlug) ?? []), item]);
+    const map = new Map<string, typeof visibleItems>();
+    for (const item of visibleItems) map.set(item.businessSlug, [...(map.get(item.businessSlug) ?? []), item]);
     return Array.from(map.entries());
-  }, [items]);
+  }, [visibleItems]);
+
+  const businessLabel = visibleItems[0]?.businessName ?? (businessSlug
+    ? businessSlug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")
+    : "");
+  const continueHref = businessSlug ? `/business/${businessSlug}` : "/";
+  const clearVisibleCart = () => {
+    if (businessSlug) visibleItems.forEach((item) => removeItem(item.key));
+    else clearCart();
+  };
 
   return (
     <main className="cart-page">
       <header className="cart-page-header">
         <Link href="/" className="cart-brand">YOU & I GROUP OF COMPANIES</Link>
-        <Link href="/">← Continue browsing</Link>
+        <Link href={continueHref}>← Continue browsing</Link>
       </header>
       <div className="cart-content">
-        <p className="eyebrow dark"><span /> YOUR SHOPPING CART</p>
-        <h1>Your selected items.</h1>
-        {items.length === 0 ? (
+        <p className="eyebrow dark"><span /> {businessSlug ? businessLabel.toUpperCase() + " SHOPPING CART" : "YOUR SHOPPING CART"}</p>
+        <h1>{businessSlug ? businessLabel + " selected items." : "Your selected items."}</h1>
+        {!scopeReady ? (
+          <div className="cart-empty"><p>Loading your cart…</p></div>
+        ) : visibleItems.length === 0 ? (
           <div className="cart-empty">
-            <h2>Your cart is empty.</h2>
-            <p>Browse products and available vehicles from our businesses and add what you need.</p>
-            <Link className="gold-btn" href="/#companies">Explore our businesses</Link>
+            <h2>Your {businessSlug ? businessLabel + " " : ""}cart is empty.</h2>
+            <p>{businessSlug ? "Browse this business's products and add what you need." : "Browse products and available vehicles from our businesses and add what you need."}</p>
+            <Link className="gold-btn" href={businessSlug ? `/business/${businessSlug}` : "/#companies"}>{businessSlug ? "Explore " + businessLabel : "Explore our businesses"}</Link>
           </div>
         ) : (
           <>
@@ -61,7 +85,7 @@ export default function CartPage() {
               <p>Delivery charges, if applicable, will be confirmed at checkout.</p>
               <button type="button" className="gold-btn" disabled>Secure checkout is being connected</button>
               <small>Your cart is saved on this device. No order or payment has been submitted.</small>
-              <button type="button" className="cart-remove" onClick={clearCart}>Clear cart</button>
+              <button type="button" className="cart-remove" onClick={clearVisibleCart}>Clear {businessSlug ? businessLabel + " " : ""}cart</button>
             </div>
           </>
         )}
