@@ -106,6 +106,8 @@ export async function GET(request: Request) {
     const id = clean(params.get("id"));
     const entityType = clean(params.get("relatedEntityType"));
     const entityId = clean(params.get("relatedEntityId"));
+    const unlinkedOnly = params.get("unlinkedOnly") === "true";
+    if (unlinkedOnly && ctx.business.role === "STAFF" && !ctx.isGroupAdmin) return NextResponse.json({ error: "Administrator access is required to view general project media." }, { status: 403 });
     if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
     if (entityType && !(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
     const rows = await ctx.sql`
@@ -115,6 +117,7 @@ export async function GET(request: Request) {
         AND (${id}='' OR "id"=${id})
         AND (${entityType}='' OR ("relatedEntityType"=${entityType} AND "relatedEntityId"=${entityId}))
         AND (${ctx.isGroupAdmin} OR ${ctx.business.slug !== "autos"} OR "category" <> 'document')
+        AND (${unlinkedOnly} = FALSE OR ("relatedEntityType" IS NULL AND "relatedEntityId" IS NULL))
       ORDER BY "createdAt" DESC LIMIT 200
     `;
     if (id && !rows.length) return NextResponse.json({ error: "File not found." }, { status: 404 });
@@ -201,6 +204,9 @@ export async function POST(request: Request) {
       const fileName = clean(body.fileName).slice(0, 240);
       const entityType = clean(body.relatedEntityType).slice(0, 60) || null;
       const entityId = clean(body.relatedEntityId).slice(0, 120) || null;
+      if (!entityType && !entityId && ctx.business.role === "STAFF" && !ctx.isGroupAdmin) {
+        return NextResponse.json({ error: "Business administrator access is required for general project media uploads." }, { status: 403 });
+      }
       if (!spec || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || !fileName) {
         return NextResponse.json({ error: "Choose a supported image, video or PDF within the file-size limit." }, { status: 400 });
       }
@@ -225,6 +231,9 @@ export async function POST(request: Request) {
       const category = clean(body.category);
       const entityType = clean(body.relatedEntityType).slice(0, 60) || null;
       const entityId = clean(body.relatedEntityId).slice(0, 120) || null;
+      if (!entityType && !entityId && ctx.business.role === "STAFF" && !ctx.isGroupAdmin) {
+        return NextResponse.json({ error: "Business administrator access is required for general project media uploads." }, { status: 403 });
+      }
       const prefix = `businesses/${ctx.business.id}/attachments/`;
       if (!key.startsWith(prefix) || !spec || !fileName || !Number.isSafeInteger(size) || size <= 0 || size > spec.max || category !== spec.category || Boolean(entityType) !== Boolean(entityId)) {
         return NextResponse.json({ error: "Invalid file details." }, { status: 400 });
@@ -241,8 +250,8 @@ export async function POST(request: Request) {
       const rows = await ctx.sql`
         WITH saved AS (
           INSERT INTO public."BusinessAttachment"
-            ("id","businessId","uploadedByEmail","fileName","contentType","sizeBytes","storageKey","category","relatedEntityType","relatedEntityId","createdAt","updatedAt")
-          VALUES (${id},${ctx.business.id},${ctx.email},${fileName},${contentType},${size},${key},${category},${entityType},${entityId},NOW(),NOW())
+            ("id","businessId","uploadedByEmail","fileName","contentType","sizeBytes","storageKey","category","relatedEntityType","relatedEntityId","isPublic","createdAt","updatedAt")
+          VALUES (${id},${ctx.business.id},${ctx.email},${fileName},${contentType},${size},${key},${category},${entityType},${entityId},FALSE,NOW(),NOW())
           RETURNING "id","fileName","contentType","sizeBytes","category","createdAt"
         ), audited AS (
           INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
