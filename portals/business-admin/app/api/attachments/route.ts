@@ -42,7 +42,11 @@ async function context(request: Request) {
   if (!process.env.DATABASE_URL) return { error: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
   const bucket = storage();
   if (!bucket) return { error: NextResponse.json({ error: "Shared private file storage is not configured yet. No upload has been made." }, { status: 503 }) };
-  return { business: access.business, email: access.access.email, isGroupAdmin: access.access.isGroupAdmin, sql: neon(process.env.DATABASE_URL), bucket };
+  const sql = neon(process.env.DATABASE_URL);
+  // Keep the publishing flag available even when this portal is deployed from its
+  // subdirectory and the repository-root Prisma migration is not part of its build.
+  await sql`ALTER TABLE public."BusinessAttachment" ADD COLUMN IF NOT EXISTS "isPublic" BOOLEAN NOT NULL DEFAULT FALSE`;
+  return { business: access.business, email: access.access.email, isGroupAdmin: access.access.isGroupAdmin, sql, bucket };
 }
 
 async function relatedRecordExists(sql: any, businessId: string, entityType: string | null, entityId: string | null) {
