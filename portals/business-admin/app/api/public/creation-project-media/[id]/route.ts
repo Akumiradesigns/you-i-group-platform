@@ -13,7 +13,7 @@ function storageClient() {
   if (!endpoint || !region || !accessKeyId || !secretAccessKey) return null;
   return new S3Client({
     region,
-    endpoint: endpoint.replace(/\\/$/, ""),
+    endpoint: endpoint.endsWith("/") ? endpoint.slice(0, -1) : endpoint,
     forcePathStyle: true,
     credentials: { accessKeyId, secretAccessKey }
   });
