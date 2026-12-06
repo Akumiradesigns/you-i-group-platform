@@ -58,6 +58,10 @@ async function relatedRecordExists(sql: any, businessId: string, entityType: str
     const businesses = await sql`SELECT "id" FROM public."Business" WHERE "id"=${businessId} AND "slug"='creation' LIMIT 1`;
     return businesses.length > 0;
   }
+  if (entityType === "CreationProject") {
+    const projects = await sql`SELECT "id" FROM public."CreationProject" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
+    return projects.length > 0;
+  }
   if (entityType === "ServiceRequest") {
     const rows = await sql`SELECT "id" FROM public."ServiceRequest" WHERE "id"=${entityId} AND "businessId"=${businessId} LIMIT 1`;
     return rows.length > 0;
@@ -175,7 +179,7 @@ export async function POST(request: Request) {
       const rows = await ctx.sql`UPDATE public."BusinessAttachment"
         SET "isPublic"=${published}, "updatedAt"=NOW()
         WHERE "id"=${fileId} AND "businessId"=${ctx.business.id}
-          AND "relatedEntityType"='CreationService'
+          AND "relatedEntityType" IN ('CreationService','CreationProject')
           AND "category" IN ('image','video')
         RETURNING "id","fileName","isPublic","relatedEntityId"`;
       if (!rows.length) return NextResponse.json({ error: "Creation service media file not found." }, { status: 404 });
