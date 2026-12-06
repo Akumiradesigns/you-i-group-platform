@@ -31,7 +31,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
     if(!rows.length)return NextResponse.json({error:"Media not found."},{status:404});
     const bucket=storage();if(!bucket)return NextResponse.json({error:"Media storage unavailable."},{status:503});
     const url=await getSignedUrl(bucket.client,new GetObjectCommand({Bucket:bucket.bucket,Key:String(rows[0].storageKey)}),{expiresIn:300});
-    return NextResponse.redirect(url,302,{headers:{"Cache-Control":"public, max-age=60, stale-while-revalidate=120"}});
+    return NextResponse.redirect(url,{status:302,headers:{"Cache-Control":"public, max-age=60, stale-while-revalidate=120"}});
   } catch(error) {
     console.error("Public Autos media request failed",error);
     return NextResponse.json({error:"Media unavailable."},{status:503});
