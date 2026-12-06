@@ -17,7 +17,7 @@ export async function GET() {
       FROM public."CreationProject" p
       INNER JOIN public."Business" b ON b."id"=p."businessId" AND b."slug"='creation' AND b."isActive"=true
       LEFT JOIN public."BusinessAttachment" a ON a."businessId"=p."businessId" AND a."relatedEntityType"='CreationProject'
-        AND a."relatedEntityId"=p."id" AND a."isPublic"=true AND a."category" IN ('image','video')
+        AND a."relatedEntityId"=p."id" AND a."category" IN ('image','video')
         AND (a."contentType" LIKE 'image/%' OR a."contentType" LIKE 'video/%')
       WHERE p."isPublic"=true
       GROUP BY p."id" HAVING COUNT(a."id")>0 ORDER BY p."createdAt" DESC LIMIT 50`;
