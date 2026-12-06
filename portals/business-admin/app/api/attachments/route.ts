@@ -116,7 +116,7 @@ export async function GET(request: Request) {
     if (Boolean(entityType) !== Boolean(entityId)) return NextResponse.json({ error: "A linked record needs both its type and ID." }, { status: 400 });
     if (entityType && !(await relatedRecordExists(ctx.sql, ctx.business.id, entityType, entityId))) return NextResponse.json({ error: "Linked record not found in this business." }, { status: 404 });
     const rows = await ctx.sql`
-      SELECT "id","fileName","contentType",CAST("sizeBytes" AS TEXT) AS "sizeBytes","category","relatedEntityType","relatedEntityId","isPublic","createdAt","storageKey"
+      SELECT "id","fileName","filmTitle","contentType",CAST("sizeBytes" AS TEXT) AS "sizeBytes","category","relatedEntityType","relatedEntityId","isPublic","createdAt","storageKey"
       FROM public."BusinessAttachment"
       WHERE "businessId"=${ctx.business.id}
         AND (${id}='' OR "id"=${id})
@@ -181,6 +181,14 @@ export async function POST(request: Request) {
     if (ctx.business.slug === "autos" && ctx.business.role === "STAFF") return NextResponse.json({ error: "Administrator access is required to manage private vehicle media." }, { status: 403 });
     const body = await request.json() as Record<string, unknown>;
     const action = clean(body.action);
+    if (action === "updateFilmTitle") {
+      if (ctx.business.slug !== "autos" || (ctx.business.role === "STAFF" && !ctx.isGroupAdmin)) return NextResponse.json({ error: "Autos administrator access is required to edit film titles." }, { status: 403 });
+      const id = clean(body.id), filmTitle = clean(body.filmTitle).slice(0, 120);
+      if (!id || !filmTitle) return NextResponse.json({ error: "Enter a video title." }, { status: 400 });
+      const rows = await ctx.sql`UPDATE public."BusinessAttachment" SET "filmTitle"=${filmTitle},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${ctx.business.id} AND "category"='video' AND "contentType" LIKE 'video/%' AND "relatedEntityType"='AutosGallery' AND "relatedEntityId"='auto-film-collection' RETURNING "id","filmTitle"`;
+      if (!rows.length) return NextResponse.json({ error: "Standalone film not found." }, { status: 404 });
+      return NextResponse.json({ ok: true, attachment: rows[0] });
+    }
     if (action === "publish") {
       const fileId = clean(body.id);
       const published = body.isPublic === true;
