@@ -9,6 +9,7 @@ export async function GET() {
   try {
     if (!process.env.DATABASE_URL) return NextResponse.json({ films: [] }, { headers: publicHeaders });
     const sql = neon(process.env.DATABASE_URL);
+    await sql`ALTER TABLE public."BusinessAttachment" ADD COLUMN IF NOT EXISTS "filmTitle" TEXT`;
     await sql`
       INSERT INTO public."VehicleImage" ("id","vehicleId","url","altText","sortOrder")
       SELECT md5(a."id" || '-autos-public-photo'),a."relatedEntityId",
