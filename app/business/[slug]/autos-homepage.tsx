@@ -172,14 +172,18 @@ export default function AutosHomepage() {
         <div className="af-slides">
           {slides.map((item, index) => (
             <article className={`${index === slide ? "af-slide active" : "af-slide"}${index === 0 ? " af-slide-first" : ""}`} key={item.eyebrow} aria-hidden={index !== slide}>
-<img className={index === 0 ? "af-slide-image af-slide-image-first" : "af-slide-image"} src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "You & I Autos luxury showroom"} />
-              <div className="af-slide-shade" />
-              <div className="af-copy">
-                <p className="af-eyebrow">{item.eyebrow}</p>
-                <h1>{item.title}</h1>
-                <p className="af-description">{item.copy}</p>
-                <div className="af-actions"><a className="af-primary" href={item.primaryHref}>{item.primary}<span>↗</span></a><a className="af-secondary" href={item.secondaryHref}>{item.secondary}<span>→</span></a></div>
-              </div>
+<img className={index === 0 ? "af-slide-image af-slide-image-first" : "af-slide-image af-slide-image-second"} src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "Luxury vehicle in a blue-lit showroom"} />
+              {index === 0 ? (
+                <>
+                  <div className="af-slide-shade" />
+                  <div className="af-copy">
+                    <p className="af-eyebrow">{item.eyebrow}</p>
+                    <h1>{item.title}</h1>
+                    <p className="af-description">{item.copy}</p>
+                    <div className="af-actions"><a className="af-primary" href={item.primaryHref}>{item.primary}<span>↗</span></a><a className="af-secondary" href={item.secondaryHref}>{item.secondary}<span>→</span></a></div>
+                  </div>
+                </>
+              ) : null}
             </article>
           ))}
         </div>
@@ -1000,6 +1004,13 @@ export default function AutosHomepage() {
           .autos-fresh .af-categories{margin-top:22px!important;margin-bottom:18px!important}
         }
 
+        /* Second hero slide: show the supplied blue-lit vehicle image in full, without copy or a dark overlay. */
+        .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important;background:#080b10!important}
+        .autos-fresh .af-slide-image-second{
+          inset:0!important;width:100%!important;height:100%!important;
+          object-fit:contain!important;object-position:center center!important;
+          background:#080b10!important;
+        }
       `}
 </style>
     </main>
