@@ -644,6 +644,78 @@ export default function AutosHomepage() {
           .autos-fresh .af-vehicle-copy h3{font-size:23px!important}
           .autos-fresh .af-vehicle-copy strong{font-size:19px!important}
         }
+        /* Standalone vehicle presentation: remove the heavy enclosing card and calm the type scale. */
+        .autos-fresh .af-vehicle-card{
+          background:transparent!important;
+          border:0!important;
+          box-shadow:none!important;
+          border-radius:0!important;
+        }
+        .autos-fresh .af-vehicle-row .af-vehicle-card:hover{
+          transform:none!important;
+          box-shadow:none!important;
+        }
+        .autos-fresh .af-vehicle-image{
+          background:#eeede9!important;
+          padding:0!important;
+        }
+        .autos-fresh .af-vehicle-image img,
+        .autos-fresh .af-vehicle-image video{
+          object-fit:contain!important;
+        }
+        .autos-fresh .af-vehicle-copy{
+          padding:14px 0 0!important;
+        }
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta{
+          font-size:12px!important;
+          margin-bottom:6px!important;
+        }
+        .autos-fresh .af-vehicle-copy h3{
+          font-size:20px!important;
+          line-height:1.18!important;
+          min-height:0!important;
+          margin-bottom:8px!important;
+        }
+        .autos-fresh .af-vehicle-copy strong{
+          font-size:17px!important;
+          line-height:1.3!important;
+          margin-bottom:12px!important;
+        }
+        .autos-fresh .af-vehicle-copy .af-vehicle-details{
+          width:auto!important;
+          min-height:40px!important;
+          align-self:flex-start!important;
+          padding:9px 17px!important;
+          gap:12px!important;
+          font-size:12px!important;
+        }
+        @media(max-width:720px){
+          .autos-fresh .af-vehicle-row{
+            grid-template-columns:minmax(0,1fr)!important;
+            gap:28px!important;
+          }
+          .autos-fresh .af-vehicle-image{
+            height:clamp(205px,58vw,285px)!important;
+          }
+          .autos-fresh .af-vehicle-copy{
+            padding:12px 2px 0!important;
+          }
+          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{
+            font-size:11px!important;
+          }
+          .autos-fresh .af-vehicle-copy h3{
+            font-size:19px!important;
+            line-height:1.2!important;
+          }
+          .autos-fresh .af-vehicle-copy strong{
+            font-size:16px!important;
+          }
+          .autos-fresh .af-vehicle-copy .af-vehicle-details{
+            min-height:38px!important;
+            font-size:11px!important;
+          }
+        }
+
       `}
 </style>
     </main>
