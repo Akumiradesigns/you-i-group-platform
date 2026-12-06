@@ -8,6 +8,7 @@ type VehicleFilm = { id:string; title:string; category:string; description:strin
 export default function AutosVideoGalleryPage() {
   const [vehicleVideos,setVehicleVideos] = useState<VehicleFilm[]>([]);
   const [loading,setLoading] = useState(true);
+  const [playingFilm,setPlayingFilm] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
     fetch(AUTOS_ADMIN + "/api/public/autos-film-collection", { cache: "no-store" })
@@ -48,10 +49,23 @@ export default function AutosVideoGalleryPage() {
           {vehicleVideos.map((video, index) => (
             <article className="av-film-card" key={video.src}>
               <div className="av-film-player">
-                <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
-                  <source src={video.src} type={video.contentType || "video/mp4"} />
-                  Your browser does not support this video.
-                </video>
+                {playingFilm === video.id ? (
+                  <video key={video.id + "-playing"} className="av-film-active" controls autoPlay playsInline preload="auto" poster={video.poster || undefined} aria-label={video.title}>
+                    <source src={video.src} type={video.contentType || "video/mp4"} />
+                    Your browser does not support this video.
+                  </video>
+                ) : (
+                  <button className="av-film-preview" type="button" onClick={() => setPlayingFilm(video.id)} aria-label={`Play ${video.title}`}>
+                    {video.poster ? (
+                      <img src={video.poster} alt={`${video.title} vehicle`} loading="lazy" />
+                    ) : (
+                      <video muted playsInline preload="auto" aria-hidden="true" onLoadedData={(event) => { const player = event.currentTarget; if (player.currentTime === 0) { try { player.currentTime = 0.1; } catch {} } player.pause(); }}>
+                        <source src={video.src} type={video.contentType || "video/mp4"} />
+                      </video>
+                    )}
+                    <span className="av-film-play" aria-hidden="true">▶</span>
+                  </button>
+                )}
                 <span className="av-film-index">FILM {String(index + 1).padStart(2, "0")}</span>
               </div>
               <div className="av-film-info">
@@ -97,8 +111,14 @@ export default function AutosVideoGalleryPage() {
         .av-count{font-size:11px;letter-spacing:1.8px;color:#73777b;border-bottom:1px solid #b51f2a;padding-bottom:8px;white-space:nowrap}
         .av-film-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
         .av-film-card{background:#fff;border:1px solid #e4e2de;min-width:0;box-shadow:0 12px 34px rgba(20,20,20,.055)}
-        .av-film-player{position:relative;background:#08090b;overflow:hidden}
-        .av-film-player video{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:#08090b}
+        .av-film-player{position:relative;aspect-ratio:16/9;background:#17191c;overflow:hidden}
+        .av-film-preview{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:#17191c;cursor:pointer;overflow:hidden}
+        .av-film-preview img,.av-film-preview video,.av-film-active{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+        .av-film-preview video{pointer-events:none}
+        .av-film-preview:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.28),transparent 48%)}
+        .av-film-play{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:68px;height:68px;padding-left:4px;border:1px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(12,14,17,.58);color:#fff;font-size:20px;box-shadow:0 8px 28px rgba(0,0,0,.25);transition:transform .2s ease,background .2s ease}
+        .av-film-preview:hover .av-film-play{transform:translate(-50%,-50%) scale(1.08);background:rgba(181,31,42,.92)}
+        .av-film-active{background:#08090b}
         .av-film-index{position:absolute;top:14px;left:14px;background:rgba(0,0,0,.68);color:#fff;padding:8px 10px;font-size:10px;letter-spacing:1.8px;pointer-events:none}
         .av-film-info{padding:23px 25px 26px}
         .av-film-info>p{font-size:10px;font-weight:700;letter-spacing:2.2px;color:#b51f2a;margin:0 0 10px}
