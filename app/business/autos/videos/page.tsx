@@ -58,13 +58,15 @@ export default function AutosVideoGalleryPage() {
                   </video>
                 ) : (
                   <button className="av-film-preview" type="button" onClick={() => setPlayingFilm(video.id)} aria-label={`View full video: ${video.title}`}>
-                    <video className="av-film-preview-video" muted autoPlay loop playsInline preload="metadata" aria-hidden="true">
+                    <video className="av-film-preview-video" muted autoPlay loop playsInline preload="auto" controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" aria-hidden="true"
+                      onLoadedData={(event) => { const player = event.currentTarget; player.muted = true; if (player.currentTime === 0) { try { player.currentTime = 0.1; } catch {} } void player.play().catch(() => {}); }}
+                      onCanPlay={(event) => { const player = event.currentTarget; player.muted = true; void player.play().catch(() => {}); }}>
                       <source src={video.src} type={video.contentType || "video/mp4"} />
                     </video>
                   </button>
                 )}
                 {playingFilm !== video.id ? (
-                  <button className="av-film-view" type="button" onClick={() => setPlayingFilm(video.id)}>VIEW FULL VIDEO <span>▶</span></button>
+                  <button className="av-film-view" type="button" onClick={() => setPlayingFilm(video.id)}>VIEW FULL VIDEO <span>↗</span></button>
                 ) : null}
                 <span className="av-film-index">FILM {String(index + 1).padStart(2, "0")}</span>
               </div>
@@ -114,7 +116,7 @@ export default function AutosVideoGalleryPage() {
         .av-film-player{position:relative;background:#f4f3f0;overflow:hidden}
         .av-film-preview{position:relative;display:block;width:100%;height:auto;padding:0;border:0;background:#f4f3f0;cursor:pointer;overflow:hidden}
         .av-film-preview-video,.av-film-active{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:transparent}
-        .av-film-preview-video{pointer-events:none}
+        .av-film-preview-video{pointer-events:none;outline:0}
         .av-film-preview:hover{outline:2px solid rgba(181,31,42,.55);outline-offset:-2px}
         .av-film-view{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:62px;padding:19px 22px;border:0;border-top:1px solid #8f1720;background:#b51f2a;color:#fff;cursor:pointer;font-size:13px;font-weight:800;letter-spacing:1.9px;transition:background .2s ease,transform .2s ease;box-shadow:0 5px 16px rgba(181,31,42,.2)}
         .av-film-view:hover{background:#8f1720;color:#fff;transform:translateY(-1px)}
