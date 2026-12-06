@@ -65,11 +65,7 @@ export default function AutosHomepage() {
     const video = videoRef.current;
     if (!video) return;
 
-    let isVisible = false;
     let disposed = false;
-
-    // Safari only reliably starts inline autoplay when the muted video is
-    // actually visible. Retry on entry into view instead of showing a player.
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
@@ -78,25 +74,16 @@ export default function AutosHomepage() {
     video.setAttribute("webkit-playsinline", "");
 
     const startPlayback = () => {
-      if (disposed || !isVisible || document.visibilityState === "hidden") return;
+      if (disposed || document.visibilityState === "hidden") return;
       video.muted = true;
       video.defaultMuted = true;
       const attempt = video.play();
       if (attempt && typeof attempt.then === "function") {
         attempt.then(() => {
           if (!disposed && !video.paused) video.classList.add("is-playing");
-        }).catch(() => {
-          // Keep the poster visible when autoplay is denied; never expose
-          // the browser's native play overlay as part of the page design.
-          video.classList.remove("is-playing");
-        });
+        }).catch(() => video.classList.remove("is-playing"));
       }
     };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      if (isVisible) startPlayback();
-    }, { threshold: 0.01 });
 
     const onPlaying = () => video.classList.add("is-playing");
     const onPause = () => video.classList.remove("is-playing");
@@ -105,7 +92,6 @@ export default function AutosHomepage() {
       if (document.visibilityState === "visible") startPlayback();
     };
 
-    observer.observe(video);
     video.addEventListener("loadedmetadata", startPlayback);
     video.addEventListener("loadeddata", startPlayback);
     video.addEventListener("canplay", startPlayback);
@@ -114,10 +100,10 @@ export default function AutosHomepage() {
     video.addEventListener("error", onError);
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("pageshow", startPlayback);
+    startPlayback();
 
     return () => {
       disposed = true;
-      observer.disconnect();
       video.removeEventListener("loadedmetadata", startPlayback);
       video.removeEventListener("loadeddata", startPlayback);
       video.removeEventListener("canplay", startPlayback);
@@ -214,7 +200,7 @@ export default function AutosHomepage() {
 
       <section className="af-video" id="vehicle-videos">
         <div className="af-video-poster" aria-hidden="true" style={featuredFilm?.poster ? { backgroundImage: `url("${AUTOS_ADMIN}${featuredFilm.poster}")` } : undefined} />
-        <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label={featuredFilm?.title || "Featured You & I Autos film"} key={featuredFilm?.src || "autos-film-fallback"}><source src={featuredFilm?.src ? AUTOS_ADMIN + featuredFilm.src : "https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4"} type={featuredFilm?.contentType || "video/mp4"} /></video>
+        <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label={featuredFilm?.title || "Featured You & I Autos film"} key={featuredFilm?.src || "autos-film-fallback"}><source src="/autos-media/AQNBCbpmmksAah4TqOntew1RtaxjkMdMuzeyxj-ddac9qdQphTSNXD07xNIcFv9TgFtgxjH3XRqTKL_WA8ZhT7sJYoA9Qd0gXHlq1jBqwzzhpQ.mov" type="video/quicktime" /></video>
         <div className="af-video-shade" />
       </section>
       <div className="af-video-cta"><Link href="/business/autos/videos">Discover More <span>↗</span></Link></div>
@@ -396,7 +382,7 @@ export default function AutosHomepage() {
         .af-empty{font-size:18px;line-height:1.7;color:#555b61;padding:30px 0}
         .af-video{height:510px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#111;color:#fff}
         .af-video-poster{position:absolute;z-index:1;inset:0;background-image:url("/autos-media/IMG_9850.jpeg");background-size:cover;background-position:center}
-        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover;opacity:0;transition:opacity .35s ease}
+        .af-video-bg{position:absolute;z-index:2;inset:0;width:100%;height:100%;transform:none;border:0;pointer-events:none;object-fit:cover;opacity:1;transition:opacity .35s ease}
         .af-video-bg.is-playing{opacity:1}
         .af-video-bg::-webkit-media-controls,.af-video-bg::-webkit-media-controls-enclosure,.af-video-bg::-webkit-media-controls-panel,.af-video-bg::-webkit-media-controls-start-playback-button,.af-video-bg::-webkit-media-controls-overlay-play-button,.af-video-bg::-webkit-media-controls-play-button,.af-video-bg::-webkit-media-controls-timeline,.af-video-bg::-webkit-media-controls-current-time-display,.af-video-bg::-webkit-media-controls-time-remaining-display{display:none!important;-webkit-appearance:none!important;opacity:0!important;visibility:hidden!important;width:0!important;height:0!important}
         .af-video-bg::-webkit-media-controls{visibility:hidden!important;display:none!important}
