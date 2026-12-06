@@ -37,7 +37,24 @@ export async function GET() {
     const productIds=products.map((p:any)=>String(p.id));
     const images=productIds.length?await ctx.sql`SELECT pi."productId",pi."url",pi."altText",pi."sortOrder" FROM public."ProductImage" pi JOIN public."Product" p ON p."id"=pi."productId" WHERE p."businessId"=${ctx.businessId} ORDER BY pi."sortOrder" ASC`:[];
     const variants=productIds.length?await ctx.sql`SELECT v."productId",v."id",v."sku",v."size",v."color",CAST(v."priceKobo" AS TEXT) AS "priceKobo",v."stock",v."isActive" FROM public."ProductVariant" v JOIN public."Product" p ON p."id"=v."productId" WHERE p."businessId"=${ctx.businessId} AND v."isActive"=true ORDER BY v."createdAt" ASC`:[];
-    const productsWithImages=products.map((p:any)=>({...p,images:images.filter((image:any)=>String(image.productId)===String(p.id)).map((image:any)=>({url:image.url,altText:image.altText})),variants:variants.filter((v:any)=>String(v.productId)===String(p.id))}));
+    const bucket = process.env.SWEEP_FEET_IMAGE_BUCKET || process.env.GROUP_UPLOAD_BUCKET;
+    const publicBase = process.env.RAILWAY_PUBLIC_DOMAIN ? "https://" + process.env.RAILWAY_PUBLIC_DOMAIN : "";
+    const productsWithImages=products.map((p:any)=>({...p,images:images.filter((image:any)=>String(image.productId)===String(p.id)).map((image:any)=>{
+      let url=String(image.url);
+      // Older uploads stored the private S3 API URL. Convert those to the public read-only image proxy.
+      try {
+        const parsed=new URL(url);
+        const segments=parsed.pathname.split("/").filter(Boolean);
+        const bucketIndex=bucket?segments.indexOf(bucket):-1;
+        if(bucketIndex>=0){
+          const key=segments.slice(bucketIndex+1).join("/");
+          if(/^businesses\/[A-Za-z0-9_-]+\/products\/[A-Za-z0-9._-]+$/.test(key) && publicBase) {
+            url=publicBase+"/api/sweep-feet/image?key="+encodeURIComponent(key);
+          }
+        }
+      } catch {}
+      return {url,altText:image.altText};
+    }),variants:variants.filter((v:any)=>String(v.productId)===String(p.id))}));
     return NextResponse.json({services,products:productsWithImages,orders,customers,categories:categories.map((c:any)=>String(c.name))});
   } catch(error){console.error("Sweep Feet workspace load failed",error);return NextResponse.json({error:"Unable to load Sweep Feet records."},{status:500});}
 }
