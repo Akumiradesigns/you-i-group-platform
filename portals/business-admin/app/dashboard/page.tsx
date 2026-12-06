@@ -230,11 +230,11 @@ export default async function DashboardPage({
               <span style={{ color: "#777", fontSize: 13 }}>{label}</span><strong style={{ display: "block", fontSize: 25, marginTop: 6 }}>{value}</strong>
             </div>)}
           </section>
-          <section style={{ marginTop: 26, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+          {selected.role !== "STAFF" && <section style={{ marginTop: 26, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
             <h3 style={{ fontSize: 18, margin: "0 0 7px" }}>General Project Media</h3>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Upload multiple project photos and videos directly, without creating or linking a customer, enquiry, product or project record. These files are private to authorised business administrators and are never published to the customer website from this section.</p>
             <Link href={`/dashboard/project-media?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage General Project Media</Link>
-          </section>
+          </section>}
           {selected.slug === "creation" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Interior products &amp; inventory</h3>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Create products, manage size and colour variants, adjust stock without hardcoded quantity limits and upload private product photos. Photos are not published until explicitly approved.</p>
