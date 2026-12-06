@@ -24,6 +24,22 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     ? `https://wa.me/${business.whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I would like to contact the ${business.name} team. Please assist me.`)}`
     : "#enquiry";
 
+  const sweepFeetJobs = business.slug === "sweep-feet"
+    ? await (async () => {
+        try {
+          const response = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/sweep-feet-gallery", { cache: "no-store" });
+          if (!response.ok) return [];
+          const data = await response.json();
+          return (data.jobs || []).map((job: { id: string; serviceName: string; createdAt: string; media: { id: string; fileName: string; contentType: string; url: string }[] }) => ({
+            ...job,
+            media: (job.media || []).map((item) => ({ ...item, url: "https://you-i-group-admin-production.up.railway.app" + item.url }))
+          })).filter((job: { media: unknown[] }) => job.media.length > 0);
+        } catch {
+          return [];
+        }
+      })()
+    : [];
+
   const creationProjects = business.slug === "creation"
     ? await (async () => {
         try {
@@ -59,7 +75,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <a href="#business-home">Home</a>
           {business.slug === "structural" && <><Link href="/business/structural/about">About Us</Link><a href="#business-impact">Our Impact</a></>}
           <a href="#business-services">Services</a>
-          {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}
+          {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
           {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
           <a href="#enquiry">Contact</a>
@@ -180,7 +196,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <div className="landing-products-heading">
             <div><p className="landing-eyebrow">{business.mode === "vehicles" ? "VEHICLE MARKETPLACE" : "SHOP THE COLLECTION"}</p><h2>{business.mode === "vehicles" ? <>Buy a <em>Vehicle</em></> : <>Explore our <em>Products</em></>}</h2><p>{business.mode === "vehicles" ? "Browse available vehicles, review their details and make a purchase enquiry." : "Browse products separately from our service offerings. Add your selections to the cart and continue to checkout."}</p></div>
           </div>
-          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} creationProjects={creationProjects} />
+          <BusinessExperience slug={business.slug} businessName={business.name} mode={business.mode} services={business.services} whatsappNumber={business.whatsappNumber} creationProjects={creationProjects} sweepFeetJobs={sweepFeetJobs} />
         </section>
       )}
 
