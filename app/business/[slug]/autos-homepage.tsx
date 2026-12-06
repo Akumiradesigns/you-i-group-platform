@@ -756,6 +756,23 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-head p:not(.af-eyebrow){font-size:13px!important;line-height:1.55!important}
         }
 
+
+        /* Three full-width vehicle previews per horizontal row. */
+        .autos-fresh .af-vehicle-row{display:flex!important;gap:18px!important;overflow-x:auto!important}
+        .autos-fresh .af-vehicle-card{flex:0 0 calc((100% - 36px)/3)!important;min-width:0!important}
+        .autos-fresh .af-vehicle-image{height:clamp(210px,27vw,340px)!important;padding:0!important;aspect-ratio:auto!important}
+        .autos-fresh .af-vehicle-image img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+        @media(max-width:720px){
+          .autos-fresh .af-vehicle-row{gap:12px!important}
+          .autos-fresh .af-vehicle-card{flex:0 0 calc((100% - 24px)/3)!important}
+          .autos-fresh .af-vehicle-image{height:190px!important;padding:0!important}
+          .autos-fresh .af-vehicle-copy{padding:10px 8px!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:9px!important;margin-bottom:5px!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:11px!important;line-height:1.2!important;min-height:0!important;margin-bottom:7px!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:10px!important;margin-bottom:8px!important}
+          .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:9px!important;min-height:0!important}
+        }
+
       `}
 </style>
     </main>
