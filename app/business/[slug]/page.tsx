@@ -202,7 +202,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           </div>
           {sweepFeetJobs.length > 0 ? (
             <div className="creation-project-grid">
-              {sweepFeetJobs.map((job) => (
+              {sweepFeetJobs.map((job: { id: string; serviceName: string; createdAt: string; media: { id: string; fileName: string; contentType: string; url: string }[] }) => (
                 <article className="creation-project-card" key={job.id}>
                   <div className={job.media.length === 1 ? "creation-project-media creation-project-media-single" : "creation-project-media"}>
                     {job.media.map((item) => (
