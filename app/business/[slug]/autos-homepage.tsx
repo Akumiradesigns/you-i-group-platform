@@ -708,6 +708,58 @@ export default function AutosHomepage() {
           .autos-fresh .af-vehicle-copy strong{font-size:10px!important}
         }
 
+
+        /* White Autos session refresh: restore a coherent, light luxury page. */
+        .autos-fresh{background:#fff!important;color:#202124!important}
+        .autos-fresh .af-service-page{background:#fff!important;padding:54px clamp(22px,6vw,90px) 62px!important}
+        .autos-fresh .af-service-page-head{margin-bottom:22px!important;align-items:flex-end!important}
+        .autos-fresh .af-service-page-head .af-eyebrow{color:#a91e29!important}
+        .autos-fresh .af-service-page-head h2{color:#202124!important;font-size:clamp(32px,4vw,48px)!important}
+        .autos-fresh .af-service-page-head>a{color:#a91e29!important}
+        .autos-fresh .af-service-page-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+        .autos-fresh .af-service-page-card{background:#fff!important;border:1px solid #e8e6e2!important;box-shadow:0 5px 18px rgba(25,25,25,.045)!important;min-height:0!important}
+        .autos-fresh .af-service-page-image{height:190px!important;min-height:0!important;background:#f5f4f1!important}
+        .autos-fresh .af-service-page-image img{object-fit:cover!important}
+        .autos-fresh .af-service-page-copy{padding:18px 18px 20px!important}
+        .autos-fresh .af-service-kicker{color:#a91e29!important;font-size:9px!important;letter-spacing:1.25px!important;margin-bottom:8px!important}
+        .autos-fresh .af-service-page-copy h3{color:#202124!important;font-size:clamp(19px,1.8vw,24px)!important;margin:0 0 8px!important}
+        .autos-fresh .af-service-page-copy p{color:#666b70!important;font-size:13px!important;line-height:1.55!important;min-height:0!important;margin:0 0 14px!important}
+        .autos-fresh .af-service-page-copy>b{color:#a91e29!important;font-size:11px!important}
+        .autos-fresh .af-video{height:clamp(340px,52vw,560px)!important;min-height:340px!important;background:#111!important}
+        .autos-fresh .af-video-poster{background-size:cover!important;background-position:center 48%!important}
+        .autos-fresh .af-video-cta{background:#fff!important;padding:22px 20px 28px!important}
+        .autos-fresh .af-catalogue{background:#fff!important;color:#202124!important}
+        .autos-fresh .af-catalogue-head h2{color:#202124!important}
+        .autos-fresh .af-catalogue-head p:not(.af-eyebrow){color:#60656b!important}
+        .autos-fresh .af-categories{border-color:#e7e4df!important}
+        .autos-fresh .af-categories button{color:#62676c!important}
+        .autos-fresh .af-categories button.active{color:#a91e29!important;border-color:#a91e29!important}
+        .autos-fresh .af-vehicle-copy h3{color:#202124!important}
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta{color:#74777a!important}
+        .autos-fresh .af-vehicle-copy strong{color:#a91e29!important}
+        .autos-fresh .af-vehicle-copy .af-vehicle-details{color:#a91e29!important;border:0!important}
+        .autos-fresh .af-see-more{background:#a91e29!important;color:#fff!important;border:0!important}
+        @media(max-width:720px){
+          .autos-fresh .af-service-page{padding:38px 18px 46px!important}
+          .autos-fresh .af-service-page-head{margin-bottom:18px!important;gap:12px!important}
+          .autos-fresh .af-service-page-head h2{font-size:clamp(30px,8vw,39px)!important}
+          .autos-fresh .af-service-page-head>a{font-size:10px!important;padding-bottom:5px!important}
+          .autos-fresh .af-service-page-grid{grid-template-columns:1fr!important;gap:12px!important}
+          .autos-fresh .af-service-page-card{display:grid!important;grid-template-columns:38% minmax(0,1fr)!important;min-height:0!important;align-items:stretch!important}
+          .autos-fresh .af-service-page-image{height:100%!important;min-height:174px!important}
+          .autos-fresh .af-service-page-copy{padding:14px 13px 14px!important;min-width:0!important}
+          .autos-fresh .af-service-kicker{font-size:8px!important;line-height:1.35!important;letter-spacing:.8px!important;margin-bottom:7px!important}
+          .autos-fresh .af-service-page-copy h3{font-size:18px!important;line-height:1.15!important;margin-bottom:7px!important;color:#202124!important}
+          .autos-fresh .af-service-page-copy p{font-size:12px!important;line-height:1.45!important;margin-bottom:10px!important}
+          .autos-fresh .af-service-page-copy>b{font-size:10px!important}
+          .autos-fresh .af-video{height:360px!important;min-height:360px!important}
+          .autos-fresh .af-video-cta{padding:18px 18px 22px!important}
+          .autos-fresh .af-catalogue{padding:48px 18px 58px!important}
+          .autos-fresh .af-catalogue-head{align-items:flex-start!important;gap:12px!important}
+          .autos-fresh .af-catalogue-head h2{font-size:clamp(31px,8vw,40px)!important}
+          .autos-fresh .af-catalogue-head p:not(.af-eyebrow){font-size:13px!important;line-height:1.55!important}
+        }
+
       `}
 </style>
     </main>
