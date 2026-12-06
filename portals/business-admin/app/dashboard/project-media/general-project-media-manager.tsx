@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 type Attachment = {
   id: string;
@@ -12,14 +12,14 @@ type Attachment = {
   downloadUrl?: string;
 };
 
-const panel: React.CSSProperties = {
+const panel: CSSProperties = {
   background: "#fff",
   border: "1px solid #e5e5e0",
   borderRadius: 14,
   padding: 18,
 };
 
-const action: React.CSSProperties = {
+const action: CSSProperties = {
   background: "#171717",
   color: "#fff",
   border: 0,
