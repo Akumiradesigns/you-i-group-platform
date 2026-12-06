@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 
 const MEDIA_BASE = "/autos-media/";
+const AUTOS_ADMIN = "https://you-i-group-admin-production.up.railway.app";
+type FeaturedFilm = { src: string; poster?: string | null; contentType?: string; title?: string };
 
 type Vehicle = {
   id: string; make: string; model: string; year: number; trim: string | null;
@@ -44,6 +46,19 @@ export default function AutosHomepage() {
   const [category, setCategory] = useState("Popular");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [featuredFilm, setFeaturedFilm] = useState<FeaturedFilm | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch(AUTOS_ADMIN + "/api/public/autos-film-collection", { cache: "no-store" })
+      .then(async (response) => { if (!response.ok) throw new Error("Featured film unavailable"); return response.json(); })
+      .then((data) => {
+        const film = data.featuredFilm ?? data.films?.[0] ?? null;
+        if (active && film?.src) setFeaturedFilm(film);
+      })
+      .catch(() => { /* Keep the existing cinematic fallback if no uploaded film is available. */ });
+    return () => { active = false; };
+  }, []);
   const vehicleTrackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { vehicleTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" }); }, [category]);
@@ -221,8 +236,8 @@ export default function AutosHomepage() {
       </section>
 
       <section className="af-video" id="vehicle-videos">
-        <div className="af-video-poster" aria-hidden="true" />
-        <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label="Premium AI automotive cinematic commercial showing a luxury vehicle"><source src="https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4" type="video/mp4" /></video>
+        <div className="af-video-poster" aria-hidden="true" style={featuredFilm?.poster ? { backgroundImage: `url("${AUTOS_ADMIN}${featuredFilm.poster}")` } : undefined} />
+        <video ref={videoRef} className="af-video-bg" autoPlay muted loop playsInline controls={false} disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" tabIndex={-1} preload="auto" aria-label={featuredFilm?.title || "Featured You & I Autos film"} key={featuredFilm?.src || "autos-film-fallback"}><source src={featuredFilm?.src ? AUTOS_ADMIN + featuredFilm.src : "https://media.contra.com/video/upload/fl_progressive/q_auto%3Abest%2Cw_1300/cvqhmqhii7owr1ownvmr.mp4"} type={featuredFilm?.contentType || "video/mp4"} /></video>
         <div className="af-video-shade" />
       </section>
       <div className="af-video-cta"><Link href="/business/autos/videos">Discover More <span>↗</span></Link></div>
