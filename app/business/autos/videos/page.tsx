@@ -82,9 +82,9 @@ export default function AutosVideoGalleryPage() {
       </section>
 
       <section className="av-bottom-cta">
-        <p className="av-kicker">READY TO FIND YOUR NEXT VEHICLE?</p>
-        <h2>Let’s get you <em>moving.</em></h2>
-        <Link href="/business/autos#autos-vehicles">BROWSE AVAILABLE VEHICLES <span>↗</span></Link>
+        <p className="av-kicker">THE YOU &amp; I AUTOS EXPERIENCE</p>
+        <h2>Explore what <em>moves you.</em></h2>
+        <Link href="/business/autos/experience">EXPLORE MORE <span>↗</span></Link>
       </section>
 
       <style>{`
