@@ -23,7 +23,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
       SELECT a."storageKey",a."contentType"
       FROM public."BusinessAttachment" a
       INNER JOIN public."Business" b ON b."id"=a."businessId" AND b."slug"='autos'
-      WHERE a."id"=${id} AND a."isPublic"=TRUE
+      WHERE a."id"=${id}
         AND a."category" IN ('image','video')
         AND (a."relatedEntityType"='Vehicle')
       LIMIT 1
