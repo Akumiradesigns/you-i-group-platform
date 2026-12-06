@@ -287,7 +287,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                 );
               })}
               <Link className="creation-shop-all" href={`/business/${slug}/category/all`}>Shop All Products <span>Explore all seven collections</span><b>→</b></Link>
-              <section className="creation-project-gallery" id="creation-project-gallery" aria-labelledby="creation-project-gallery-title">
+              {slug === "creation" && <section className="creation-project-gallery" id="creation-project-gallery" aria-labelledby="creation-project-gallery-title">
                 <div className="creation-project-gallery-heading">
                   <div className="creation-project-gallery-title">
                     <p className="landing-eyebrow">YOU &amp; I CREATION / OUR WORK</p>
@@ -324,7 +324,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                     <p>Our completed interior design, decoration, space planning and renovation projects will be showcased here.</p>
                   </div>
                 )}
-              </section>
+              </section>}
             </div>
           )}
           {activeProduct && (() => {
