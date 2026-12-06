@@ -46,6 +46,7 @@ async function context(request: Request) {
   // Keep the publishing flag available even when this portal is deployed from its
   // subdirectory and the repository-root Prisma migration is not part of its build.
   await sql`ALTER TABLE public."BusinessAttachment" ADD COLUMN IF NOT EXISTS "isPublic" BOOLEAN NOT NULL DEFAULT FALSE`;
+  await sql`ALTER TABLE public."BusinessAttachment" ADD COLUMN IF NOT EXISTS "filmTitle" TEXT`;
   return { business: access.business, email: access.access.email, isGroupAdmin: access.access.isGroupAdmin, sql, bucket };
 }
 
@@ -212,6 +213,8 @@ export async function POST(request: Request) {
       const fileName = clean(body.fileName).slice(0, 240);
       const entityType = clean(body.relatedEntityType).slice(0, 60) || null;
       const entityId = clean(body.relatedEntityId).slice(0, 120) || null;
+      const filmTitle = clean(body.filmTitle).slice(0, 120);
+      if (ctx.business.slug === "autos" && spec?.category === "video" && entityType === "AutosGallery" && entityId === "auto-film-collection" && !filmTitle) return NextResponse.json({ error: "Enter a title for standalone videos or link the video to a vehicle." }, { status: 400 });
       if (!entityType && !entityId && ctx.business.role === "STAFF" && !ctx.isGroupAdmin) {
         return NextResponse.json({ error: "Business administrator access is required for general project media uploads." }, { status: 403 });
       }
@@ -239,6 +242,8 @@ export async function POST(request: Request) {
       const category = clean(body.category);
       const entityType = clean(body.relatedEntityType).slice(0, 60) || null;
       const entityId = clean(body.relatedEntityId).slice(0, 120) || null;
+      const filmTitle = clean(body.filmTitle).slice(0, 120);
+      if (ctx.business.slug === "autos" && spec?.category === "video" && entityType === "AutosGallery" && entityId === "auto-film-collection" && !filmTitle) return NextResponse.json({ error: "Enter a title for standalone videos or link the video to a vehicle." }, { status: 400 });
       if (!entityType && !entityId && ctx.business.role === "STAFF" && !ctx.isGroupAdmin) {
         return NextResponse.json({ error: "Business administrator access is required for general project media uploads." }, { status: 403 });
       }
@@ -258,8 +263,8 @@ export async function POST(request: Request) {
       const rows = await ctx.sql`
         WITH saved AS (
           INSERT INTO public."BusinessAttachment"
-            ("id","businessId","uploadedByEmail","fileName","contentType","sizeBytes","storageKey","category","relatedEntityType","relatedEntityId","isPublic","createdAt","updatedAt")
-          VALUES (${id},${ctx.business.id},${ctx.email},${fileName},${contentType},${size},${key},${category},${entityType},${entityId},FALSE,NOW(),NOW())
+            ("id","businessId","uploadedByEmail","fileName","contentType","sizeBytes","storageKey","category","relatedEntityType","relatedEntityId","filmTitle","isPublic","createdAt","updatedAt")
+          VALUES (${id},${ctx.business.id},${ctx.email},${fileName},${contentType},${size},${key},${category},${entityType},${entityId},${ctx.business.slug === "autos" && spec.category === "video" && entityType === "AutosGallery" ? filmTitle : null},FALSE,NOW(),NOW())
           RETURNING "id","fileName","contentType","sizeBytes","category","createdAt"
         ), audited AS (
           INSERT INTO public."AuditLog" ("id","businessId","userId","action","entityType","entityId","metadata","createdAt")
