@@ -41,7 +41,8 @@ type Props = {
 };
 
 export default function BusinessExperience({ slug, businessName, mode, services, whatsappNumber, showQuickBooking = true, creationProjects = [] }: Props) {
-  const { addItem, count } = useCart();
+  const { addItem, items } = useCart();
+  const count = items.filter((item) => item.businessSlug === slug).reduce((total, item) => total + item.quantity, 0);
   const businessCopy = getBusiness(slug);
   const businessBookingEyebrow = businessCopy?.bookingEyebrow ?? "BUSINESS CONSULTATION";
   const businessBookingTitle = businessCopy?.bookingTitle ?? "Let’s discuss what you need.";
@@ -163,7 +164,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
 
   return (
     <section className="business-experience section-wrap">
-      {mode === "commerce-and-services" && <div className="cart-shortcut"><Link href="/cart">Shopping cart ({count}) ↗</Link></div>}
+      {mode === "commerce-and-services" && <div className="cart-shortcut"><Link href={`/cart?business=${slug}`}>Shopping cart ({count}) ↗</Link></div>}
       {mode === "commerce-and-services" && (
         <div className={slug === "sweep-feet" ? "catalog-block creation-catalog-block sweep-feet-catalog-block" : "catalog-block creation-catalog-block"}>
           <p className="eyebrow dark"><span /> PRODUCT CATALOGUE</p>
