@@ -12,6 +12,7 @@ export async function GET(request: Request) {
     const serviceId = new URL(request.url).searchParams.get("service") || "";
     if (!allowed.includes(serviceId)) return NextResponse.json({ error: "Unknown Creation service." }, { status: 400 });
     const sql = neon(process.env.DATABASE_URL);
+    await sql`ALTER TABLE public."BusinessAttachment" ADD COLUMN IF NOT EXISTS "isPublic" BOOLEAN NOT NULL DEFAULT FALSE`;
     const rows = await sql`
       SELECT a."id",a."fileName",a."contentType",a."createdAt"
       FROM public."BusinessAttachment" a
