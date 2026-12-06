@@ -1,16 +1,20 @@
 "use client";
 import {useEffect,useState} from "react";
 type Gallery="brand"|"foreign"|"nigerian"|"all"|"films";
-type Media={id:string;fileName:string;contentType:string;sizeBytes:string;category:string;createdAt:string;downloadUrl?:string};
+type Media={id:string;fileName:string;contentType:string;sizeBytes:string;category:string;createdAt:string;relatedEntityType?:string|null;relatedEntityId?:string|null;downloadUrl?:string};
 const categories:Record<Gallery,string>={brand:"brand-new-preorder",foreign:"foreign-used",nigerian:"nigerian-used",all:"full-car-collection",films:"auto-film-collection"};
 const names:Record<Gallery,string>={brand:"Brand New & Pre-Order",foreign:"Foreign Used",nigerian:"Nigerian Used",all:"Full Car Collection",films:"Auto Film Collection"};
 const styles:Record<string,React.CSSProperties>={button:{border:0,borderRadius:8,padding:"12px 16px",background:"#171717",color:"#fff",fontWeight:700,cursor:"pointer"},card:{background:"#fff",border:"1px solid #e5e5e0",borderRadius:10,padding:14}};
 export default function DirectAutosGalleryUploads({tab}:{tab:Gallery}){
  const [items,setItems]=useState<Media[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  async function load(){
-  const id=categories[tab],q="?business=autos&relatedEntityType=AutosGallery&relatedEntityId="+id;
+  const id=categories[tab];
+  const q=tab==="films"?"?business=autos":"?business=autos&relatedEntityType=AutosGallery&relatedEntityId="+id;
   const r=await fetch("/api/attachments"+q,{cache:"no-store"}),d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load gallery media.");
-  const files=await Promise.all((d.attachments||[]).map(async(x:Media)=>{const u=await fetch("/api/attachments?business=autos&id="+encodeURIComponent(x.id),{cache:"no-store"}),j=await u.json();return u.ok?{...x,downloadUrl:j.attachment?.downloadUrl}:x;}));
+  const selected=(d.attachments||[]).filter((x:Media)=>tab==="films"
+    ?x.contentType.startsWith("video/")&&((x.relatedEntityType==="AutosGallery"&&x.relatedEntityId==="auto-film-collection")||x.relatedEntityType==="Vehicle")
+    :x.relatedEntityType==="AutosGallery"&&x.relatedEntityId===id);
+  const files=await Promise.all(selected.map(async(x:Media)=>{const u=await fetch("/api/attachments?business=autos&id="+encodeURIComponent(x.id),{cache:"no-store"}),j=await u.json();return u.ok?{...x,downloadUrl:j.attachment?.downloadUrl}:x;}));
   setItems(files);
  }
  useEffect(()=>{setItems([]);setError("");setNotice("");load().catch(e=>setError(e instanceof Error?e.message:"Could not load gallery media."));},[tab]);

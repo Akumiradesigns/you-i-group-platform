@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { neon } from "@neondatabase/serverless";
 import SignOutButton from "./sign-out-button";
 import { getBusinessAccess } from "@/lib/auth/business-access";
+import AutosManagementWorkspace from "./autos-management-workspace";
 
 export const dynamic = "force-dynamic";
 
@@ -246,17 +247,19 @@ export default async function DashboardPage({
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Upload private room photos, design concepts, before-and-after pictures and renovation walkthrough videos against each service record.</p>
             <Link href="/dashboard/creation-media" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage interior photos &amp; videos</Link>
           </section>}
-          {selected.slug === "autos" && <section style={{ marginTop: 26 }}>
-            <h3 style={{ fontSize: 18 }}>Vehicle sourcing &amp; sales</h3>
-            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Manage vehicle listings, customer sales, deposits, instalments and vehicle-specific acquisition and preparation costs. Ownership documents remain Group Owner-only.</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              <Link href="/dashboard/autos-vehicles" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Vehicle inventory</Link>
-              <Link href="/dashboard/autos-sales" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Sales &amp; payments</Link>
-              {selected.role !== "STAFF" && <Link href="/dashboard/autos-costs" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Acquisition &amp; vehicle costs</Link>}
-              {selected.role !== "STAFF" && <Link href="/dashboard/autos-profitability" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Vehicle profitability</Link>}
-            </div>
-            <p style={{ color: "#777", fontSize: 12, lineHeight: 1.6, marginTop: 12 }}>Vehicle sales and payment records are maintained in the Autos register. The vehicle profitability report compares recorded sales and costs. Group finance ledger reconciliation remains pending.</p>
-          </section>}
+          {selected.slug === "autos" && <>
+            <AutosManagementWorkspace canManage={selected.role !== "STAFF"} showCosts={selected.role !== "STAFF"} />
+            <section style={{ marginTop: 26 }}>
+              <h3 style={{ fontSize: 18 }}>Sales &amp; financial records</h3>
+              <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Manage customer vehicle sales, deposits, instalments, acquisition costs and vehicle profitability.</p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <Link href="/dashboard/autos-sales" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Sales &amp; payments</Link>
+                {selected.role !== "STAFF" && <Link href="/dashboard/autos-costs" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Acquisition &amp; vehicle costs</Link>}
+                {selected.role !== "STAFF" && <Link href="/dashboard/autos-profitability" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Vehicle profitability</Link>}
+              </div>
+              <p style={{ color: "#777", fontSize: 12, lineHeight: 1.6, marginTop: 12 }}>Vehicle sales and payment records remain linked to customers and the Group finance ledger.</p>
+            </section>
+          </>}
           {selected.slug === "structural" && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Civil engineering &amp; construction projects</h3>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5 }}>Manage project enquiries, client-visible progress updates, internal site notes, drawings, plans, reports, photos and videos.</p>
