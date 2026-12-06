@@ -173,7 +173,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
 
 
-      {business.slug === "creation" && creationProjects.length > 0 && (
+      {business.slug === "creation" && (
         <section className="creation-project-gallery" aria-labelledby="creation-project-gallery-title" style={{ padding: "clamp(58px,8vw,112px) clamp(22px,5vw,72px)", background: "#f7f6f3", color: "#17130e" }}>
           <div style={{ maxWidth: 1320, margin: "0 auto" }}>
             <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.15fr) minmax(240px,.85fr)", alignItems: "end", gap: 28, marginBottom: 42 }}>
@@ -183,7 +183,8 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
               </div>
               <p style={{ maxWidth: 440, color: "#655d51", lineHeight: 1.75, margin: "0 0 4px" }}>A collection of spaces shaped with considered design, thoughtful details and a clear sense of place.</p>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,440px),1fr))", gap: "clamp(24px,4vw,52px)" }}>
+            {creationProjects.length > 0 ? (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,440px),1fr))", gap: "clamp(24px,4vw,52px)" }}>
               {creationProjects.map((project: { id: string; title: string; service: string; description?: string | null; location?: string | null; media: { id: string; fileName: string; contentType: string; url: string }[] }) => (
                 <article key={project.id} style={{ minWidth: 0 }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1.35fr .85fr", gridTemplateRows: "repeat(2,minmax(110px,1fr))", gap: 9, minHeight: 250 }}>
@@ -200,7 +201,14 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
                   {(project.location || project.description) && <p style={{ color: "#655d51", lineHeight: 1.6, margin: "10px 0 0", fontSize: 14 }}>{[project.location, project.description].filter(Boolean).join(" · ")}</p>}
                 </article>
               ))}
-            </div>
+              </div>
+            ) : (
+              <div style={{ border: "1px solid #d8d0c3", padding: "clamp(28px,5vw,54px)", background: "#fff", textAlign: "center" }}>
+                <p style={{ color: "#9a742c", letterSpacing: ".22em", fontSize: 11, fontWeight: 700 }}>PROJECT SHOWCASE</p>
+                <h3 style={{ fontFamily: "Georgia,serif", fontSize: "clamp(26px,4vw,38px)", fontWeight: 500, margin: "10px 0" }}>Our project gallery is being curated.</h3>
+                <p style={{ color: "#655d51", lineHeight: 1.7, maxWidth: 560, margin: "0 auto" }}>Explore completed interior design, decoration, space planning and renovation projects here. New project features will appear in this collection.</p>
+              </div>
+            )}
           </div>
         </section>
       )}
