@@ -15,7 +15,8 @@ type SavedProduct = { key: string; businessSlug: string; businessName: string; p
 export default function CategoryListing({ businessName, businessSlug, products, categoryName }: {
   businessName: string; businessSlug: string; products: CategoryProduct[]; categoryName: string;
 }) {
-  const { addItem, count } = useCart();
+  const { addItem, items } = useCart();
+  const count = items.filter((item) => item.businessSlug === businessSlug).reduce((total, item) => total + item.quantity, 0);
   const [active, setActive] = useState<CategoryProduct | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
   const [size, setSize] = useState("");
@@ -45,7 +46,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
 
   return (
     <>
-      <div className="creation-category-cartbar"><Link href="/cart">View Cart <span>{count}</span> →</Link></div>
+      <div className="creation-category-cartbar"><Link href={`/cart?business=${businessSlug}`}>View Cart <span>{count}</span> →</Link></div>
       <section className="creation-category-list" aria-label={categoryName + " products"}>
         {products.length === 0 ? <p className="creation-category-empty">There are no products in this collection yet. Please check back soon.</p> : products.map((product) => (
           <button className="creation-category-product" key={product.id} type="button" onClick={() => openProduct(product)}>
