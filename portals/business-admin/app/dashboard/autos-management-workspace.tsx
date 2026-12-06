@@ -3,14 +3,16 @@
 import { useState } from "react";
 import AutosVehiclesManager from "./autos-vehicles/vehicles-manager";
 import CombinedVehicleCollection from "./autos-gallery/combined-vehicle-collection";
+import DirectAutosGalleryUploads from "./autos-gallery/direct-gallery-uploads";
 
-type Section = "brand_new" | "foreign_used" | "nigerian_used" | "full_collection";
+type Section = "brand_new" | "foreign_used" | "nigerian_used" | "full_collection" | "film_collection";
 
 const sections: { id: Section; label: string; detail: string }[] = [
   { id: "brand_new", label: "Brand New & Pre-Order", detail: "Vehicle listings and their photos/videos" },
   { id: "foreign_used", label: "Foreign Used", detail: "Vehicle listings and their photos/videos" },
   { id: "nigerian_used", label: "Nigerian Used", detail: "Vehicle listings and their photos/videos" },
   { id: "full_collection", label: "Full Car Collection", detail: "All listings combined from the three vehicle categories" },
+  { id: "film_collection", label: "Auto Film Collection", detail: "Dedicated vehicle video gallery" },
 ];
 
 export default function AutosManagementWorkspace({ canManage, showCosts }: { canManage: boolean; showCosts: boolean }) {
@@ -23,7 +25,7 @@ export default function AutosManagementWorkspace({ canManage, showCosts }: { can
       <header style={{ marginBottom: 16 }}>
         <p style={{ color: "#a32020", letterSpacing: 1.4, fontSize: 11, fontWeight: 800, margin: "0 0 7px" }}>YOU &amp; I AUTOS · INVENTORY &amp; COLLECTIONS</p>
         <h2 style={{ fontSize: 22, margin: "0 0 6px" }}>Vehicle listings</h2>
-        <p style={{ color: "#666", fontSize: 13, lineHeight: 1.55, margin: 0 }}>Manage each vehicle category in its own section. Upload photos and videos directly to each vehicle listing; the Full Car Collection combines those listings automatically.</p>
+        <p style={{ color: "#666", fontSize: 13, lineHeight: 1.55, margin: 0 }}>Manage each vehicle category in its own section. Upload photos and videos directly to each vehicle listing; the Full Car Collection combines those listings automatically. Auto Film Collection remains a separate video gallery.</p>
       </header>
 
       <nav aria-label="Autos vehicle collections" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(155px,1fr))", gap: 9, marginBottom: 16 }}>
@@ -43,6 +45,7 @@ export default function AutosManagementWorkspace({ canManage, showCosts }: { can
         {active === "foreign_used" && <AutosVehiclesManager key={active} canManage={canManage} showCosts={showCosts} condition="foreign_used" />}
         {active === "nigerian_used" && <AutosVehiclesManager key={active} canManage={canManage} showCosts={showCosts} condition="nigerian_used" />}
         {active === "full_collection" && <CombinedVehicleCollection />}
+        {active === "film_collection" && <DirectAutosGalleryUploads tab="films" />}
       </div>
     </section>
   );
