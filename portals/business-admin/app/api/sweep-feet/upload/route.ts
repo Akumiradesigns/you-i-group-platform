@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const key = `businesses/${access.business.id}/products/${randomUUID()}.${extension}`;
     const client = new S3Client({
       region,
-      endpoint: endpoint.replace(/\\/$/, ""),
+      endpoint: endpoint.endsWith("/") ? endpoint.slice(0, -1) : endpoint,
       forcePathStyle: true,
       credentials: { accessKeyId, secretAccessKey }
     });
