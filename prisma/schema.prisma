@@ -171,6 +171,8 @@ model BusinessMembership {
 
 enum VehicleCondition {
   BRAND_NEW
+  PRE_ORDER
+  FAIRLY_USED
   FOREIGN_USED
   NIGERIAN_USED
 }
@@ -285,6 +287,7 @@ model VehicleImage {
   url       String
   altText   String?
   sortOrder Int     @default(0)
+  mediaType String  @default("image")
   vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 }
 
