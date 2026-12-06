@@ -69,20 +69,45 @@ async function loadStats(sql: any, businessId: string): Promise<Stats> {
   };
 }
 
-function metricItems(stats: Stats) {
-  return [
+function metricItems(stats: Stats, businessSlug: string) {
+  const shared = [
     ["Clients / Customers", stats.customers],
     ["Enquiries / Projects", stats.enquiries],
-    ["Orders", stats.orders],
-    ["Products", stats.products],
-    ["Vehicles", stats.vehicles],
-    ["Talent profiles", stats.talents],
-    ["Bookings / Campaigns", stats.bookings],
-    ["Contracts", stats.contracts],
-    ["Payment records", stats.payments],
     ["Conversations", stats.conversations],
-    ["Project updates", stats.projectUpdates],
   ] as const;
+
+  const businessMetrics: Record<string, readonly (readonly [string, number])[]> = {
+    creation: [
+      ["Orders", stats.orders],
+      ["Products", stats.products],
+      ["Payment records", stats.payments],
+      ["Project updates", stats.projectUpdates],
+    ],
+    management: [
+      ["Talent profiles", stats.talents],
+      ["Bookings / Campaigns", stats.bookings],
+      ["Contracts", stats.contracts],
+      ["Payment records", stats.payments],
+    ],
+    "sweep-feet": [
+      ["Orders", stats.orders],
+      ["Products", stats.products],
+      ["Payment records", stats.payments],
+      ["Project updates", stats.projectUpdates],
+    ],
+    autos: [
+      ["Vehicle inventory", stats.vehicles],
+      ["Orders / Sales", stats.orders],
+      ["Payment records", stats.payments],
+    ],
+    structural: [
+      ["Project updates", stats.projectUpdates],
+      ["Contracts", stats.contracts],
+      ["Payment records", stats.payments],
+    ],
+  };
+
+  return [...shared, ...(businessMetrics[businessSlug] || [])];
 }
 
 export default async function DashboardPage({
@@ -201,7 +226,7 @@ export default async function DashboardPage({
             <p style={{ color: "#666", marginBottom: 0 }}>{descriptors[selected.slug] || "Business operations and administration"}</p>
           </section>
           <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(155px,1fr))", gap: 12 }}>
-            {metricItems(activeStats || emptyStats).map(([label, value]) => <div key={label} style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 }}>
+            {metricItems(activeStats || emptyStats, selected.slug).map(([label, value]) => <div key={label} style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 }}>
               <span style={{ color: "#777", fontSize: 13 }}>{label}</span><strong style={{ display: "block", fontSize: 25, marginTop: 6 }}>{value}</strong>
             </div>)}
           </section>
