@@ -301,7 +301,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                         <div className={project.media.length === 1 ? "creation-project-media creation-project-media-single" : "creation-project-media"}>
                           {project.media.map((item) => (
                             <div className="creation-project-media-item" key={item.id}>
-                              {item.contentType.startsWith("video/") ? <video src={item.url} controls playsInline preload="metadata" aria-label={project.title + " project video"} /> : <img src={item.url} alt={project.title + " — You & I Creation"} loading="lazy" decoding="async" />}
+                              {item.contentType.startsWith("video/") ? <video className="creation-project-video" src={item.url} autoPlay muted loop playsInline controls={false} preload="auto" aria-label={project.title + " project video"} /> : <img src={item.url} alt={project.title + " — You & I Creation"} loading="lazy" decoding="async" />}
                             </div>
                           ))}
                         </div>
