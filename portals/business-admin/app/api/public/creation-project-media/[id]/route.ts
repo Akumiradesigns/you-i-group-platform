@@ -21,7 +21,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{id:string}>
     INNER JOIN public."Business" b ON b."id"=a."businessId"
     INNER JOIN public."CreationProject" p ON p."id"=a."relatedEntityId" AND p."businessId"=a."businessId"
     WHERE a."id"=${id} AND b."slug"='creation' AND b."isActive"=true AND p."isPublic"=true
-      AND a."relatedEntityType"='CreationProject' AND a."isPublic"=true
+      AND a."relatedEntityType"='CreationProject'
       AND a."category" IN ('image','video') AND (a."contentType" LIKE 'image/%' OR a."contentType" LIKE 'video/%') LIMIT 1`;
   if(!rows.length)return NextResponse.json({error:"Published project media not found."},{status:404});
   const object=await client.send(new GetObjectCommand({Bucket:bucket,Key:String(rows[0].storageKey)}));
