@@ -74,7 +74,7 @@ export default function AutosVehicleGalleryPage() {
       const matchesYear = year === "All years" || String(v.year) === year;
       const conditionKey = v.condition.toLowerCase().replace(/[^a-z0-9]/g, "");
       const requiredCondition = conditionFilter.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const isFairlyUsed = conditionKey.includes("fairlyused");
+      const isFairlyUsed = conditionKey.includes("fairlyused") || conditionKey.includes("foreignused");
       const isNigerianUsed = conditionKey.includes("nigerianused");
       const isUsed = isFairlyUsed || isNigerianUsed;
       const isNewOrPreOrder = conditionKey === "new" || conditionKey.includes("brandnew") || conditionKey.includes("preorder") || conditionKey.includes("preordered");
