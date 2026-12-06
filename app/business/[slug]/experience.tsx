@@ -355,7 +355,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       {activeProduct.images.length > 1 && <div className="product-detail-thumbnails">
                         {activeProduct.images.map((image, index) => <button type="button" key={image.url + index} className={selection.imageIndex === index ? "active" : ""} onClick={() => setProductSelections((current) => ({ ...current, [activeProduct.id]: { ...selection, imageIndex: index } }))} aria-label={"Show photo " + (index + 1)}><img src={image.url} alt={image.altText ?? (activeProduct.name + " photo " + (index + 1))} /></button>)}
                       </div>}
-                      {activeProduct.videos?.map((video) => <video key={video.url} src={video.url} controls playsInline preload="metadata" aria-label={video.fileName} style={{width:"100%",maxHeight:360,marginTop:12,borderRadius:12,background:"#111"}} />)}
+                      {activeProduct.videos?.map((video) => <video key={video.url} src={video.url} controls playsInline preload="metadata" aria-label={video.fileName} style={{display:"block",width:"100%",height:"auto",maxHeight:"none",objectFit:"contain",aspectRatio:"auto",marginTop:12,borderRadius:12,background:"#111"}} />)}
                     </div>
                     <div className="product-detail-copy">
                       {activeProduct.category && <small>{activeProduct.category.name}</small>}
