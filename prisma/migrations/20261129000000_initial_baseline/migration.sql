@@ -20,7 +20,7 @@ CREATE TYPE "MessageSenderType" AS ENUM ('CUSTOMER', 'STAFF', 'SYSTEM');
 CREATE TYPE "InventoryMovementType" AS ENUM ('OPENING_BALANCE', 'RESTOCK', 'SALE', 'ADJUSTMENT_INCREASE', 'ADJUSTMENT_DECREASE', 'DAMAGE', 'RETURN', 'MISSING', 'JOB_USAGE', 'TRANSFER_IN', 'TRANSFER_OUT');
 
 -- CreateEnum
-CREATE TYPE "VehicleCondition" AS ENUM ('BRAND_NEW', 'FOREIGN_USED', 'NIGERIAN_USED');
+CREATE TYPE "VehicleCondition" AS ENUM ('BRAND_NEW', 'PRE_ORDER', 'FAIRLY_USED', 'FOREIGN_USED', 'NIGERIAN_USED');
 
 -- CreateEnum
 CREATE TYPE "VehicleAvailability" AS ENUM ('AVAILABLE', 'RESERVED', 'SOLD');
@@ -112,10 +112,72 @@ CREATE TABLE "Vehicle" (
     "exteriorColor" TEXT,
     "availability" "VehicleAvailability" NOT NULL DEFAULT 'AVAILABLE',
     "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "purchaseCostKobo" BIGINT NOT NULL DEFAULT 0,
+    "soldPriceKobo" BIGINT,
+    "saleDate" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "Vehicle_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AutosCustomer" (
+    "id" TEXT NOT NULL,
+    "businessId" TEXT NOT NULL,
+    "fullName" TEXT NOT NULL,
+    "phone" TEXT NOT NULL,
+    "address" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AutosCustomer_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AutosSale" (
+    "id" TEXT NOT NULL,
+    "businessId" TEXT NOT NULL,
+    "vehicleId" TEXT NOT NULL,
+    "customerId" TEXT NOT NULL,
+    "salePriceKobo" BIGINT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'PENDING',
+    "notes" TEXT,
+    "saleDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AutosSale_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AutosSalePayment" (
+    "id" TEXT NOT NULL,
+    "businessId" TEXT NOT NULL,
+    "saleId" TEXT NOT NULL,
+    "amountKobo" BIGINT NOT NULL,
+    "paymentMethod" TEXT,
+    "reference" TEXT,
+    "notes" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "AutosSalePayment_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "AutosVehicleCost" (
+    "id" TEXT NOT NULL,
+    "businessId" TEXT NOT NULL,
+    "vehicleId" TEXT NOT NULL,
+    "costType" TEXT NOT NULL,
+    "supplier" TEXT,
+    "description" TEXT NOT NULL,
+    "amountKobo" BIGINT NOT NULL,
+    "costDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "reference" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "AutosVehicleCost_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -125,6 +187,7 @@ CREATE TABLE "VehicleImage" (
     "url" TEXT NOT NULL,
     "altText" TEXT,
     "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "mediaType" TEXT NOT NULL DEFAULT 'image',
 
     CONSTRAINT "VehicleImage_pkey" PRIMARY KEY ("id")
 );
@@ -533,6 +596,7 @@ CREATE TABLE "BusinessAttachment" (
     "category" TEXT NOT NULL,
     "relatedEntityType" TEXT,
     "relatedEntityId" TEXT,
+    "isPublic" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -739,6 +803,33 @@ CREATE INDEX "Vehicle_make_model_year_idx" ON "Vehicle"("make", "model", "year")
 
 -- CreateIndex
 CREATE INDEX "Vehicle_priceKobo_idx" ON "Vehicle"("priceKobo");
+
+-- CreateIndex
+CREATE INDEX "AutosCustomer_businessId_phone_idx" ON "AutosCustomer"("businessId", "phone");
+
+-- CreateIndex
+CREATE INDEX "AutosCustomer_businessId_fullName_idx" ON "AutosCustomer"("businessId", "fullName");
+
+-- CreateIndex
+CREATE INDEX "AutosSale_businessId_status_saleDate_idx" ON "AutosSale"("businessId", "status", "saleDate");
+
+-- CreateIndex
+CREATE INDEX "AutosSale_vehicleId_status_idx" ON "AutosSale"("vehicleId", "status");
+
+-- CreateIndex
+CREATE INDEX "AutosSale_customerId_saleDate_idx" ON "AutosSale"("customerId", "saleDate");
+
+-- CreateIndex
+CREATE INDEX "AutosSalePayment_businessId_createdAt_idx" ON "AutosSalePayment"("businessId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "AutosSalePayment_saleId_createdAt_idx" ON "AutosSalePayment"("saleId", "createdAt");
+
+-- CreateIndex
+CREATE INDEX "AutosVehicleCost_businessId_costDate_idx" ON "AutosVehicleCost"("businessId", "costDate");
+
+-- CreateIndex
+CREATE INDEX "AutosVehicleCost_vehicleId_costDate_idx" ON "AutosVehicleCost"("vehicleId", "costDate");
 
 -- CreateIndex
 CREATE INDEX "Customer_phone_idx" ON "Customer"("phone");
@@ -976,6 +1067,30 @@ ALTER TABLE "BusinessMembership" ADD CONSTRAINT "BusinessMembership_businessId_f
 
 -- AddForeignKey
 ALTER TABLE "Vehicle" ADD CONSTRAINT "Vehicle_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosCustomer" ADD CONSTRAINT "AutosCustomer_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosSale" ADD CONSTRAINT "AutosSale_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosSale" ADD CONSTRAINT "AutosSale_vehicleId_fkey" FOREIGN KEY ("vehicleId") REFERENCES "Vehicle"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosSale" ADD CONSTRAINT "AutosSale_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "AutosCustomer"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosSalePayment" ADD CONSTRAINT "AutosSalePayment_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosSalePayment" ADD CONSTRAINT "AutosSalePayment_saleId_fkey" FOREIGN KEY ("saleId") REFERENCES "AutosSale"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosVehicleCost" ADD CONSTRAINT "AutosVehicleCost_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutosVehicleCost" ADD CONSTRAINT "AutosVehicleCost_vehicleId_fkey" FOREIGN KEY ("vehicleId") REFERENCES "Vehicle"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "VehicleImage" ADD CONSTRAINT "VehicleImage_vehicleId_fkey" FOREIGN KEY ("vehicleId") REFERENCES "Vehicle"("id") ON DELETE CASCADE ON UPDATE CASCADE;
