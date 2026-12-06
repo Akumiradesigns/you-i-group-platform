@@ -171,7 +171,7 @@ export default function AutosHomepage() {
 
         <div className="af-slides">
           {slides.map((item, index) => (
-            <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} aria-hidden={index !== slide}>
+            <article className={`${index === slide ? "af-slide active" : "af-slide"}${index === 0 ? " af-slide-first" : ""}`} key={item.eyebrow} aria-hidden={index !== slide}>
 <img className={index === 0 ? "af-slide-image af-slide-image-first" : "af-slide-image"} src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "You & I Autos luxury showroom"} />
               <div className="af-slide-shade" />
               <div className="af-copy">
@@ -474,6 +474,7 @@ export default function AutosHomepage() {
           .af-slide-image-first{z-index:0!important;object-fit:cover!important;object-position:center center!important}
           .af-slide-shade{z-index:1;background:linear-gradient(180deg,rgba(5,7,10,.58) 0%,rgba(5,7,10,.28) 48%,rgba(5,7,10,.12) 100%)}
           .af-copy{z-index:3;max-width:470px}
+          .af-slide-first .af-copy{transform:translateY(42px)}
           .af-eyebrow{font-size:9px;line-height:1.6;letter-spacing:2px;margin:0 0 17px}
           .af-copy h1{font-size:clamp(38px,9.2vw,48px);line-height:1.08;letter-spacing:-1.1px;margin:0 0 17px}
           .af-description{max-width:340px;font-size:14px;line-height:1.65;margin:0 0 22px}
