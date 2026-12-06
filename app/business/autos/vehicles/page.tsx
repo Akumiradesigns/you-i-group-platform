@@ -116,7 +116,7 @@ export default function AutosVehicleGalleryPage() {
         <a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20need%20help%20finding%20a%20vehicle." target="_blank" rel="noreferrer">SPEAK WITH OUR TEAM <b>↗</b></a>
         <Link href="/business/autos">BACK TO AUTOS HOME</Link>
       </footer>
-      <style jsx global>{\`
+      <style jsx global>{`
         #autos-showroom{min-height:100vh;background:#fff;color:#171918;font-family:Arial,Helvetica,sans-serif}
         #autos-showroom *{box-sizing:border-box}
         #autos-showroom a{text-decoration:none}
@@ -240,7 +240,7 @@ export default function AutosVehicleGalleryPage() {
           #autos-showroom .showroom-footer>a:nth-of-type(1){justify-self:start}
           #autos-showroom .showroom-footer>a:nth-of-type(2){grid-column:1}
         }
-      \`}</style>
+      `}</style>
     </main>
   );
 }
