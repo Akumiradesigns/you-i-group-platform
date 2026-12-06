@@ -194,7 +194,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
                     <Link href={`/business/creation/services/${serviceSlug(group.service)}`} style={{ color: "#8b6826", textDecoration: "none", fontSize: 13 }}>Explore service ↗</Link>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 16 }}>
-                    {group.items.map((item) => (
+                    {group.items.map((item: { id: string; fileName: string; contentType: string; url: string }) => (
                       <figure key={item.id} style={{ margin: 0, background: "#e9e2d4", overflow: "hidden" }}>
                         {item.contentType.startsWith("video/") ? <video src={item.url} controls playsInline preload="metadata" style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} /> : <img src={item.url} alt={group.service + " — You & I Creation"} loading="lazy" style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} />}
                       </figure>
