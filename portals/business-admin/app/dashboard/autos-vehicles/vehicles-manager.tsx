@@ -58,7 +58,7 @@ export default function AutosVehiclesManager({canManage,showCosts}:{canManage:bo
     <label style={label}>Exterior colour<input style={input} value={draft.exterior_color} onChange={e=>update("exterior_color",e.target.value)}/></label>
    </div>
    <label style={{...label,marginTop:12}}>Vehicle description<textarea required rows={4} maxLength={5000} style={input} value={draft.description} onChange={e=>update("description",e.target.value)}/></label>
-   <p style={{fontSize:12,color:"#777"}}>Vehicle photo/video uploads and ownership documents are not part of this form. Ownership documents remain Group Owner-only.</p>
+   <p style={{fontSize:12,color:"#777"}}>Save this vehicle first, then manage all its photos and videos directly from its listing below. Ownership documents remain Group Owner-only.</p>
    <div style={{display:"flex",gap:9,marginTop:14}}><button disabled={busy} style={{...button,opacity:busy?.6:1}}>{busy?"Saving…":editing?"Save changes":"Add vehicle"}</button><button type="button" onClick={close} style={{...button,background:"#eee",color:"#222"}}>Cancel</button></div>
   </form>}
   <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:12}}>
@@ -75,7 +75,7 @@ export default function AutosVehiclesManager({canManage,showCosts}:{canManage:bo
      <td style={{padding:12,borderBottom:"1px solid #eee"}}>{money(v.price_ngn)}</td>
      {showCosts&&<td style={{padding:12,borderBottom:"1px solid #eee"}}>{money(v.purchase_cost_ngn)}</td>}
      <td style={{padding:12,borderBottom:"1px solid #eee"}}>{v.availability}</td>
-     {canManage&&<td style={{padding:12,borderBottom:"1px solid #eee",whiteSpace:"nowrap"}}><button onClick={()=>setMediaVehicle(v)} style={{...button,padding:"7px 10px",marginRight:6,background:"#444"}}>Media</button><button onClick={()=>startEdit(v)} style={{...button,padding:"7px 10px",marginRight:6}}>Edit</button><button disabled={busy} onClick={()=>archive(v.id)} style={{...button,padding:"7px 10px",background:"#fff",color:"#922",border:"1px solid #e4caca"}}>Archive</button></td>}
+     {canManage&&<td style={{padding:12,borderBottom:"1px solid #eee",whiteSpace:"nowrap"}}><button onClick={()=>setMediaVehicle(v)} style={{...button,padding:"7px 10px",marginRight:6,background:"#444"}}>Photos &amp; videos</button><button onClick={()=>startEdit(v)} style={{...button,padding:"7px 10px",marginRight:6}}>Edit</button><button disabled={busy} onClick={()=>archive(v.id)} style={{...button,padding:"7px 10px",background:"#fff",color:"#922",border:"1px solid #e4caca"}}>Archive</button></td>}
     </tr>)}
     {!visible.length&&<tr><td colSpan={canManage?(showCosts?7:6):(showCosts?6:5)} style={{padding:24,textAlign:"center",color:"#777"}}>{active.length?"No vehicles match this search.":"No active vehicles are recorded yet."}</td></tr>}</tbody>
    </table>
