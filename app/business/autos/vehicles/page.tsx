@@ -180,8 +180,6 @@ export default function AutosVehicleGalleryPage() {
 
       <AutosDirectUploadGalleries />
 
-      <AutosDirectUploadGalleries />
-
       <section className="amg-footer">
         <p className="amg-section-label">YOUR NEXT DRIVE STARTS HERE</p>
         <h2>Let’s find the right <em>vehicle.</em></h2>
