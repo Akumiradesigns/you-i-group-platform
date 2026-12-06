@@ -191,7 +191,6 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
 
 
 
-      )}
 
       {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
         <section className="landing-products" id="business-products">
