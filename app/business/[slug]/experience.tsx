@@ -323,7 +323,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                     <p>Our completed interior design, decoration, space planning and renovation projects will be showcased here.</p>
                   </div>
                 )}
-              </section>     </section>
+              </section>
             </div>
           )}
           {activeProduct && (() => {
