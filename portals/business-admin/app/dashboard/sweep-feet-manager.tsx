@@ -122,12 +122,12 @@ export default function SweepFeetManager({section}:{section:Section}) {
       const uploaded:string[]=[];
       for(const file of Array.from(files)){
         if(file.size>8*1024*1024)throw new Error(file.name+" is larger than 8 MB.");
-        const sign=await fetch("/api/sweep-feet/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fileName:file.name,contentType:file.type,size:file.size})});
-        const signed=await sign.json();
-        if(!sign.ok)throw new Error(signed.error||"Unable to prepare image upload.");
-        const put=await fetch(signed.uploadUrl,{method:"PUT",headers:signed.headers,body:file});
-        if(!put.ok)throw new Error("Upload failed for "+file.name+". Please try again.");
-        uploaded.push(signed.imageUrl);
+        const payload=new FormData();
+        payload.append("file",file);
+        const response=await fetch("/api/sweep-feet/upload",{method:"POST",body:payload});
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.error||"Upload failed for "+file.name+". Please try again.");
+        uploaded.push(result.imageUrl);
       }
       setForm((current:any)=>({...current,imagesText:[...existing,...uploaded].join("\n")}));
       setMessage(uploaded.length+" product picture(s) uploaded.");
