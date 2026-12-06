@@ -5813,3 +5813,169 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     height:34px!important;
   }
 }
+
+
+/* You & I Creation — responsive editorial project portfolio */
+.business-landing-creation .creation-project-gallery{
+  margin-top:clamp(44px,6vw,78px);
+  padding:clamp(38px,5.5vw,70px) 0 0;
+  border-top:1px solid #d8d2c8;
+  color:#17130e;
+}
+.business-landing-creation .creation-project-gallery-heading{
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);
+  align-items:end;
+  gap:clamp(24px,4vw,54px);
+  margin-bottom:clamp(26px,4vw,42px);
+}
+.business-landing-creation .creation-project-gallery-title .landing-eyebrow{
+  margin:0 0 12px;
+  color:#b28b45;
+  font-size:11px;
+  line-height:1.5;
+  letter-spacing:.2em;
+}
+.business-landing-creation .creation-project-gallery-title h2{
+  margin:0;
+  color:#17130e;
+  font:400 clamp(44px,6vw,72px)/.98 Georgia,"Times New Roman",serif;
+  letter-spacing:-.045em;
+}
+.business-landing-creation .creation-project-gallery-intro{
+  max-width:440px;
+  margin:0 0 4px;
+  color:#655d51;
+  font:400 16px/1.8 Arial,sans-serif;
+}
+.business-landing-creation .creation-project-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(28px,4vw,54px) clamp(20px,3vw,36px);
+}
+.business-landing-creation .creation-project-card{min-width:0}
+.business-landing-creation .creation-project-media{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.business-landing-creation .creation-project-media-single{grid-template-columns:minmax(0,1fr)}
+.business-landing-creation .creation-project-media-item{
+  min-width:0;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  background:#e8e2d8;
+}
+.business-landing-creation .creation-project-media-single .creation-project-media-item{aspect-ratio:16/10}
+.business-landing-creation .creation-project-media-item img,
+.business-landing-creation .creation-project-media-item video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.business-landing-creation .creation-project-caption{
+  padding:16px 0 0;
+  border-bottom:1px solid #cfc8bc;
+  padding-bottom:14px;
+}
+.business-landing-creation .creation-project-name-row{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 14px;
+}
+.business-landing-creation .creation-project-name-row h3{
+  margin:0;
+  color:#17130e;
+  font:400 clamp(22px,2.5vw,30px)/1.15 Georgia,"Times New Roman",serif;
+}
+.business-landing-creation .creation-project-name-row span{
+  color:#8b6826;
+  font:600 10px/1.5 Arial,sans-serif;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.business-landing-creation .creation-project-location,
+.business-landing-creation .creation-project-description{
+  margin:9px 0 0;
+  color:#655d51;
+  font:400 13px/1.65 Arial,sans-serif;
+}
+.business-landing-creation .creation-project-empty{
+  padding:clamp(25px,4vw,42px) clamp(20px,4vw,42px);
+  border:1px solid #d8d0c3;
+  background:#f8f6f1;
+  text-align:left;
+}
+.business-landing-creation .creation-project-empty>span{
+  color:#9a742c;
+  font:700 10px/1.5 Arial,sans-serif;
+  letter-spacing:.2em;
+}
+.business-landing-creation .creation-project-empty h3{
+  max-width:620px;
+  margin:12px 0 8px;
+  color:#17130e;
+  font:400 clamp(25px,3vw,36px)/1.12 Georgia,"Times New Roman",serif;
+}
+.business-landing-creation .creation-project-empty p{
+  max-width:620px;
+  margin:0;
+  color:#655d51;
+  font:400 14px/1.7 Arial,sans-serif;
+}
+@media(max-width:700px){
+  .business-landing-creation .creation-project-gallery{
+    margin-top:38px;
+    padding-top:30px;
+  }
+  .business-landing-creation .creation-project-gallery-heading{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:13px;
+    margin-bottom:24px;
+  }
+  .business-landing-creation .creation-project-gallery-title .landing-eyebrow{
+    max-width:100%;
+    margin-bottom:9px;
+    font-size:9px;
+    letter-spacing:.17em;
+    line-height:1.6;
+  }
+  .business-landing-creation .creation-project-gallery-title h2{
+    font-size:clamp(43px,12vw,56px);
+    line-height:.98;
+    letter-spacing:-.045em;
+  }
+  .business-landing-creation .creation-project-gallery-intro{
+    max-width:34rem;
+    margin:0;
+    font-size:14px;
+    line-height:1.7;
+  }
+  .business-landing-creation .creation-project-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:28px;
+  }
+  .business-landing-creation .creation-project-media{gap:6px}
+  .business-landing-creation .creation-project-media-item{aspect-ratio:4/3}
+  .business-landing-creation .creation-project-media-single .creation-project-media-item{aspect-ratio:4/3}
+  .business-landing-creation .creation-project-caption{padding-top:12px;padding-bottom:12px}
+  .business-landing-creation .creation-project-name-row{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:5px;
+  }
+  .business-landing-creation .creation-project-name-row h3{font-size:25px}
+  .business-landing-creation .creation-project-name-row span{font-size:9px}
+  .business-landing-creation .creation-project-location,
+  .business-landing-creation .creation-project-description{font-size:12px;line-height:1.6}
+  .business-landing-creation .creation-project-empty{
+    padding:24px 20px;
+  }
+  .business-landing-creation .creation-project-empty h3{font-size:27px;line-height:1.12}
+  .business-landing-creation .creation-project-empty p{font-size:13px;line-height:1.65}
+}
