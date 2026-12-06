@@ -140,7 +140,7 @@ export default function AutosVehicleGalleryPage() {
                 <article className="amg-card" key={vehicle.id}>
                   <Link className="amg-photo" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`} aria-label={`View ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
                     {image?.url && !failed ? (
-                      <img src={image.url} alt={image.altText ?? `${vehicle.year} ${vehicle.make} ${vehicle.model}`} loading={index < 4 ? "eager" : "lazy"} onError={() => markImageFailed(vehicle.id)} />
+                      image.mediaType === "video" ? <video src={image.url} muted playsInline preload="metadata" /> : <img src={image.url} alt={image.altText ?? `${vehicle.year} ${vehicle.make} ${vehicle.model}`} loading={index < 4 ? "eager" : "lazy"} onError={() => markImageFailed(vehicle.id)} />
                     ) : (
                       <div className="amg-photo-fallback"><span>YOU &amp; I AUTOS</span><small>VEHICLE PHOTOGRAPH</small></div>
                     )}
@@ -224,7 +224,7 @@ export default function AutosVehicleGalleryPage() {
         #autos-marketplace-gallery .amg-card{min-width:0;background:#fff;border:1px solid #e7e3dc;transition:transform .25s ease,box-shadow .25s ease}
         #autos-marketplace-gallery .amg-card:hover{transform:translateY(-4px);box-shadow:0 20px 45px rgba(25,22,18,.09)}
         #autos-marketplace-gallery .amg-photo{position:relative;display:block;aspect-ratio:1.34;background:#e9e7e2;overflow:hidden;text-decoration:none}
-        #autos-marketplace-gallery .amg-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+        #autos-marketplace-gallery .amg-photo img,.amg-photo video{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
         #autos-marketplace-gallery .amg-card:hover .amg-photo img{transform:scale(1.035)}
         #autos-marketplace-gallery .amg-condition{position:absolute;top:15px;left:15px;background:rgba(249,248,245,.96);padding:8px 11px;font-size:8px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:#383633}
         #autos-marketplace-gallery .amg-photo-count{position:absolute;right:14px;bottom:14px;background:rgba(12,14,17,.78);color:#fff;padding:8px 10px;font-size:8px;letter-spacing:1.4px;font-weight:700}
