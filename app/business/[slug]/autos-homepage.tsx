@@ -11,7 +11,7 @@ type Vehicle = {
   id: string; make: string; model: string; year: number; trim: string | null;
   vehicleType: string; mileageKm: number | null; condition: string; priceKobo: string;
   description: string; transmission: string | null; fuelType: string | null;
-  exteriorColor: string | null; images: { url: string; altText: string | null }[];
+  exteriorColor: string | null; images: { url: string; altText: string | null; mediaType?: string }[];
 };
 
 const slides = [
@@ -199,12 +199,12 @@ export default function AutosHomepage() {
 
 
       <section className="af-catalogue" id="buy-vehicle">
-        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>Explore Our Full Collection</h2><p>Browse every available vehicle — brand new, pre-order, foreign-used and Nigerian-used — all in one place.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
+        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>Explore Our Full Collection</h2><p>Browse every available vehicle — brand new, pre-order, fairly used and Nigerian-used — all in one place.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
 
         {loading ? <p className="af-empty">Loading available vehicles…</p> : vehicles.length ? (
           <>
             <div className="af-vehicle-row" aria-label="Full vehicle marketplace" aria-live="polite">{vehicles.slice(0, 12).map((vehicle) => <Link className="af-vehicle-card" key={vehicle.id} href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`} aria-label={`View details for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
-              <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU &amp; I AUTOS</div></> : <div className="af-no-image is-visible">YOU &amp; I AUTOS</div>}<small>{vehicle.condition}</small></div>
+              <div className="af-vehicle-image">{vehicle.images[0]?.url ? <>{vehicle.images[0].mediaType === "video" ? <video src={vehicle.images[0].url} muted playsInline preload="metadata" /> : <img src={vehicle.images[0].url} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} />}<div className="af-no-image">YOU &amp; I AUTOS</div></> : <div className="af-no-image is-visible">YOU &amp; I AUTOS</div>}<small>{vehicle.condition}</small></div>
               <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><span className="af-vehicle-details">View Details <span aria-hidden="true">↗</span></span></div>
             </Link>)}</div>
             <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View More Vehicles <span aria-hidden="true">↗</span></Link></div>
@@ -273,7 +273,7 @@ export default function AutosHomepage() {
               <a className="af-footer-contact-link" href="https://wa.me/2349162534308" target="_blank" rel="noreferrer"><span className="af-footer-whatsapp-dot">↗</span> WhatsApp enquiries</a>
             </div>
             <div className="af-footer-directory">
-              <nav className="af-footer-links" aria-label="Explore You & I Autos"><h3>DISCOVER</h3><Link href="/business/autos/vehicles?condition=BRAND_NEW">New &amp; Pre-Order</Link><Link href="/business/autos/vehicles?condition=USED">Foreign &amp; Nigerian Used</Link><Link href="/business/autos/vehicles">Vehicle Collection</Link><Link href="/business/autos/videos">The Video Gallery</Link></nav>
+              <nav className="af-footer-links" aria-label="Explore You & I Autos"><h3>DISCOVER</h3><Link href="/business/autos/vehicles?condition=BRAND_NEW">New &amp; Pre-Order</Link><Link href="/business/autos/vehicles?condition=USED">Fairly Used &amp; Nigerian Used</Link><Link href="/business/autos/vehicles">Vehicle Collection</Link><Link href="/business/autos/videos">The Video Gallery</Link></nav>
               <nav className="af-footer-links" aria-label="You & I Autos services"><h3>OUR SERVICES</h3><Link href="/business/autos/services/pre-order">Pre-Order</Link><Link href="/business/autos/services/vehicle-sourcing">Vehicle Sourcing</Link><Link href="/business/autos/services/car-rentals">Car Rentals</Link><Link href="/business/autos/services/car-financing">Car Financing</Link></nav>
             </div>
 
