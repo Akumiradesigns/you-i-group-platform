@@ -92,7 +92,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         priceKobo: product.priceKobo.toString(),
         stock: product.stock,
         category: product.category,
-        images: product.images,
+        images: product.images.map((image) => {
+          if (slug !== "sweep-feet") return image;
+          try {
+            const parsed = new URL(image.url);
+            const segments = parsed.pathname.split("/").filter(Boolean);
+            const businessIndex = segments.indexOf("businesses");
+            if (businessIndex < 0) return image;
+            const key = segments.slice(businessIndex).join("/");
+            if (!/^businesses\\/[A-Za-z0-9_-]+\\/products\\/[A-Za-z0-9._-]+$/.test(key)) return image;
+            return { ...image, url: `https://you-i-group-admin-production.up.railway.app/api/sweep-feet/image?key=${encodeURIComponent(key)}` };
+          } catch {
+            return image;
+          }
+        }),
         videos: (videosByProduct.get(product.id) ?? []).map((video) => ({ url: `https://you-i-group-admin-production.up.railway.app/api/public/product-media/${video.id}`, fileName: video.fileName, contentType: video.contentType })),
         variants: product.variants.map((variant) => ({ ...variant, priceKobo: variant.priceKobo.toString() }))
       }))
