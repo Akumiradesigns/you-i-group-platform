@@ -9,7 +9,7 @@ const services = [
   { id: "renovation", name: "Renovation" },
   { id: "3d-visualisation", name: "3D Visualisation" },
 ];
-type Attachment = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
+type Attachment = { id: string; fileName: string; contentType: string; category: string; isPublic: boolean; createdAt: string; downloadUrl?: string };
 
 export default function CreationMediaManager() {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -64,6 +64,22 @@ export default function CreationMediaManager() {
     } finally { setBusy(null); }
   }
 
+  async function setPublished(file: Attachment, serviceId: string, isPublic: boolean) {
+    setErrors(old => ({ ...old, [serviceId]: "" }));
+    try {
+      const response = await fetch("/api/attachments?business=creation", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "publish", id: file.id, isPublic })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update website visibility.");
+      await refresh(serviceId);
+      setMessages(old => ({ ...old, [serviceId]: isPublic ? "Published on the customer website." : "Removed from the customer website." }));
+    } catch (error) {
+      setErrors(old => ({ ...old, [serviceId]: error instanceof Error ? error.message : "Unable to update website visibility." }));
+    }
+  }
+
   async function remove(file: Attachment, serviceId: string) {
     if (!window.confirm("Delete " + file.fileName + " from this service?")) return;
     setDeleting(file.id);
@@ -94,6 +110,8 @@ export default function CreationMediaManager() {
           {items.length ? <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{items.map(file => <div key={file.id} style={{ width: 120, display: "grid", gap: 4 }}>
             {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: 116, height: 88, objectFit: "cover", borderRadius: 6, border: "1px solid #ddd" }} /> : <div style={{ width: 116, height: 88, display: "grid", placeItems: "center", background: "#f3f3f0", border: "1px solid #ddd", borderRadius: 6 }}>VIDEO</div>}
             {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11 }}>{file.fileName}</span>}
+            <span style={{ fontSize: 11, color: file.isPublic ? "#176b3a" : "#777" }}>{file.isPublic ? "Visible on website" : "Admin only"}</span>
+            <button type="button" onClick={() => setPublished(file, service.id, !file.isPublic)} style={{ fontSize: 11, color: file.isPublic ? "#8a4b00" : "#176b3a" }}>{file.isPublic ? "Unpublish" : "Publish to website"}</button>
             <button type="button" disabled={deleting === file.id} onClick={() => remove(file, service.id)} style={{ fontSize: 11, color: "#a32121" }}>{deleting === file.id ? "Deleting…" : "Delete file"}</button>
           </div>)}</div> : <p style={{ margin: 0, color: "#777", fontSize: 12 }}>No photos or videos uploaded for this service yet.</p>}
         </div>}
