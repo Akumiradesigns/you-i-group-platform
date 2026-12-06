@@ -31,7 +31,9 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unsupported image type." }, { status: 415 });
     }
     const bytes = await object.Body.transformToByteArray();
-    return new NextResponse(bytes, {
+    const body = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(body).set(bytes);
+    return new NextResponse(body, {
       headers: {
         "Content-Type": contentType,
         "Content-Length": String(bytes.byteLength),
