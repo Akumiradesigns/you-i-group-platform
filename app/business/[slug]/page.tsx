@@ -22,6 +22,26 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
     ? `https://wa.me/${business.whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello, I would like to contact the ${business.name} team. Please assist me.`)}`
     : "#enquiry";
 
+  const creationWork = business.slug === "creation"
+    ? (await Promise.all(business.services.map(async (service) => {
+        const id = service === "3D Visualization" ? "3d-visualisation" : serviceSlug(service);
+        try {
+          const response = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/creation-service-media?service=" + encodeURIComponent(id), { cache: "no-store" });
+          if (!response.ok) return { service, items: [] as { id: string; fileName: string; contentType: string; url: string }[] };
+          const data = await response.json();
+          return {
+            service,
+            items: (data.media || []).map((item: { id: string; fileName: string; contentType: string; url: string }) => ({
+              ...item,
+              url: "https://you-i-group-admin-production.up.railway.app" + item.url
+            }))
+          };
+        } catch {
+          return { service, items: [] as { id: string; fileName: string; contentType: string; url: string }[] };
+        }
+      }))).filter((group) => group.items.length > 0)
+    : [];
+
   return (
     <main className={`business-landing business-landing-${business.slug}`}>
       <header className="landing-nav">
@@ -153,6 +173,37 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       )}
 
 
+
+      {business.slug === "creation" && creationWork.length > 0 && (
+        <section className="creation-home-work" aria-labelledby="creation-home-work-title" style={{ padding: "clamp(52px,7vw,92px) clamp(22px,5vw,72px)", background: "#f7f4ed" }}>
+          <div style={{ maxWidth: 1320, margin: "0 auto" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "end", gap: 18, marginBottom: 30 }}>
+              <div>
+                <p className="landing-eyebrow">YOU &amp; I CREATION / SELECTED WORK</p>
+                <h2 id="creation-home-work-title" style={{ fontFamily: "Georgia,serif", fontSize: "clamp(32px,5vw,54px)", lineHeight: 1.08, margin: "10px 0 0", color: "#17130e" }}>Spaces brought to life.</h2>
+              </div>
+              <p style={{ maxWidth: 420, color: "#655d51", lineHeight: 1.65, margin: 0 }}>Explore selected interior projects and ideas, organised by service.</p>
+            </div>
+            <div style={{ display: "grid", gap: 34 }}>
+              {creationWork.map((group) => (
+                <section key={group.service} aria-label={group.service}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14 }}>
+                    <h3 style={{ margin: 0, fontSize: "clamp(18px,2.4vw,24px)", color: "#211c15" }}>{group.service}</h3>
+                    <Link href={`/business/creation/services/${serviceSlug(group.service)}`} style={{ color: "#8b6826", textDecoration: "none", fontSize: 13 }}>Explore service ↗</Link>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 16 }}>
+                    {group.items.map((item) => (
+                      <figure key={item.id} style={{ margin: 0, background: "#e9e2d4", overflow: "hidden" }}>
+                        {item.contentType.startsWith("video/") ? <video src={item.url} controls playsInline preload="metadata" style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} /> : <img src={item.url} alt={group.service + " — You & I Creation"} loading="lazy" style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} />}
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {(business.mode === "commerce-and-services" || business.mode === "vehicles") && (
         <section className="landing-products" id="business-products">
