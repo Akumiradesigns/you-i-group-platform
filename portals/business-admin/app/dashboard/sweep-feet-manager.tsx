@@ -14,7 +14,7 @@ const sweepCategories = ["Cleaning Chemicals","Cleaning Machines","Cleaning Equi
 const blank = {customerName:"",customerPhone:"",customerEmail:"",serviceName:"",description:"",status:"ENQUIRY",inspectionAt:"",quotationNaira:"",quotationNotes:"",sku:"",name:"",priceNaira:"",stock:"0",categoryName:"Cleaning Chemicals",imagesText:"",variants:[] as Array<{id?:string;sku:string;size:string;priceNaira:string;stock:string}>,isActive:true};
 
 
-type ServiceFile = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
+type ServiceFile = { id: string; fileName: string; contentType: string; category: string; createdAt: string; isPublic?: boolean; downloadUrl?: string };
 
 function ServiceAttachments({ serviceId, reference }: { serviceId: string; reference: string }) {
   const [files, setFiles] = useState<ServiceFile[]>([]);
@@ -38,6 +38,22 @@ function ServiceAttachments({ serviceId, reference }: { serviceId: string; refer
   }
 
   useEffect(() => { if (expanded) refresh().catch(e => setError(e instanceof Error ? e.message : "Unable to load service files.")); }, [serviceId, expanded]);
+
+  async function togglePublic(file: ServiceFile) {
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/attachments?business=sweep-feet", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "publish", id: file.id, isPublic: !file.isPublic })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update gallery approval.");
+      await refresh();
+      setMessage(file.isPublic ? "Photo removed from the public gallery." : "Photo approved for the public gallery.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to update gallery approval.");
+    } finally { setBusy(false); }
+  }
 
   async function upload(selected: FileList | null) {
     if (!selected?.length) return;
@@ -82,8 +98,9 @@ function ServiceAttachments({ serviceId, reference }: { serviceId: string; refer
     {message && <span role="status" style={{ fontSize: 12, color: "#176b3a" }}>{message}</span>}
     {files.length > 0 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       {files.map(file => <div key={file.id} style={{ width: 112, display: "grid", gap: 4 }}>
-        {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: 108, height: 84, objectFit: "cover", borderRadius: 6, border: "1px solid #ddd", background: "#fff" }} /> : <div style={{ width: 108, height: 84, display: "grid", placeItems: "center", border: "1px solid #ddd", borderRadius: 6, background: "#fff", fontSize: 12 }}>{file.category.toUpperCase()}</div>}
+        {file.contentType.startsWith("image/") && file.downloadUrl ? <img src={file.downloadUrl} alt={file.fileName} style={{ width: 108, height: 84, objectFit: "cover", borderRadius: 6, border: "1px solid #ddd", background: "#fff" }} /> : file.contentType.startsWith("video/") && file.downloadUrl ? <video src={file.downloadUrl} controls playsInline style={{ width: 108, height: 84, objectFit: "cover", borderRadius: 6, border: "1px solid #ddd", background: "#fff" }} /> : <div style={{ width: 108, height: 84, display: "grid", placeItems: "center", border: "1px solid #ddd", borderRadius: 6, background: "#fff", fontSize: 12 }}>{file.category.toUpperCase()}</div>}
         {file.downloadUrl ? <a href={file.downloadUrl} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: "#245d9c", overflowWrap: "anywhere" }}>{file.fileName}</a> : <span style={{ fontSize: 11 }}>{file.fileName}</span>}
+        {(file.category === "image" || file.category === "video") && <button type="button" disabled={busy} onClick={() => togglePublic(file)} style={{ ...buttonStyle, padding: "6px 7px", fontSize: 10, background: file.isPublic ? "#e9f5ec" : "#eee", color: file.isPublic ? "#176b3a" : "#333" }}>{file.isPublic ? "Published · Remove" : "Approve for gallery"}</button>}
       </div>)}
     </div>}
     </>}
