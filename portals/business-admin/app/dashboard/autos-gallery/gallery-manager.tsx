@@ -1,4 +1,5 @@
 "use client";
+import {useState} from "react";
 import DirectAutosGalleryUploads from "./direct-gallery-uploads";
 type Gallery="brand"|"foreign"|"nigerian"|"all"|"films";
 const tabs:{id:Gallery;title:string;description:string}[]=[
@@ -9,7 +10,7 @@ const tabs:{id:Gallery;title:string;description:string}[]=[
 {id:"films",title:"Auto Film Collection",description:"Upload videos directly to the Auto Film Collection."}
 ];
 export default function AutosGalleryManager(){
- const [tab,setTab]=React.useState<Gallery>("brand");
+ const [tab,setTab]=useState<Gallery>("brand");
  const current=tabs.find(x=>x.id===tab)!;
  return <section>
   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(165px,1fr))",gap:9,marginBottom:20}}>
