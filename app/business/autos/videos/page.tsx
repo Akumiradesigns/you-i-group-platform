@@ -1,6 +1,12 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
-const vehicleVideos = [
+const ADMIN = "https://you-i-group-admin-production.up.railway.app";
+type VehicleVideo = { title: string; category: string; description: string; src: string; poster?: string; contentType?: string };
+
+const vehicleVideos: VehicleVideo[] = [
   {
     title: "Featured Vehicle Film",
     category: "VEHICLE SHOWCASE",
@@ -11,6 +17,31 @@ const vehicleVideos = [
 ];
 
 export default function AutosVideoGalleryPage() {
+  const [videos, setVideos] = useState<VehicleVideo[]>(vehicleVideos);
+
+  useEffect(() => {
+    let active = true;
+    fetch(ADMIN + "/api/public/autos-film-collection", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Film collection unavailable");
+        return response.json();
+      })
+      .then((data) => {
+        if (!active || !Array.isArray(data.films)) return;
+        const uploaded = data.films.map((film: any): VehicleVideo => ({
+          title: film.title || "You & I Autos Film",
+          category: film.category || "VEHICLE SHOWCASE",
+          description: film.description || "Vehicle film from the You & I Autos collection.",
+          src: film.src?.startsWith("http") ? film.src : ADMIN + (film.src || ""),
+          poster: film.poster,
+          contentType: film.contentType || "video/mp4",
+        })).filter((film: VehicleVideo) => film.src.startsWith(ADMIN + "/"));
+        setVideos([...vehicleVideos, ...uploaded]);
+      })
+      .catch(() => { /* Keep the original featured film visible if the upload feed is unavailable. */ });
+    return () => { active = false; };
+  }, []);
+
   return (
     <main className="autos-film-page">
       <section className="av-hero">
@@ -35,15 +66,15 @@ export default function AutosVideoGalleryPage() {
             <h2>Featured <em>films</em></h2>
             <span className="av-subtitle">A closer look at the vehicles we bring to you.</span>
           </div>
-          <span className="av-count">{String(vehicleVideos.length).padStart(2, "0")} FILM{vehicleVideos.length === 1 ? "" : "S"}</span>
+          <span className="av-count">{String(videos.length).padStart(2, "0")} FILM{videos.length === 1 ? "" : "S"}</span>
         </div>
 
         <div className="av-film-grid">
-          {vehicleVideos.map((video, index) => (
+          {videos.map((video, index) => (
             <article className="av-film-card" key={video.src}>
               <div className="av-film-player">
                 <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
-                  <source src={video.src} type="video/quicktime" />
+                  <source src={video.src} type={video.contentType || (video.src.toLowerCase().endsWith(".mov") ? "video/quicktime" : "video/mp4")} />
                   Your browser does not support this video.
                 </video>
                 <span className="av-film-index">FILM {String(index + 1).padStart(2, "0")}</span>
