@@ -289,7 +289,7 @@ export default function AutosVehicleGalleryPage() {
           #autos-marketplace-gallery .amg-condition{top:7px;#autos-marketplace-gallery .amg-condition{top:7px;left:7px;padding:6px;font-size:8px}
         }
         @media(max-width:360px){#autos-marketplace-gallery .amg-grid{grid-template-columns:1fr}}
-      `}
+
         /* Full Autos gallery: two borderless vehicle columns at every viewport. */
         #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px}
         #autos-marketplace-gallery .amg-card{background:transparent;border:0;box-shadow:none;transition:none}
@@ -316,8 +316,7 @@ export default function AutosVehicleGalleryPage() {
         @media(max-width:360px){
           #autos-marketplace-gallery .amg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
         }
-
-      </style>
+      `}</style>
     </main>
   );
 }
