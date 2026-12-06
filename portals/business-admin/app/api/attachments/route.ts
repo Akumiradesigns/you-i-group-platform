@@ -152,6 +152,10 @@ export async function DELETE(request: Request) {
       const publicImageUrl = "https://you-i-group-admin-production.up.railway.app/api/public/product-media/" + id;
       await ctx.sql`DELETE FROM public."ProductImage" WHERE "productId"=${file.relatedEntityId} AND "url"=${publicImageUrl}`;
     }
+    if (ctx.business.slug === "autos" && file.relatedEntityType === "Vehicle" && file.relatedEntityId && file.category === "image") {
+      const publicImageUrl = "https://you-i-group-admin-production.up.railway.app/api/public/autos-vehicle-media/" + id;
+      await ctx.sql`DELETE FROM public."VehicleImage" WHERE "vehicleId"=${file.relatedEntityId} AND "url"=${publicImageUrl}`;
+    }
     await ctx.sql`
       WITH removed AS (
         DELETE FROM public."BusinessAttachment" WHERE "id"=${id} AND "businessId"=${ctx.business.id}
