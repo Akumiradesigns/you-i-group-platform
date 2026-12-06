@@ -50,7 +50,7 @@ export default function AutosVideoGalleryPage() {
           {vehicleVideos.map((video, index) => (
             <article className="av-film-card" key={video.src}>
               <div className="av-film-player">
-                <video controls playsInline preload="metadata" poster={video.poster} aria-label={video.title}>
+                <video controls playsInline preload="metadata" poster={video.poster || undefined} aria-label={video.title}>
                   <source src={video.src} type={video.contentType || "video/mp4"} />
                   Your browser does not support this video.
                 </video>
