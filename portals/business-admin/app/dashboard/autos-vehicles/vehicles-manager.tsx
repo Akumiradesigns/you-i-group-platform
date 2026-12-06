@@ -7,6 +7,8 @@ type Vehicle = {
   id: string;
   make: string;
   model: string;
+  trim: string | null;
+  transmission: string | null;
   model_year: number;
   vehicle_type: string;
   mileage_km: number | null;
@@ -25,6 +27,8 @@ type Condition = "brand_new" | "foreign_used" | "nigerian_used";
 type Draft = {
   make: string;
   model: string;
+  trim: string;
+  transmission: string;
   model_year: string;
   vehicle_type: string;
   condition: Condition;
@@ -37,7 +41,7 @@ type Draft = {
 };
 
 const emptyDraft = (condition: Condition): Draft => ({
-  make: "", model: "", model_year: String(new Date().getFullYear()), vehicle_type: "Car",
+  make: "", model: "", trim: "", transmission: "", model_year: String(new Date().getFullYear()), vehicle_type: "Car",
   condition, mileage_km: "", price_ngn: "", purchase_cost_ngn: "", exterior_color: "",
   fuel_type: "", description: "",
 });
@@ -89,6 +93,8 @@ export default function AutosVehiclesManager({ canManage, showCosts, condition }
     setDraft({
       make: vehicle.make,
       model: vehicle.model,
+      trim: vehicle.trim || "",
+      transmission: vehicle.transmission || "",
       model_year: String(vehicle.model_year),
       vehicle_type: vehicle.vehicle_type || "Car",
       condition,
@@ -138,6 +144,8 @@ export default function AutosVehiclesManager({ canManage, showCosts, condition }
           id: data.id,
           make: draft.make,
           model: draft.model,
+          trim: draft.trim || null,
+          transmission: draft.transmission || null,
           model_year: Number(draft.model_year),
           vehicle_type: draft.vehicle_type,
           mileage_km: draft.mileage_km ? Number(draft.mileage_km) : null,
