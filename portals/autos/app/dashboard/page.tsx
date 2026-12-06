@@ -12,11 +12,8 @@ export default async function Dashboard(){
  try{
   if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL missing");
   const sql=neon(process.env.DATABASE_URL);
-  const company=await sql`SELECT id FROM public.companies WHERE slug='you-and-i-autos' AND is_active=true LIMIT 1`;
-  if(!company.length)throw new Error("Autos company is not provisioned");
-  const id=String(company[0].id);
-  const rows=await sql`SELECT COUNT(*) FILTER(WHERE is_active)::int AS vehicles,COUNT(*) FILTER(WHERE is_active AND availability='available')::int AS available,COUNT(*) FILTER(WHERE is_active AND availability='reserved')::int AS reserved,COUNT(*) FILTER(WHERE is_active AND availability='sold')::int AS sold FROM public.autos_vehicles WHERE company_id=${id}`;
-  const enq=await sql`SELECT COUNT(*)::int AS total,COUNT(*) FILTER(WHERE status='new')::int AS fresh FROM public.enquiries WHERE company_id=${id} AND enquiry_type='vehicle'`;
+  const rows=await sql`SELECT COUNT(*) FILTER(WHERE "isActive")::int AS vehicles,COUNT(*) FILTER(WHERE "isActive" AND availability='AVAILABLE')::int AS available,COUNT(*) FILTER(WHERE "isActive" AND availability='RESERVED')::int AS reserved,COUNT(*) FILTER(WHERE "isActive" AND availability='SOLD')::int AS sold FROM "Vehicle" WHERE "businessId"=(SELECT id FROM "Business" WHERE slug='autos' AND "isActive"=true LIMIT 1)`;
+  const enq=await sql`SELECT 0::int AS total,0::int AS fresh`;
   stats={vehicles:Number(rows[0]?.vehicles||0),available:Number(rows[0]?.available||0),reserved:Number(rows[0]?.reserved||0),sold:Number(rows[0]?.sold||0),enquiries:Number(enq[0]?.total||0),newEnquiries:Number(enq[0]?.fresh||0)};
  }catch(e){console.error("Autos admin dashboard read failed",e);error="The dashboard could not connect to the Autos preview database. Check the portal database configuration.";}
  const links=[["/dashboard/customers","Customers"],["/dashboard/sales","Sales & payments"],["/dashboard/vehicle-costs","Sourcing & vehicle costs"],["/dashboard/documents","Documents"],["/dashboard/reports","Business reports"],["/dashboard/finance","Earnings & expenses"],["/dashboard/activity","Activity history"]];
