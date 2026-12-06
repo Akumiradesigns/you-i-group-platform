@@ -144,7 +144,6 @@ export default function AutosHomepage() {
     });
   }, [vehicles, category]);
 
-  const hasMoreVehicles = visibleVehicles.length > 4;
 
   return (
     <main className="autos-fresh">
@@ -206,16 +205,10 @@ export default function AutosHomepage() {
         <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <>
-            <div className="af-vehicle-row" ref={vehicleTrackRef} aria-label="Swipe horizontally to explore vehicles" aria-live="polite">{visibleVehicles.map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
-              <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt="" aria-hidden="true" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU & I AUTOS</div></> : <div className="af-no-image is-visible">YOU & I AUTOS</div>}<small>{vehicle.condition}</small></div>
+            <div className="af-vehicle-row" ref={vehicleTrackRef} aria-label="Swipe horizontally to explore vehicles" aria-live="polite">{visibleVehicles.slice(0, 12).map((vehicle) => <article className="af-vehicle-card" key={vehicle.id}>
+              <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt="" aria-hidden="true" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU & I AUTOS</div></> : <div className="af-no-image is-visible">YOU & I AUTOS</div>}<small>{vehicle.condition.replace(/_/g, " ")}</small></div>
               <div className="af-vehicle-copy"><p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}</p><h3>{vehicle.make} {vehicle.model}</h3><strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong><Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>Vehicle Details <span aria-hidden="true">↗</span></Link></div>
-            </article>)}</div>
-            {hasMoreVehicles && <div className="af-carousel-controls" aria-label="Vehicle carousel controls">
-              <button type="button" className="af-carousel-arrow" onClick={() => vehicleTrackRef.current?.scrollBy({ left: -vehicleTrackRef.current.clientWidth * 0.85, behavior: "smooth" })} aria-label="Slide to previous vehicles">←</button>
-              <span className="af-carousel-hint">Swipe or slide to explore more vehicles</span>
-              <button type="button" className="af-carousel-arrow" onClick={() => vehicleTrackRef.current?.scrollBy({ left: vehicleTrackRef.current.clientWidth * 0.85, behavior: "smooth" })} aria-label="Slide to more vehicles">→</button>
-            </div>}
-            <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View More Vehicles <span aria-hidden="true">↗</span></Link></div>
+            </article>)}</div><div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View More Vehicles <span aria-hidden="true">↗</span></Link></div>
           </>
         ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
       </section>
@@ -667,7 +660,35 @@ export default function AutosHomepage() {
           .autos-fresh .af-vehicle-copy strong{font-size:19px!important}
         }
       `}
-</style>
+
+        /* Autos homepage: restrained, borderless 3-by-4 vehicle preview. */
+        .af-vehicle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;overflow:visible;padding:0;scroll-snap-type:none;touch-action:auto}
+        .af-vehicle-card{min-width:0;flex:none;background:transparent;border:0;box-shadow:none;scroll-snap-align:none}
+        .af-vehicle-image{height:auto;aspect-ratio:4/3;padding:0;background:transparent;display:block}
+        .af-vehicle-image img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+        .af-vehicle-image small{top:7px;left:7px;padding:5px 7px;font-size:8px;letter-spacing:.4px}
+        .af-vehicle-copy{padding:9px 0 0;display:flex;align-items:flex-start}
+        .af-vehicle-copy p.af-vehicle-meta{font-size:10px;margin:0 0 5px}
+        .af-vehicle-copy h3{font-size:clamp(12px,1.25vw,17px);line-height:1.2;min-height:0;margin:0 0 6px;font-weight:600}
+        .af-vehicle-copy strong{font-size:clamp(11px,1.2vw,16px);margin:0 0 8px}
+        .af-vehicle-copy .af-vehicle-details{width:auto;min-height:0;padding:0;background:transparent;color:#a91e29!important;justify-content:flex-start;gap:6px;font-size:10px;font-weight:700}
+        .af-vehicle-copy .af-vehicle-details:hover{background:transparent;text-decoration:underline}
+        .af-see-more-wrap{margin-top:26px}
+        .af-see-more{padding:11px 18px;gap:12px;font-size:10px;letter-spacing:.5px}
+        @media(max-width:720px){
+          .af-vehicle-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+          .af-vehicle-image{height:auto;aspect-ratio:4/3;padding:0}
+          .af-vehicle-copy{padding:7px 0 0}
+          .af-vehicle-copy p.af-vehicle-meta{font-size:9px}
+          .af-vehicle-copy h3{font-size:11px;line-height:1.2;margin-bottom:5px}
+          .af-vehicle-copy strong{font-size:10px;margin-bottom:6px}
+          .af-vehicle-copy .af-vehicle-details{font-size:9px;min-height:0;padding:0}
+          .af-vehicle-image small{top:4px;left:4px;padding:4px 5px;font-size:7px}
+          .af-see-more-wrap{margin-top:22px}
+          .af-see-more{padding:10px 14px;font-size:9px}
+        }
+
+      </style>
     </main>
   );
 }
