@@ -17,7 +17,7 @@ const slides = [
     eyebrow: "YOU & I AUTOS  •  DRIVE YOUR DREAM WITH CONFIDENCE",
     title: <>Drive your dream.<br /><em>With confidence.</em></>,
     copy: "Find the vehicle that moves you. We make sourcing, buying and renting easier.",
-    image: `${MEDIA_BASE}IMG_9850.jpeg`,
+    image: `${MEDIA_BASE}mercedes-hero-fire.PNG`,
     primary: "Book A Test Drive",
     primaryHref: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20book%20a%20test%20drive.",
     secondary: "Explore Vehicles",
@@ -172,7 +172,7 @@ export default function AutosHomepage() {
         <div className="af-slides">
           {slides.map((item, index) => (
             <article className={index === slide ? "af-slide active" : "af-slide"} key={item.eyebrow} aria-hidden={index !== slide}>
-              <img className="af-slide-image" src={item.image} alt={index === 0 ? "Bugatti hero vehicle" : "You & I Autos luxury showroom"} />
+              <img className="af-slide-image" src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "You & I Autos luxury showroom"} />
               <div className="af-slide-shade" />
               <div className="af-copy">
                 <p className="af-eyebrow">{item.eyebrow}</p>
