@@ -5,7 +5,6 @@ import Link from "next/link";
 
 const MEDIA_BASE = "/autos-media/";
 const AUTOS_ADMIN = "https://you-i-group-admin-production.up.railway.app";
-const AUTOS_ADMIN = "https://you-i-group-admin-production.up.railway.app";
 type FeaturedFilm = { src: string; poster?: string | null; contentType?: string; title?: string };
 
 type Vehicle = {
