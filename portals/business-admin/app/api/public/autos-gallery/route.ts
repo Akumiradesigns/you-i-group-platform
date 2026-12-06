@@ -14,7 +14,7 @@ export async function GET() {
       FROM public."BusinessAttachment" a
       INNER JOIN public."Business" b ON b."id"=a."businessId" AND b."slug"='autos'
       WHERE a."relatedEntityType"='AutosGallery'
-        AND a."relatedEntityId" = ANY(${galleries})
+        AND a."relatedEntityId" IN ('brand-new-preorder','foreign-used','nigerian-used','full-car-collection')
         AND a."category"='image' AND a."contentType" LIKE 'image/%'
         AND a."isPublic"=TRUE
       ORDER BY a."createdAt" DESC
