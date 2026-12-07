@@ -13,17 +13,20 @@ function formatPrice(value: string) {
   return Number.isFinite(amount) ? "₦" + amount.toLocaleString("en-NG", { maximumFractionDigits: 0 }) : "Contact for price";
 }
 function facet(value: string) { return value.trim().toLocaleLowerCase().replace(/[^a-z0-9]/g, ""); }
+function titleCaseLabel(value: string) {
+  return value.trim().replace(/[_-]+/g, " ").toLocaleLowerCase().split(" ").filter(Boolean).map(word => word.charAt(0).toLocaleUpperCase() + word.slice(1)).join(" ");
+}
 function conditionLabel(value: string) {
-  const key = value.trim().toLocaleUpperCase().replace(/[\\s-]+/g, "_");
+  const key = value.trim().toLocaleUpperCase().replaceAll(" ", "_").replaceAll("-", "_");
   const labels: Record<string, string> = {
     BRAND_NEW: "Brand New",
     FOREIGN_USED: "Foreign Used",
     NIGERIAN_USED: "Nigerian Used",
   };
-  return labels[key] ?? value.trim().replace(/[_-]+/g, " ").toLocaleLowerCase().replace(/\\b\\w/g, letter => letter.toLocaleUpperCase());
+  return labels[key] ?? titleCaseLabel(value);
 }
 function bodyTypeLabel(value: string) {
-  return value.trim().replace(/[_-]+/g, " ").toLocaleLowerCase().replace(/\\b\\w/g, letter => letter.toLocaleUpperCase());
+  return titleCaseLabel(value);
 }
 
 export default function AutosVehicleGalleryPage() {
