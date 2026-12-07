@@ -13,6 +13,18 @@ function formatPrice(value: string) {
   return Number.isFinite(amount) ? "₦" + amount.toLocaleString("en-NG", { maximumFractionDigits: 0 }) : "Contact for price";
 }
 function facet(value: string) { return value.trim().toLocaleLowerCase().replace(/[^a-z0-9]/g, ""); }
+function conditionLabel(value: string) {
+  const key = value.trim().toLocaleUpperCase().replace(/[\\s-]+/g, "_");
+  const labels: Record<string, string> = {
+    BRAND_NEW: "Brand New",
+    FOREIGN_USED: "Foreign Used",
+    NIGERIAN_USED: "Nigerian Used",
+  };
+  return labels[key] ?? value.trim().replace(/[_-]+/g, " ").toLocaleLowerCase().replace(/\\b\\w/g, letter => letter.toLocaleUpperCase());
+}
+function bodyTypeLabel(value: string) {
+  return value.trim().replace(/[_-]+/g, " ").toLocaleLowerCase().replace(/\\b\\w/g, letter => letter.toLocaleUpperCase());
+}
 
 export default function AutosVehicleGalleryPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -33,7 +45,7 @@ export default function AutosVehicleGalleryPage() {
     return ["All body types", ...Array.from(new Map(values.map(v => [facet(v), v])).values()).sort((a,b) => a.localeCompare(b))];
   }, [vehicles]);
   const years = useMemo(() => ["All years", ...Array.from(new Set(vehicles.map(v => String(v.year)).filter(Boolean))).sort((a,b) => Number(b)-Number(a))], [vehicles]);
-  const conditions = useMemo(() => ["All conditions", ...Array.from(new Set(vehicles.map(v => v.condition?.trim()).filter(Boolean))).sort((a,b) => a.localeCompare(b))], [vehicles]);
+  const conditions = useMemo(() => Array.from(new Set(vehicles.map(v => v.condition?.trim()).filter(Boolean))).sort((a,b) => a.localeCompare(b)), [vehicles]);
 
   useEffect(() => {
     let active = true;
@@ -75,9 +87,9 @@ export default function AutosVehicleGalleryPage() {
         <div className="filter-bar">
           <label className="search-field"><span>SEARCH VEHICLES</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Make, model or keyword" aria-label="Search vehicles"/></label>
           <label className="filter-field"><span>MAKE</span><select value={make} onChange={e => setMake(e.target.value)} aria-label="Filter by make">{makes.map(v => <option key={v} value={v}>{v}</option>)}</select></label>
-          <label className="filter-field"><span>BODY TYPE</span><select value={bodyType} onChange={e => setBodyType(e.target.value)} aria-label="Filter by body type">{bodyTypes.map(v => <option key={v} value={v}>{v}</option>)}</select></label>
+          <label className="filter-field"><span>BODY TYPE</span><select value={bodyType} onChange={e => setBodyType(e.target.value)} aria-label="Filter by body type">{bodyTypes.map((v,i) => <option key={v} value={v}>{i === 0 ? v : bodyTypeLabel(v)}</option>)}</select></label>
           <label className="filter-field"><span>YEAR</span><select value={year} onChange={e => setYear(e.target.value)} aria-label="Filter by year">{years.map(v => <option key={v} value={v}>{v}</option>)}</select></label>
-          <label className="filter-field"><span>CONDITION</span><select value={conditionFilter || "All conditions"} onChange={e => setConditionFilter(e.target.value === "All conditions" ? "" : e.target.value)} aria-label="Filter by condition">{conditions.map(v => <option key={v} value={v}>{v}</option>)}</select></label>
+          <label className="filter-field"><span>CONDITION</span><select value={conditionFilter} onChange={e => setConditionFilter(e.target.value)} aria-label="Filter by condition"><option value="">All conditions</option>{conditions.map(v => <option key={v} value={v}>{conditionLabel(v)}</option>)}</select></label>
           <button type="button" className="reset-button" onClick={resetFilters}>CLEAR ALL <span>↺</span></button>
         </div>
         {loading ? (
