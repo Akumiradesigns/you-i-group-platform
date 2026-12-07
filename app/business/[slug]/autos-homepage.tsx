@@ -263,7 +263,7 @@ export default function AutosHomepage() {
       <div className="af-video-cta"><Link href="/business/autos/videos">Discover More <span>↗</span></Link></div>
 
       <section className="ae-image-panel ae-new" aria-labelledby="ae-new-title">
-        <img className="ae-panel-image ae-new-image" src="/autos-media/mercedes-hero-blue-original.PNG" alt="Luxury vehicle from You & I Autos" />
+        <img className="ae-panel-image ae-new-image" src="/autos-media/new-and-pre-order.png.PNG" alt="Luxury vehicle from You & I Autos" />
         <div className="ae-panel-shade" />
         <div className="ae-panel-copy ae-new-copy">
           <h2 id="ae-new-title">New &amp; Pre-owned</h2>
@@ -273,7 +273,7 @@ export default function AutosHomepage() {
       </section>
 
       <section className="ae-image-panel ae-service" aria-labelledby="ae-service-title">
-        <img className="ae-panel-image" src="/autos-media/IMG_9850.jpeg" alt="Premium vehicle interior and driving experience" />
+        <img className="ae-panel-image" src="/autos-media/services.png.PNG" alt="Premium vehicle interior and driving experience" />
         <div className="ae-panel-shade" />
         <div className="ae-panel-copy">
           <h2 id="ae-service-title">Service</h2>
@@ -295,9 +295,9 @@ export default function AutosHomepage() {
 
       <section className="ae-pathways" aria-label="Vehicle services">
         {[
-          { title: "Sell or Trade", image: vehicles[0]?.images?.[0]?.url || "/autos-media/mercedes-hero-blue-original.PNG", alt: "Vehicle available through You & I Autos", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20sell%20or%20trade%20in%20my%20vehicle." },
-          { title: "Shop by model", image: vehicles[1]?.images?.[0]?.url || "/autos-media/mercedes-hero-fire-portrait.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles" },
-          { title: "Consign", image: vehicles[2]?.images?.[0]?.url || "/autos-media/mercedes-hero-blue-portrait.webp", alt: "Vehicle from the You & I Autos collection", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20discuss%20consigning%20my%20vehicle." }
+          { title: "Sell or Trade", image: "/autos-media/sell-or-trade.png.PNG", alt: "Vehicle available through You & I Autos", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20sell%20or%20trade%20in%20my%20vehicle." },
+          { title: "Shop by model", image: "/autos-media/shop-by-model.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles" },
+          { title: "Consign", image: "/autos-media/consign.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20discuss%20consigning%20my%20vehicle." }
         ].map((item) => (
           <a className="ae-pathway-card" href={item.href} key={item.title} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined}>
             <img src={item.image} alt={item.alt} />
