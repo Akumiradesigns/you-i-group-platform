@@ -297,7 +297,7 @@ export default function AutosHomepage() {
         {[
           { title: "Sell or Trade", image: "/autos-media/sell-or-trade.png.PNG?v=20261207-2", alt: "Vehicle available through You & I Autos", href: "/business/autos/sell-or-trade" },
           { title: "Shop by model", image: "/autos-media/shop-by-model.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles" },
-          { title: "Consign", image: "/autos-media/consign.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20discuss%20consigning%20my%20vehicle." }
+          { title: "Consign", image: "/autos-media/consign.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/consign" }
         ].map((item) => (
           <a className="ae-pathway-card" href={item.href} key={item.title} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined}>
             <img src={item.image} alt={item.alt} />
