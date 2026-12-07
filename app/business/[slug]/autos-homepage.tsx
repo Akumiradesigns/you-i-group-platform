@@ -218,8 +218,7 @@ export default function AutosHomepage() {
           <div className="af-catalogue-carousel" ref={vehicleTracksRef} aria-label="Swipe through available vehicles">
             {visibleVehicles.map((vehicle, index) => {
               const vehicleName = [vehicle.make, vehicle.model, vehicle.trim]
-                .filter(Boolean)
-                .filter((part) => part.trim() !== String(vehicle.year))
+                .filter((part): part is string => Boolean(part) && part.trim() !== String(vehicle.year))
                 .join(" ")
                 .replace(new RegExp("\\s+" + vehicle.year + "$"), "");
               return (
