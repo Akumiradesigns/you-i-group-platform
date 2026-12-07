@@ -9,7 +9,6 @@ export async function GET() {
       return NextResponse.json({ error: "Vehicle offers are temporarily unavailable." }, { status: 503 });
     }
     const sql = neon(process.env.DATABASE_URL);
-    await sql`ALTER TABLE public.autos_vehicles ADD COLUMN IF NOT EXISTS is_special_offer boolean NOT NULL DEFAULT false`;
     const companies = await sql`SELECT id FROM public.companies WHERE slug = 'you-and-i-autos' AND is_active = true LIMIT 1`;
     if (!companies.length) return NextResponse.json({ vehicles: [] }, { headers: { "Cache-Control": "no-store" } });
     const companyId = String(companies[0].id);
