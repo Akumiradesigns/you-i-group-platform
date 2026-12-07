@@ -219,6 +219,7 @@ export default function AutosHomepage() {
             {visibleVehicles.map((vehicle, index) => {
               const vehicleName = [vehicle.make, vehicle.model, vehicle.trim]
                 .filter(Boolean)
+                .filter((part) => part.trim() !== String(vehicle.year))
                 .join(" ")
                 .replace(new RegExp("\\s+" + vehicle.year + "$"), "");
               return (
@@ -242,6 +243,7 @@ export default function AutosHomepage() {
                     <span className="af-catalogue-index">{String(index + 1).padStart(2, "0")} / {String(visibleVehicles.length).padStart(2, "0")}</span>
                     <h3>{vehicleName} {vehicle.year}</h3>
                     <p>{vehicle.year} • {vehicle.vehicleType}</p>
+                    <strong className="af-catalogue-price">{new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(Number(vehicle.priceKobo) / 100)}</strong>
                     <div className="af-catalogue-actions">
                       <Link href={"/business/autos/vehicles/" + encodeURIComponent(vehicle.id)}>More</Link>
                       <Link href={"/business/autos/vehicles/" + encodeURIComponent(vehicle.id)}>Explore</Link>
@@ -1182,7 +1184,8 @@ export default function AutosHomepage() {
         .autos-fresh .af-catalogue-details{width:100%;padding:46px 8px 0;display:flex;flex-direction:column;align-items:center;text-align:center}
         .autos-fresh .af-catalogue-index{font-size:10px;letter-spacing:2px;color:#bca38f;margin-bottom:24px}
         .autos-fresh .af-catalogue-details h3{font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,2.1vw,25px);line-height:1.25;font-weight:400;color:#fff;text-transform:uppercase;margin:0 0 8px}
-        .autos-fresh .af-catalogue-details p{font-size:12px;color:#aaa;margin:0 0 18px}
+        .autos-fresh .af-catalogue-details p{font-size:12px;color:#aaa;margin:0 0 12px}
+        .autos-fresh .af-catalogue-price{font-size:15px;font-weight:600;color:#fff;margin:0 0 24px}
         .autos-fresh .af-catalogue-actions{display:flex;align-items:center;justify-content:center;gap:14px}
         .autos-fresh .af-catalogue-actions a{min-width:108px;padding:14px 23px;border:1px solid rgba(255,255,255,.35);border-radius:28px;color:#fff!important;font-size:12px;text-align:center}
         .autos-fresh .af-catalogue-actions a:last-child{background:#9c755b;border-color:#9c755b}
@@ -1196,7 +1199,8 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-details{padding:46px 5px 0}
           .autos-fresh .af-catalogue-index{margin-bottom:24px}
           .autos-fresh .af-catalogue-details h3{font-size:18px}
-          .autos-fresh .af-catalogue-details p{font-size:11px;margin-bottom:18px}
+          .autos-fresh .af-catalogue-details p{font-size:11px;margin-bottom:12px}
+          .autos-fresh .af-catalogue-price{font-size:14px;margin-bottom:22px}
           .autos-fresh .af-catalogue-actions a{min-width:108px;padding:12px 19px}
           .autos-fresh .af-catalogue-arrow{width:40px;height:52px}
           .autos-fresh .af-catalogue-prev{left:-19px}
