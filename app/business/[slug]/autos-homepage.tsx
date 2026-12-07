@@ -1166,7 +1166,6 @@ export default function AutosHomepage() {
           .ae-footer{flex-direction:column;align-items:center;text-align:center;font-size:9px}
         }
       
-      <style jsx global>{`
         /* Approved vehicle-model-range catalogue styling: preserve the reference design */
         .autos-fresh .af-catalogue{position:relative;min-height:720px;padding:65px 22px 50px;text-align:center;background:#09090b;color:#fff;overflow:hidden}
         .autos-fresh .af-catalogue:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(126,77,51,.24),transparent 52%),linear-gradient(180deg,#08090b,#15100e 60%,#08090b);pointer-events:none}
