@@ -341,7 +341,7 @@ export default function AutosHomepage() {
       <style jsx global>{`
         .autos-fresh{background:#090b0e;color:#f4f1eb;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
         .autos-fresh a{color:inherit;text-decoration:none}
-        .af-hero{height:min(900px,92svh);min-height:700px;position:relative;margin-bottom:292px;background:#090b0e;color:#fff}
+        .af-hero{height:min(900px,92svh);min-height:700px;position:relative;margin-bottom:132px;background:#090b0e;color:#fff}
         .af-top{position:fixed;z-index:100;top:0;left:0;right:0;height:92px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;background:rgba(8,10,13,.94);backdrop-filter:blur(12px)}
         .af-top img{width:142px;height:70px;object-fit:contain;display:block;filter:drop-shadow(0 5px 14px #0008)}
         .af-group-home{display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:clamp(18px,3vw,38px);padding:11px 15px;border:1px solid #c9a65c99;color:#f2d99f!important;background:linear-gradient(135deg,#ffffff0c,#ffffff03);font-size:10px;font-weight:800;letter-spacing:1.4px;white-space:nowrap;transition:background .2s ease,border-color .2s ease}
@@ -492,7 +492,7 @@ export default function AutosHomepage() {
         .af-footer-bottom button{width:44px;height:44px;border:1px solid #c9c5bd;border-radius:50%;background:#fff;color:#a91624;font-size:23px;cursor:pointer;transition:all .2s ease}
         .af-footer-bottom button:hover{background:#a91624;border-color:#a91624;color:#fff}
         @media(max-width:720px){
-          .af-hero{height:min(820px,90svh);min-height:700px;margin-bottom:160px}
+          .af-hero{height:min(820px,90svh);min-height:700px;margin-bottom:148px}
           .af-top{height:76px;padding:0 20px}
           .af-top img{width:118px;height:60px}
           .af-group-home{margin-left:auto;margin-right:10px;padding:9px 10px;font-size:8px;letter-spacing:.8px;gap:5px}
