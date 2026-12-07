@@ -298,7 +298,7 @@ export default function AutosHomepage() {
       <section className="ae-pathways" aria-label="Vehicle services">
         {[
           { title: "Sell or Trade", image: "/autos-media/sell-or-trade.png.PNG?v=20261207-2", alt: "Vehicle available through You & I Autos", href: "/business/autos/sell-or-trade" },
-          { title: "Shop by model", image: "/autos-media/shop-by-model.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles" },
+          { title: "Shop by model", image: "/autos-media/shop-by-model.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles/brands?browse=all" },
           { title: "Consign", image: "/autos-media/consign.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/consign" }
         ].map((item) => (
           <a className="ae-pathway-card" href={item.href} key={item.title} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined}>
