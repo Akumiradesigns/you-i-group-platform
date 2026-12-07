@@ -8,16 +8,16 @@ export default function SellOrTradePage() {
       <header><Link href="/business/autos">YOU <i>&amp;</i> I <b>AUTOS</b></Link><nav><Link href="/">Group Home</Link><Link href="/business/autos">Autos Home</Link></nav></header>
       <section className="sell-trade-hero">
         <div className="shade" />
-        <div className="copy"><span>YOU &amp; I AUTOS · SELL OR TRADE</span><h1>Your next move<br/><i>starts here.</i></h1><p>Ready for a change? Let’s help you make the most of your current vehicle.</p></div>
+        <div className="copy"><span>YOU &amp; I AUTOS · SELL OR TRADE</span><h1>Ready to sell your car<br/><i>or exchange it?</i></h1><p>You &amp; I Autos gives you the opportunity to sell your current vehicle or trade it in towards another vehicle of your choice.</p></div>
       </section>
       <section className="sell-trade-content">
-        <p className="eyebrow">A SIMPLE WAY FORWARD</p><h2>Sell with confidence.<br/>Trade towards something new.</h2>
+        <p className="eyebrow">TWO WAYS TO MAKE YOUR MOVE</p><h2>Choose how you want to move forward.</h2>
         <div className="options">
-          <article><span>01</span><h3>Sell Your Car</h3><p>Share your vehicle details with our team. We’ll discuss the vehicle and guide you through the next steps.</p></article>
-          <article><span>02</span><h3>Trade In Your Car</h3><p>Looking for a different drive? Tell us about your current vehicle and the one you have in mind. We’ll discuss suitable trade-in options.</p></article>
+          <article><span>01</span><h3>Sell Your Car</h3><p>Have a vehicle you no longer need or want to sell? Get in touch with us to discuss selling it through You &amp; I Autos.</p></article>
+          <article><span>02</span><h3>Trade In Your Car</h3><p>Want a different vehicle? You can offer your current car as part payment towards another vehicle available through You &amp; I Autos.</p></article>
         </div>
-        <div className="steps"><p className="eyebrow">HOW IT WORKS</p><p><b>01</b> Contact us on WhatsApp with your vehicle details.</p><p><b>02</b> Our team reviews the information and discusses the available options.</p><p><b>03</b> We guide you through the agreed next steps.</p></div>
-        <a className="whatsapp" href={whatsapp} target="_blank" rel="noreferrer">SELL OR TRADE WITH US <span>↗</span></a>
+        <div className="steps"><p className="eyebrow">HOW TO GET STARTED</p><p><b>01</b> Contact us on WhatsApp.</p><p><b>02</b> Share your vehicle details and what you intend to do.</p><p><b>03</b> Our team will discuss the next steps with you.</p></div>
+        <a className="whatsapp" href={whatsapp} target="_blank" rel="noreferrer">LET’S DISCUSS YOUR VEHICLE <span>↗</span></a>
         <p className="number">WhatsApp · +234 916 253 4308</p>
       </section>
       <footer><Link href="/business/autos">YOU &amp; I AUTOS</Link><Link href="/">YOU &amp; I GROUP OF COMPANIES</Link></footer>
