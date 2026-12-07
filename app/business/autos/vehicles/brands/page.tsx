@@ -12,7 +12,14 @@ const brands = [
   { name:"Mitsubishi", match:["mitsubishi"] },
   { name:"Kia", match:["kia"] },
   { name:"Honda", match:["honda"] },
-  { name:"Nissan", match:["nissan"] }
+  { name:"Nissan", match:["nissan"] },
+  { name:"Ferrari", match:["ferrari"] },
+  { name:"Lamborghini", match:["lamborghini"] },
+  { name:"Hyundai", match:["hyundai"] },
+  { name:"Audi", match:["audi"] },
+  { name:"BMW", match:["bmw"] },
+  { name:"Porsche", match:["porsche"] },
+  { name:"AVATR", match:["avatr","avatar"] }
 ];
 const norm=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
 function inCollection(v:Vehicle, c:string) {
