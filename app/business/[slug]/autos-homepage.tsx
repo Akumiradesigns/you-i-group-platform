@@ -295,7 +295,7 @@ export default function AutosHomepage() {
 
       <section className="ae-pathways" aria-label="Vehicle services">
         {[
-          { title: "Sell or Trade", image: "/autos-media/sell-or-trade.png.PNG", alt: "Vehicle available through You & I Autos", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20sell%20or%20trade%20in%20my%20vehicle." },
+          { title: "Sell or Trade", image: "/autos-media/sell-or-trade.png.PNG?v=20261207-2", alt: "Vehicle available through You & I Autos", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20sell%20or%20trade%20in%20my%20vehicle." },
           { title: "Shop by model", image: "/autos-media/shop-by-model.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles" },
           { title: "Consign", image: "/autos-media/consign.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20discuss%20consigning%20my%20vehicle." }
         ].map((item) => (
