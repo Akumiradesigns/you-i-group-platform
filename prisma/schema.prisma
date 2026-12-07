@@ -200,6 +200,7 @@ model Vehicle {
   exteriorColor String?
   availability VehicleAvailability @default(AVAILABLE)
   isActive    Boolean             @default(true)
+  isSpecialOffer Boolean           @default(false)
   business    Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
   images      VehicleImage[]
   autosSales  AutosSale[]
