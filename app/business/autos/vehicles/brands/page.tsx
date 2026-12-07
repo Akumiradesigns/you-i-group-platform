@@ -27,7 +27,8 @@ export default function AutosBrandGallery() {
  const [vehicles,setVehicles]=useState<Vehicle[]>([]);
  const [loading,setLoading]=useState(true);
  const [collection,setCollection]=useState("BRAND_NEW");
- useEffect(()=>{ const q=new URLSearchParams(window.location.search); const c=q.get("condition")||"BRAND_NEW"; setCollection(c); },[]);
+ const [locked,setLocked]=useState(false);
+ useEffect(()=>{ const q=new URLSearchParams(window.location.search); const requested=q.get("condition"); setLocked(Boolean(requested)); setCollection(requested||"BRAND_NEW"); },[]);
  useEffect(()=>{let live=true;fetch("/api/vehicles?business=autos",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(d=>{if(live)setVehicles(d.vehicles||[]);}).catch(()=>{if(live)setVehicles([]);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false};},[]);
  const filtered=useMemo(()=>vehicles.filter(v=>inCollection(v,collection)),[vehicles,collection]);
  const title=collection==="BRAND_NEW"?"Brand New & Pre-Order":collection==="FOREIGN_USED"?"Foreign Used":collection==="NIGERIAN_USED"?"Nigerian Used":"Pre-Owned Collection";
@@ -35,7 +36,7 @@ export default function AutosBrandGallery() {
  return <main id="autos-brand-gallery">
   <header className="bg-header"><Link href="/business/autos">← YOU &amp; I AUTOS</Link><span>YOU &amp; I <i>AUTOS</i></span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">PERSONAL ASSISTANCE ↗</a></header>
   <section className="bg-intro"><p>THE YOU &amp; I COLLECTION</p><h1>Explore by brand.</h1><div className="bg-subtitle">{title}<span>{loading?"—":filtered.length+" VEHICLES"}</span></div><p>Discover the marques behind your next drive. Select a brand to explore its available vehicles.</p>
-   <div className="bg-collection-lock" aria-label="Selected vehicle collection">{title}</div>
+   {locked ? <div className="bg-collection-lock" aria-label="Selected vehicle collection">{title} · COLLECTION ONLY</div> : <nav className="bg-collection-tabs" aria-label="Choose vehicle collection">{[{id:"BRAND_NEW",label:"Brand New & Pre-Order"},{id:"FOREIGN_USED",label:"Foreign Used"},{id:"NIGERIAN_USED",label:"Nigerian Used"}].map(tab=><button type="button" key={tab.id} className={collection===tab.id?"active":""} aria-pressed={collection===tab.id} onClick={()=>setCollection(tab.id)}>{tab.label}</button>)}</nav>}
   </section>
   <section className="bg-brand-list" aria-label="Vehicle brands">{brands.map(b=>{const all=vehicles.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const inSet=filtered.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const source=inSet.find(v=>v.images?.some(i=>i.url))||all.find(v=>v.images?.some(i=>i.url));const image=source?.images?.find(i=>i.url);return <article className="bg-brand-card" key={b.name}><h2>{b.name}</h2><Link className="bg-feature" href={hrefFor(b.name)}>{image?.url?<img src={image.url} alt={image.altText||b.name+" vehicle"}/>:<div className="bg-fallback"><span>YOU &amp; I AUTOS</span><strong>{b.name}</strong></div>}</Link><Link className="bg-view-more" href={hrefFor(b.name)}>View More <span>→</span></Link></article>})}</section>
   <footer className="bg-footer"><Link href="/business/autos">BACK TO AUTOS HOME</Link><span>SELECT YOUR BRAND. DISCOVER YOUR DRIVE.</span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">SPEAK WITH OUR TEAM ↗</a></footer>
@@ -75,7 +76,7 @@ export default function AutosBrandGallery() {
    .bg-subtitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;font-size:16px;font-weight:700}
    .bg-subtitle span{font-size:10px;letter-spacing:1px;color:#8a908a}
    .bg-intro>p:nth-of-type(2){color:#737a74;font-size:14px;line-height:1.7;margin:9px 0 0}
-   .bg-collection-lock{display:inline-flex;align-items:center;margin-top:23px;padding:10px 15px;border-left:2px solid #a88960;background:#f5f3ef;color:#6f604b;font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+   .bg-collection-lock{display:inline-flex;align-items:center;margin-top:23px;padding:10px 15px;border-left:2px solid #a88960;background:#f5f3ef;color:#6f604b;font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}\n   #autos-brand-gallery .bg-collection-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}\n   #autos-brand-gallery .bg-collection-tabs button{appearance:none;border:1px solid #d8d6d0;background:#fff;color:#343a35;padding:12px 17px;min-height:44px;font:600 11px/1.3 "Avenir Next","Montserrat",sans-serif;letter-spacing:.45px;cursor:pointer}\n   #autos-brand-gallery .bg-collection-tabs button.active{background:#202722;border-color:#202722;color:#fff}\n   #autos-brand-gallery .bg-collection-tabs button:focus-visible{outline:2px solid #a88960;outline-offset:3px}
    .bg-grid{max-width:1500px;margin:0 auto;padding:30px clamp(16px,5vw,76px) 70px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px}
    .bg-card{min-width:0;display:block}
    .bg-photo{position:relative;aspect-ratio:1.28;background:#e9eae6;overflow:hidden}
@@ -89,7 +90,7 @@ export default function AutosBrandGallery() {
    .bg-card-foot>span{font-size:9px;letter-spacing:.6px;color:#8b7659;white-space:nowrap}.bg-card-foot b{font-size:14px;margin-left:6px}
    .bg-footer{padding:25px clamp(18px,5vw,76px);background:#202722;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
    .bg-footer a,.bg-footer span{font-size:9px;letter-spacing:1.1px;color:#d4c4ac}
-   @media(max-width:700px){.bg-header{height:58px;padding:0 14px}.bg-header>span{font-size:11px;letter-spacing:1.3px}.bg-header>a,.bg-header>a:last-child{font-size:8px;letter-spacing:.5px}.bg-intro{padding:35px 17px 22px}.bg-intro h1{font-size:43px}.bg-subtitle{font-size:14px}.bg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;padding:20px 12px 45px}.bg-photo{aspect-ratio:1.05}.bg-card-foot{align-items:flex-start;flex-direction:column;gap:5px}.bg-card-foot h2{font-size:15px}.bg-card-foot>span{font-size:8px}.bg-fallback{padding:13px}.bg-footer{padding:22px 16px}}
+   @media(max-width:700px){#autos-brand-gallery .bg-collection-tabs{display:grid;grid-template-columns:1fr;gap:8px}#autos-brand-gallery .bg-collection-tabs button{width:100%;text-align:left;padding:13px 15px}.bg-header{height:58px;padding:0 14px}.bg-header>span{font-size:11px;letter-spacing:1.3px}.bg-header>a,.bg-header>a:last-child{font-size:8px;letter-spacing:.5px}.bg-intro{padding:35px 17px 22px}.bg-intro h1{font-size:43px}.bg-subtitle{font-size:14px}.bg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;padding:20px 12px 45px}.bg-photo{aspect-ratio:1.05}.bg-card-foot{align-items:flex-start;flex-direction:column;gap:5px}.bg-card-foot h2{font-size:15px}.bg-card-foot>span{font-size:8px}.bg-fallback{padding:13px}.bg-footer{padding:22px 16px}}
   `}</style>
  </main>;
 }
