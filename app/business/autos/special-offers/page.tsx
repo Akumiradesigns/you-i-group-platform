@@ -5,7 +5,7 @@ import Link from "next/link";
 
 type OfferVehicle = {
   id: string; make: string; model: string; model_year: number; vehicle_type: string;
-  condition: string; price_ngn: number; is_special_offer: boolean; is_active: boolean; availability: string; trim?: string | null; mileageKm?: number | null;
+  condition: string; price_ngn: number; is_special_offer: boolean; is_active: boolean; availability: string; trim?: string | null; mileage_km?: number | null;
   transmission?: string | null; fuel_type?: string | null;
   images: { url: string; altText?: string | null; mediaType?: string }[];
 };
@@ -76,14 +76,14 @@ export default function AutosSpecialOffersPage() {
                 <article className="so-vehicle-card" key={vehicle.id}>
                   <Link className="so-vehicle-image" href={enquiryLink(vehicle)} target="_blank" rel="noreferrer" aria-label={"Enquire about " + vehicle.model_year + " " + name}>
                     {image?.url ? <img src={image.url} alt={image.altText ?? (vehicle.model_year + " " + name)} loading={index < 4 ? "eager" : "lazy"} /> : <span className="so-no-image">YOU &amp; I AUTOS</span>}
-                    <span className="so-feature-label">SELECTED VEHICLE</span>
+                    <span className="so-feature-label">SPECIAL OFFER</span>
                     <span className="so-image-arrow">↗</span>
                   </Link>
                   <div className="so-vehicle-info">
                     <p className="so-vehicle-meta">{vehicle.model_year} <span>·</span> {vehicle.vehicle_type || vehicle.condition}</p>
                     <h3>{name}</h3>
                     {vehicle.trim && <p className="so-trim">{vehicle.trim}</p>}
-                    <div className="so-price-row"><span>OFFER PRICE</span><strong>{naira(vehicle.price_ngn)}</strong></div>
+                    <div className="so-price-row"><span>LISTED PRICE</span><strong>{naira(vehicle.price_ngn)}</strong></div>
                     <div className="so-specs">{vehicle.condition && <span>{vehicle.condition}</span>}{vehicle.mileage_km != null && <span>{vehicle.mileage_km.toLocaleString("en-NG")} KM</span>}{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuel_type && <span>{vehicle.fuel_type}</span>}</div>
                     <a className="so-enquire" href={enquiryLink(vehicle)} target="_blank" rel="noreferrer">ENQUIRE ABOUT THIS OFFER <span>↗</span></a>
                   </div>
