@@ -213,7 +213,7 @@ export default function AutosHomepage() {
         <div className="af-model-heading">
           <span>YOU &amp; I AUTOS</span>
           <h2 id="af-catalogue-title">Explore our vehicle<br />model range</h2>
-          <Link className="af-model-explore-more" href="/business/autos/vehicles/brands?condition=BRAND_NEW">Explore More <span>→</span></Link>
+
         </div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <div className="af-catalogue-carousel" ref={vehicleTracksRef} aria-label="Swipe through available vehicles">
@@ -254,6 +254,7 @@ export default function AutosHomepage() {
             })}
           </div>
         ) : <p className="af-empty">Our latest vehicle collection is being prepared. Contact our team if you need help sourcing a particular vehicle.</p>}
+        <Link className="af-model-explore-more" href="/business/autos/vehicles/brands?condition=BRAND_NEW">Explore More <span>→</span></Link>
       </section>
 
       <section className="af-video" id="vehicle-videos">
