@@ -20,7 +20,9 @@ const brands = [
   { name:"BMW", match:["bmw"] },
   { name:"Porsche", match:["porsche"] },
   { name:"AVATR", match:["avatr","avatar"] },
-  { name:"Bentley", match:["bentley"] }
+  { name:"Bentley", match:["bentley"] },
+  { name:"Rolls-Royce", match:["rolls-royce","rolls royce","rollsroyce"] },
+  { name:"Bugatti", match:["bugatti"] }
 ];
 const norm=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
 function inCollection(v:Vehicle, c:string) {
