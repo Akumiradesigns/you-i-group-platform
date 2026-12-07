@@ -772,7 +772,7 @@ export default function AutosHomepage() {
 
 
         /* White Autos session refresh: restore a coherent, light luxury page. */
-        .autos-fresh{background:#fff!important;color:#202124!important}
+        .autos-fresh{background:#09090b!important;color:#f4f1eb!important}
         .autos-fresh .af-service-page{background:#fff!important;padding:54px clamp(22px,6vw,90px) 62px!important}
         .autos-fresh .af-service-page-head{margin-bottom:22px!important;align-items:flex-end!important}
         .autos-fresh .af-service-page-head .af-eyebrow{color:#a91e29!important}
