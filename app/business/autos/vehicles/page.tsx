@@ -176,15 +176,15 @@ export default function AutosVehicleGalleryPage() {
         #autos-showroom .photo-open b{width:26px;height:26px;display:grid;place-items:center;background:#202722;color:white;font-size:16px;font-weight:400}
         #autos-showroom .photo-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#9aa19b;font-size:9px;letter-spacing:2px}
         #autos-showroom .vehicle-details{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 14px;padding-top:14px}
-        #autos-showroom .vehicle-title p{margin:0 0 6px;color:#8a918b;font-size:10px;letter-spacing:1.1px;text-transform:uppercase}
+        #autos-showroom .vehicle-title p{margin:0 0 6px;color:#d5c7b1;font-size:10px;letter-spacing:1.1px;text-transform:uppercase}
         #autos-showroom .vehicle-title p span{color:#a17b48;padding:0 3px}
-        #autos-showroom .vehicle-title h2{margin:0;color:#1b211d;font-size:clamp(19px,1.9vw,24px);font-weight:600;letter-spacing:-.45px;line-height:1.15}
-        #autos-showroom .vehicle-title small{display:block;margin-top:5px;color:#888f89;font-size:10px}
+        #autos-showroom .vehicle-title h2{margin:0;color:#fff;font-size:clamp(19px,1.9vw,24px);font-weight:600;letter-spacing:-.45px;line-height:1.15}
+        #autos-showroom .vehicle-title small{display:block;margin-top:5px;color:#d0d1ca;font-size:10px}
         #autos-showroom .vehicle-price{display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding-top:2px}
-        #autos-showroom .vehicle-price span{font-size:9px;letter-spacing:1.2px;color:#929892}
-        #autos-showroom .vehicle-price strong{font-size:clamp(15px,1.35vw,18px);font-weight:600;color:#222823;white-space:nowrap}
-        #autos-showroom .vehicle-specs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px 15px;padding:11px 0;border-top:1px solid #e5e7e3;border-bottom:1px solid #e5e7e3;color:#737b74;font-size:10px;letter-spacing:.7px;text-transform:uppercase}
-        #autos-showroom .vehicle-more{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:#8b6b43;font-size:10px;font-weight:700;letter-spacing:1.2px;padding-top:1px}
+        #autos-showroom .vehicle-price span{font-size:9px;letter-spacing:1.2px;color:#d5c7b1}
+        #autos-showroom .vehicle-price strong{font-size:clamp(20px,1.8vw,25px);font-weight:700;color:#fff;white-space:nowrap}
+        #autos-showroom .vehicle-specs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px 15px;padding:11px 0;border-top:1px solid #555a50;border-bottom:1px solid #555a50;color:#e0e0d9;font-size:10px;letter-spacing:.7px;text-transform:uppercase}
+        #autos-showroom .vehicle-more{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:#e0bd91;font-size:10px;font-weight:700;letter-spacing:1.2px;padding-top:1px}
         #autos-showroom .vehicle-more span{font-size:15px;transition:transform .2s}
         #autos-showroom .vehicle-more:hover span{transform:translate(3px,-2px)}
         #autos-showroom .vehicle-skeleton{min-width:0}
@@ -250,9 +250,9 @@ export default function AutosVehicleGalleryPage() {
           #autos-showroom .vehicle-title h2{font-size:17px;letter-spacing:-.25px;line-height:1.2}
           #autos-showroom .vehicle-title small{font-size:11px;margin-top:4px}
           #autos-showroom .vehicle-price{align-items:flex-start;gap:3px;padding-top:0}
-          #autos-showroom .vehicle-price span{font-size:10px}
-          #autos-showroom .vehicle-price strong{font-size:15px}
-          #autos-showroom .vehicle-specs{gap:6px 8px;padding:8px 0;font-size:10px;letter-spacing:.2px}
+          #autos-showroom .vehicle-price span{font-size:11px;color:#d5c7b1}
+          #autos-showroom .vehicle-price strong{font-size:20px}
+          #autos-showroom .vehicle-specs{gap:6px 8px;padding:8px 0;font-size:10px;letter-spacing:.2px;color:#e0e0d9;border-color:#555a50}
           #autos-showroom .vehicle-more{font-size:10px;letter-spacing:.5px}
           #autos-showroom .vehicle-more span{font-size:12px}
           #autos-showroom .showroom-footer{grid-template-columns:1fr;padding:30px 17px;gap:18px}
