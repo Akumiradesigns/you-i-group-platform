@@ -20,6 +20,7 @@ type Vehicle = {
   exterior_color: string | null;
   availability: string;
   is_active: boolean;
+  is_special_offer: boolean;
   images?: { id: string; url: string; mediaType?: string }[];
 };
 
@@ -38,12 +39,13 @@ type Draft = {
   exterior_color: string;
   fuel_type: string;
   description: string;
+  is_special_offer: boolean;
 };
 
 const emptyDraft = (condition: Condition): Draft => ({
   make: "", model: "", trim: "", transmission: "", model_year: String(new Date().getFullYear()), vehicle_type: "Car",
   condition, mileage_km: "", price_ngn: "", purchase_cost_ngn: "", exterior_color: "",
-  fuel_type: "", description: "",
+  fuel_type: "", description: "", is_special_offer: false,
 });
 const input: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: 11, border: "1px solid #d8d8d3", borderRadius: 8, fontSize: 14, background: "#fff" };
 const label: React.CSSProperties = { display: "grid", gap: 6, fontSize: 12, fontWeight: 700, color: "#555" };
@@ -104,6 +106,7 @@ export default function AutosVehiclesManager({ canManage, showCosts, condition }
       exterior_color: vehicle.exterior_color || "",
       fuel_type: vehicle.fuel_type || "",
       description: vehicle.description || "",
+      is_special_offer: !!vehicle.is_special_offer,
     });
     setOpen(true);
   }
@@ -126,6 +129,7 @@ export default function AutosVehiclesManager({ canManage, showCosts, condition }
         mileage_km: draft.mileage_km ? Number(draft.mileage_km) : null,
         price_ngn: Number(draft.price_ngn),
         purchase_cost_ngn: Number(draft.purchase_cost_ngn || 0),
+        is_special_offer: draft.is_special_offer,
         id: editing || undefined,
       };
       const response = await fetch("/api/autos/vehicles", {
@@ -234,6 +238,7 @@ export default function AutosVehiclesManager({ canManage, showCosts, condition }
             <label style={label}>Exterior colour<input style={input} value={draft.exterior_color} onChange={(event) => update("exterior_color", event.target.value)} /></label>
             <label style={label}>Fuel type<input style={input} value={draft.fuel_type} onChange={(event) => update("fuel_type", event.target.value)} /></label>
           </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14, padding: 13, border: "1px solid #e5e5e0", borderRadius: 9, fontSize: 13, fontWeight: 700 }}><input type="checkbox" checked={draft.is_special_offer} onChange={(event) => setDraft((current) => ({ ...current, is_special_offer: event.target.checked }))} /> Display this vehicle in Special Offers</label>
           <label style={{ ...label, marginTop: 12 }}>Description<textarea required rows={4} maxLength={5000} style={input} value={draft.description} onChange={(event) => update("description", event.target.value)} /></label>
           <p style={{ fontSize: 12, color: "#777", lineHeight: 1.5 }}>Save the vehicle listing first. Its photo and video uploader will open immediately after the listing is created. Ownership documents are not accepted here.</p>
           <div style={{ display: "flex", gap: 9, marginTop: 14 }}>
@@ -259,7 +264,7 @@ export default function AutosVehiclesManager({ canManage, showCosts, condition }
                 <td style={{ padding: 9, borderBottom: "1px solid #eee" }}>
                   {vehicle.images?.[0]?.url ? <img src={vehicle.images[0].url} alt={vehicle.make + " " + vehicle.model} style={{ width: 76, height: 56, objectFit: "cover", borderRadius: 6, background: "#f1f1ef" }} /> : <div style={{ width: 76, height: 56, display: "grid", placeItems: "center", borderRadius: 6, background: "#f1f1ef", color: "#888", fontSize: 10 }}>No photo</div>}
                 </td>
-                <td style={{ padding: 12, borderBottom: "1px solid #eee" }}><strong>{vehicle.make} {vehicle.model}</strong></td>
+                <td style={{ padding: 12, borderBottom: "1px solid #eee" }}><strong>{vehicle.make} {vehicle.model}</strong>{vehicle.is_special_offer && <span style={{ display: "inline-block", marginLeft: 7, padding: "3px 6px", borderRadius: 4, background: "#f7ead5", color: "#80551c", fontSize: 9, fontWeight: 800 }}>SPECIAL OFFER</span>}</td>
                 <td style={{ padding: 12, borderBottom: "1px solid #eee", whiteSpace: "nowrap" }}>{vehicle.model_year} · {vehicle.vehicle_type}</td>
                 <td style={{ padding: 12, borderBottom: "1px solid #eee" }}>{vehicle.mileage_km == null ? "—" : vehicle.mileage_km.toLocaleString("en-NG") + " km"}</td>
                 <td style={{ padding: 12, borderBottom: "1px solid #eee", whiteSpace: "nowrap" }}>{money(vehicle.price_ngn)}</td>
