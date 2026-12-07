@@ -37,11 +37,19 @@ export default function AutosBrandGallery() {
   <section className="bg-intro"><p>THE YOU &amp; I COLLECTION</p><h1>Explore by brand.</h1><div className="bg-subtitle">{title}<span>{loading?"—":filtered.length+" VEHICLES"}</span></div><p>Discover the marques behind your next drive. Select a brand to explore its available vehicles.</p>
    <nav className="bg-tabs" aria-label="Vehicle collection">{[{v:"BRAND_NEW",t:"Brand New & Pre-Order"},{v:"FOREIGN_USED",t:"Foreign Used"},{v:"NIGERIAN_USED",t:"Nigerian Used"}].map(x=><Link key={x.v} className={collection===x.v?"active":""} href={"/business/autos/vehicles/brands?condition="+x.v}>{x.t}</Link>)}</nav>
   </section>
-  <section className="bg-brand-list" aria-label="Vehicle brands">{brands.map(b=>{const all=vehicles.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const inSet=filtered.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const source=inSet.find(v=>v.images?.some(i=>i.url))||all.find(v=>v.images?.some(i=>i.url));const image=source?.images?.find(i=>i.url);return <article className="bg-brand-card" key={b.name}><Link className="bg-feature" href={hrefFor(b.name)}>{image?.url?<img src={image.url} alt={image.altText||b.name+" vehicle"}/>:<div className="bg-fallback"><span>YOU &amp; I AUTOS</span><strong>{b.name}</strong></div>}<span className="bg-brand-arrow">↗</span></Link><h2>{b.name}</h2><div className="bg-card-meta"><span>{loading?"LOADING":inSet.length+" VEHICLES"}</span><Link href={hrefFor(b.name)}>View more <b>→</b></Link></div></article>})}</section>
+  <section className="bg-brand-list" aria-label="Vehicle brands">{brands.map(b=>{const all=vehicles.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const inSet=filtered.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const source=inSet.find(v=>v.images?.some(i=>i.url))||all.find(v=>v.images?.some(i=>i.url));const image=source?.images?.find(i=>i.url);return <article className="bg-brand-card" key={b.name}><h2>{b.name}</h2><Link className="bg-feature" href={hrefFor(b.name)}>{image?.url?<img src={image.url} alt={image.altText||b.name+" vehicle"}/>:<div className="bg-fallback"><span>YOU &amp; I AUTOS</span><strong>{b.name}</strong></div>}</Link><Link className="bg-view-more" href={hrefFor(b.name)}>View More <span>→</span></Link></article>})}</section>
   <footer className="bg-footer"><Link href="/business/autos">BACK TO AUTOS HOME</Link><span>SELECT YOUR BRAND. DISCOVER YOUR DRIVE.</span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">SPEAK WITH OUR TEAM ↗</a></footer>
   <style jsx global>{`
    #autos-brand-gallery{width:100%;max-width:100%;overflow-x:hidden}
-   #autos-brand-gallery .bg-brand-list{width:100%;max-width:1500px;margin:0 auto;padding:28px clamp(16px,5vw,76px) 70px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px;background:#f8f8f6}
+   #autos-brand-gallery .bg-brand-list{width:100%;max-width:1050px;margin:0 auto;padding:24px clamp(16px,5vw,76px) 70px;display:flex;flex-direction:column;gap:42px;background:#f8f8f6}
+   #autos-brand-gallery .bg-brand-card{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%;background:transparent}
+   #autos-brand-gallery .bg-brand-card h2{font:700 clamp(19px,2.4vw,27px)/1.3 "Avenir Next","Montserrat",sans-serif;text-align:center;margin:0 0 18px;color:#171a17}
+   #autos-brand-gallery .bg-feature{position:relative;display:block;width:100%;aspect-ratio:1.65;overflow:hidden;background:#e7e8e3}
+   #autos-brand-gallery .bg-feature img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover}
+   #autos-brand-gallery .bg-fallback{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(145deg,#d9d9d4,#a9aaa3 58%,#555b55);color:#fff}
+   #autos-brand-gallery .bg-view-more{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:180px;margin:18px auto 0;padding:13px 24px;background:#e8752d;color:#fff!important;font-size:16px;font-weight:600;letter-spacing:.2px}
+   #autos-brand-gallery .bg-view-more span{font-size:20px}
+   #autos-brand-gallery .bg-brand-arrow,#autos-brand-gallery .bg-card-meta{display:none!important}
    #autos-brand-gallery .bg-brand-card{display:block;min-width:0;width:100%;background:transparent}
    #autos-brand-gallery .bg-feature{position:relative;display:block;width:100%;aspect-ratio:1.28;overflow:hidden;background:#e7e8e3}
    #autos-brand-gallery .bg-feature img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover}
@@ -52,7 +60,7 @@ export default function AutosBrandGallery() {
    #autos-brand-gallery .bg-card-meta>span{font-size:9px;letter-spacing:1px;color:#8b8f88}
    #autos-brand-gallery .bg-card-meta a{font-size:11px;color:#9b754e;white-space:nowrap}
    #autos-brand-gallery .bg-card-meta b{font-size:16px;margin-left:8px}
-   @media(max-width:700px){#autos-brand-gallery .bg-brand-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;padding:20px 12px 45px}#autos-brand-gallery .bg-feature{aspect-ratio:1.05}#autos-brand-gallery .bg-fallback{padding:13px}#autos-brand-gallery .bg-brand-card h2{font-size:15px;margin:9px 0 5px}#autos-brand-gallery .bg-card-meta>span{font-size:7px}#autos-brand-gallery .bg-card-meta a{font-size:9px}}
+   @media(max-width:700px){#autos-brand-gallery .bg-brand-list{gap:30px;padding:20px 14px 45px}#autos-brand-gallery .bg-brand-card h2{font-size:19px;margin-bottom:12px}#autos-brand-gallery .bg-feature{aspect-ratio:1.25}#autos-brand-gallery .bg-fallback{padding:13px}#autos-brand-gallery .bg-view-more{min-width:165px;margin-top:13px;padding:12px 20px;font-size:15px}}
 
    #autos-brand-gallery{min-height:100vh;background:#f8f8f6;color:#171a17;font-family:"Avenir Next","Montserrat","Helvetica Neue",sans-serif}
    #autos-brand-gallery *{box-sizing:border-box}
