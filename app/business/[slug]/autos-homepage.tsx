@@ -230,12 +230,12 @@ export default function AutosHomepage() {
                     <button className="af-catalogue-arrow af-catalogue-prev" type="button" onClick={() => {
                       const track = vehicleTracksRef.current;
                       const first = track?.querySelector<HTMLElement>(".af-catalogue-slide");
-                      if (track && first) track.scrollBy({ left: -(first.offsetWidth + 16), behavior: "smooth" });
+                      if (track && first) track.scrollBy({ left: -(first.offsetWidth), behavior: "smooth" });
                     }} aria-label="Previous vehicle">‹</button>
                     <button className="af-catalogue-arrow af-catalogue-next" type="button" onClick={() => {
                       const track = vehicleTracksRef.current;
                       const first = track?.querySelector<HTMLElement>(".af-catalogue-slide");
-                      if (track && first) track.scrollBy({ left: first.offsetWidth + 16, behavior: "smooth" });
+                      if (track && first) track.scrollBy({ left: first.offsetWidth, behavior: "smooth" });
                     }} aria-label="Next vehicle">›</button>
                   </div>
                   <div className="af-catalogue-details">
@@ -1171,9 +1171,9 @@ export default function AutosHomepage() {
         .autos-fresh .af-model-heading{position:relative;z-index:1;margin:0 18px 72px}
         .autos-fresh .af-model-heading>span{font-size:10px;letter-spacing:3px;color:#b9a18f}
         .autos-fresh .af-model-heading h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(29px,4vw,44px);line-height:1.15;font-weight:400;margin:12px 0 0;color:#fff}
-        .autos-fresh .af-catalogue-carousel{position:relative;z-index:1;display:flex;gap:0;overflow-x:auto;overflow-y:hidden;padding:0 10% 8px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+        .autos-fresh .af-catalogue-carousel{position:relative;z-index:1;display:flex;gap:0;width:100vw;max-width:100vw;margin-left:calc((100% - 100vw)/2);overflow-x:auto;overflow-y:hidden;padding:0 0 8px 16.6667vw;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
         .autos-fresh .af-catalogue-carousel::-webkit-scrollbar{display:none}
-        .autos-fresh .af-catalogue-slide{position:relative;flex:0 0 80%;min-width:0;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center}
+        .autos-fresh .af-catalogue-slide{position:relative;flex:0 0 66.6667vw;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center}
         .autos-fresh .af-catalogue-image{position:relative;width:100%;aspect-ratio:1.4;display:flex;align-items:center;justify-content:center;background:#fff;overflow:visible}
         .autos-fresh .af-catalogue-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff}
         .autos-fresh .af-catalogue-no-image{width:100%;height:100%;display:grid;place-items:center;background:#fff;color:#888;letter-spacing:3px;font-size:12px}
@@ -1192,8 +1192,8 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue{padding:48px 0 38px}
           .autos-fresh .af-model-heading{margin:0 18px 72px}
           .autos-fresh .af-model-heading h2{font-size:29px}
-          .autos-fresh .af-catalogue-carousel{padding:0 10% 6px}
-          .autos-fresh .af-catalogue-slide{flex-basis:80%}
+          .autos-fresh .af-catalogue-carousel{width:100vw;max-width:100vw;margin-left:calc((100% - 100vw)/2);padding:0 0 6px 16.6667vw}
+          .autos-fresh .af-catalogue-slide{flex-basis:66.6667vw}
           .autos-fresh .af-catalogue-image{aspect-ratio:1.4;height:auto}
           .autos-fresh .af-catalogue-details{padding:46px 5px 0}
           .autos-fresh .af-catalogue-index{margin-bottom:24px}
