@@ -193,14 +193,14 @@ export default function AutosHomepage() {
             <div className="af-market-text">
               <small>BRAND NEW &amp; PRE-ORDER</small>
               <strong>Be first to discover the latest arrivals and reserve your next drive</strong>
-              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=BRAND_NEW">Explore New Arrivals <b aria-hidden="true">→</b></a>
+              <a className="af-market-action" href="/business/autos/vehicles?condition=BRAND_NEW">Explore New Arrivals <b aria-hidden="true">→</b></a>
             </div>
           </article>
           <article className="af-market-card">
             <div className="af-market-text">
               <small>FOREIGN &amp; NIGERIAN USED</small>
               <strong>Explore carefully selected vehicles, ready for the road</strong>
-              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=FOREIGN_USED">Explore Used Collection <b aria-hidden="true">→</b></a>
+              <a className="af-market-action" href="/business/autos/vehicles?condition=USED">Explore Used Collection <b aria-hidden="true">→</b></a>
             </div>
           </article>
         </div>
