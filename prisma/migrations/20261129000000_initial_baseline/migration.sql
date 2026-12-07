@@ -112,6 +112,7 @@ CREATE TABLE "Vehicle" (
     "exteriorColor" TEXT,
     "availability" "VehicleAvailability" NOT NULL DEFAULT 'AVAILABLE',
     "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "isSpecialOffer" BOOLEAN NOT NULL DEFAULT false,
     "purchaseCostKobo" BIGINT NOT NULL DEFAULT 0,
     "soldPriceKobo" BIGINT,
     "saleDate" TIMESTAMP(3),
