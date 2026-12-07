@@ -1,0 +1,75 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+
+type Vehicle = { id:string; make:string; model:string; year:number; condition:string; priceKobo:string; images:{url:string;altText:string|null}[] };
+const brands = [
+  { name:"Mercedes-Benz", match:["mercedes"] },
+  { name:"Range Rover", match:["range rover","land rover"] },
+  { name:"Lexus", match:["lexus"] },
+  { name:"Toyota", match:["toyota"] },
+  { name:"Jetour", match:["jetour"] },
+  { name:"Mitsubishi", match:["mitsubishi"] },
+  { name:"Kia", match:["kia"] },
+  { name:"Honda", match:["honda"] },
+  { name:"Nissan", match:["nissan"] }
+];
+const norm=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
+function inCollection(v:Vehicle, c:string) {
+ const x=norm(v.condition||"");
+ if(!c || c==="ALL") return true;
+ if(c==="BRAND_NEW") return x.includes("brandnew") || x==="new" || x.includes("preorder");
+ if(c==="FOREIGN_USED") return x.includes("foreignused") || x.includes("foreign");
+ if(c==="NIGERIAN_USED") return x.includes("nigerianused") || x.includes("nigerian");
+ return x.includes("used") || x.includes("foreign") || x.includes("nigerian");
+}
+export default function AutosBrandGallery() {
+ const [vehicles,setVehicles]=useState<Vehicle[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [collection,setCollection]=useState("BRAND_NEW");
+ useEffect(()=>{ const q=new URLSearchParams(window.location.search); const c=q.get("condition")||"BRAND_NEW"; setCollection(c); },[]);
+ useEffect(()=>{let live=true;fetch("/api/vehicles?business=autos",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(d=>{if(live)setVehicles(d.vehicles||[]);}).catch(()=>{if(live)setVehicles([]);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false};},[]);
+ const filtered=useMemo(()=>vehicles.filter(v=>inCollection(v,collection)),[vehicles,collection]);
+ const title=collection==="BRAND_NEW"?"Brand New & Pre-Order":collection==="FOREIGN_USED"?"Foreign Used":collection==="NIGERIAN_USED"?"Nigerian Used":"Pre-Owned Collection";
+ const hrefFor=(brand:string)=>"/business/autos/vehicles/brands/"+encodeURIComponent(brand.toLowerCase().replace(/[^a-z0-9]+/g,"-"))+"?condition="+collection;
+ return <main id="autos-brand-gallery">
+  <header className="bg-header"><Link href="/business/autos">← YOU &amp; I AUTOS</Link><span>YOU &amp; I <i>AUTOS</i></span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">PERSONAL ASSISTANCE ↗</a></header>
+  <section className="bg-intro"><p>THE YOU &amp; I COLLECTION</p><h1>Explore by brand.</h1><div className="bg-subtitle">{title}<span>{loading?"—":filtered.length+" VEHICLES"}</span></div><p>Discover the marques behind your next drive. Select a brand to explore its available vehicles.</p>
+   <nav className="bg-tabs" aria-label="Vehicle collection">{[{v:"BRAND_NEW",t:"Brand New & Pre-Order"},{v:"FOREIGN_USED",t:"Foreign Used"},{v:"NIGERIAN_USED",t:"Nigerian Used"}].map(x=><Link key={x.v} className={collection===x.v?"active":""} href={"/business/autos/vehicles/brands?condition="+x.v}>{x.t}</Link>)}</nav>
+  </section>
+  <section className="bg-grid" aria-label="Vehicle brands">{brands.map(b=>{const found=filtered.find(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const image=found?.images?.[0];return <Link className="bg-card" key={b.name} href={hrefFor(b.name)}><div className="bg-photo">{image?.url?<img src={image.url} alt={image.altText||b.name+" vehicle"}/>:<div className="bg-fallback"><span>YOU &amp; I AUTOS</span><strong>{b.name}</strong></div>}<span className="bg-arrow">↗</span></div><div className="bg-card-foot"><h2>{b.name}</h2><span>{loading?"…":filtered.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make)))).length+" VEHICLES"} <b>→</b></span></div></Link>})}</section>
+  <footer className="bg-footer"><Link href="/business/autos">BACK TO AUTOS HOME</Link><span>SELECT YOUR BRAND. DISCOVER YOUR DRIVE.</span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">SPEAK WITH OUR TEAM ↗</a></footer>
+  <style jsx global>{`
+   #autos-brand-gallery{min-height:100vh;background:#f8f8f6;color:#171a17;font-family:"Avenir Next","Montserrat","Helvetica Neue",sans-serif}
+   #autos-brand-gallery *{box-sizing:border-box}
+   #autos-brand-gallery a{text-decoration:none;color:inherit}
+   .bg-header{height:70px;padding:0 clamp(18px,5vw,76px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #e5e5df;background:#fff}
+   .bg-header>a,.bg-header>a:last-child{font-size:10px;letter-spacing:1.3px;font-weight:700;color:#777}
+   .bg-header>span{font-size:15px;letter-spacing:3px;font-weight:800}.bg-header>span i{font-style:normal;font-weight:400}
+   .bg-header>a:last-child{justify-self:end;color:#98784e}
+   .bg-intro{padding:clamp(38px,6vw,76px) clamp(20px,8vw,120px) 30px;background:#fff}
+   .bg-intro>p:first-child{font-size:10px;letter-spacing:2px;color:#9b7a50;font-weight:700;margin:0 0 13px}
+   .bg-intro h1{font:400 clamp(42px,6vw,72px)/1.04 Georgia,serif;letter-spacing:-1.8px;margin:0}
+   .bg-subtitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;font-size:16px;font-weight:700}
+   .bg-subtitle span{font-size:10px;letter-spacing:1px;color:#8a908a}
+   .bg-intro>p:nth-of-type(2){color:#737a74;font-size:14px;line-height:1.7;margin:9px 0 0}
+   .bg-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}
+   .bg-tabs a{border:1px solid #dcded8;padding:10px 14px;font-size:10px;letter-spacing:.7px;color:#5e665f}
+   .bg-tabs a.active{background:#202722;color:#fff;border-color:#202722}
+   .bg-grid{max-width:1500px;margin:0 auto;padding:30px clamp(16px,5vw,76px) 70px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px}
+   .bg-card{min-width:0;display:block}
+   .bg-photo{position:relative;aspect-ratio:1.28;background:#e9eae6;overflow:hidden}
+   .bg-photo img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s}
+   .bg-card:hover .bg-photo img{transform:scale(1.035)}
+   .bg-fallback{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(145deg,#d9d9d4,#a9aaa3 58%,#555b55);color:#fff}
+   .bg-fallback span{font-size:9px;letter-spacing:2px;opacity:.8}.bg-fallback strong{font:400 clamp(22px,3vw,36px) Georgia,serif;margin-top:8px}
+   .bg-arrow{position:absolute;right:13px;bottom:13px;width:35px;height:35px;display:grid;place-items:center;background:#fff;color:#202722;font-size:18px}
+   .bg-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 1px 0}
+   .bg-card-foot h2{font-size:clamp(15px,1.6vw,20px);font-weight:600;margin:0}
+   .bg-card-foot>span{font-size:9px;letter-spacing:.6px;color:#8b7659;white-space:nowrap}.bg-card-foot b{font-size:14px;margin-left:6px}
+   .bg-footer{padding:25px clamp(18px,5vw,76px);background:#202722;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+   .bg-footer a,.bg-footer span{font-size:9px;letter-spacing:1.1px;color:#d4c4ac}
+   @media(max-width:700px){.bg-header{height:58px;padding:0 14px}.bg-header>span{font-size:11px;letter-spacing:1.3px}.bg-header>a,.bg-header>a:last-child{font-size:8px;letter-spacing:.5px}.bg-intro{padding:35px 17px 22px}.bg-intro h1{font-size:43px}.bg-subtitle{font-size:14px}.bg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;padding:20px 12px 45px}.bg-photo{aspect-ratio:1.05}.bg-card-foot{align-items:flex-start;flex-direction:column;gap:5px}.bg-card-foot h2{font-size:15px}.bg-card-foot>span{font-size:8px}.bg-fallback{padding:13px}.bg-footer{padding:22px 16px}}
+  `}</style>
+ </main>;
+}
