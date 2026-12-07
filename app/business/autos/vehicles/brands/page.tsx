@@ -25,6 +25,27 @@ const brands = [
   { name:"Bugatti", match:["bugatti"] }
 ];
 const norm=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
+const brandImages:Record<string,string> = {
+ "Mercedes-Benz":"/autos-media/mercedes-benz.jpg.PNG",
+ "Range Rover":"/autos-media/range-rover.jpg.jpg",
+ "Lexus":"/autos-media/lexus.jpg.jpg",
+ "Toyota":"/autos-media/toyota.jpg.jpg",
+ "Jetour":"/autos-media/jetour.jpg.jpg",
+ "Mitsubishi":"/autos-media/mitsubishi.jpg.jpg",
+ "Kia":"/autos-media/kia.jpg.jpg",
+ "Honda":"/autos-media/honda.jpg.jpg",
+ "Nissan":"/autos-media/nissan.jpg.jpg",
+ "Ferrari":"/autos-media/ferrari.jpg.jpg",
+ "Lamborghini":"/autos-media/lamborghini.jpg.PNG",
+ "Hyundai":"/autos-media/hyundai.jpg.jpg",
+ "Audi":"/autos-media/audi.jpg.jpg",
+ "BMW":"/autos-media/bmw.jpg.jpg",
+ "Porsche":"/autos-media/porsche.jpg.jpg",
+ "AVATR":"/autos-media/avatr.jpg.jpg",
+ "Bentley":"/autos-media/bentley.jpg.PNG",
+ "Rolls-Royce":"/autos-media/rolls-royce.jpg.PNG",
+ "Bugatti":"/autos-media/bugatti.jpg.jpg"
+};
 function inCollection(v:Vehicle, c:string) {
  const x=norm(v.condition||"");
  if(!c || c==="ALL") return true;
@@ -48,7 +69,7 @@ export default function AutosBrandGallery() {
   <section className="bg-intro"><p>THE YOU &amp; I COLLECTION</p><h1>Explore by brand.</h1><div className="bg-subtitle">{title}<span>{loading?"—":filtered.length+" VEHICLES"}</span></div><p>Discover the marques behind your next drive. Select a brand to explore its available vehicles.</p>
    {locked ? <div className="bg-collection-lock" aria-label="Selected vehicle collection">{title} · COLLECTION ONLY</div> : <nav className="bg-collection-tabs" aria-label="Choose vehicle collection">{[{id:"BRAND_NEW",label:"Brand New & Pre-Order"},{id:"FOREIGN_USED",label:"Foreign Used"},{id:"NIGERIAN_USED",label:"Nigerian Used"}].map(tab=><button type="button" key={tab.id} className={collection===tab.id?"active":""} aria-pressed={collection===tab.id} onClick={()=>setCollection(tab.id)}>{tab.label}</button>)}</nav>}
   </section>
-  <section className="bg-brand-list" aria-label="Vehicle brands">{brands.map(b=>{const all=vehicles.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const inSet=filtered.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const source=inSet.find(v=>v.images?.some(i=>i.url))||all.find(v=>v.images?.some(i=>i.url));const image=source?.images?.find(i=>i.url);return <article className="bg-brand-card" key={b.name}><h2>{b.name}</h2><Link className="bg-feature" href={hrefFor(b.name)}>{image?.url?<img src={image.url} alt={image.altText||b.name+" vehicle"}/>:<div className="bg-fallback"><span>YOU &amp; I AUTOS</span><strong>{b.name}</strong></div>}</Link><Link className="bg-view-more" href={hrefFor(b.name)}>View More <span>→</span></Link></article>})}</section>
+  <section className="bg-brand-list" aria-label="Vehicle brands">{brands.map(b=>{const all=vehicles.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const inSet=filtered.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const source=inSet.find(v=>v.images?.some(i=>i.url))||all.find(v=>v.images?.some(i=>i.url));const image=source?.images?.find(i=>i.url);const displayImage=brandImages[b.name];return <article className="bg-brand-card" key={b.name}><h2>{b.name}</h2><Link className="bg-feature" href={hrefFor(b.name)}>{displayImage?<img src={displayImage} alt={b.name+" brand display"}/>:image?.url?<img src={image.url} alt={image.altText||b.name+" vehicle"}/>:<div className="bg-fallback"><span>YOU &amp; I AUTOS</span><strong>{b.name}</strong></div>}</Link><Link className="bg-view-more" href={hrefFor(b.name)}>View More <span>→</span></Link></article>})}</section>
   <footer className="bg-footer"><Link href="/business/autos">BACK TO AUTOS HOME</Link><span>SELECT YOUR BRAND. DISCOVER YOUR DRIVE.</span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">SPEAK WITH OUR TEAM ↗</a></footer>
   <style jsx global>{`
    #autos-brand-gallery{width:100%;max-width:100%;overflow-x:hidden}
@@ -57,12 +78,12 @@ export default function AutosBrandGallery() {
    #autos-brand-gallery .bg-brand-card h2{font:700 clamp(19px,2.4vw,27px)/1.3 "Avenir Next","Montserrat",sans-serif;text-align:center;margin:0 0 18px;color:#171a17}
    #autos-brand-gallery .bg-feature{position:relative;display:block;width:100%;aspect-ratio:1.65;overflow:hidden;background:#e7e8e3}
    #autos-brand-gallery .bg-feature img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover}
-   #autos-brand-gallery .bg-fallback{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(145deg,#d9d9d4,#a9aaa3 58%,#555b55);color:#fff}
+   #autos-brand-gallery .bg-fallback{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(145deg,#d9d9d4,#a9aaa3 58%,#555b55);color:#fff}
    #autos-brand-gallery .bg-view-more{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:180px;margin:18px auto 0;padding:13px 24px;background:#e8752d;color:#fff!important;font-size:16px;font-weight:600;letter-spacing:.2px}
    #autos-brand-gallery .bg-view-more span{font-size:20px}
    #autos-brand-gallery .bg-brand-arrow,#autos-brand-gallery .bg-card-meta{display:none!important}
    #autos-brand-gallery .bg-brand-card{display:block;min-width:0;width:100%;background:transparent}
-   #autos-brand-gallery .bg-feature{position:relative;display:block;width:100%;aspect-ratio:1.28;overflow:hidden;background:#e7e8e3}
+   #autos-brand-gallery .bg-feature{position:relative;display:block;width:100%;aspect-ratio:1.28;min-height:220px;overflow:hidden;background:#e7e8e3}
    #autos-brand-gallery .bg-feature img{display:block;width:100%;height:100%;max-width:100%;object-fit:cover}
    #autos-brand-gallery .bg-fallback{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(145deg,#d9d9d4,#a9aaa3 58%,#555b55);color:#fff}
    #autos-brand-gallery .bg-brand-arrow{position:absolute;right:14px;bottom:14px;width:38px;height:38px;display:grid;place-items:center;background:#fff;color:#202722;font-size:20px}
