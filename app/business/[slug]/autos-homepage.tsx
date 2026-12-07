@@ -47,9 +47,7 @@ export default function AutosHomepage() {
   const vehicleTracksRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    vehicleTracksRef.current?.querySelectorAll<HTMLElement>(".af-vehicle-row").forEach((track) => {
-      track.scrollTo({ left: 0, behavior: "smooth" });
-    });
+    vehicleTracksRef.current?.scrollTo({ left: 0, behavior: "smooth" });
   }, [category]);
 
   useEffect(() => {
@@ -211,33 +209,51 @@ export default function AutosHomepage() {
 
 
 
-      <section className="af-catalogue" id="buy-vehicle">
-        <div className="af-catalogue-head"><div><p className="af-eyebrow dark">THE VEHICLE MARKETPLACE</p><h2>Explore Our Full Collection</h2><p>Browse every available vehicle — brand new, pre-order, foreign-used and Nigerian-used — all in one place.</p></div><a href="#autos-contact">Need help finding a car? <b>Talk to our team ↗</b></a></div>
-
-        <div className="af-categories" role="group" aria-label="Filter vehicles by category">{categories.map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>
+      <section className="af-catalogue" id="buy-vehicle" aria-labelledby="af-catalogue-title">
+        <div className="af-model-heading">
+          <span>YOU &amp; I AUTOS</span>
+          <h2 id="af-catalogue-title">Explore our vehicle<br />model range</h2>
+        </div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <>
-            <div className="af-vehicle-rows" ref={vehicleTracksRef} aria-label="Featured vehicles">
-              {vehicleRows.map((row, rowIndex) => (
-                <div className="af-vehicle-row" key={`vehicle-row-${rowIndex}`} aria-label={`Vehicle row ${rowIndex + 1}`}>
-                  {row.map((vehicle) => (
-                    <article className="af-vehicle-card" key={vehicle.id}>
-                      <div className="af-vehicle-image">{vehicle.images[0]?.url ? <><img src={vehicle.images[0].url} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; const fallback = event.currentTarget.parentElement?.querySelector(".af-no-image"); fallback?.classList.add("is-visible"); }} /><div className="af-no-image">YOU & I AUTOS</div></> : <div className="af-no-image is-visible">YOU & I AUTOS</div>}</div>
-                      <div className="af-vehicle-copy">
-                        <h3>{vehicle.make} {vehicle.model}</h3>
-                        <p className="af-vehicle-condition">{vehicle.condition.replace(/_/g, " ")}</p>
-                        <p className="af-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType}{vehicle.fuelType ? <> <span>·</span> {vehicle.fuelType}</> : null}</p>
-                        <strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
-                        <Link className="af-vehicle-details" href={`/business/autos/vehicles/${encodeURIComponent(vehicle.id)}`}>EXPLORE THIS VEHICLE <span aria-hidden="true">▸</span></Link>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+            <div className="af-catalogue-carousel" ref={vehicleTracksRef} aria-label="Swipe through available vehicles">
+              {visibleVehicles.map((vehicle, index) => (
+                <article className="af-catalogue-slide" key={vehicle.id}>
+                  <div className="af-catalogue-image">
+                    {vehicle.images[0]?.url ? (
+                      <img src={vehicle.images[0].url} alt={vehicle.images[0].altText || (vehicle.year + " " + vehicle.make + " " + vehicle.model)} loading={index > 1 ? "lazy" : "eager"} />
+                    ) : <div className="af-catalogue-no-image">YOU &amp; I AUTOS</div>}
+                  </div>
+                  <div className="af-catalogue-details">
+                    <span className="af-catalogue-index">{String(index + 1).padStart(2, "0")} / {String(visibleVehicles.length).padStart(2, "0")}</span>
+                    <h3>{vehicle.make} {vehicle.model}{vehicle.trim ? " " + vehicle.trim : ""} {vehicle.year}</h3>
+                    <p>{vehicle.year} • {vehicle.vehicleType}{vehicle.fuelType ? " • " + vehicle.fuelType : ""}</p>
+                    <p className="af-catalogue-condition">{vehicle.condition.replace(/_/g, " ")}</p>
+                    <strong>₦{(Number(vehicle.priceKobo) / 100).toLocaleString("en-NG")}</strong>
+                    <div className="af-catalogue-actions">
+                      <Link href={"/business/autos/vehicles/" + encodeURIComponent(vehicle.id)}>More</Link>
+                      <Link href={"/business/autos/vehicles/" + encodeURIComponent(vehicle.id)}>Explore</Link>
+                    </div>
+                  </div>
+                </article>
               ))}
             </div>
-            <div className="af-see-more-wrap"><Link className="af-see-more" href="/business/autos/vehicles">View All Vehicles <span aria-hidden="true">▸</span></Link></div>
+            <div className="af-catalogue-controls">
+              <button type="button" onClick={() => {
+                const track = vehicleTracksRef.current;
+                const first = track?.querySelector<HTMLElement>(".af-catalogue-slide");
+                if (track && first) track.scrollBy({ left: -(first.offsetWidth + 16), behavior: "smooth" });
+              }} aria-label="Previous vehicle">‹</button>
+              <span>SWIPE TO EXPLORE THE COLLECTION</span>
+              <button type="button" onClick={() => {
+                const track = vehicleTracksRef.current;
+                const first = track?.querySelector<HTMLElement>(".af-catalogue-slide");
+                if (track && first) track.scrollBy({ left: first.offsetWidth + 16, behavior: "smooth" });
+              }} aria-label="Next vehicle">›</button>
+            </div>
+            <div className="af-catalogue-view-all"><Link href="/business/autos/vehicles">View All Vehicles ↗</Link></div>
           </>
-        ) : <p className="af-empty">Vehicle listings will appear here as they are added to the Autos inventory. Contact our team if you need help sourcing a particular vehicle.</p>}
+        ) : <p className="af-empty">Our latest vehicle collection is being prepared. Contact our team if you need help sourcing a particular vehicle.</p>}
       </section>
 
       <section className="af-video" id="vehicle-videos">
@@ -1150,8 +1166,48 @@ export default function AutosHomepage() {
           .ae-footer{flex-direction:column;align-items:center;text-align:center;font-size:9px}
         }
       
-      `}
-</style>
+      <style jsx global>{`
+        /* Approved vehicle-model-range catalogue styling: preserve the reference design */
+        .autos-fresh .af-catalogue{position:relative;min-height:720px;padding:65px 22px 50px;text-align:center;background:#09090b;color:#fff;overflow:hidden}
+        .autos-fresh .af-catalogue:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(126,77,51,.24),transparent 52%),linear-gradient(180deg,#08090b,#15100e 60%,#08090b);pointer-events:none}
+        .autos-fresh .af-model-heading{position:relative;z-index:1;margin-bottom:20px}
+        .autos-fresh .af-model-heading>span{font-size:10px;letter-spacing:3px;color:#b9a18f}
+        .autos-fresh .af-model-heading h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(29px,4vw,44px);line-height:1.15;font-weight:400;margin:12px 0 20px;color:#fff}
+        .autos-fresh .af-catalogue-carousel{position:relative;z-index:1;display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding:0 0 12px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+        .autos-fresh .af-catalogue-carousel::-webkit-scrollbar{display:none}
+        .autos-fresh .af-catalogue-slide{flex:0 0 76%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center}
+        .autos-fresh .af-catalogue-image{width:100%;height:390px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+        .autos-fresh .af-catalogue-image img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+        .autos-fresh .af-catalogue-no-image{width:100%;height:100%;display:grid;place-items:center;background:#fff;color:#888;letter-spacing:3px;font-size:12px}
+        .autos-fresh .af-catalogue-details{width:100%;padding:22px 10px 10px;display:flex;flex-direction:column;align-items:center;text-align:center}
+        .autos-fresh .af-catalogue-index{font-size:10px;letter-spacing:2px;color:#bca38f;margin-bottom:20px}
+        .autos-fresh .af-catalogue-details h3{font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,2.1vw,25px);line-height:1.25;font-weight:400;color:#fff;text-transform:uppercase;margin:0 0 8px}
+        .autos-fresh .af-catalogue-details p{font-size:12px;color:#aaa;margin:0 0 7px}
+        .autos-fresh .af-catalogue-details .af-catalogue-condition{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#bca38f}
+        .autos-fresh .af-catalogue-details strong{font-size:15px;color:#f1e9e2;font-weight:600;margin:7px 0 17px}
+        .autos-fresh .af-catalogue-actions{display:flex;align-items:center;justify-content:center;gap:14px}
+        .autos-fresh .af-catalogue-actions a{min-width:108px;padding:14px 23px;border:1px solid rgba(255,255,255,.35);border-radius:28px;color:#fff!important;font-size:12px;text-align:center}
+        .autos-fresh .af-catalogue-actions a:last-child{background:#9c755b;border-color:#9c755b}
+        .autos-fresh .af-catalogue-controls{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:20px;margin:18px auto 0}
+        .autos-fresh .af-catalogue-controls button{width:38px;height:38px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+        .autos-fresh .af-catalogue-controls span{font-size:9px;letter-spacing:1.8px;color:#b9a18f}
+        .autos-fresh .af-catalogue-view-all{position:relative;z-index:1;margin-top:26px}
+        .autos-fresh .af-catalogue-view-all a{display:inline-block;padding:12px 22px;border:1px solid rgba(255,255,255,.3);border-radius:26px;color:#fff!important;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+        @media(max-width:700px){
+          .autos-fresh .af-catalogue{min-height:0;padding:48px 12px 42px}
+          .autos-fresh .af-model-heading h2{font-size:29px}
+          .autos-fresh .af-catalogue-carousel{gap:14px}
+          .autos-fresh .af-catalogue-slide{flex-basis:68%}
+          .autos-fresh .af-catalogue-image{height:clamp(250px,92vw,390px)}
+          .autos-fresh .af-catalogue-details{padding:19px 6px 8px}
+          .autos-fresh .af-catalogue-index{margin-bottom:17px}
+          .autos-fresh .af-catalogue-details h3{font-size:18px}
+          .autos-fresh .af-catalogue-details p{font-size:11px}
+          .autos-fresh .af-catalogue-actions a{min-width:94px;padding:12px 19px}
+          .autos-fresh .af-catalogue-controls{gap:14px;margin-top:14px}
+          .autos-fresh .af-catalogue-controls span{font-size:8px;letter-spacing:1px}
+        }
+`}</style>
     </main>
   );
 }
