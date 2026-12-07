@@ -27,7 +27,7 @@ const photos: Record<string, string> = {
   "autos|vehicle-supply": "https://moveconnector.com/images/articles/exporting-car-from-uae.jpg",
   "autos|pre-order": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=90",
   "autos|rentals": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1400&q=90",
-  "autos|car-rentals": "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1400&q=90",
+  "autos|car-rentals": "https://images.pexels.com/photos/8425056/pexels-photo-8425056.jpeg?auto=compress&dpr=1&h=750&w=1260",
   "autos|car-financing": "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1400&q=90",
   "autos|rental": "https://www.aroojcarrental.ae/admin/image/daily-weekly-monthly-car-rentals-uae.webp",
 
