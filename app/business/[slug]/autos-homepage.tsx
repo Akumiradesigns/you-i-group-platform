@@ -278,7 +278,7 @@ export default function AutosHomepage() {
         <div className="ae-panel-copy">
           <h2 id="ae-service-title">Service</h2>
           <p>From vehicle sourcing and supply to rental support, our team helps you make your next move with confidence.</p>
-          <a className="ae-pill" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20schedule%20an%20appointment%20to%20discuss%20your%20services." target="_blank" rel="noreferrer">Schedule Appointment <span>↗</span></a>
+          <Link className="ae-pill" href="/business/autos/services">Explore Our Services <span>↗</span></Link>
         </div>
       </section>
 
