@@ -35,7 +35,7 @@ export default function AutosBrandGallery() {
  return <main id="autos-brand-gallery">
   <header className="bg-header"><Link href="/business/autos">← YOU &amp; I AUTOS</Link><span>YOU &amp; I <i>AUTOS</i></span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">PERSONAL ASSISTANCE ↗</a></header>
   <section className="bg-intro"><p>THE YOU &amp; I COLLECTION</p><h1>Explore by brand.</h1><div className="bg-subtitle">{title}<span>{loading?"—":filtered.length+" VEHICLES"}</span></div><p>Discover the marques behind your next drive. Select a brand to explore its available vehicles.</p>
-   <nav className="bg-tabs" aria-label="Vehicle collection">{[{v:"BRAND_NEW",t:"Brand New & Pre-Order"},{v:"FOREIGN_USED",t:"Foreign Used"},{v:"NIGERIAN_USED",t:"Nigerian Used"}].map(x=><Link key={x.v} className={collection===x.v?"active":""} href={"/business/autos/vehicles/brands?condition="+x.v}>{x.t}</Link>)}</nav>
+   <div className="bg-collection-lock" aria-label="Selected vehicle collection">{title}</div>
   </section>
   <section className="bg-brand-list" aria-label="Vehicle brands">{brands.map(b=>{const all=vehicles.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const inSet=filtered.filter(v=>b.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make))));const source=inSet.find(v=>v.images?.some(i=>i.url))||all.find(v=>v.images?.some(i=>i.url));const image=source?.images?.find(i=>i.url);return <article className="bg-brand-card" key={b.name}><h2>{b.name}</h2><Link className="bg-feature" href={hrefFor(b.name)}>{image?.url?<img src={image.url} alt={image.altText||b.name+" vehicle"}/>:<div className="bg-fallback"><span>YOU &amp; I AUTOS</span><strong>{b.name}</strong></div>}</Link><Link className="bg-view-more" href={hrefFor(b.name)}>View More <span>→</span></Link></article>})}</section>
   <footer className="bg-footer"><Link href="/business/autos">BACK TO AUTOS HOME</Link><span>SELECT YOUR BRAND. DISCOVER YOUR DRIVE.</span><a href="https://wa.me/2349162534308" target="_blank" rel="noreferrer">SPEAK WITH OUR TEAM ↗</a></footer>
@@ -75,9 +75,7 @@ export default function AutosBrandGallery() {
    .bg-subtitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px;font-size:16px;font-weight:700}
    .bg-subtitle span{font-size:10px;letter-spacing:1px;color:#8a908a}
    .bg-intro>p:nth-of-type(2){color:#737a74;font-size:14px;line-height:1.7;margin:9px 0 0}
-   .bg-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}
-   .bg-tabs a{border:1px solid #dcded8;padding:10px 14px;font-size:10px;letter-spacing:.7px;color:#5e665f}
-   .bg-tabs a.active{background:#202722;color:#fff;border-color:#202722}
+   .bg-collection-lock{display:inline-flex;align-items:center;margin-top:23px;padding:10px 15px;border-left:2px solid #a88960;background:#f5f3ef;color:#6f604b;font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
    .bg-grid{max-width:1500px;margin:0 auto;padding:30px clamp(16px,5vw,76px) 70px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px}
    .bg-card{min-width:0;display:block}
    .bg-photo{position:relative;aspect-ratio:1.28;background:#e9eae6;overflow:hidden}
