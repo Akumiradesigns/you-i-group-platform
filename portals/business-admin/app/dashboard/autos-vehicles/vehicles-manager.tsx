@@ -20,7 +20,7 @@ type Vehicle = {
   exterior_color: string | null;
   availability: string;
   is_active: boolean;
-  is_special_offer: boolean;
+  is_special_offer?: boolean;
   images?: { id: string; url: string; mediaType?: string }[];
 };
 
