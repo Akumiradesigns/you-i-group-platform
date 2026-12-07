@@ -459,7 +459,7 @@ export default function AutosHomepage() {
         .af-video-bg::-moz-media-controls{display:none!important}
         .af-video-shade{position:absolute;z-index:3;inset:0;background:#0002;pointer-events:none}
         
-        .af-video-cta{display:flex;justify-content:center;padding:26px 20px 34px;background:#f6f6f4}
+        .af-video-cta{display:flex;justify-content:center;padding:26px 20px 34px;background:#09090b}
         .af-video-cta a{display:inline-flex;align-items:center;gap:22px;padding:15px 24px;background:#b51f2a;color:#fff!important;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
         .af-contact{padding:70px clamp(22px,8vw,120px);display:flex;align-items:center;justify-content:space-between;gap:30px;background:#17191c;color:#fff}
         .af-contact h2{font:500 clamp(34px,4.2vw,52px)/1.08 Georgia,serif;margin:0 0 12px}
