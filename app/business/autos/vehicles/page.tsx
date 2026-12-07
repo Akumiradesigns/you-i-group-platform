@@ -260,6 +260,38 @@ export default function AutosVehicleGalleryPage() {
           #autos-showroom .showroom-footer>a:nth-of-type(1){justify-self:start}
           #autos-showroom .showroom-footer>a:nth-of-type(2){grid-column:1}
         }
+
+        /* Mobile inventory filters: distinct, evenly aligned controls */
+        @media(max-width:600px){
+          #autos-showroom .filter-bar{
+            display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+            align-items:stretch;border-top:1px solid #d9ddd8;border-left:1px solid #d9ddd8;
+            border-bottom:0;margin-bottom:20px;
+          }
+          #autos-showroom .search-field{
+            grid-column:1/-1;min-height:78px;padding:13px 12px;
+            border-right:1px solid #d9ddd8;border-bottom:1px solid #d9ddd8;background:#fafbf9;
+          }
+          #autos-showroom .filter-field,#autos-showroom .filter-field:nth-of-type(2){
+            display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+            gap:9px;min-height:82px;padding:13px 11px;
+            border-right:1px solid #d9ddd8;border-bottom:1px solid #d9ddd8;background:#fff;
+          }
+          #autos-showroom .filter-field>span{
+            display:block;color:#747c75;font-size:10px;line-height:1.2;
+            font-weight:700;letter-spacing:1.1px;
+          }
+          #autos-showroom .filter-field select{
+            display:block;width:100%;min-width:0;height:25px;padding:0 20px 0 0;margin:0;
+            color:#202722;background-color:transparent;font-size:14px;line-height:1.3;
+            border:0;border-radius:0;appearance:auto;
+          }
+          #autos-showroom .reset-button{
+            grid-column:1/-1;justify-self:end;min-height:42px;padding:10px 12px;
+            border-right:1px solid #d9ddd8;border-bottom:1px solid #d9ddd8;
+            background:#fafbf9;font-size:10px;
+          }
+        }
       `}</style>
     </main>
   );
