@@ -193,14 +193,14 @@ export default function AutosHomepage() {
             <div className="af-market-text">
               <small>BRAND NEW &amp; PRE-ORDER</small>
               <strong>Be first to discover the latest arrivals and reserve your next drive</strong>
-              <a className="af-market-action" href="/business/autos/vehicles?condition=BRAND_NEW">Explore New Arrivals <b aria-hidden="true">→</b></a>
+              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=BRAND_NEW">Explore New Arrivals <b aria-hidden="true">→</b></a>
             </div>
           </article>
           <article className="af-market-card">
             <div className="af-market-text">
               <small>FOREIGN &amp; NIGERIAN USED</small>
               <strong>Explore carefully selected vehicles, ready for the road</strong>
-              <a className="af-market-action" href="/business/autos/vehicles?condition=USED">Explore Used Collection <b aria-hidden="true">→</b></a>
+              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=FOREIGN_USED">Explore Used Collection <b aria-hidden="true">→</b></a>
             </div>
           </article>
         </div>
@@ -254,7 +254,7 @@ export default function AutosHomepage() {
             })}
           </div>
         ) : <p className="af-empty">Our latest vehicle collection is being prepared. Contact our team if you need help sourcing a particular vehicle.</p>}
-        <Link className="af-model-explore-more" href="/business/autos/vehicles/brands?condition=BRAND_NEW">Explore More <span>→</span></Link>
+        <Link className="af-model-explore-more" href="/business/autos/vehicles/brands">Explore More <span>→</span></Link>
       </section>
 
       <section className="af-video" id="vehicle-videos">
@@ -330,7 +330,7 @@ export default function AutosHomepage() {
               <a className="af-footer-contact-link" href="https://wa.me/2349162534308" target="_blank" rel="noreferrer"><span className="af-footer-whatsapp-dot">↗</span> WhatsApp enquiries</a>
             </div>
             <div className="af-footer-directory">
-              <nav className="af-footer-links" aria-label="Explore You & I Autos"><h3>DISCOVER</h3><Link href="/business/autos/vehicles?condition=BRAND_NEW">New &amp; Pre-Order</Link><Link href="/business/autos/vehicles?condition=USED">Foreign &amp; Nigerian Used</Link><Link href="/business/autos/vehicles">Vehicle Collection</Link><Link href="/business/autos/videos">The Video Gallery</Link></nav>
+              <nav className="af-footer-links" aria-label="Explore You & I Autos"><h3>DISCOVER</h3><Link href="/business/autos/vehicles/brands?condition=BRAND_NEW">New &amp; Pre-Order</Link><Link href="/business/autos/vehicles/brands?condition=FOREIGN_USED">Foreign Used</Link><Link href="/business/autos/vehicles/brands?condition=NIGERIAN_USED">Nigerian Used</Link><Link href="/business/autos/vehicles">Vehicle Collection</Link><Link href="/business/autos/videos">The Video Gallery</Link></nav>
               <nav className="af-footer-links" aria-label="You & I Autos services"><h3>OUR SERVICES</h3><Link href="/business/autos/services/pre-order">Pre-Order</Link><Link href="/business/autos/services/vehicle-sourcing">Vehicle Sourcing</Link><Link href="/business/autos/services/car-rentals">Car Rentals</Link><Link href="/business/autos/services/car-financing">Car Financing</Link></nav>
             </div>
 
