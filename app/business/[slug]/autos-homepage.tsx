@@ -193,14 +193,14 @@ export default function AutosHomepage() {
             <div className="af-market-text">
               <small>BRAND NEW &amp; PRE-ORDER</small>
               <strong>Be first to discover the latest arrivals and reserve your next drive</strong>
-              <a className="af-market-action" href="/business/autos/vehicles?condition=BRAND_NEW">Explore New Arrivals <b aria-hidden="true">→</b></a>
+              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=BRAND_NEW">Explore New Arrivals <b aria-hidden="true">→</b></a>
             </div>
           </article>
           <article className="af-market-card">
             <div className="af-market-text">
               <small>FOREIGN &amp; NIGERIAN USED</small>
               <strong>Explore carefully selected vehicles, ready for the road</strong>
-              <a className="af-market-action" href="/business/autos/vehicles?condition=USED">Explore Used Collection <b aria-hidden="true">→</b></a>
+              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=FOREIGN_USED">Explore Used Collection <b aria-hidden="true">→</b></a>
             </div>
           </article>
         </div>
@@ -213,6 +213,7 @@ export default function AutosHomepage() {
         <div className="af-model-heading">
           <span>YOU &amp; I AUTOS</span>
           <h2 id="af-catalogue-title">Explore our vehicle<br />model range</h2>
+          <Link className="af-model-explore-more" href="/business/autos/vehicles/brands?condition=BRAND_NEW">Explore More <span>→</span></Link>
         </div>
         {loading ? <p className="af-empty">Loading available vehicles…</p> : visibleVehicles.length ? (
           <div className="af-catalogue-carousel" ref={vehicleTracksRef} aria-label="Swipe through available vehicles">
