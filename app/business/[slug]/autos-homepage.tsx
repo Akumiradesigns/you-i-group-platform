@@ -312,7 +312,7 @@ export default function AutosHomepage() {
         <div className="ae-offers-copy">
           <p className="ae-small-label">SELECTED VEHICLES • EXCLUSIVE OPPORTUNITIES</p>
           <h2>Special Offers</h2>
-          <a className="ae-pill" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20Please%20share%20your%20current%20vehicle%20offers." target="_blank" rel="noreferrer">Get Offer <span>↗</span></a>
+          <a className="ae-pill" href="/business/autos/special-offers" target="_blank" rel="noreferrer">Get Offer <span>↗</span></a>
         </div>
       </section>
 
