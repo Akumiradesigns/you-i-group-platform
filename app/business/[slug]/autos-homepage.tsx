@@ -246,7 +246,7 @@ export default function AutosHomepage() {
                     <strong className="af-catalogue-price">{new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(Number(vehicle.priceKobo) / 100)}</strong>
                     <div className="af-catalogue-actions">
                       <Link href={"/business/autos/vehicles/" + encodeURIComponent(vehicle.id)}>More</Link>
-                      <Link href={"/business/autos/vehicles/" + encodeURIComponent(vehicle.id)}>Explore</Link>
+                      <Link href={"/business/autos/vehicles/brands/" + (vehicle.make.toLowerCase().includes("range") || vehicle.make.toLowerCase().includes("land rover") ? "range-rover" : vehicle.make.toLowerCase().includes("mercedes") ? "mercedes-benz" : vehicle.make.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) + "?condition=" + (vehicle.condition.toLowerCase().includes("foreign") ? "FOREIGN_USED" : vehicle.condition.toLowerCase().includes("nigerian") ? "NIGERIAN_USED" : "BRAND_NEW")}>Explore</Link>
                     </div>
                   </div>
                 </article>
