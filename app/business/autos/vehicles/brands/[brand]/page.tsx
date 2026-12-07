@@ -1,15 +1,18 @@
 "use client";
 import { useEffect,useMemo,useState } from "react";
 import Link from "next/link";
+import { useParams, useSearchParams } from "next/navigation";
 type Vehicle={id:string;make:string;model:string;year:number;trim?:string|null;vehicleType:string;condition:string;priceKobo:string;mileageKm?:number|null;transmission?:string|null;fuelType?:string|null;images:{url:string;altText:string|null}[]};
 const norm=(v:string)=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
 const brands=[{slug:"mercedes-benz",name:"Mercedes-Benz",match:["mercedes"]},{slug:"range-rover",name:"Range Rover",match:["range rover","land rover"]},{slug:"lexus",name:"Lexus",match:["lexus"]},{slug:"toyota",name:"Toyota",match:["toyota"]},{slug:"jetour",name:"Jetour",match:["jetour"]},{slug:"mitsubishi",name:"Mitsubishi",match:["mitsubishi"]},{slug:"kia",name:"Kia",match:["kia"]},{slug:"honda",name:"Honda",match:["honda"]},{slug:"nissan",name:"Nissan",match:["nissan"]}];
 function matches(v:Vehicle,c:string){const x=norm(v.condition||"");if(!c||c==="ALL")return true;if(c==="BRAND_NEW")return x.includes("brandnew")||x==="new"||x.includes("preorder");if(c==="FOREIGN_USED")return x.includes("foreignused")||x.includes("foreign");if(c==="NIGERIAN_USED")return x.includes("nigerianused")||x.includes("nigerian");return x.includes("used")||x.includes("foreign")||x.includes("nigerian");}
 function price(v:string){const n=Number(v)/100;return Number.isFinite(n)?"₦"+n.toLocaleString("en-NG",{maximumFractionDigits:0}):"Contact for price";}
-export default function AutosBrandVehicles({params,searchParams}:{params:{brand:string};searchParams:{condition?:string}}){
- const brand=brands.find(b=>b.slug===params.brand)||brands.find(b=>b.name.toLowerCase()===decodeURIComponent(params.brand).replace(/-/g," "));
+export default function AutosBrandVehicles(){
+ const routeParams=useParams<{brand:string}>(); const searchParams=useSearchParams();
+ const brandSlug=routeParams.brand;
+ const brand=brands.find(b=>b.slug===brandSlug)||brands.find(b=>b.name.toLowerCase()===decodeURIComponent(brandSlug).replace(/-/g," "));
  const [vehicles,setVehicles]=useState<Vehicle[]>([]);const [loading,setLoading]=useState(true);const [indexes,setIndexes]=useState<Record<string,number>>({});
- const condition=searchParams.condition||"BRAND_NEW";
+ const condition=searchParams.get("condition")||"BRAND_NEW";
  useEffect(()=>{let live=true;fetch("/api/vehicles?business=autos",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(d=>{if(live)setVehicles(d.vehicles||[]);}).catch(()=>{if(live)setVehicles([]);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false};},[]);
  const filtered=useMemo(()=>vehicles.filter(v=>brand&&brand.match.some(m=>norm(v.make).includes(norm(m))||norm(m).includes(norm(v.make)))&&matches(v,condition)),[vehicles,brand,condition]);
  const title=condition==="BRAND_NEW"?"Brand New & Pre-Order":condition==="FOREIGN_USED"?"Foreign Used":condition==="NIGERIAN_USED"?"Nigerian Used":"Pre-Owned Collection";
