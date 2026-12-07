@@ -1171,7 +1171,7 @@ export default function AutosHomepage() {
         .autos-fresh .af-model-heading{position:relative;z-index:1;margin:0 18px 72px}
         .autos-fresh .af-model-heading>span{font-size:10px;letter-spacing:3px;color:#b9a18f}
         .autos-fresh .af-model-heading h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(29px,4vw,44px);line-height:1.15;font-weight:400;margin:12px 0 0;color:#fff}
-        .autos-fresh .af-catalogue-carousel{position:relative;z-index:1;display:flex;gap:0;width:100vw;max-width:100vw;margin-left:calc((100% - 100vw)/2);overflow-x:auto;overflow-y:hidden;padding:0 0 8px 16.6667vw;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+        .autos-fresh .af-catalogue-carousel{position:relative;z-index:1;display:flex;gap:0;width:100vw;max-width:100vw;margin-left:calc((100% - 100vw)/2);overflow-x:auto;overflow-y:hidden;padding:0 0 8px 16.6667vw;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y}
         .autos-fresh .af-catalogue-carousel::-webkit-scrollbar{display:none}
         .autos-fresh .af-catalogue-slide{position:relative;flex:0 0 66.6667vw;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center}
         .autos-fresh .af-catalogue-image{position:relative;width:100%;aspect-ratio:1.4;display:flex;align-items:center;justify-content:center;background:#fff;overflow:visible}
