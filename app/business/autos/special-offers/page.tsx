@@ -4,21 +4,21 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type OfferVehicle = {
-  id: string; make: string; model: string; year: number; vehicleType: string;
-  condition: string; priceKobo: string; trim?: string | null; mileageKm?: number | null;
-  transmission?: string | null; fuelType?: string | null;
-  images: { url: string; altText: string | null }[];
+  id: string; make: string; model: string; model_year: number; vehicle_type: string;
+  condition: string; price_ngn: number; is_special_offer: boolean; is_active: boolean; availability: string; trim?: string | null; mileageKm?: number | null;
+  transmission?: string | null; fuel_type?: string | null;
+  images: { url: string; altText?: string | null; mediaType?: string }[];
 };
 
-function naira(value: string) {
-  const amount = Number(value) / 100;
+function naira(value: number) {
+  const amount = Number(value);
   return Number.isFinite(amount) && amount > 0
     ? "₦" + amount.toLocaleString("en-NG", { maximumFractionDigits: 0 })
     : "Contact for price";
 }
 
 function enquiryLink(vehicle: OfferVehicle) {
-  const name = [vehicle.year, vehicle.make, vehicle.model, vehicle.trim].filter(Boolean).join(" ");
+  const name = [vehicle.model_year, vehicle.make, vehicle.model, vehicle.trim].filter(Boolean).join(" ");
   return "https://wa.me/2349162534308?text=" + encodeURIComponent("Hello You & I Autos, I am interested in the " + name + " featured in Special Offers. Please share the best available offer, current availability and applicable terms.");
 }
 
@@ -28,7 +28,7 @@ export default function AutosSpecialOffersPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/vehicles?business=autos", { cache: "no-store" })
+    fetch("/api/special-offers", { cache: "no-store" })
       .then(async response => {
         if (!response.ok) throw new Error("Vehicle collection unavailable");
         return response.json();
@@ -51,18 +51,18 @@ export default function AutosSpecialOffersPage() {
       <section className="so-hero">
         <div className="so-hero-image" /><div className="so-hero-overlay" />
         <div className="so-hero-content">
-          <p className="so-eyebrow">SELECTED VEHICLES <span>·</span> EXCLUSIVE OPPORTUNITIES</p>
+          <p className="so-eyebrow">SPECIAL OFFERS <span>·</span> EXCLUSIVE OPPORTUNITIES</p>
           <h1>Exceptional cars.<br /><em>Worth a closer look.</em></h1>
           <p className="so-lead">Explore selected vehicles from You &amp; I Autos and enquire directly about current pricing, availability and any special offer that may apply.</p>
           <a className="so-button" href="#featured-offers">EXPLORE SPECIAL OFFERS <span>↓</span></a>
         </div>
-        <div className="so-hero-foot"><span>YOU &amp; I AUTOS</span><span>SELECTED FOR YOUR NEXT MOVE</span></div>
+        <div className="so-hero-foot"><span>YOU &amp; I AUTOS</span><span>A CURATED SELECTION FROM YOU & I AUTOS</span></div>
       </section>
 
       <section className="so-listing" id="featured-offers">
         <div className="so-listing-heading">
-          <div><p className="so-section-tag">THE CURRENT COLLECTION</p><h2>Featured opportunities</h2><p>Choose a vehicle to see its details and ask our team about the current offer.</p></div>
-          <Link href="/business/autos/vehicles">VIEW FULL COLLECTION ↗</Link>
+          <div><p className="so-section-tag">THE CURRENT COLLECTION</p><h2>Vehicles selected for special offers</h2><p>Only vehicles selected by the You & I Autos team appear here. Enquire directly for the offer details.</p></div>
+          
         </div>
 
         {loading ? (
@@ -74,17 +74,17 @@ export default function AutosSpecialOffersPage() {
               const name = [vehicle.make, vehicle.model].filter(Boolean).join(" ");
               return (
                 <article className="so-vehicle-card" key={vehicle.id}>
-                  <Link className="so-vehicle-image" href={"/business/autos/vehicles/" + encodeURIComponent(vehicle.id)} aria-label={"View " + vehicle.year + " " + name}>
-                    {image?.url ? <img src={image.url} alt={image.altText ?? (vehicle.year + " " + name)} loading={index < 4 ? "eager" : "lazy"} /> : <span className="so-no-image">YOU &amp; I AUTOS</span>}
+                  <Link className="so-vehicle-image" href={enquiryLink(vehicle)} target="_blank" rel="noreferrer" aria-label={"Enquire about " + vehicle.model_year + " " + name}>
+                    {image?.url ? <img src={image.url} alt={image.altText ?? (vehicle.model_year + " " + name)} loading={index < 4 ? "eager" : "lazy"} /> : <span className="so-no-image">YOU &amp; I AUTOS</span>}
                     <span className="so-feature-label">SELECTED VEHICLE</span>
                     <span className="so-image-arrow">↗</span>
                   </Link>
                   <div className="so-vehicle-info">
-                    <p className="so-vehicle-meta">{vehicle.year} <span>·</span> {vehicle.vehicleType || vehicle.condition}</p>
+                    <p className="so-vehicle-meta">{vehicle.model_year} <span>·</span> {vehicle.vehicle_type || vehicle.condition}</p>
                     <h3>{name}</h3>
                     {vehicle.trim && <p className="so-trim">{vehicle.trim}</p>}
-                    <div className="so-price-row"><span>LISTED PRICE</span><strong>{naira(vehicle.priceKobo)}</strong></div>
-                    <div className="so-specs">{vehicle.condition && <span>{vehicle.condition}</span>}{vehicle.mileageKm != null && <span>{vehicle.mileageKm.toLocaleString("en-NG")} KM</span>}{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuelType && <span>{vehicle.fuelType}</span>}</div>
+                    <div className="so-price-row"><span>OFFER PRICE</span><strong>{naira(vehicle.price_ngn)}</strong></div>
+                    <div className="so-specs">{vehicle.condition && <span>{vehicle.condition}</span>}{vehicle.mileage_km != null && <span>{vehicle.mileage_km.toLocaleString("en-NG")} KM</span>}{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuel_type && <span>{vehicle.fuel_type}</span>}</div>
                     <a className="so-enquire" href={enquiryLink(vehicle)} target="_blank" rel="noreferrer">ENQUIRE ABOUT THIS OFFER <span>↗</span></a>
                   </div>
                 </article>
@@ -93,9 +93,9 @@ export default function AutosSpecialOffersPage() {
           </div>
         ) : (
           <div className="so-empty">
-            <span>NEW OPPORTUNITIES ARE ON THE WAY</span>
-            <h3>Our featured selection is being updated.</h3>
-            <p>Speak with our team to ask about current vehicle offers, availability and pricing.</p>
+            <span>SPECIAL OFFERS</span>
+            <h3>No vehicles have been selected for Special Offers yet.</h3>
+            <p>When the Autos team marks a vehicle as a Special Offer in the admin portal, it will appear here.</p>
             <a className="so-button" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20please%20share%20your%20current%20special%20vehicle%20offers." target="_blank" rel="noreferrer">ASK ABOUT CURRENT OFFERS ↗</a>
           </div>
         )}
