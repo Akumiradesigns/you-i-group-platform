@@ -28,7 +28,7 @@ export default function AutosBrandGallery() {
  const [loading,setLoading]=useState(true);
  const [collection,setCollection]=useState("BRAND_NEW");
  const [locked,setLocked]=useState(false);
- useEffect(()=>{ const q=new URLSearchParams(window.location.search); const requested=q.get("condition"); setLocked(Boolean(requested)); setCollection(requested||"BRAND_NEW"); },[]);
+ useEffect(()=>{ const q=new URLSearchParams(window.location.search); const requested=q.get("condition"); const browseAll=q.get("browse")==="all"; setLocked(Boolean(requested)&&!browseAll); setCollection(browseAll?"BRAND_NEW":requested||"BRAND_NEW"); },[]);
  useEffect(()=>{let live=true;fetch("/api/vehicles?business=autos",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(d=>{if(live)setVehicles(d.vehicles||[]);}).catch(()=>{if(live)setVehicles([]);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false};},[]);
  const filtered=useMemo(()=>vehicles.filter(v=>inCollection(v,collection)),[vehicles,collection]);
  const title=collection==="BRAND_NEW"?"Brand New & Pre-Order":collection==="FOREIGN_USED"?"Foreign Used":collection==="NIGERIAN_USED"?"Nigerian Used":"Pre-Owned Collection";
