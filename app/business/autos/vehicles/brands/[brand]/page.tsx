@@ -29,14 +29,13 @@ export default function AutosBrandVehicles(){
  #autos-brand-vehicles .intro>p:nth-of-type(2){position:relative;z-index:1;max-width:620px;font-size:15px;color:#d0d0c8;line-height:1.75;margin:0}
  #autos-brand-vehicles .intro>strong{position:absolute;z-index:1;right:clamp(20px,8vw,120px);bottom:42px;color:#d4b78d;font-size:11px;letter-spacing:1.5px}
  #autos-brand-vehicles .inventory{width:100%;max-width:1500px;flex:1 0 auto;margin:0 auto;padding:24px clamp(16px,5vw,76px) 26px;background:#fbfaf8}
- #autos-brand-vehicles .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 24px}\n #autos-brand-vehicles .grid.single .details{grid-column:2;grid-row:1;align-content:center;padding:22px 8px}
- #autos-brand-vehicles article{min-width:0;background:transparent;border:0;padding:0;box-shadow:none}
- #autos-brand-vehicles .photo{display:block;position:relative;aspect-ratio:1.18;background:#fff;overflow:hidden}
- #autos-brand-vehicles .photo img{width:100%;height:100%;object-fit:contain;background:#fff;display:block;transition:transform .45s;padding:8px}
+ #autos-brand-vehicles .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:38px;max-width:1180px;margin:0 auto}\n #autos-brand-vehicles article{width:100%;min-width:0;background:#fff;border:1px solid #e9e3d8;padding:0;box-shadow:0 12px 34px rgba(35,29,20,.055)}
+ #autos-brand-vehicles .photo{display:block;position:relative;width:100%;aspect-ratio:16/9;max-height:650px;background:#fff;overflow:hidden}
+ #autos-brand-vehicles .photo img{width:100%;height:100%;object-fit:contain;object-position:center;background:#fff;display:block;transition:transform .45s;padding:0}
  #autos-brand-vehicles article:hover .photo img{transform:scale(1.025)}
  #autos-brand-vehicles .photo>span{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);padding:8px 10px;font-size:9px;letter-spacing:1px;color:#555}
  #autos-brand-vehicles .placeholder{height:100%;display:grid;place-items:center;color:#8e9189;font-size:10px;letter-spacing:2px}
- #autos-brand-vehicles .details{display:grid;grid-template-columns:1fr auto;gap:10px;padding:13px 2px 5px}
+ #autos-brand-vehicles .details{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 20px;padding:22px 26px 18px}
  #autos-brand-vehicles .details small{font-size:10px;letter-spacing:1px;color:#9a805d}
  #autos-brand-vehicles .details h2{font:400 clamp(18px,2vw,25px)/1.2 Georgia,serif;margin:7px 0 0;color:#20241f}
  #autos-brand-vehicles .details p{margin:5px 0;color:#888;font-size:12px}
@@ -54,8 +53,7 @@ export default function AutosBrandVehicles(){
  @media(max-width:620px){
   #autos-brand-vehicles>header{height:60px;padding:0 13px}#autos-brand-vehicles>header span{font-size:10px;letter-spacing:1.2px}#autos-brand-vehicles>header a{font-size:8px;letter-spacing:.5px}
   #autos-brand-vehicles .intro{padding:36px 18px 30px}#autos-brand-vehicles h1{font-size:45px;max-width:85%}#autos-brand-vehicles .intro>p:nth-of-type(2){font-size:13px;max-width:90%}#autos-brand-vehicles .intro>strong{position:static;display:inline-block;margin-top:18px}
-  #autos-brand-vehicles .inventory{padding:18px 13px 24px}#autos-brand-vehicles .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}#autos-brand-vehicles .photo{aspect-ratio:1.02}\n  #autos-brand-vehicles .grid.single .details{display:grid;grid-template-columns:1fr;gap:9px;padding:15px 6px 7px}
-  #autos-brand-vehicles .details{grid-template-columns:1fr;gap:7px;padding:11px 4px 5px}#autos-brand-vehicles .details h2{font-size:16px}#autos-brand-vehicles .details>strong{font-size:14px}#autos-brand-vehicles .specs{font-size:9px;line-height:1.5}
+  #autos-brand-vehicles .inventory{padding:18px 13px 24px}#autos-brand-vehicles .grid{grid-template-columns:minmax(0,1fr);gap:26px}#autos-brand-vehicles .photo{aspect-ratio:4/3;max-height:560px}\n  #autos-brand-vehicles .details{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;padding:17px 16px 15px}#autos-brand-vehicles .details h2{font-size:16px}#autos-brand-vehicles .details>strong{font-size:14px}#autos-brand-vehicles .specs{font-size:9px;line-height:1.5}
   #autos-brand-vehicles .empty{min-height:260px;margin:4px 0;padding:30px 22px}#autos-brand-vehicles .empty h2{font-size:32px}#autos-brand-vehicles .empty p{font-size:13px}
   #autos-brand-vehicles footer{padding:18px 14px}#autos-brand-vehicles footer a{font-size:8px;letter-spacing:.7px}
  }
