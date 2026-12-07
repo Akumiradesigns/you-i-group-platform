@@ -149,7 +149,7 @@ export default function AutosHomepage() {
   }, [vehicles, category]);
 
   const vehicleRows = useMemo(
-    () => [0, 1, 2].map((row) => visibleVehicles.slice(row * 3, row * 3 + 3)).filter((row) => row.length > 0),
+    () => Array.from({ length: Math.ceil(visibleVehicles.length / 3) }, (_, row) => visibleVehicles.slice(row * 3, row * 3 + 3)),
     [visibleVehicles]
   );
 
@@ -247,48 +247,60 @@ export default function AutosHomepage() {
       </section>
       <div className="af-video-cta"><Link href="/business/autos/videos">Discover More <span>↗</span></Link></div>
 
-      <section className="af-service-page" id="autos-service-page">
-        <div className="af-service-page-head">
-          <div><p className="af-eyebrow dark">HOW WE CAN HELP</p><h2>Explore our <em>services.</em></h2></div>
-          <a href="#autos-service-page">View all services <b>↗</b></a>
-        </div>
-        <div className="af-service-page-grid">
-          {[
-            { name: "Pre-Order", slug: "pre-order", label: "ORDER A VEHICLE", copy: "Tell us the car you want, and we will check availability, price and delivery details for you." },
-            { name: "Vehicle Sourcing", slug: "vehicle-sourcing", label: "WE FIND IT FOR YOU", copy: "Tell us your preferred car and budget. We will help find options that match what you need." },
-            { name: "Car Rentals", slug: "car-rentals", label: "HIRE A CAR", copy: "Choose the type of car and dates you need. We will confirm availability and rental cost." },
-            { name: "Car Financing", slug: "car-financing", label: "YOUR DREAM CAR, MADE EASIER", copy: "Pay just 40% upfront. We process the documents, and you can drive your chosen car home." }
-          ].map((service) => {
-            const serviceImages: Record<string, { src: string; alt: string }> = {
-              "Pre-Order": { src: `${MEDIA_BASE}IMG_0655.jpeg`, alt: "White Range Rover available for pre-order" },
-              "Vehicle Sourcing": { src: `${MEDIA_BASE}IMG_0654.jpeg`, alt: "Premium showroom displaying luxury vehicles for sourcing" },
-              "Car Rentals": { src: `${MEDIA_BASE}IMG_0653.jpeg`, alt: "Customer receiving a vehicle key at a luxury car rental desk" },
-              "Car Financing": { src: `${MEDIA_BASE}IMG_0656.jpeg`, alt: "Couple reviewing a vehicle financing proposal with a consultant" }
-            };
-            const image = serviceImages[service.name];
-            return (
-              <Link className="af-service-page-card" href={`/business/autos/services/${service.slug}`} key={service.name}>
-                <div className="af-service-page-image"><img src={image.src} alt={image.alt} loading="lazy" /></div>
-                <div className="af-service-page-copy"><span className="af-service-kicker">{service.label}</span><h3>{service.name}</h3><p>{service.copy}</p><b>Explore service <span aria-hidden="true">↗</span></b></div>
-              </Link>
-            );
-          })}
+      <section className="ae-image-panel ae-new" aria-labelledby="ae-new-title">
+        <img className="ae-panel-image ae-new-image" src="/autos-media/mercedes-hero-blue-original.PNG" alt="Luxury vehicle from You & I Autos" />
+        <div className="ae-panel-shade" />
+        <div className="ae-panel-copy ae-new-copy">
+          <h2 id="ae-new-title">New &amp; Pre-owned</h2>
+          <p>Explore our curated selection of available vehicles and discover your next drive.</p>
+          <Link href="/business/autos/vehicles" className="ae-pill">View Inventory <span>↗</span></Link>
         </div>
       </section>
 
-      <section className="af-finance" id="car-loan">
-        <div className="af-finance-content">
-          <p className="af-finance-eyebrow"><span /> YOU &amp; I AUTOS FINANCE</p>
-          <h2>Drive Your <em>Dream Car</em> with Ease.</h2>
-          <p className="af-finance-lead">Your desired car could be closer than you think. You do not have to pay the full price upfront.</p>
-          <p className="af-finance-body">At You &amp; I Autos, you can get started with just 40% of the agreed vehicle price. We will process the necessary documents so you can take your chosen car home.</p>
-          <p className="af-finance-close">Enjoy the freedom and comfort of owning the car you want, with a payment arrangement that makes getting behind the wheel easier.</p>
-          <Link href="/business/autos/services/car-financing" className="af-finance-cta">Explore Car Financing <b>↗</b></Link>
+      <section className="ae-image-panel ae-service" aria-labelledby="ae-service-title">
+        <img className="ae-panel-image" src="/autos-media/IMG_9850.jpeg" alt="Premium vehicle interior and driving experience" />
+        <div className="ae-panel-shade" />
+        <div className="ae-panel-copy">
+          <h2 id="ae-service-title">Service</h2>
+          <p>From vehicle sourcing and supply to rental support, our team helps you make your next move with confidence.</p>
+          <a className="ae-pill" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20schedule%20an%20appointment%20to%20discuss%20your%20services." target="_blank" rel="noreferrer">Schedule Appointment <span>↗</span></a>
         </div>
-        <div className="af-finance-image" role="img" aria-label="Vehicle financing concept with a luxury car and finance card" />
       </section>
 
-      <section className="af-contact" id="autos-contact"><div><p className="af-eyebrow">LET’S FIND YOUR NEXT CAR</p><h2>Ready when you are.</h2><p>Speak with You & I Autos about vehicle sourcing, supply, rental or a car you would like to purchase.</p></div><a href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat with our team ↗</a></section>
+      <section className="ae-financing" aria-labelledby="ae-financing-title">
+        <img className="ae-panel-image" src="/autos-media/IMG_0656.jpeg" alt="Vehicle financing consultation" />
+        <div className="ae-panel-shade" />
+        <div className="ae-financing-copy">
+          <p className="ae-small-label">YOU &amp; I AUTOS FINANCE</p>
+          <h2 id="ae-financing-title">Financing</h2>
+          <p>Explore flexible financing options designed to make your preferred vehicle more accessible. Get started with 40% of the agreed vehicle price, subject to confirmation and documentation.</p>
+          <a className="ae-pill" href="/business/autos/services/car-financing">Apply Now <span>↗</span></a>
+        </div>
+      </section>
+
+      <section className="ae-pathways" aria-label="Vehicle services">
+        {[
+          { title: "Sell or Trade", image: vehicles[0]?.images?.[0]?.url || "/autos-media/mercedes-hero-blue-original.PNG", alt: "Vehicle available through You & I Autos", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20sell%20or%20trade%20in%20my%20vehicle." },
+          { title: "Shop by model", image: vehicles[1]?.images?.[0]?.url || "/autos-media/mercedes-hero-fire-portrait.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles" },
+          { title: "Consign", image: vehicles[2]?.images?.[0]?.url || "/autos-media/mercedes-hero-blue-portrait.webp", alt: "Vehicle from the You & I Autos collection", href: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20discuss%20consigning%20my%20vehicle." }
+        ].map((item) => (
+          <a className="ae-pathway-card" href={item.href} key={item.title} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined}>
+            <img src={item.image} alt={item.alt} />
+            <span>{item.title}</span>
+          </a>
+        ))}
+      </section>
+
+      <section className="ae-offers">
+        <img src="/autos-media/mercedes-hero-fire.PNG" alt="Featured vehicle from You & I Autos" />
+        <div className="ae-offers-shade" />
+        <div className="ae-offers-copy">
+          <p className="ae-small-label">SELECTED VEHICLES • EXCLUSIVE OPPORTUNITIES</p>
+          <h2>Special Offers</h2>
+          <a className="ae-pill" href="https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20Please%20share%20your%20current%20vehicle%20offers." target="_blank" rel="noreferrer">Get Offer <span>↗</span></a>
+        </div>
+      </section>
+
       <footer className="af-footer" id="autos-footer">
         <div className="af-footer-shell">
           <div className="af-footer-topline"><span>THE YOU &amp; I AUTOS EXPERIENCE</span><span>DRIVE WITH CONFIDENCE <i>—</i> ARRIVE IN STYLE</span></div>
@@ -1011,6 +1023,133 @@ export default function AutosHomepage() {
           object-fit:contain!important;object-position:center center!important;
           background:#080b10!important;
         }
+
+        /* Approved luxury vehicle catalogue: three vehicles per row, all inventory rows retained */
+        .autos-fresh .af-catalogue{background:#08090b!important;color:#fff!important;padding:72px clamp(18px,5vw,76px) 82px!important}
+        .autos-fresh .af-catalogue-head h2{color:#fff!important;font-family:Georgia,serif;font-weight:400!important;letter-spacing:-.8px}
+        .autos-fresh .af-catalogue-head p:not(.af-eyebrow){color:#b9b4af!important;font-size:15px!important}
+        .autos-fresh .af-catalogue-head>a{color:#c9c1ba!important}
+        .autos-fresh .af-catalogue-head>a b{color:#c49a7d!important}
+        .autos-fresh .af-categories{border-color:#393633!important}
+        .autos-fresh .af-categories button{color:#bdb6af!important}
+        .autos-fresh .af-categories button.active{color:#d1ad92!important;border-color:#c49a7d!important}
+        .autos-fresh .af-vehicle-rows{display:flex!important;flex-direction:column!important;gap:20px!important;width:100%!important}
+        .autos-fresh .af-vehicle-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;width:100%!important;overflow:visible!important;padding:0!important;scroll-snap-type:none!important}
+        .autos-fresh .af-vehicle-card{display:flex!important;flex-direction:column!important;min-width:0!important;width:auto!important;max-width:none!important;flex:initial!important;background:#111214!important;border:1px solid #302c29!important;border-radius:2px!important;box-shadow:0 14px 34px rgba(0,0,0,.28)!important;scroll-snap-align:none!important}
+        .autos-fresh .af-vehicle-image{height:clamp(145px,19vw,260px)!important;min-height:0!important;margin:0!important;padding:10px!important;background:#fff!important}
+        .autos-fresh .af-vehicle-image img{width:100%!important;height:100%!important;object-fit:contain!important}
+        .autos-fresh .af-vehicle-copy{padding:17px 17px 19px!important;align-items:flex-start!important}
+        .autos-fresh .af-vehicle-copy h3{font-family:Georgia,serif!important;font-size:clamp(15px,1.45vw,21px)!important;line-height:1.25!important;font-weight:400!important;color:#f5f1ed!important;min-height:0!important;margin-bottom:8px!important}
+        .autos-fresh .af-vehicle-copy .af-vehicle-condition{font-size:9px!important;letter-spacing:1.1px!important;color:#c49a7d!important;text-transform:uppercase!important;margin:0 0 7px!important}
+        .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:11px!important;color:#aaa39d!important;margin:0 0 12px!important}
+        .autos-fresh .af-vehicle-meta span{color:#c49a7d!important}
+        .autos-fresh .af-vehicle-copy strong{font-size:15px!important;color:#f1e9e2!important;margin:0 0 15px!important}
+        .autos-fresh .af-vehicle-copy .af-vehicle-details{min-height:40px!important;padding:10px 12px!important;background:#9c755b!important;color:#fff!important;font-size:9px!important;letter-spacing:1px!important}
+        .autos-fresh .af-see-more{background:#9c755b!important}
+        .autos-fresh .af-empty{color:#c8c1ba!important}
+        @media(max-width:700px){
+          .autos-fresh .af-catalogue{padding:48px 12px 58px!important}
+          .autos-fresh .af-catalogue-head{display:block!important}
+          .autos-fresh .af-catalogue-head h2{font-size:32px!important}
+          .autos-fresh .af-catalogue-head p:not(.af-eyebrow){font-size:13px!important}
+          .autos-fresh .af-categories{gap:20px!important;margin:28px 0 22px!important}
+          .autos-fresh .af-categories button{font-size:13px!important}
+          .autos-fresh .af-vehicle-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+          .autos-fresh .af-vehicle-image{height:90px!important;padding:4px!important}
+          .autos-fresh .af-vehicle-copy{padding:9px 7px 10px!important}
+          .autos-fresh .af-vehicle-copy h3{font-size:11px!important;overflow-wrap:anywhere!important}
+          .autos-fresh .af-vehicle-copy .af-vehicle-condition{font-size:7px!important;letter-spacing:.4px!important}
+          .autos-fresh .af-vehicle-copy p.af-vehicle-meta{font-size:8px!important}
+          .autos-fresh .af-vehicle-copy strong{font-size:9px!important;margin-bottom:9px!important}
+          .autos-fresh .af-vehicle-copy .af-vehicle-details{font-size:7px!important;letter-spacing:.3px!important;padding:7px 3px!important;min-height:30px!important;gap:3px!important}
+          .autos-fresh .ae-pathways{gap:8px!important;padding:14px 10px!important}
+          .autos-fresh .ae-pathway-card{height:220px!important}
+        }
+
+        .autos-experience{background:#050506;color:#fff;min-height:100vh;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+        .autos-experience *{box-sizing:border-box}
+        .ae-nav{height:64px;position:absolute;z-index:5;top:0;left:0;width:100%;display:flex;align-items:center;gap:22px;padding:0 clamp(18px,3.2vw,48px);background:linear-gradient(180deg,rgba(0,0,0,.42),transparent);font-size:12px}
+        .ae-nav a{color:#fff;text-decoration:none;white-space:nowrap}
+        .ae-menu-link,.ae-search-link{display:flex;align-items:center;gap:7px}
+        .ae-wordmark{position:absolute;left:50%;top:9px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1}
+        .ae-wordmark>span{font-size:17px;letter-spacing:3px;font-weight:700}
+        .ae-wordmark i{font-style:normal;font-family:Georgia,serif;font-weight:400}
+        .ae-wordmark small{font-size:8px;letter-spacing:4px;margin-top:5px}
+        .ae-contact-link{margin-left:auto}
+        .ae-inventory-link{margin-left:12px}
+        .ae-image-panel,.ae-financing,.ae-offers{position:relative;min-height:690px;height:min(92vh,900px);background:#09090b;overflow:hidden}
+        .ae-panel-image,.ae-offers>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+        .ae-new-image{object-position:center 44%}
+        .ae-panel-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.13) 74%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 65%)}
+        .ae-panel-copy{position:absolute;left:clamp(28px,3.3vw,56px);bottom:clamp(45px,8vh,90px);max-width:520px}
+        .ae-panel-copy h1,.ae-panel-copy h2,.ae-financing-copy h2,.ae-offers-copy h2{font-size:clamp(34px,4vw,52px);font-weight:400;letter-spacing:-1.7px;margin:0 0 12px}
+        .ae-panel-copy p,.ae-financing-copy>p:not(.ae-small-label){font-size:14px;line-height:1.65;color:rgba(255,255,255,.78);max-width:420px;margin:0 0 22px}
+        .ae-pill{display:inline-flex;align-items:center;gap:16px;border:1px solid rgba(255,255,255,.26);border-radius:30px;padding:11px 17px;background:rgba(142,99,68,.48);color:#fff;text-decoration:none;font-size:11px}
+        .ae-pill span{font-size:14px}
+        .ae-financing{min-height:560px;height:72vh}
+        .ae-financing>img{object-position:center 55%}
+        .ae-financing .ae-panel-shade{background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.1)),linear-gradient(0deg,rgba(0,0,0,.65),transparent)}
+        .ae-financing-copy{position:absolute;left:clamp(28px,3.3vw,56px);bottom:58px;max-width:500px}
+        .ae-small-label{font-size:10px;letter-spacing:2.2px;color:#c5a18a;margin:0 0 13px}
+        .ae-pathways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 1.5vw;background:#050506}
+        .ae-pathway-card{height:390px;position:relative;display:block;overflow:hidden;color:#fff;text-decoration:none;background:#171719}
+        .ae-pathway-card:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+        .ae-pathway-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+        .ae-pathway-card:hover img{transform:scale(1.035)}
+        .ae-pathway-card span{position:absolute;z-index:1;bottom:24px;left:0;width:100%;text-align:center;font-size:clamp(19px,2vw,26px);font-weight:400}
+        .ae-offers{height:680px;min-height:560px}
+        .ae-offers>img{object-position:center 58%}
+        .ae-offers-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.12) 60%,rgba(0,0,0,.2))}
+        .ae-offers-copy{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(90%,620px);text-align:center}
+        .ae-offers-copy h2{margin-bottom:20px}
+        .ae-model-range{position:relative;min-height:720px;padding:65px 22px 50px;text-align:center;background:#09090b;overflow:hidden}
+        .ae-model-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(126,77,51,.24),transparent 52%),linear-gradient(180deg,#08090b,#15100e 60%,#08090b)}
+        .ae-model-heading,.ae-model-stage,.ae-model-details,.ae-model-empty{position:relative;z-index:1}
+        .ae-model-heading>span{font-size:10px;letter-spacing:3px;color:#b9a18f}
+        .ae-model-heading h2{font-size:clamp(29px,4vw,44px);line-height:1.15;font-weight:400;margin:12px 0 20px}
+        .ae-model-stage{height:390px;display:flex;align-items:center;justify-content:center;max-width:1050px;margin:0 auto}
+        .ae-model-stage img{width:78%;height:100%;object-fit:contain;filter:drop-shadow(0 25px 24px rgba(0,0,0,.7))}
+        .ae-model-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:27px;cursor:pointer}
+        .ae-prev{left:2%}.ae-next{right:2%}
+        .ae-model-details{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:8px}
+        .ae-model-index{font-size:10px;color:#bca38f;letter-spacing:2px}
+        .ae-model-details h3{font-size:22px;font-weight:400;margin:0 0 6px;text-transform:uppercase}
+        .ae-model-details p{font-size:11px;color:#aaa;margin:0}
+        .ae-model-actions{display:flex;gap:10px}
+        .ae-model-actions a,.ae-model-empty a{padding:10px 20px;border:1px solid rgba(255,255,255,.3);border-radius:24px;color:#fff;text-decoration:none;font-size:11px}
+        .ae-model-actions a:last-child{background:#9c755b;border-color:#9c755b}
+        .ae-model-empty{padding:95px 10px 70px;color:#ccc}.ae-model-empty p{margin-bottom:22px}
+        .ae-footer{display:flex;justify-content:space-between;gap:20px;padding:28px clamp(20px,4vw,55px);border-top:1px solid rgba(255,255,255,.12);font-size:10px;letter-spacing:2px}
+        .ae-footer a{color:#c8b5a7;text-decoration:none}
+        @media(max-width:700px){
+          .ae-nav{height:54px;padding:0 17px;gap:13px;font-size:10px}
+          .ae-wordmark{top:10px}.ae-wordmark>span{font-size:13px;letter-spacing:2px}.ae-wordmark small{font-size:7px}
+          .ae-contact-link{display:none}.ae-inventory-link{margin-left:auto}
+          .ae-image-panel{height:74vh;min-height:590px;max-height:760px}
+          .ae-new-image{object-position:53% center}
+          .ae-panel-shade{background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.12)),linear-gradient(0deg,rgba(0,0,0,.78),transparent 75%)}
+          .ae-panel-copy{left:25px;right:22px;bottom:48px}
+          .ae-panel-copy h1,.ae-panel-copy h2,.ae-financing-copy h2,.ae-offers-copy h2{font-size:36px;letter-spacing:-1px}
+          .ae-panel-copy p,.ae-financing-copy>p:not(.ae-small-label){font-size:12px;max-width:360px}
+          .ae-financing{height:64vh;min-height:510px;max-height:650px}
+          .ae-financing-copy{left:25px;right:22px;bottom:45px}
+          .ae-pathways{gap:8px;padding:14px 10px}
+          .ae-pathway-card{height:220px}
+          .ae-pathway-card span{font-size:14px;bottom:17px}
+          .ae-offers{height:560px;min-height:500px}
+          .ae-offers-copy{bottom:11%}
+          .ae-model-range{min-height:610px;padding:48px 12px 40px}
+          .ae-model-heading h2{font-size:29px}
+          .ae-model-stage{height:300px}
+          .ae-model-stage img{width:84%}
+          .ae-model-arrow{width:34px;height:34px;font-size:23px}
+          .ae-model-details{flex-wrap:wrap;gap:13px;margin-top:4px}
+          .ae-model-details h3{font-size:18px}
+          .ae-model-index{width:100%}
+          .ae-model-actions{width:100%;justify-content:center}
+          .ae-footer{flex-direction:column;align-items:center;text-align:center;font-size:9px}
+        }
+      
       `}
 </style>
     </main>
