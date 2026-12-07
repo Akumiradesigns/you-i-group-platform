@@ -36,10 +36,6 @@ export default function AutosVehicleGalleryPage() {
   const conditions = useMemo(() => ["All conditions", ...Array.from(new Set(vehicles.map(v => v.condition?.trim()).filter(Boolean))).sort((a,b) => a.localeCompare(b))], [vehicles]);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setConditionFilter(params.get("condition") ?? "");
-  }, []);
-  useEffect(() => {
     let active = true;
     fetch("/api/vehicles?business=autos", { cache: "no-store" })
       .then(async response => { if (!response.ok) throw new Error("Inventory unavailable"); return response.json(); })
@@ -150,7 +146,25 @@ export default function AutosVehicleGalleryPage() {
         #autos-showroom .search-field input:focus-visible,#autos-showroom .filter-field select:focus-visible{outline:1px solid #a17b48}
         #autos-showroom .reset-button{border:0;background:transparent;padding:0 0 0 15px;color:#947448;font-size:9px;letter-spacing:1px;font-weight:700;cursor:pointer;white-space:nowrap}
         #autos-showroom .reset-button span{font-size:14px;margin-left:4px}
-        #autos-showroom .vehicle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;row-gap:43px}
+        #autos-showroom .vehicle-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+        #autos-showroom .vehicle-entry{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);align-items:stretch;min-width:0;background:#171916;border:1px solid #343832;color:#f7f5ef;overflow:hidden}
+        #autos-showroom .vehicle-photo{aspect-ratio:1.7;background:#10120f;min-height:280px}
+        #autos-showroom .vehicle-photo img{object-fit:contain;padding:16px}
+        #autos-showroom .photo-index{color:#d5c6ad}
+        #autos-showroom .photo-count{background:rgba(24,27,23,.88);color:#e7dfd1}
+        #autos-showroom .photo-open{color:#e6d9c6}
+        #autos-showroom .photo-open b{background:#a98a65;color:#fff}
+        #autos-showroom .vehicle-details{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:clamp(22px,4vw,48px);background:linear-gradient(145deg,#20231e,#151713)}
+        #autos-showroom .vehicle-title p{color:#c3ad8d}
+        #autos-showroom .vehicle-title h2{color:#f8f5ed;font-family:"Didot","Bodoni 72","Baskerville",serif;font-size:clamp(25px,3vw,39px);font-weight:400;letter-spacing:-.4px;line-height:1.12}
+        #autos-showroom .vehicle-title small{color:#b8b9b1;font-size:12px}
+        #autos-showroom .vehicle-price{align-items:flex-start;padding:15px 0;border-top:1px solid #45483f;border-bottom:1px solid #45483f}
+        #autos-showroom .vehicle-price span{color:#c3ad8d;letter-spacing:1.5px}
+        #autos-showroom .vehicle-price strong{color:#fff;font-size:clamp(20px,2vw,27px)}
+        #autos-showroom .vehicle-specs{border-color:#45483f;color:#d0d0c8;font-size:10px;padding:13px 0}
+        #autos-showroom .vehicle-more{color:#d5b58d;padding-top:4px}
+        #autos-showroom .vehicle-photo:hover img{transform:scale(1.02)}
+        #autos-showroom .vehicle-skeleton div{aspect-ratio:1.7}
         #autos-showroom .vehicle-entry{min-width:0}
         #autos-showroom .vehicle-photo{display:block;position:relative;overflow:hidden;aspect-ratio:1.48;background:#f1f2f0}
         #autos-showroom .vehicle-photo img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .45s ease}
@@ -219,8 +233,14 @@ export default function AutosVehicleGalleryPage() {
           #autos-showroom .filter-field{padding:9px 5px}
           #autos-showroom .filter-field:nth-of-type(2){padding-left:0}
           #autos-showroom .reset-button{grid-column:1/-1;justify-self:end;padding:8px 0 0;font-size:10px}
-          #autos-showroom .vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:11px;row-gap:26px}
-          #autos-showroom .vehicle-photo{aspect-ratio:1.05}
+          #autos-showroom .vehicle-grid{grid-template-columns:minmax(0,1fr);gap:22px}
+          #autos-showroom .vehicle-entry{grid-template-columns:minmax(0,1fr)}
+          #autos-showroom .vehicle-photo{aspect-ratio:1.35;min-height:0}
+          #autos-showroom .vehicle-photo img{padding:10px}
+          #autos-showroom .vehicle-details{padding:20px 18px;gap:13px}
+          #autos-showroom .vehicle-title h2{font-size:27px}
+          #autos-showroom .vehicle-price{padding:11px 0}
+          #autos-showroom .vehicle-price strong{font-size:21px}
           #autos-showroom .photo-index{top:8px;left:8px;font-size:10px;letter-spacing:.5px}
           #autos-showroom .photo-count{left:7px;bottom:7px;padding:5px 6px;font-size:10px;letter-spacing:.3px}
           #autos-showroom .photo-open{right:7px;bottom:7px;font-size:10px;gap:5px}
