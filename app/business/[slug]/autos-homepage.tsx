@@ -198,9 +198,9 @@ export default function AutosHomepage() {
           </article>
           <article className="af-market-card">
             <div className="af-market-text">
-              <small>FOREIGN &amp; NIGERIAN USED</small>
-              <strong>Explore carefully selected vehicles, ready for the road</strong>
-              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=FOREIGN_USED">Explore Used Collection <b aria-hidden="true">→</b></a>
+              <small>FOREIGN USED</small>
+              <strong>Explore carefully selected foreign-used vehicles, ready for the road</strong>
+              <a className="af-market-action" href="/business/autos/vehicles/brands?condition=FOREIGN_USED">Explore Foreign Used <b aria-hidden="true">→</b></a>
             </div>
           </article>
         </div>
