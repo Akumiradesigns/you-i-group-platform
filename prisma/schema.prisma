@@ -113,6 +113,7 @@ model BusinessMembership {
 
 enum VehicleCondition {
   BRAND_NEW
+  PRE_ORDER
   FOREIGN_USED
   NIGERIAN_USED
 }
@@ -131,6 +132,7 @@ model Vehicle {
   year        Int
   trim        String?
   vehicleType String
+  bodyType    String?
   mileageKm   Int?
   condition   VehicleCondition
   priceKobo   BigInt
