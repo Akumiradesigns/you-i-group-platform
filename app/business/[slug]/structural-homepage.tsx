@@ -29,7 +29,7 @@ const questions = [
 const images = {
   tower: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=88",
   interior: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1800&q=88",
-  site: "https://images.unsplash.com/photo-1503387762-5925b7f3f8c8?auto=format&fit=crop&w=1800&q=88",
+  site: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=88",
   detail: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1800&q=88"
 };
 
