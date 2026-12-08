@@ -26,7 +26,23 @@ function conditionLabel(value: string) {
   return labels[key] ?? titleCaseLabel(value);
 }
 function bodyTypeLabel(value: string) {
-  return titleCaseLabel(value);
+  const key = facet(value);
+  const labels: Record<string, string> = {
+    car: "Passenger Car",
+    suv: "Sport Utility Vehicle (SUV)",
+    truck: "Pickup Truck",
+    pickup: "Pickup Truck",
+    van: "Passenger Van",
+    minivan: "Minivan",
+    coupe: "Coupe",
+    sedan: "Sedan",
+    convertible: "Convertible",
+    hatchback: "Hatchback",
+    wagon: "Wagon / Estate",
+    crossover: "Crossover",
+    sports: "Sports Car",
+  };
+  return labels[key] ?? titleCaseLabel(value);
 }
 
 export default function AutosVehicleGalleryPage() {
@@ -39,10 +55,12 @@ export default function AutosVehicleGalleryPage() {
   const [year, setYear] = useState("All years");
   const [conditionFilter, setConditionFilter] = useState("");
 
-  const makes = useMemo(() => {
-    const values = vehicles.map(v => v.make?.trim()).filter((v): v is string => Boolean(v));
-    return ["All makes", ...Array.from(new Map(values.map(v => [facet(v), v])).values()).sort((a,b) => a.localeCompare(b))];
-  }, [vehicles]);
+  const allCatalogueMakes = [
+    "AVATR", "Audi", "Bentley", "BMW", "Bugatti", "Ferrari", "Honda",
+    "Hyundai", "Jetour", "Kia", "Lamborghini", "Lexus", "Mercedes-Benz",
+    "Mitsubishi", "Nissan", "Porsche", "Range Rover", "Rolls-Royce", "Toyota",
+  ];
+  const makes = useMemo(() => ["All makes", ...allCatalogueMakes], []);
   const bodyTypes = useMemo(() => {
     const values = vehicles.map(v => v.vehicleType?.trim()).filter((v): v is string => Boolean(v));
     return ["All body types", ...Array.from(new Map(values.map(v => [facet(v), v])).values()).sort((a,b) => a.localeCompare(b))];
