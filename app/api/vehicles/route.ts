@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
+    await prisma.$executeRaw`ALTER TABLE "Vehicle" ADD COLUMN IF NOT EXISTS "bodyType" TEXT`;
     const business = await prisma.business.findFirst({
       where: { slug: "autos", isActive: true },
       select: { id: true, slug: true, name: true },
