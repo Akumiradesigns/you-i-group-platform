@@ -93,7 +93,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
         <div className="sr-hero-overlay" />
         <div className="sr-hero-copy">
           <p className="sr-eyebrow">STRUCTURAL <span>—</span> ENGINEERING · CONSTRUCTION · DEVELOPMENT</p>
-          <h1>Vision,<br/><em>engineered.</em></h1>
+          <h1>We build<br/><em>beyond expectations.</em></h1>
           <p className="sr-hero-intro">From strong foundations to landmark developments, we engineer, build and manage projects with precision — creating structures made to perform and built to last.</p>
           <div className="sr-hero-actions"><a href="#projects" className="sr-button sr-button-solid">DISCOVER OUR EXPERTISE <span>↗</span></a><a href="#contact" className="sr-play-link"><span>↗</span> DISCUSS A PROJECT</a></div>
         </div>
