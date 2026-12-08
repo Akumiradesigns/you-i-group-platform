@@ -32,7 +32,6 @@ export default function StructuralHomepage({ name, descriptor, summary, services
   const heroPoster = serviceImage("structural", "Building and Construction");
   const engineeringImage = serviceImage("structural", "Civil Engineering");
   const developmentImage = serviceImage("structural", "Property Development");
-  const managementImage = serviceImage("structural", "Project Management");
 
   return (
     <main className="structural-studio">
