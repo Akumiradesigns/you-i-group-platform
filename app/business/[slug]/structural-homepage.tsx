@@ -66,7 +66,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
     };
   }, []);
   const contact = whatsappNumber
-    ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Hello, I would like to discuss a project with YOU & I STRUCTURAL. Please guide me on the next steps.")}`
+    ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Hello, I would like to discuss a project with STRUCTURAL. Please guide me on the next steps.")}`
     : "#contact";
 
   return (
@@ -92,7 +92,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
         </div>
         <div className="sr-hero-overlay" />
         <div className="sr-hero-copy">
-          <p className="sr-eyebrow">YOU &amp; I STRUCTURAL <span>—</span> ENGINEERING · CONSTRUCTION · DEVELOPMENT</p>
+          <p className="sr-eyebrow">STRUCTURAL <span>—</span> ENGINEERING · CONSTRUCTION · DEVELOPMENT</p>
           <h1>Built with<br/><em>purpose.</em></h1>
           <p className="sr-hero-intro">Civil engineering, construction and property development shaped by precision, disciplined execution and an uncompromising standard of finish.</p>
           <div className="sr-hero-actions"><a href="#projects" className="sr-button sr-button-solid">DISCOVER OUR EXPERTISE <span>↗</span></a><a href="#contact" className="sr-play-link"><span>↗</span> DISCUSS A PROJECT</a></div>
@@ -128,7 +128,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
               "Site Assessment and Consultation": "On-site review of land, conditions and constraints to guide sound project decisions."
             };
             return <Link className="sr-expertise-card" href={`/business/structural/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} key={service}>
-              <img src={serviceImage("structural", service)} alt={`${displayName} — You & I Structural`} loading="lazy" />
+              <img src={serviceImage("structural", service)} alt={`${displayName} — Structural`} loading="lazy" />
               <span className="sr-expertise-card-shade" />
               <span className="sr-expertise-card-index">0{index + 1} / 05</span>
               <span className="sr-expertise-card-copy"><strong>{displayName}</strong><span>{descriptions[service]}</span><em>EXPLORE SERVICE <b>↗</b></em></span>
@@ -151,7 +151,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
       <section className="sr-quote">
         <p className="sr-overline">THE STANDARD WE SET</p>
         <blockquote>“The quality of a project is found in the thought behind every decision.”</blockquote>
-        <span>YOU &amp; I STRUCTURAL</span>
+        <span>STRUCTURAL</span>
       </section>
 
       <section className="sr-faq">
@@ -162,10 +162,10 @@ export default function StructuralHomepage({ name, descriptor, summary, services
       <section className="sr-contact" id="contact">
         <div className="sr-contact-image" />
         <div className="sr-contact-content"><p className="sr-overline">06 / YOUR NEXT PROJECT</p><h2>Let's build<br/><em>something that lasts.</em></h2><p>Planning to build, develop a property or improve an existing site? Our team can help you plan, manage and complete your project.</p><a className="sr-button sr-button-light" href={contact} target="_blank" rel="noreferrer">DISCUSS YOUR PROJECT <span>↗</span></a></div>
-        <div className="sr-contact-foot"><span>YOU &amp; I STRUCTURAL</span><span>{descriptor}</span><span>CIVIL ENGINEERING · BUILDING &amp; CONSTRUCTION · PROJECT MANAGEMENT · PROPERTY DEVELOPMENT · SITE ASSESSMENT</span></div>
+        <div className="sr-contact-foot"><span>STRUCTURAL</span><span>{descriptor}</span><span>CIVIL ENGINEERING · BUILDING &amp; CONSTRUCTION · PROJECT MANAGEMENT · PROPERTY DEVELOPMENT · SITE ASSESSMENT</span></div>
       </section>
 
-      <footer className="sr-footer"><Link href="/" className="sr-footer-logo">YOU <i>&amp;</i> I <small>STRUCTURAL</small></Link><div><a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#expertise">EXPERTISE</a><a href="#contact">CONTACT</a><Link href="/">GROUP HOME ↗</Link></div><span>© {new Date().getFullYear()} YOU &amp; I STRUCTURAL</span></footer>
+      <footer className="sr-footer"><Link href="/" className="sr-footer-logo">YOU <i>&amp;</i> I <small>STRUCTURAL</small></Link><div><a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#expertise">EXPERTISE</a><a href="#contact">CONTACT</a><Link href="/">GROUP HOME ↗</Link></div><span>© {new Date().getFullYear()} STRUCTURAL</span></footer>
     </main>
   );
 }
