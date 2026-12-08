@@ -6748,3 +6748,53 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .structural-rebuild .sr-expertise-card-copy>span{font-size:16px;line-height:1.65}
  .structural-rebuild .sr-expertise-card-copy em{font-size:11px}
 }
+
+
+/* Structural process section — readable body copy and clear step hierarchy */
+.structural-rebuild .sr-approach-heading>p:not(.sr-overline){
+  font-size:18px;
+  line-height:1.75;
+  max-width:440px;
+}
+.structural-rebuild .sr-stages article>span{
+  font-size:15px;
+  line-height:1.5;
+}
+.structural-rebuild .sr-stages h3{
+  font-size:30px;
+  line-height:1.25;
+  margin-bottom:12px;
+}
+.structural-rebuild .sr-stages p{
+  font-size:17px;
+  line-height:1.75;
+  max-width:560px;
+}
+.structural-rebuild .sr-stages article>b{
+  font-size:20px;
+}
+@media(max-width:640px){
+  .structural-rebuild .sr-approach-heading>p:not(.sr-overline){
+    font-size:17px;
+    line-height:1.75;
+  }
+  .structural-rebuild .sr-stages article{
+    grid-template-columns:34px minmax(0,1fr) 18px;
+    gap:12px;
+    padding:25px 0;
+  }
+  .structural-rebuild .sr-stages article>span{
+    font-size:14px;
+  }
+  .structural-rebuild .sr-stages h3{
+    font-size:24px;
+    line-height:1.3;
+  }
+  .structural-rebuild .sr-stages p{
+    font-size:16px;
+    line-height:1.7;
+  }
+  .structural-rebuild .sr-stages article>b{
+    font-size:18px;
+  }
+}
