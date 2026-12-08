@@ -52,7 +52,7 @@ export default function ManagementHomepage() {
         <div className="ym-hero-topline"><span>INDEPENDENT THINKING</span><i /><span>INTENTIONAL INFLUENCE</span></div>
         <div className="ym-hero-content">
           <p className="ym-eyebrow">YOU &amp; I MANAGEMENT <span>—</span> TALENT / BRANDS / CULTURE</p>
-          <h1>We move<br /><em>people.</em><br />We move<br /><em>brands.</em></h1>
+          <h1>We move people.<br /><em>We move brands.</em></h1>
           <div className="ym-hero-bottom">
             <p>Management, representation and creative direction for people and brands shaping what comes next.</p>
             <a href="#ym-world" className="ym-discover">DISCOVER OUR WORLD <span>↘</span></a>
