@@ -8,74 +8,26 @@ type Props = {
   whatsappNumber?: string;
 };
 
-const steps = [
-  { number: "01", title: "Understand", text: "We begin by listening, studying the site and understanding what the project needs to become." },
-  { number: "02", title: "Design", text: "We shape the brief into a clear, considered plan that brings purpose, form and function together." },
-  { number: "03", title: "Build", text: "The design moves into delivery through coordinated expertise, careful execution and attention to detail." },
-  { number: "04", title: "Hand over", text: "We review the finished work, resolve the details and hand over a result ready for its next chapter." }
+const stages = [
+  ["01", "Discover", "We listen, assess the site and define the opportunity, priorities and practical requirements."],
+  ["02", "Plan", "We develop a clear project direction, coordinate the details and establish a considered route to delivery."],
+  ["03", "Deliver", "We manage the work with disciplined coordination, technical care and attention to the details that matter."],
+  ["04", "Complete", "We review the finished work, resolve outstanding details and guide the project through handover."]
 ];
 
 const questions = [
-  ["What types of projects do you take on?", "We work across civil engineering, building and construction, project management, property development and site assessment."],
-  ["Can you support a project from the early planning stage?", "Yes. We can become involved from initial site assessment and planning through design coordination, delivery and handover."],
-  ["How do I discuss a project with the team?", "Use the project consultation link to contact our team on WhatsApp. Share a short description of the project and its location to begin."],
-  ["Do you work on residential and commercial developments?", "We consider residential, commercial and mixed-use projects based on their scope, site conditions and delivery requirements."]
+  ["What types of projects do you undertake?", "Our work spans civil engineering, building and construction, project management, property development and site assessment."],
+  ["Can you join a project at an early stage?", "Yes. We can support early site assessment and planning, as well as project coordination, delivery and handover."],
+  ["Do you work on residential and commercial projects?", "We consider residential, commercial and mixed-use developments according to the brief, site conditions and delivery requirements."],
+  ["How do I discuss a project?", "Contact our team through the project consultation link. A short description of the project and its location is a useful place to begin."]
 ];
 
-const projectImage = "https://img.youtube.com/vi/NCrQ8uxLRqI/maxresdefault.jpg";
-
-function TowerStudy() {
-  return <svg viewBox="0 0 1200 720" role="img" aria-label="Architectural massing study of two coastal residential towers" className="ss-drawing-svg">
-    <defs>
-      <linearGradient id="towerFront" x1="0" x2="1"><stop stopColor="#d6c8b4"/><stop offset="1" stopColor="#a99a86"/></linearGradient>
-      <linearGradient id="towerSide" x1="0" x2="1"><stop stopColor="#8f918b"/><stop offset="1" stopColor="#6f7775"/></linearGradient>
-      <linearGradient id="towerTop" x1="0" x2="1"><stop stopColor="#eee3d1"/><stop offset="1" stopColor="#c7b9a5"/></linearGradient>
-      <filter id="towerShadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="14"/></filter>
-    </defs>
-    <g opacity=".25" stroke="#8e8b80" strokeWidth="1"><path d="M80 590H1120M160 540H1080M220 490H1030M280 440H980M340 390H930M400 340H880M460 290H830M520 240H780"/><path d="M180 130V610M330 110V610M480 90V610M630 70V610M780 90V610M930 110V610"/></g>
-    <ellipse cx="630" cy="610" rx="440" ry="44" fill="#9b8e7d" opacity=".22" filter="url(#towerShadow)"/>
-    <path d="M180 565L590 430L1025 565L610 690Z" fill="#d4c8b6" stroke="#9d9587" strokeWidth="2"/>
-    <path d="M180 565L610 690V660L180 536Z" fill="#b6aa99" opacity=".65"/>
-    <path d="M610 690L1025 565V536L610 660Z" fill="#a69b8d" opacity=".7"/>
-    <g transform="translate(330 130)">
-      <path d="M0 110L120 60L280 110L160 160Z" fill="url(#towerTop)" stroke="#777e79" strokeWidth="2"/>
-      <path d="M0 110L160 160V500L0 450Z" fill="url(#towerFront)" stroke="#777e79" strokeWidth="2"/>
-      <path d="M160 160L280 110V450L160 500Z" fill="url(#towerSide)" stroke="#626e6b" strokeWidth="2"/>
-      {Array.from({length:19},(_,i)=><g key={i} stroke="#f2e7d6" strokeWidth="3" opacity=".9"><path d={`M0 ${130+i*17}L160 ${180+i*17}L280 ${130+i*17}`}/><path d={`M0 ${130+i*17}L0 ${143+i*17}`}/></g>)}
-      <path d="M28 122L28 458M58 132L58 467M91 142L91 477M123 152L123 487" stroke="#77817c" strokeWidth="3" opacity=".65"/>
-    </g>
-    <g transform="translate(660 190) scale(.88)">
-      <path d="M0 110L120 60L280 110L160 160Z" fill="url(#towerTop)" stroke="#777e79" strokeWidth="2"/>
-      <path d="M0 110L160 160V500L0 450Z" fill="url(#towerFront)" stroke="#777e79" strokeWidth="2"/>
-      <path d="M160 160L280 110V450L160 500Z" fill="url(#towerSide)" stroke="#626e6b" strokeWidth="2"/>
-      {Array.from({length:19},(_,i)=><g key={i} stroke="#f2e7d6" strokeWidth="3" opacity=".9"><path d={`M0 ${130+i*17}L160 ${180+i*17}L280 ${130+i*17}`}/></g>)}
-      <path d="M28 122L28 458M58 132L58 467M91 142L91 477M123 152L123 487" stroke="#77817c" strokeWidth="3" opacity=".65"/>
-    </g>
-    <g stroke="#6f7976" strokeWidth="3" fill="none"><path d="M450 225V65H610V225M790 275V100H925V275"/><path d="M450 65L420 90M610 65L640 90M790 100L760 125M925 100L955 125"/></g>
-    <g fill="#7d8179" fontFamily="Arial,sans-serif" fontSize="15" letterSpacing="3"><text x="75" y="80">MASSING STUDY / TWIN TOWER DEVELOPMENT</text><text x="75" y="655">01 — ARCHITECTURAL FORM</text><text x="920" y="655">YOU &amp; I STRUCTURAL</text></g>
-  </svg>;
-}
-
-function FloorPlan() {
-  return <svg viewBox="0 0 1400 760" role="img" aria-label="Detailed architectural floor plan drawing" className="ss-drawing-svg">
-    <rect x="20" y="20" width="1360" height="720" rx="2" fill="#eee4d5" stroke="#b8aa98" strokeWidth="2"/>
-    <g stroke="#8c8a7f" fill="none" strokeWidth="2">
-      <rect x="90" y="95" width="1210" height="550"/>
-      <rect x="130" y="130" width="1130" height="480" strokeWidth="7"/>
-      <path d="M130 315H1260M130 455H1260M430 130V610M700 130V610M965 130V610"/>
-      <path d="M430 315H700M700 455H965M965 315H1260"/>
-      <path d="M220 130V220H350V130M220 315V385H350V315M520 130V220H630V130M790 130V230H900V130M1050 130V220H1180V130"/>
-      <path d="M220 455V550H350V455M520 455V555H630V455M790 455V555H900V455M1050 455V550H1180V455"/>
-      <path d="M130 265H220M350 265H430M430 265H520M630 265H700M700 390H790M900 390H965M965 390H1050M1180 390H1260"/>
-      <path d="M250 130V315M550 130V315M830 130V315M1100 130V315M250 455V610M550 455V610M830 455V610M1100 455V610" strokeWidth="1.2" strokeDasharray="5 5"/>
-      <path d="M130 80V110M430 80V110M700 80V110M965 80V110M1260 80V110M130 675V705M430 675V705M700 675V705M965 675V705M1260 675V705" strokeWidth="1"/>
-      <path d="M130 80H1260M130 675H1260M60 130H90M60 315H90M60 455H90M60 610H90M1310 130H1340M1310 315H1340M1310 455H1340M1310 610H1340" strokeWidth="1"/>
-      <path d="M165 170h40m-40 0v40m1060-40h-40m40 0v40M165 570h40m-40 0v-40m1060 40h-40m40 0v-40" strokeWidth="1.5"/>
-    </g>
-    <g fill="#8b8174" fontFamily="Arial,sans-serif" fontSize="14" letterSpacing="2"><text x="170" y="185">LIVING</text><text x="470" y="185">DINING</text><text x="740" y="185">BEDROOM 01</text><text x="1000" y="185">BEDROOM 02</text><text x="170" y="500">TERRACE</text><text x="470" y="500">KITCHEN</text><text x="740" y="500">STUDY</text><text x="1000" y="500">SERVICE</text><text x="90" y="55">LEVEL 04 / TYPICAL RESIDENTIAL FLOOR PLAN</text><text x="1080" y="720">DRAWING NO. YI-04</text></g>
-    <g stroke="#9a8c7b" strokeWidth="1" fill="none"><path d="M130 55H1260M130 715H1260M45 130V610M1355 130V610"/></g>
-  </svg>;
-}
+const images = {
+  tower: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=88",
+  interior: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1800&q=88",
+  site: "https://images.unsplash.com/photo-1503387762-5925b7f3f8c8?auto=format&fit=crop&w=1800&q=88",
+  detail: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1800&q=88"
+};
 
 export default function StructuralHomepage({ name, descriptor, summary, services, whatsappNumber }: Props) {
   const contact = whatsappNumber
@@ -83,73 +35,79 @@ export default function StructuralHomepage({ name, descriptor, summary, services
     : "#contact";
 
   return (
-    <main className="structural-studio" id="home">
-      <header className="ss-nav ss-nav-reference">
-        <Link href="/business/structural" className="ss-brand ss-brand-reference" aria-label="YOU & I Structural home"><span className="ss-brand-mark" aria-hidden="true">▥</span><span className="ss-brand-name">STRUCTURAL</span></Link>
-        <nav className="ss-nav-links" aria-label="Main navigation">
-          <a href="#work">ABOUT</a><a href="#project">PROJECTS</a><a href="#expertise">SERVICES</a><a href="#process">APPROACH</a><a href="#contact">CONTACT</a>
+    <main className="structural-studio structural-rebuild" id="home">
+      <header className="sr-nav">
+        <Link href="/business/structural" className="sr-brand" aria-label="YOU & I Structural home">
+          <span className="sr-monogram">Y<span>&</span>I</span>
+          <span className="sr-brand-rule" />
+          <span className="sr-brand-name">STRUCTURAL<small>ENGINEERING · CONSTRUCTION</small></span>
+        </Link>
+        <nav aria-label="Main navigation" className="sr-links">
+          <a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#expertise">EXPERTISE</a><a href="#approach">APPROACH</a>
         </nav>
-        <Link href="#contact" className="ss-group-link ss-contact-pill">GET IN TOUCH</Link>
-        <details className="ss-mobile-menu"><summary aria-label="Open navigation"><span></span><span></span></summary><nav><a href="#work">About</a><a href="#project">Projects</a><a href="#expertise">Services</a><a href="#process">Approach</a><a href="#contact">Contact</a></nav></details>
+        <a className="sr-nav-cta" href="#contact">START A PROJECT <span>↗</span></a>
+        <details className="sr-menu"><summary aria-label="Open navigation"><i/><i/></summary><nav><a href="#studio">About</a><a href="#projects">Projects</a><a href="#expertise">Expertise</a><a href="#approach">Approach</a><a href="#contact">Contact</a><Link href="/">Group Home</Link></nav></details>
       </header>
 
-      <section className="ss-hero ss-hero-reference">
-        <div className="ss-hero-media" aria-hidden="true">
-          <iframe title="Harbour Views luxury twin residential towers at Dubai Creek Harbour" src="https://www.youtube-nocookie.com/embed/NCrQ8uxLRqI?autoplay=1&mute=1&controls=0&loop=1&playlist=NCrQ8uxLRqI&playsinline=1&modestbranding=1&rel=0&vq=hd1080&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+      <section className="sr-hero">
+        <div className="sr-hero-video" aria-hidden="true">
+          <iframe title="Cinematic coastal high-rise development and construction film" src="https://www.youtube-nocookie.com/embed/NCrQ8uxLRqI?autoplay=1&mute=1&controls=0&loop=1&playlist=NCrQ8uxLRqI&playsinline=1&modestbranding=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" />
         </div>
-        <div className="ss-hero-shade" />
-        <div className="ss-hero-content ss-hero-reference-content">
-          <h1 className="ss-hero-reference-title">Vision,<br /><em>built.</em></h1>
-          <p className="ss-hero-reference-subtitle">ARCHITECTURE&nbsp; · &nbsp;ENGINEERING&nbsp; · &nbsp;INNOVATION</p>
-          <a className="ss-story-link" href="https://www.youtube.com/watch?v=NCrQ8uxLRqI" target="_blank" rel="noreferrer"><span className="ss-story-play">▶</span><span>WATCH OUR STORY</span></a>
+        <div className="sr-hero-overlay" />
+        <div className="sr-hero-copy">
+          <p className="sr-eyebrow">YOU &amp; I STRUCTURAL <span>—</span> BUILT WITH INTENTION</p>
+          <h1>We shape<br/><em>what lasts.</em></h1>
+          <p className="sr-hero-intro">Engineering, construction and development guided by clear thinking, considered design and the confidence to deliver.</p>
+          <div className="sr-hero-actions"><a href="#projects" className="sr-button sr-button-solid">EXPLORE OUR WORK <span>↗</span></a><a href="#contact" className="sr-play-link"><span>↗</span> DISCUSS A PROJECT</a></div>
         </div>
-        <div className="ss-hero-reference-bottom"><span className="ss-slide-count">01 <i></i> 03</span><div className="ss-slide-controls"><a href="#work" aria-label="Previous slide">←</a><a href="#project" aria-label="Next slide">→</a></div></div>
+        <div className="sr-hero-meta"><span>ENGINEERING / DEVELOPMENT / DELIVERY</span><span>01 — 04 <i/></span></div>
       </section>
 
-      <section className="ss-study-section" id="work">
-        <div className="ss-study-heading"><p className="ss-kicker">01 / THE VISION</p><h2>Form takes shape.<br /><em>Purpose follows.</em></h2><p>Every project begins with a clear idea. We bring the site, the structure and the wider vision into one considered whole.</p></div>
-        <div className="ss-study-art"><TowerStudy /></div>
-        <div className="ss-section-foot"><span>ARCHITECTURAL MASSING STUDY&nbsp; / &nbsp;01</span><span>FORM&nbsp; · &nbsp;FUNCTION&nbsp; · &nbsp;CONTEXT</span></div>
+      <section className="sr-intro" id="studio">
+        <div className="sr-intro-label"><span>01 / THE STUDIO</span><span>THOUGHTFUL BY DESIGN</span></div>
+        <div className="sr-intro-main"><p className="sr-overline">A CLEARER WAY TO BUILD</p><h2>Good projects<br/>are <em>never accidental.</em></h2></div>
+        <div className="sr-intro-aside"><p>{summary || "We bring technical understanding, thoughtful planning and hands-on project coordination together to create places and developments with purpose."}</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
       </section>
 
-      <section className="ss-plan-section">
-        <div className="ss-plan-heading"><p className="ss-kicker">02 / THE DETAILS</p><h2>Clarity in every<br /><em>line.</em></h2><p>From the wider site arrangement to the smallest planning consideration, each part belongs to the whole.</p></div>
-        <div className="ss-plan-art"><FloorPlan /></div>
-        <div className="ss-section-foot"><span>ARCHITECTURAL PLAN&nbsp; / &nbsp;02</span><span>PLANNING WITH PURPOSE</span></div>
+      <section className="sr-feature" id="projects">
+        <div className="sr-feature-image"><img src={images.tower} alt="Contemporary high-rise architecture viewed from below" /></div>
+        <div className="sr-feature-copy"><p className="sr-overline">02 / PROJECT PERSPECTIVE</p><h2>Ambition,<br/><em>made tangible.</em></h2><p>From the first reading of a site to the final details of delivery, every decision contributes to the strength of the whole.</p><a href={contact} target="_blank" rel="noreferrer">TALK TO OUR TEAM <span>↗</span></a><small>01 — BUILT ENVIRONMENTS</small></div>
       </section>
 
-      <section className="ss-editorial">
-        <div className="ss-editorial-mark"><span>Y&amp;I</span><small>STRUCTURAL</small><span className="ss-social">ENGINEERING / DEVELOPMENT</span></div>
-        <div className="ss-editorial-copy"><p className="ss-kicker">03 / OUR POINT OF VIEW</p><h2>Great buildings<br />begin with <em>clarity.</em><br />They last because<br />of <em>care.</em></h2></div>
-        <div className="ss-editorial-aside"><p>We believe the strongest projects bring thoughtful planning and considered design together with the people and expertise needed to deliver them.</p><a href="#process">HOW WE WORK <b>↗</b></a></div>
+      <section className="sr-image-strip" aria-label="Architecture and construction imagery">
+        <div><img src={images.interior} alt="Minimal contemporary architectural building" /><span>01 / FORM &amp; SPACE</span></div>
+        <div><img src={images.site} alt="Architectural construction and structural planning" /><span>02 / SITE &amp; STRUCTURE</span></div>
+        <div><img src={images.detail} alt="Contemporary architectural detail" /><span>03 / MATERIAL &amp; DETAIL</span></div>
       </section>
 
-      <section className="ss-project-feature" id="project">
-        <div className="ss-project-image"><img src={projectImage} alt="Cinematic twin-tower development with a coastal setting" loading="lazy" /></div>
-        <div className="ss-project-copy"><p className="ss-kicker">04 / THE PROJECT</p><h2>Two towers.<br /><em>One point of view.</em></h2><p>A single architectural vision, shaped through proportion, setting and detail. A development conceived as one connected whole.</p><a href={contact} target="_blank" rel="noreferrer">DISCUSS A DEVELOPMENT <b>↗</b></a></div>
+      <section className="sr-approach" id="approach">
+        <div className="sr-approach-heading"><p className="sr-overline">03 / HOW WE WORK</p><h2>Considered at<br/>every <em>stage.</em></h2><p>Clear communication. Careful coordination. A steady focus on the outcome.</p></div>
+        <div className="sr-stages">{stages.map(([number, title, description]) => <article key={number}><span>{number}</span><div><h3>{title}</h3><p>{description}</p></div><b>↗</b></article>)}</div>
       </section>
 
-      <section className="ss-process" id="process">
-        <div className="ss-process-head"><p className="ss-kicker">05 / OUR PROCESS</p><h2>Good work.<br /><em>A clear way forward.</em></h2><p>From the first conversation to the final handover, every stage has a purpose.</p></div>
-        <div className="ss-process-grid">{steps.map(step => <article key={step.number}><span>{step.number}</span><h3>{step.title}</h3><p>{step.text}</p></article>)}</div>
+      <section className="sr-expertise" id="expertise">
+        <div className="sr-expertise-heading"><p className="sr-overline">04 / OUR EXPERTISE</p><h2>One team.<br/><em>Connected thinking.</em></h2><p>Specialist capabilities, brought together around the needs of each project.</p></div>
+        <div className="sr-services">{services.map((service, index) => <Link href={`/business/structural/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} key={service}><span>0{index + 1}</span><strong>{service}</strong><b>↗</b></Link>)}</div>
       </section>
 
-      <section className="ss-expertise" id="expertise">
-        <div><p className="ss-kicker">06 / OUR EXPERTISE</p><h2>Built around<br /><em>what matters.</em></h2></div>
-        <div className="ss-services">{services.map((service, index) => <Link href={`/business/structural/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} key={service}><span>0{index + 1}</span>{service}<b>↗</b></Link>)}</div>
+      <section className="sr-quote">
+        <p className="sr-overline">THE STANDARD WE SET</p>
+        <blockquote>“The quality of a project is found in the thought behind every decision.”</blockquote>
+        <span>YOU &amp; I STRUCTURAL</span>
       </section>
 
-      <section className="ss-faq">
-        <div className="ss-faq-heading"><p className="ss-kicker">07 / A FEW GOOD QUESTIONS</p><h2>Good work<br />starts with <em>clarity.</em></h2><p>A little more about how we work and how to get started.</p></div>
-        <div className="ss-faq-list">{questions.map(([question, answer], index) => <details key={question}><summary><span>0{index + 1}</span>{question}<b>+</b></summary><p>{answer}</p></details>)}</div>
+      <section className="sr-faq">
+        <div><p className="sr-overline">05 / GOOD TO KNOW</p><h2>Before we<br/><em>get started.</em></h2><p>Some useful answers to help you take the next step.</p></div>
+        <div className="sr-faq-list">{questions.map(([question, answer], index) => <details key={question}><summary><span>0{index + 1}</span>{question}<b>+</b></summary><p>{answer}</p></details>)}</div>
       </section>
 
-      <section className="ss-contact" id="contact">
-        <div className="ss-contact-copy"><p className="ss-kicker">08 / BEGIN A CONVERSATION</p><h2>What would<br />you like to <em>build?</em></h2><p>Tell us about the project you have in mind. We would be glad to hear what you are planning.</p><a href={contact} target="_blank" rel="noreferrer" className="ss-button ss-button-light">DISCUSS YOUR PROJECT <span>↗</span></a></div>
-        <div className="ss-contact-details"><span>YOU &amp; I STRUCTURAL</span><span>{descriptor}</span><span>ENGINEERING&nbsp; / &nbsp;CONSTRUCTION&nbsp; / &nbsp;DEVELOPMENT</span></div>
+      <section className="sr-contact" id="contact">
+        <div className="sr-contact-image" />
+        <div className="sr-contact-content"><p className="sr-overline">06 / YOUR NEXT PROJECT</p><h2>Let's make<br/><em>something matter.</em></h2><p>Have a site, a brief or an idea taking shape? Start a conversation with our team.</p><a className="sr-button sr-button-light" href={contact} target="_blank" rel="noreferrer">DISCUSS YOUR PROJECT <span>↗</span></a></div>
+        <div className="sr-contact-foot"><span>YOU &amp; I STRUCTURAL</span><span>{descriptor}</span><span>ENGINEERING · CONSTRUCTION · DEVELOPMENT</span></div>
       </section>
 
-      <footer className="ss-footer"><Link href="/" className="ss-footer-brand">YOU &amp; I <small>STRUCTURAL</small></Link><div className="ss-footer-links"><a href="#work">Our work</a><a href="#expertise">Expertise</a><a href="#project">The project</a><a href="#process">Our process</a><Link href="/">Group Home ↗</Link></div><span>© {new Date().getFullYear()} YOU &amp; I STRUCTURAL</span></footer>
+      <footer className="sr-footer"><Link href="/" className="sr-footer-logo">YOU <i>&amp;</i> I <small>STRUCTURAL</small></Link><div><a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#expertise">EXPERTISE</a><a href="#contact">CONTACT</a><Link href="/">GROUP HOME ↗</Link></div><span>© {new Date().getFullYear()} YOU &amp; I STRUCTURAL</span></footer>
     </main>
   );
 }
