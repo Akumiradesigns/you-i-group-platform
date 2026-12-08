@@ -418,3 +418,92 @@
 @media(max-width:380px){
   .ym-hero h1{font-size:36px !important}
 }
+
+
+/* THE MANAGEMENT HOUSE — bespoke editorial service index, replacing the generic card grid */
+.ym-world{
+  background:#efede7 !important;
+  color:#111 !important;
+  padding:clamp(76px,9vw,132px) clamp(22px,8vw,130px) 90px !important;
+}
+.ym-world-heading{
+  grid-template-columns:1.1fr .55fr !important;
+  align-items:end !important;
+  gap:9vw !important;
+  margin-bottom:clamp(54px,7vw,100px) !important;
+}
+.ym-world-heading .ym-red-kicker{color:#a91e32 !important}
+.ym-world-heading h2{
+  color:#111 !important;
+  font-size:clamp(48px,6.4vw,88px) !important;
+  line-height:.94 !important;
+  letter-spacing:-.06em !important;
+}
+.ym-world-heading h2 em{color:#a91e32 !important}
+.ym-world-heading>p{
+  color:#45423f !important;
+  font-size:15px !important;
+  line-height:1.85 !important;
+  max-width:410px !important;
+}
+.ym-discipline-list{display:flex;flex-direction:column;border-top:1px solid #bcb8b0}
+.ym-discipline{
+  display:grid;
+  grid-template-columns:1.02fr .98fr;
+  min-height:370px;
+  border-bottom:1px solid #bcb8b0;
+  color:#111 !important;
+  text-decoration:none;
+}
+.ym-discipline-reverse{grid-template-columns:.98fr 1.02fr}
+.ym-discipline-reverse .ym-discipline-image{order:2}
+.ym-discipline-reverse .ym-discipline-copy{order:1;padding-left:0;padding-right:clamp(24px,5vw,78px)}
+.ym-discipline-image{position:relative;min-height:370px;overflow:hidden;background:#d5d1ca}
+.ym-discipline-image img{
+  width:100%;height:100%;position:absolute;inset:0;object-fit:cover;
+  filter:saturate(.82) contrast(1.02);
+  transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .8s;
+}
+.ym-discipline:hover .ym-discipline-image img{transform:scale(1.035);filter:saturate(1) contrast(1.02)}
+.ym-discipline-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.34),transparent 38%);pointer-events:none}
+.ym-discipline-image-index,.ym-discipline-image-mark{position:absolute;z-index:1;color:#fff;font-size:9px;letter-spacing:.17em}
+.ym-discipline-image-index{left:22px;top:22px}
+.ym-discipline-image-mark{right:22px;bottom:22px}
+.ym-discipline-copy{
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:52px clamp(24px,5vw,78px);
+}
+.ym-discipline-meta{display:flex;align-items:center;gap:13px;color:#a91e32;font-size:10px;letter-spacing:.16em;font-weight:600}
+.ym-discipline-meta>span{font-size:13px}
+.ym-discipline-meta i{width:28px;height:1px;background:#a91e32}
+.ym-discipline-copy h3{
+  max-width:580px;margin:27px 0 19px;color:#111;
+  font:400 clamp(34px,4.2vw,58px)/.99 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-.045em;
+}
+.ym-discipline-copy p{max-width:470px;margin:0;color:#4b4844;font-size:15px;line-height:1.9}
+.ym-discipline-link{
+  display:inline-flex;align-items:center;gap:24px;margin-top:34px;padding-bottom:9px;
+  border-bottom:1px solid #a91e32;color:#111;font-size:9px;letter-spacing:.16em;
+}
+.ym-discipline-link b{color:#a91e32;font-size:18px;font-weight:400;transition:transform .2s}
+.ym-discipline:hover .ym-discipline-link b{transform:translate(4px,-3px)}
+.ym-world-endnote{display:flex;align-items:center;gap:18px;margin-top:34px;color:#6c6862;font-size:9px;letter-spacing:.16em}
+.ym-world-endnote i{width:38px;height:1px;background:#a91e32}
+@media(max-width:800px){
+ .ym-world{padding:72px 20px 64px !important}
+ .ym-world-heading{grid-template-columns:1fr !important;gap:22px !important;margin-bottom:38px !important}
+ .ym-world-heading h2{font-size:clamp(43px,10.5vw,58px) !important;line-height:.98 !important}
+ .ym-world-heading>p{font-size:14px !important;line-height:1.8 !important;max-width:100% !important}
+ .ym-discipline{grid-template-columns:1fr !important;min-height:0 !important}
+ .ym-discipline-reverse .ym-discipline-image,.ym-discipline-reverse .ym-discipline-copy{order:initial}
+ .ym-discipline-image{min-height:0;height:58vw;max-height:330px}
+ .ym-discipline-copy,.ym-discipline-reverse .ym-discipline-copy{padding:25px 2px 34px !important}
+ .ym-discipline-meta{font-size:9px;gap:10px}
+ .ym-discipline-copy h3{font-size:clamp(31px,8vw,43px) !important;margin:17px 0 12px !important;line-height:1.02 !important}
+ .ym-discipline-copy p{font-size:14px !important;line-height:1.8 !important;max-width:100% !important}
+ .ym-discipline-link{margin-top:21px;font-size:8px}
+ .ym-discipline-image-index{left:15px;top:15px}
+ .ym-discipline-image-mark{right:15px;bottom:15px}
+ .ym-world-endnote{font-size:7px;gap:12px;letter-spacing:.12em}
+}
