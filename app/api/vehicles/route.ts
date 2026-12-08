@@ -1,27 +1,41 @@
-import { NextRequest, NextResponse } from "next/server";
-import { neon } from "@neondatabase/serverless";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const params = request.nextUrl.searchParams;
-    const businessSlug = params.get("business") || "autos";
-    const sql = neon(process.env.DATABASE_URL!);
-    const businesses = await sql`SELECT id, slug, name FROM public.companies WHERE slug = 'you-and-i-autos' AND is_active = true LIMIT 1`;
-    if (!businesses.length) return NextResponse.json({ error: "Business not found." }, { status: 404 });
-    const business = { id: String(businesses[0].id), slug: businessSlug, name: String(businesses[0].name) };
-    const rows = await sql`SELECT v.id, v.make, v.model, v.model_year, v.trim, v.vehicle_type, to_jsonb(v)->>'body_type' AS body_type, v.mileage_km, v.condition, v.price_ngn, v.description, v.transmission, v.fuel_type, v.exterior_color, COALESCE((SELECT json_agg(json_build_object('url', i.url, 'altText', NULL) ORDER BY i.sort_order) FROM public.autos_vehicle_images i WHERE i.vehicle_id = v.id AND i.media_type = 'image'), '[]'::json) AS images FROM public.autos_vehicles v WHERE v.company_id = ${business.id} AND v.is_active = true AND v.availability = 'available' ORDER BY v.model_year DESC, v.created_at DESC`;
+    const business = await prisma.business.findFirst({
+      where: { slug: "autos", isActive: true },
+      select: { id: true, slug: true, name: true },
+    });
+    if (!business) return NextResponse.json({ error: "Business not found." }, { status: 404 });
+
+    const rows = await prisma.vehicle.findMany({
+      where: { businessId: business.id, isActive: true, availability: "AVAILABLE" },
+      include: { images: { orderBy: { sortOrder: "asc" } } },
+      orderBy: [{ year: "desc" }, { createdAt: "desc" }],
+    });
+
     return NextResponse.json({
       business,
-      vehicles: rows.map((v: any) => ({
-        id: String(v.id), make: String(v.make), model: String(v.model), year: Number(v.model_year),
-        trim: v.trim ?? null, vehicleType: String(v.vehicle_type ?? ""), bodyType: v.body_type ?? null,
-        condition: String(v.condition ?? ""), priceKobo: String(Math.round(Number(v.price_ngn) * 100)),
-        description: v.description ?? null, mileageKm: v.mileage_km == null ? null : Number(v.mileage_km),
-        transmission: v.transmission ?? null, fuelType: v.fuel_type ?? null, exteriorColor: v.exterior_color ?? null,
-        images: Array.isArray(v.images) ? v.images : []
-      }))
+      vehicles: rows.map((v) => ({
+        id: v.id,
+        make: v.make,
+        model: v.model,
+        year: v.year,
+        trim: v.trim,
+        vehicleType: v.vehicleType,
+        bodyType: v.bodyType,
+        mileageKm: v.mileageKm,
+        condition: v.condition,
+        priceKobo: v.priceKobo.toString(),
+        description: v.description,
+        transmission: v.transmission,
+        fuelType: v.fuelType,
+        exteriorColor: v.exteriorColor,
+        images: v.images.map((image) => ({ url: image.url, altText: image.altText })),
+      })),
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Public Autos inventory read failed", error);
