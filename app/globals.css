@@ -6625,3 +6625,46 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .structural-rebuild .sr-contact{min-height:560px}
 }
 @media(prefers-reduced-motion:reduce){.structural-rebuild .sr-video-backdrop,.structural-rebuild .sr-video-main{display:none}}
+
+
+/* Structural Studio typography — improve legibility on desktop and mobile */
+.structural-rebuild .sr-intro-label{
+  font-size:11px;
+  line-height:1.7;
+  letter-spacing:.14em;
+  gap:18px;
+}
+.structural-rebuild .sr-intro-main .sr-overline{
+  font-size:11px;
+  line-height:1.5;
+  letter-spacing:.2em;
+  margin-bottom:24px;
+}
+.structural-rebuild .sr-intro-main h2{
+  font-size:clamp(58px,6.4vw,88px);
+  line-height:1.02;
+  letter-spacing:-.045em;
+}
+.structural-rebuild .sr-intro-aside p{
+  font-size:16px;
+  line-height:1.9;
+  color:#333;
+}
+.structural-rebuild .sr-intro-aside a{
+  font-size:10px;
+  line-height:1.5;
+  letter-spacing:.16em;
+}
+@media(max-width:850px){
+  .structural-rebuild .sr-intro-label{font-size:10px}
+  .structural-rebuild .sr-intro-main h2{font-size:clamp(50px,7vw,70px)}
+  .structural-rebuild .sr-intro-aside p{font-size:15px;line-height:1.85}
+}
+@media(max-width:640px){
+  .structural-rebuild .sr-intro{padding:82px 7%}
+  .structural-rebuild .sr-intro-label{font-size:10px;gap:12px;letter-spacing:.12em}
+  .structural-rebuild .sr-intro-main .sr-overline{font-size:10px;margin-bottom:18px}
+  .structural-rebuild .sr-intro-main h2{font-size:clamp(43px,11.5vw,58px);line-height:1.06}
+  .structural-rebuild .sr-intro-aside p{font-size:15px;line-height:1.85}
+  .structural-rebuild .sr-intro-aside a{font-size:10px}
+}
