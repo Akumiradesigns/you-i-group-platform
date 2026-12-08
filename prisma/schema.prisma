@@ -191,6 +191,7 @@ model Vehicle {
   year        Int
   trim        String?
   vehicleType String
+  bodyType    String?
   mileageKm   Int?
   condition   VehicleCondition
   priceKobo   BigInt
