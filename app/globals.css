@@ -6521,8 +6521,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .structural-rebuild .sr-hero{min-height:690px;background:#080808;color:#fff;overflow:hidden}
 .structural-rebuild .sr-hero-video{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#080808}
 .structural-rebuild .sr-hero-video video{position:absolute;display:block}
-.structural-rebuild .sr-video-backdrop{inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(24px) brightness(.38) saturate(.65);transform:scale(1.06)}
-.structural-rebuild .sr-video-main{height:100%;width:auto;max-width:72%;right:5.5%;top:0;object-fit:contain;object-position:center;filter:contrast(1.04)}
+.structural-rebuild .sr-video-main{inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(.58) contrast(1.04);pointer-events:none}
 .structural-rebuild .sr-hero-overlay{background:linear-gradient(90deg,#050505 0%,rgba(5,5,5,.94) 27%,rgba(5,5,5,.63) 48%,rgba(5,5,5,.08) 100%),linear-gradient(0deg,rgba(0,0,0,.78),transparent 38%,rgba(0,0,0,.18))}
 .structural-rebuild .sr-hero-copy{width:87%;max-width:1320px;margin:36px auto 0;position:relative;z-index:2}
 .structural-rebuild .sr-eyebrow,.structural-rebuild .sr-overline{font-size:9px;letter-spacing:.23em;font-weight:700}
@@ -6607,8 +6606,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 }
 @media(max-width:640px){
  .structural-rebuild .sr-nav{height:68px}
- .structural-rebuild .sr-video-backdrop{filter:blur(18px) brightness(.3)}
- .structural-rebuild .sr-video-main{height:100%;width:100%;max-width:none;right:0;object-fit:cover;object-position:center;opacity:.7}
+ .structural-rebuild .sr-video-main{height:100%;width:100%;max-width:none;right:0;object-fit:cover;object-position:center;opacity:1}
  .structural-rebuild .sr-hero-overlay{background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.43)),linear-gradient(0deg,rgba(0,0,0,.82),transparent 54%,rgba(0,0,0,.22))}
  .structural-rebuild .sr-hero-copy{width:88%;margin:24px auto 0}
  .structural-rebuild .sr-hero h1{font-size:clamp(68px,17vw,104px)}
@@ -6624,7 +6622,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .structural-rebuild .sr-quote{padding:82px 7%}
  .structural-rebuild .sr-contact{min-height:560px}
 }
-@media(prefers-reduced-motion:reduce){.structural-rebuild .sr-video-backdrop,.structural-rebuild .sr-video-main{display:none}}
+@media(prefers-reduced-motion:reduce){.structural-rebuild .sr-video-main{display:none}}
 
 
 /* Structural hero video — prevent iOS Safari's native play overlay */
