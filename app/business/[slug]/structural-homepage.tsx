@@ -51,21 +51,26 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
       <section className="sr-hero">
         <div className="sr-hero-video" aria-hidden="true">
-          <iframe title="Cinematic coastal high-rise development and construction film" src="https://www.youtube-nocookie.com/embed/NCrQ8uxLRqI?autoplay=1&mute=1&controls=0&loop=1&playlist=NCrQ8uxLRqI&playsinline=1&modestbranding=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" />
+          <video className="sr-video-backdrop" autoPlay muted loop playsInline preload="metadata">
+            <source src="/media/structural-hero.mp4" type="video/mp4" />
+          </video>
+          <video className="sr-video-main" autoPlay muted loop playsInline preload="metadata">
+            <source src="/media/structural-hero.mp4" type="video/mp4" />
+          </video>
         </div>
         <div className="sr-hero-overlay" />
         <div className="sr-hero-copy">
-          <p className="sr-eyebrow">YOU &amp; I STRUCTURAL <span>—</span> BUILT WITH INTENTION</p>
-          <h1>We shape<br/><em>what lasts.</em></h1>
-          <p className="sr-hero-intro">Engineering, construction and development guided by clear thinking, considered design and the confidence to deliver.</p>
-          <div className="sr-hero-actions"><a href="#projects" className="sr-button sr-button-solid">EXPLORE OUR WORK <span>↗</span></a><a href="#contact" className="sr-play-link"><span>↗</span> DISCUSS A PROJECT</a></div>
+          <p className="sr-eyebrow">YOU &amp; I STRUCTURAL <span>—</span> ENGINEERING · CONSTRUCTION · DEVELOPMENT</p>
+          <h1>Built with<br/><em>purpose.</em></h1>
+          <p className="sr-hero-intro">Civil engineering, construction and property development shaped by precision, disciplined execution and an uncompromising standard of finish.</p>
+          <div className="sr-hero-actions"><a href="#projects" className="sr-button sr-button-solid">DISCOVER OUR EXPERTISE <span>↗</span></a><a href="#contact" className="sr-play-link"><span>↗</span> DISCUSS A PROJECT</a></div>
         </div>
         <div className="sr-hero-meta"><span>ENGINEERING / DEVELOPMENT / DELIVERY</span><span>01 — 04 <i/></span></div>
       </section>
 
       <section className="sr-intro" id="studio">
         <div className="sr-intro-label"><span>01 / THE STUDIO</span><span>THOUGHTFUL BY DESIGN</span></div>
-        <div className="sr-intro-main"><p className="sr-overline">A CLEARER WAY TO BUILD</p><h2>Good projects<br/>are <em>never accidental.</em></h2></div>
+        <div className="sr-intro-main"><p className="sr-overline">ENGINEERING WITH INTENTION</p><h2>The strongest work<br/>is <em>built on clarity.</em></h2></div>
         <div className="sr-intro-aside"><p>{summary || "We bring technical understanding, thoughtful planning and hands-on project coordination together to create places and developments with purpose."}</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
       </section>
 
