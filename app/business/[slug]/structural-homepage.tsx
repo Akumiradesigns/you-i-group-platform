@@ -22,7 +22,7 @@ const questions = [
   ["Do you work on residential and commercial developments?", "We consider residential, commercial and mixed-use projects based on their scope, site conditions and delivery requirements."]
 ];
 
-const projectImage = "https://img.youtube.com/vi/8zXZPJk8mlA/maxresdefault.jpg";
+const projectImage = "https://img.youtube.com/vi/NCrQ8uxLRqI/maxresdefault.jpg";
 
 function TowerStudy() {
   return <svg viewBox="0 0 1200 720" role="img" aria-label="Architectural massing study of two coastal residential towers" className="ss-drawing-svg">
@@ -84,32 +84,26 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
   return (
     <main className="structural-studio" id="home">
-      <header className="ss-nav">
-        <Link href="/business/structural" className="ss-brand" aria-label="YOU & I Structural home"><span>YOU &amp; I</span><small>STRUCTURAL</small></Link>
+      <header className="ss-nav ss-nav-reference">
+        <Link href="/business/structural" className="ss-brand ss-brand-reference" aria-label="YOU & I Structural home"><span className="ss-brand-mark" aria-hidden="true">▥</span><span className="ss-brand-name">STRUCTURAL</span></Link>
         <nav className="ss-nav-links" aria-label="Main navigation">
-          <a href="#work">Our work</a><a href="#expertise">Expertise</a><a href="#project">The project</a><a href="#process">Our process</a>
+          <a href="#work">ABOUT</a><a href="#project">PROJECTS</a><a href="#expertise">SERVICES</a><a href="#process">APPROACH</a><a href="#contact">CONTACT</a>
         </nav>
-        <Link href="/" className="ss-group-link">GROUP HOME <span>↗</span></Link>
-        <details className="ss-mobile-menu"><summary aria-label="Open navigation"><span></span><span></span></summary><nav><a href="#work">Our work</a><a href="#expertise">Expertise</a><a href="#project">The project</a><a href="#process">Our process</a><a href="#contact">Contact</a><Link href="/">Group Home ↗</Link></nav></details>
+        <Link href="#contact" className="ss-group-link ss-contact-pill">GET IN TOUCH</Link>
+        <details className="ss-mobile-menu"><summary aria-label="Open navigation"><span></span><span></span></summary><nav><a href="#work">About</a><a href="#project">Projects</a><a href="#expertise">Services</a><a href="#process">Approach</a><a href="#contact">Contact</a></nav></details>
       </header>
 
-      <section className="ss-hero">
+      <section className="ss-hero ss-hero-reference">
         <div className="ss-hero-media" aria-hidden="true">
-          <iframe title="Cinematic twin-tower coastal development video" src="https://www.youtube-nocookie.com/embed/8zXZPJk8mlA?autoplay=1&mute=1&controls=0&loop=1&playlist=8zXZPJk8mlA&playsinline=1&modestbranding=1&rel=0&vq=hd2160&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+          <iframe title="Harbour Views luxury twin residential towers at Dubai Creek Harbour" src="https://www.youtube-nocookie.com/embed/NCrQ8uxLRqI?autoplay=1&mute=1&controls=0&loop=1&playlist=NCrQ8uxLRqI&playsinline=1&modestbranding=1&rel=0&vq=hd1080&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
         </div>
         <div className="ss-hero-shade" />
-        <div className="ss-hero-content">
-          <p className="ss-kicker">YOU &amp; I STRUCTURAL&nbsp; / &nbsp;ENGINEERING &amp; DEVELOPMENT</p>
-          <div className="ss-hero-rotator" aria-label="Vision, built. Every vision starts with a foundation. Precision. Above all.">
-            <h1 className="ss-hero-line ss-line-one">Vision,<br /><em>built.</em></h1>
-            <h1 className="ss-hero-line ss-line-two">Every vision<br />starts with a <em>foundation.</em></h1>
-            <h1 className="ss-hero-line ss-line-three">Precision.<br /><em>Above all.</em></h1>
-            <h1 className="ss-hero-line ss-line-four">From structure<br />to <em>signature.</em></h1>
-          </div>
-          <p className="ss-hero-summary">{summary}</p>
-          <div className="ss-hero-actions"><a className="ss-button ss-button-light" href="#project">EXPLORE THE PROJECT <span>↘</span></a><a className="ss-text-link" href={contact} target="_blank" rel="noreferrer">DISCUSS YOUR PROJECT <span>↗</span></a></div>
+        <div className="ss-hero-content ss-hero-reference-content">
+          <h1 className="ss-hero-reference-title">Vision,<br /><em>built.</em></h1>
+          <p className="ss-hero-reference-subtitle">ARCHITECTURE&nbsp; · &nbsp;ENGINEERING&nbsp; · &nbsp;INNOVATION</p>
+          <a className="ss-story-link" href="https://www.youtube.com/watch?v=NCrQ8uxLRqI" target="_blank" rel="noreferrer"><span className="ss-story-play">▶</span><span>WATCH OUR STORY</span></a>
         </div>
-        <div className="ss-hero-bottom"><span>ENGINEERING&nbsp; / &nbsp;CONSTRUCTION&nbsp; / &nbsp;DEVELOPMENT</span><span>SCROLL TO EXPLORE&nbsp; ↓</span></div>
+        <div className="ss-hero-reference-bottom"><span className="ss-slide-count">01 <i></i> 03</span><div className="ss-slide-controls"><a href="#work" aria-label="Previous slide">←</a><a href="#project" aria-label="Next slide">→</a></div></div>
       </section>
 
       <section className="ss-study-section" id="work">
