@@ -22,7 +22,7 @@ const questions = [
   ["Do you work on residential and commercial developments?", "We consider residential, commercial and mixed-use projects based on their scope, site conditions and delivery requirements."]
 ];
 
-const projectImage = "https://img.youtube.com/vi/gCi9LOCB1t4/maxresdefault.jpg";
+const projectImage = "https://img.youtube.com/vi/8zXZPJk8mlA/maxresdefault.jpg";
 
 function TowerStudy() {
   return <svg viewBox="0 0 1200 720" role="img" aria-label="Architectural massing study of two coastal residential towers" className="ss-drawing-svg">
@@ -95,7 +95,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
       <section className="ss-hero">
         <div className="ss-hero-media" aria-hidden="true">
-          <iframe title="Cinematic twin-tower coastal development video" src="https://www.youtube-nocookie.com/embed/gCi9LOCB1t4?autoplay=1&mute=1&controls=0&loop=1&playlist=gCi9LOCB1t4&playsinline=1&modestbranding=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+          <iframe title="Cinematic twin-tower coastal development video" src="https://www.youtube-nocookie.com/embed/8zXZPJk8mlA?autoplay=1&mute=1&controls=0&loop=1&playlist=8zXZPJk8mlA&playsinline=1&modestbranding=1&rel=0&vq=hd2160&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
         </div>
         <div className="ss-hero-shade" />
         <div className="ss-hero-content">
