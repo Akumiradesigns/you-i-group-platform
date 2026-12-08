@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { serviceImage } from "@/lib/service-images";
 
 type Props = {
   name: string;
@@ -43,10 +44,10 @@ export default function StructuralHomepage({ name, descriptor, summary, services
           <span className="sr-brand-name">STRUCTURAL<small>ENGINEERING · CONSTRUCTION</small></span>
         </Link>
         <nav aria-label="Main navigation" className="sr-links">
-          <a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#expertise">EXPERTISE</a><a href="#approach">APPROACH</a>
+          <a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#projects">EXPERTISE</a><a href="#approach">APPROACH</a>
         </nav>
         <a className="sr-nav-cta" href="#contact">START A PROJECT <span>↗</span></a>
-        <details className="sr-menu"><summary aria-label="Open navigation"><i/><i/></summary><nav><a href="#studio">About</a><a href="#projects">Projects</a><a href="#expertise">Expertise</a><a href="#approach">Approach</a><a href="#contact">Contact</a><Link href="/">Group Home</Link></nav></details>
+        <details className="sr-menu"><summary aria-label="Open navigation"><i/><i/></summary><nav><a href="#studio">About</a><a href="#projects">Projects</a><a href="#projects">Expertise</a><a href="#approach">Approach</a><a href="#contact">Contact</a><Link href="/">Group Home</Link></nav></details>
       </header>
 
       <section className="sr-hero">
@@ -74,9 +75,31 @@ export default function StructuralHomepage({ name, descriptor, summary, services
         <div className="sr-intro-aside"><p>At You &amp; I Structural, we believe exceptional construction begins long before the first foundation is laid. It begins with careful planning, sound engineering principles and a clear understanding of what every project is intended to achieve. Our approach brings together civil engineering, building and construction, project management and property development to guide projects from initial assessment through planning and execution to completion. With a commitment to structural integrity, safety, quality and precision, we focus on creating developments that are thoughtfully conceived, professionally executed and built to stand the test of time.</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
       </section>
 
-      <section className="sr-feature" id="projects">
-        <div className="sr-feature-image"><img src={images.tower} alt="Contemporary high-rise architecture viewed from below" /></div>
-        <div className="sr-feature-copy"><p className="sr-overline">02 / PROJECT PERSPECTIVE</p><h2>Ambition,<br/><em>made tangible.</em></h2><p>From the first reading of a site to the final details of delivery, every decision contributes to the strength of the whole.</p><a href={contact} target="_blank" rel="noreferrer">TALK TO OUR TEAM <span>↗</span></a><small>01 — BUILT ENVIRONMENTS</small></div>
+      <section className="sr-expertise sr-expertise-feature" id="projects">
+        <div className="sr-expertise-feature-heading">
+          <p className="sr-overline">02 / OUR EXPERTISE</p>
+          <h2>Expertise<br/><em>with purpose.</em></h2>
+          <p>From the first assessment of a site to the final details of delivery, our five connected service areas bring technical understanding, considered planning and disciplined execution to every project.</p>
+          <a href={contact} target="_blank" rel="noreferrer">TALK TO OUR TEAM <span>↗</span></a>
+        </div>
+        <div className="sr-expertise-grid">
+          {services.map((service, index) => {
+            const displayName = service === "Building and Construction" ? "Building & Construction" : service === "Site Assessment and Consultation" ? "Site Assessment & Consultation" : service;
+            const descriptions: Record<string, string> = {
+              "Civil Engineering": "Engineering design and civil works shaped around safety, function and long-term performance.",
+              "Building and Construction": "Coordinated construction, skilled workmanship and quality control from groundwork to completion.",
+              "Project Management": "Clear oversight of scope, schedules, budgets, consultants and contractors throughout delivery.",
+              "Property Development": "Turning property opportunities into considered, viable developments with lasting value.",
+              "Site Assessment and Consultation": "On-site review of land, conditions and constraints to guide sound project decisions."
+            };
+            return <Link className="sr-expertise-card" href={`/business/structural/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} key={service}>
+              <img src={serviceImage("structural", service)} alt={`${displayName} — You & I Structural`} loading="lazy" />
+              <span className="sr-expertise-card-shade" />
+              <span className="sr-expertise-card-index">0{index + 1} / 05</span>
+              <span className="sr-expertise-card-copy"><strong>{displayName}</strong><span>{descriptions[service]}</span><em>EXPLORE SERVICE <b>↗</b></em></span>
+            </Link>;
+          })}
+        </div>
       </section>
 
       <section className="sr-image-strip" aria-label="Architecture and construction imagery">
@@ -88,32 +111,6 @@ export default function StructuralHomepage({ name, descriptor, summary, services
       <section className="sr-approach" id="approach">
         <div className="sr-approach-heading"><p className="sr-overline">03 / HOW WE WORK</p><h2>Considered at<br/>every <em>stage.</em></h2><p>Clear communication. Careful coordination. A steady focus on the outcome.</p></div>
         <div className="sr-stages">{stages.map(([number, title, description]) => <article key={number}><span>{number}</span><div><h3>{title}</h3><p>{description}</p></div><b>↗</b></article>)}</div>
-      </section>
-
-      <section className="sr-expertise" id="expertise">
-        <div className="sr-expertise-heading">
-          <p className="sr-overline">04 / OUR EXPERTISE</p>
-          <h2>Expertise<br/><em>with purpose.</em></h2>
-          <p>Technical excellence begins with understanding the brief, the site and the outcome a project needs to achieve. We bring our core capabilities together to support clients from early assessment and planning through construction, coordination and development.</p>
-          <p className="sr-expertise-note">Five connected service areas. One considered approach to delivery.</p>
-        </div>
-        <div className="sr-services">
-          {services.map((service, index) => {
-            const displayName = service === "Building and Construction" ? "Building & Construction" : service === "Site Assessment and Consultation" ? "Site Assessment & Consultation" : service;
-            const descriptions: Record<string, string> = {
-              "Civil Engineering": "We bring engineering principles and practical site understanding to the planning and design of civil works, with attention to functionality, safety and long-term performance.",
-              "Building and Construction": "We coordinate construction activities, resources and workmanship around a clear project brief, with a focus on quality, safety and careful execution from groundwork to completion.",
-              "Project Management": "We help keep scope, schedules, budgets, consultants and contractors aligned, providing structured coordination and clear oversight throughout the project lifecycle.",
-              "Property Development": "We support the process of shaping property opportunities into viable developments, connecting site considerations, planning, project coordination and delivery objectives.",
-              "Site Assessment and Consultation": "We review site conditions, constraints and project requirements to help establish practical next steps and a sound basis for planning, design and investment decisions."
-            };
-            return <Link className="sr-service-detail" href={`/business/structural/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} key={service}>
-              <span className="sr-service-index">0{index + 1} / 05</span>
-              <span className="sr-service-content"><strong>{displayName}</strong><span>{descriptions[service] ?? "Professional support shaped around the requirements and intended outcomes of your project."}</span><em>EXPLORE SERVICE <b>↗</b></em></span>
-              <b className="sr-service-arrow">↗</b>
-            </Link>;
-          })}
-        </div>
       </section>
 
       <section className="sr-quote">
