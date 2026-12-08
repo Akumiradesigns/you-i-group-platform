@@ -101,7 +101,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
       <section className={business.slug === "management" ? "landing-hero management-hero" : "landing-hero"} id="business-home">
         {business.slug === "management" && (
           <>
-            <video className="management-hero-video" autoPlay muted loop playsInline preload="auto" poster="/management/hero-poster.jpg" aria-label="You & I Management brand strategy and creative production film">
+            <video className="management-hero-video" autoPlay muted loop playsInline preload="auto" poster="/management-business-management.jpeg" aria-label="You & I Management brand strategy and creative production film">
               <source src="/management/hero.mp4" type="video/mp4" />
             </video>
             <div className="management-hero-shade" />
