@@ -97,7 +97,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
               <MainMenuLink>GROUP HOME</MainMenuLink>
             </nav>
           </header>
-          <section className="structural-service-hero" style={{ backgroundImage: \`linear-gradient(90deg,rgba(5,6,8,.94) 0%,rgba(5,6,8,.76) 48%,rgba(5,6,8,.18) 100%),url("\${image}")\` }}>
+          <section className="structural-service-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(5,6,8,.94) 0%,rgba(5,6,8,.76) 48%,rgba(5,6,8,.18) 100%),url("${image}")` }}>
             <div className="structural-service-hero-copy">
               <p className="structural-service-overline">STRUCTURAL <span>/</span> ENGINEERING &amp; CONSTRUCTION</p>
               <p className="structural-service-accent">Built on sound foundations.</p>
