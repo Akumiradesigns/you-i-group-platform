@@ -10,10 +10,10 @@ type Props = {
 };
 
 const stages = [
-  ["01", "Discover", "We listen, assess the site and define the opportunity, priorities and practical requirements."],
-  ["02", "Plan", "We develop a clear project direction, coordinate the details and establish a considered route to delivery."],
-  ["03", "Deliver", "We manage the work with disciplined coordination, technical care and attention to the details that matter."],
-  ["04", "Complete", "We review the finished work, resolve outstanding details and guide the project through handover."]
+  ["01", "Understand your project", "We listen to your ideas, visit the site and understand what you want to achieve."],
+  ["02", "Prepare the plan", "We work out what needs to be done, how much it will cost and how long it should take."],
+  ["03", "Manage the work", "We coordinate the workers, materials and construction to keep everything on track."],
+  ["04", "Complete your project", "We check the finished work, attend to any outstanding details and hand over the completed project."]
 ];
 
 const questions = [
@@ -113,7 +113,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
       </section>
 
       <section className="sr-approach" id="approach">
-        <div className="sr-approach-heading"><p className="sr-overline">03 / HOW WE WORK</p><h2>Considered at<br/>every <em>stage.</em></h2><p>Clear communication. Careful coordination. A steady focus on the outcome.</p></div>
+        <div className="sr-approach-heading"><p className="sr-overline">03 / HOW WE WORK</p><h2>Your project,<br/>guided from <em>start to finish.</em></h2><p>We work with you at every stage, from the first site visit to the day your project is completed.</p></div>
         <div className="sr-stages">{stages.map(([number, title, description]) => <article key={number}><span>{number}</span><div><h3>{title}</h3><p>{description}</p></div><b>↗</b></article>)}</div>
       </section>
 
