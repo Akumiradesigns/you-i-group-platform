@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { serviceImage } from "@/lib/service-images";
 
 type Props = {
@@ -31,6 +34,37 @@ const images = {
 };
 
 export default function StructuralHomepage({ name, descriptor, summary, services, whatsappNumber }: Props) {
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    const attemptPlayback = () => {
+      if (document.visibilityState !== "visible") return;
+      const playback = video.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    };
+
+    video.addEventListener("loadeddata", attemptPlayback);
+    video.addEventListener("canplay", attemptPlayback);
+    document.addEventListener("visibilitychange", attemptPlayback);
+    window.addEventListener("pageshow", attemptPlayback);
+    window.addEventListener("pointerdown", attemptPlayback, { passive: true });
+    attemptPlayback();
+
+    return () => {
+      video.removeEventListener("loadeddata", attemptPlayback);
+      video.removeEventListener("canplay", attemptPlayback);
+      document.removeEventListener("visibilitychange", attemptPlayback);
+      window.removeEventListener("pageshow", attemptPlayback);
+      window.removeEventListener("pointerdown", attemptPlayback);
+    };
+  }, []);
   const contact = whatsappNumber
     ? `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Hello, I would like to discuss a project with YOU & I STRUCTURAL. Please guide me on the next steps.")}`
     : "#contact";
@@ -52,10 +86,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
       <section className="sr-hero">
         <div className="sr-hero-video" aria-hidden="true">
-          <video className="sr-video-backdrop" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback">
-            <source src="/structural/hero.mp4" type="video/mp4" />
-          </video>
-          <video className="sr-video-main" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback">
+          <video ref={heroVideoRef} className="sr-video-main" autoPlay muted defaultMuted loop playsInline preload="auto" controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-hidden="true">
             <source src="/structural/hero.mp4" type="video/mp4" />
           </video>
         </div>
