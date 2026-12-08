@@ -44,10 +44,10 @@ export default function StructuralHomepage({ name, descriptor, summary, services
           <span className="sr-brand-name">STRUCTURAL<small>ENGINEERING · CONSTRUCTION</small></span>
         </Link>
         <nav aria-label="Main navigation" className="sr-links">
-          <a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#projects">EXPERTISE</a><a href="#approach">APPROACH</a>
+          <a href="#studio">ABOUT</a><a href="#projects">EXPERTISE</a><a href="#approach">APPROACH</a>
         </nav>
         <a className="sr-nav-cta" href="#contact">START A PROJECT <span>↗</span></a>
-        <details className="sr-menu"><summary aria-label="Open navigation"><i/><i/></summary><nav><a href="#studio">About</a><a href="#projects">Projects</a><a href="#projects">Expertise</a><a href="#approach">Approach</a><a href="#contact">Contact</a><Link href="/">Group Home</Link></nav></details>
+        <details className="sr-menu"><summary aria-label="Open navigation"><i/><i/></summary><nav><a href="#studio">About</a><a href="#projects">Expertise</a><a href="#approach">Approach</a><a href="#contact">Contact</a><Link href="/">Group Home</Link></nav></details>
       </header>
 
       <section className="sr-hero">
