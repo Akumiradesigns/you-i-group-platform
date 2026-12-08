@@ -86,6 +86,70 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             </div>
           </section>
         </div>
+) : business.slug === "structural" ? (
+        <div className="structural-service-experience">
+          <header className="structural-service-nav">
+            <Link href="/business/structural" className="structural-service-brand" aria-label="Structural home">
+              <img src="/logos/structural.svg" alt="Structural" />
+            </Link>
+            <nav>
+              <Link href="/business/structural">← BACK TO STRUCTURAL</Link>
+              <MainMenuLink>GROUP HOME</MainMenuLink>
+            </nav>
+          </header>
+          <section className="structural-service-hero" style={{ backgroundImage: \`linear-gradient(90deg,rgba(5,6,8,.94) 0%,rgba(5,6,8,.76) 48%,rgba(5,6,8,.18) 100%),url("\${image}")\` }}>
+            <div className="structural-service-hero-copy">
+              <p className="structural-service-overline">STRUCTURAL <span>/</span> ENGINEERING &amp; CONSTRUCTION</p>
+              <p className="structural-service-accent">Built on sound foundations.</p>
+              <p className="structural-service-index">SERVICE / {String(business.services.indexOf(serviceName) + 1).padStart(2, "0")}</p>
+              <h1>{serviceName}</h1>
+              <p className="structural-service-lead">{details.intro}</p>
+              <div className="structural-service-actions">
+                {whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">DISCUSS YOUR PROJECT <span>↗</span></a> : <Link href="/business/structural#enquiry">DISCUSS YOUR PROJECT <span>↗</span></Link>}
+                <Link className="structural-service-secondary" href="/business/structural#business-services">VIEW ALL EXPERTISE <span>↓</span></Link>
+              </div>
+            </div>
+            <span className="structural-service-hero-foot">YOU &amp; I STRUCTURAL <i /> BUILT ENVIRONMENTS</span>
+          </section>
+          <section className="structural-service-overview">
+            <div className="structural-service-section-index"><span>01</span><small>THE SERVICE</small></div>
+            <div className="structural-service-overview-copy">
+              <p className="structural-service-kicker">OUR APPROACH</p>
+              <h2>{details.heading}</h2>
+              <p>{details.body}</p>
+            </div>
+            <div className="structural-service-overview-mark">Y<span>&amp;</span>I<br/>STRUCTURAL</div>
+          </section>
+          <section className="structural-service-scope">
+            <div className="structural-service-scope-heading">
+              <p className="structural-service-kicker">02 / SCOPE OF WORK</p>
+              <h2>What this service<br/><em>covers.</em></h2>
+              <p>Every project is different. We shape the scope around the site, the requirements and the outcome you need.</p>
+            </div>
+            <div className="structural-service-scope-list">
+              {details.includes.map((item, index) => (
+                <article key={item}><span>{String(index + 1).padStart(2, "0")}</span><h3>{item}</h3><b>↗</b></article>
+              ))}
+            </div>
+          </section>
+          <section className="structural-service-process">
+            <div className="structural-service-process-heading">
+              <p className="structural-service-kicker">03 / THE NEXT STEPS</p>
+              <h2>A clear route<br/><em>from brief to action.</em></h2>
+            </div>
+            <div className="structural-service-process-list">
+              {details.steps.map((step, index) => (
+                <article key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></article>
+              ))}
+            </div>
+          </section>
+          <section className="structural-service-contact">
+            <p className="structural-service-kicker">04 / START A CONVERSATION</p>
+            <div><h2>Let’s understand<br/><em>what you’re building.</em></h2><p>Tell us about your site, your plans and what you need to achieve. Our team will guide you through the appropriate next step.</p></div>
+            {whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">TALK TO OUR TEAM <span>↗</span></a> : <Link href="/business/structural#enquiry">TALK TO OUR TEAM <span>↗</span></Link>}
+          </section>
+          <footer className="structural-service-footer"><Link href="/business/structural">YOU &amp; I STRUCTURAL</Link><span>{serviceName.toUpperCase()}</span><Link href="/business/structural#business-services">ALL EXPERTISE ↗</Link></footer>
+        </div>
 ) : (
       <>
       <header className="site-header inner-header service-detail-header">
