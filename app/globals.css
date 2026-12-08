@@ -6798,3 +6798,90 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     font-size:18px;
   }
 }
+
+
+/* YOU & I STRUCTURAL — bespoke service detail experience */
+.structural-service-experience{--ss-red:#c93632;--ss-black:#08090b;--ss-paper:#f4f3f0;background:var(--ss-black);color:#f7f7f5;font-family:var(--sans)}
+.structural-service-experience a{text-decoration:none}
+.structural-service-nav{height:92px;position:absolute;z-index:10;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(22px,5vw,76px);background:linear-gradient(180deg,rgba(0,0,0,.86),rgba(0,0,0,.08));border-bottom:1px solid rgba(255,255,255,.16)}
+.structural-service-brand{display:flex;align-items:center;width:112px;height:64px;overflow:hidden}
+.structural-service-brand img{width:100%;height:100%;object-fit:contain}
+.structural-service-nav nav{display:flex;align-items:center;gap:clamp(18px,3vw,48px)}
+.structural-service-nav nav a{font-size:11px;letter-spacing:1.4px;font-weight:650;color:#fff}
+.structural-service-nav nav a:hover{color:#f16a65}
+.structural-service-hero{min-height:690px;position:relative;display:flex;align-items:flex-end;background-size:cover;background-position:center 45%;padding:150px clamp(24px,8vw,120px) 94px;border-bottom:5px solid var(--ss-red)}
+.structural-service-hero-copy{max-width:850px;position:relative;z-index:1}
+.structural-service-overline,.structural-service-kicker{font-size:11px;letter-spacing:3px;font-weight:750;color:#f5f5f3}
+.structural-service-overline span{color:var(--ss-red);padding:0 9px}
+.structural-service-accent{margin:25px 0 12px;color:#ef6964;font:italic 500 clamp(19px,2.2vw,27px)/1.25 var(--serif)}
+.structural-service-index{font-size:10px;letter-spacing:2px;color:#c7c7c4;margin:0 0 10px}
+.structural-service-hero h1{max-width:920px;font:500 clamp(52px,8vw,108px)/.94 var(--serif);letter-spacing:-2.8px;margin:0 0 25px;color:#fff}
+.structural-service-lead{max-width:620px;font-size:clamp(17px,2vw,21px);line-height:1.65;color:#e7e7e4;margin:0}
+.structural-service-actions{display:flex;align-items:center;gap:30px;flex-wrap:wrap;margin-top:38px}
+.structural-service-actions>a:first-child,.structural-service-contact>a{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:56px;padding:0 27px;background:var(--ss-red);color:#fff;font-size:11px;font-weight:800;letter-spacing:1.4px;transition:background .2s ease}
+.structural-service-actions>a:first-child:hover,.structural-service-contact>a:hover{background:#a92320}
+.structural-service-actions>a span,.structural-service-contact>a span{font-size:18px}
+.structural-service-actions .structural-service-secondary{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#fff;border-bottom:1px solid #aaa;padding:0 0 9px}
+.structural-service-hero-foot{position:absolute;right:clamp(24px,5vw,76px);bottom:34px;display:flex;align-items:center;gap:13px;color:#d5d5d2;font-size:9px;letter-spacing:2px}
+.structural-service-hero-foot i{width:32px;height:1px;background:var(--ss-red)}
+.structural-service-overview{display:grid;grid-template-columns:150px minmax(0,1fr) 170px;gap:36px;align-items:start;padding:110px clamp(24px,9vw,132px);background:var(--ss-paper);color:#171819}
+.structural-service-section-index{display:flex;gap:12px;align-items:center;padding-top:9px}
+.structural-service-section-index span{font:500 34px var(--serif);color:var(--ss-red)}
+.structural-service-section-index small{font-size:9px;letter-spacing:1.8px;font-weight:800}
+.structural-service-overview-copy{max-width:760px}
+.structural-service-kicker{color:var(--ss-red);font-size:10px;letter-spacing:2.5px;margin:0 0 24px}
+.structural-service-overview-copy h2{font:500 clamp(36px,5vw,62px)/1.04 var(--serif);letter-spacing:-1.3px;margin:0 0 24px;color:#171819}
+.structural-service-overview-copy>p:last-child{max-width:700px;color:#55585a;font-size:18px;line-height:1.8;margin:0}
+.structural-service-overview-mark{justify-self:end;color:#c8c7c2;font:700 12px/1.4 var(--sans);letter-spacing:2px;text-align:right}
+.structural-service-overview-mark span{color:var(--ss-red)}
+.structural-service-scope{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:clamp(42px,8vw,120px);padding:110px clamp(24px,9vw,132px);background:#101214}
+.structural-service-scope-heading h2,.structural-service-process-heading h2{font:500 clamp(40px,5.3vw,68px)/1.02 var(--serif);margin:0 0 22px;letter-spacing:-1.3px}
+.structural-service-scope-heading h2 em,.structural-service-process-heading h2 em,.structural-service-contact h2 em{color:#ef6964;font-weight:400}
+.structural-service-scope-heading>p:last-child{max-width:360px;color:#b7b8b8;font-size:16px;line-height:1.75}
+.structural-service-scope-list{border-top:1px solid #454749}
+.structural-service-scope-list article{display:grid;grid-template-columns:55px 1fr 24px;gap:18px;align-items:center;padding:25px 0;border-bottom:1px solid #454749}
+.structural-service-scope-list article>span,.structural-service-process-list article>span{font-size:11px;letter-spacing:1px;color:#ef6964}
+.structural-service-scope-list h3{font:500 clamp(18px,2vw,23px)/1.3 var(--serif);margin:0;color:#f5f5f2}
+.structural-service-scope-list b{font-size:17px;color:#ef6964;font-weight:400}
+.structural-service-process{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:clamp(42px,8vw,120px);padding:105px clamp(24px,9vw,132px);background:var(--ss-paper);color:#171819}
+.structural-service-process-heading h2{color:#171819}
+.structural-service-process-list{border-top:1px solid #c9c8c3}
+.structural-service-process-list article{display:grid;grid-template-columns:55px 1fr;gap:18px;padding:24px 0;border-bottom:1px solid #c9c8c3}
+.structural-service-process-list article>span{font-size:12px;color:var(--ss-red);letter-spacing:1px}
+.structural-service-process-list article p{margin:0;color:#45484a;font-size:16px;line-height:1.7}
+.structural-service-contact{display:grid;grid-template-columns:1fr 1.5fr auto;gap:40px;align-items:center;padding:92px clamp(24px,9vw,132px);background:#08090b}
+.structural-service-contact .structural-service-kicker{align-self:start;margin-top:12px}
+.structural-service-contact h2{font:500 clamp(38px,4.7vw,60px)/1.03 var(--serif);letter-spacing:-1.4px;margin:0 0 16px}
+.structural-service-contact>div>p{max-width:500px;color:#b8b9b9;font-size:16px;line-height:1.7;margin:0}
+.structural-service-contact>a{white-space:nowrap}
+.structural-service-footer{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px clamp(24px,5vw,76px);border-top:1px solid #292b2d;color:#aeb0b0;font-size:9px;letter-spacing:1.8px}
+.structural-service-footer a:first-child{color:#fff;font-weight:800}
+.structural-service-footer a:last-child{color:#ef6964}
+@media(max-width:760px){
+ .structural-service-nav{height:82px;padding:10px 18px}
+ .structural-service-brand{width:86px;height:56px}
+ .structural-service-nav nav{gap:12px}
+ .structural-service-nav nav a{font-size:8px;letter-spacing:.8px}
+ .structural-service-hero{min-height:760px;padding:145px 25px 90px;background-position:58% center}
+ .structural-service-overline{font-size:9px;letter-spacing:1.8px}
+ .structural-service-accent{margin-top:22px;font-size:20px}
+ .structural-service-hero h1{font-size:clamp(48px,12vw,70px);letter-spacing:-1.7px;line-height:.98}
+ .structural-service-lead{font-size:17px;line-height:1.6}
+ .structural-service-actions{align-items:flex-start;flex-direction:column;gap:22px;margin-top:30px}
+ .structural-service-hero-foot{left:25px;right:auto;bottom:27px;font-size:8px}
+ .structural-service-overview{grid-template-columns:1fr;gap:18px;padding:70px 25px}
+ .structural-service-section-index{padding:0}
+ .structural-service-overview-copy h2{font-size:42px}
+ .structural-service-overview-copy>p:last-child{font-size:16px;line-height:1.75}
+ .structural-service-overview-mark{display:none}
+ .structural-service-scope,.structural-service-process{grid-template-columns:1fr;gap:30px;padding:72px 25px}
+ .structural-service-scope-heading h2,.structural-service-process-heading h2{font-size:48px}
+ .structural-service-scope-list article{grid-template-columns:36px 1fr 18px;gap:12px;padding:22px 0}
+ .structural-service-scope-list h3{font-size:19px}
+ .structural-service-process-list article{grid-template-columns:36px 1fr;gap:12px;padding:20px 0}
+ .structural-service-process-list article p{font-size:15px}
+ .structural-service-contact{grid-template-columns:1fr;gap:24px;padding:72px 25px}
+ .structural-service-contact h2{font-size:46px}
+ .structural-service-contact>a{justify-self:start}
+ .structural-service-footer{flex-wrap:wrap;font-size:8px;padding:20px 18px}
+}
