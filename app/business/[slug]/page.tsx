@@ -98,17 +98,28 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         <Link href="/" className="landing-nav-group-home" aria-label="Return to You & I Group homepage"><span aria-hidden="true">←</span> GROUP HOME</Link>
       </header>
 
-      <section className="landing-hero" id="business-home">
+      <section className={business.slug === "management" ? "landing-hero management-hero" : "landing-hero"} id="business-home">
+        {business.slug === "management" && (
+          <>
+            <video className="management-hero-video" autoPlay muted loop playsInline preload="auto" poster="/management/hero-poster.jpg" aria-label="You & I Management brand strategy and creative production film">
+              <source src="/management/hero.mp4" type="video/mp4" />
+            </video>
+            <div className="management-hero-shade" />
+            <div className="management-hero-index"><span>YOU &amp; I MANAGEMENT</span><i /> INDEPENDENT THINKING. INTENTIONAL INFLUENCE.</div>
+          </>
+        )}
         <div className="landing-hero-copy">
           {business.slug !== "management" && <p className="landing-eyebrow">{business.slug === "creation" || business.slug === "sweep-feet" ? business.name : <>{business.name} <span>/</span> {business.accent}</>}</p>}
-          <h1>{business.slug === "creation" ? <>Spaces shaped<br/><em>around you.</em></> : business.slug === "sweep-feet" ? <>A cleaner space.<br/><em>A better standard.</em></> : business.slug === "management" ? <>Ideas with<br/>influence.<br/><em>Brands with<br/>direction.</em></> : <>Built on purpose.<br/><em>Delivered with care.</em></>}</h1>
+          {business.slug === "management" && <p className="management-hero-kicker">TALENT · BRANDING · CULTURE · MEDIA</p>}
+          <h1>{business.slug === "creation" ? <>Spaces shaped<br/><em>around you.</em></> : business.slug === "sweep-feet" ? <>A cleaner space.<br/><em>A better standard.</em></> : business.slug === "management" ? <>We build<br/><em>brands.</em><br/>We manage<br/><em>influence.</em></> : <>Built on purpose.<br/><em>Delivered with care.</em></>}</h1>
           <p>{business.summary}</p>
           <div className="landing-hero-actions">
-            <a className="landing-primary" href="#business-services">{business.slug === "structural" ? "EXPLORE SERVICES" : "Explore Services"} <span>→</span></a>
+            <a className="landing-primary" href="#business-services">{business.slug === "management" ? "EXPLORE OUR EXPERTISE" : business.slug === "structural" ? "EXPLORE SERVICES" : "Explore Services"} <span>→</span></a>
             {business.mode === "commerce-and-services" && <a className="landing-secondary" href="#business-products">Explore Products <span>→</span></a>}
             {business.mode === "vehicles" && <a className="landing-secondary" href="#business-products">Buy a Vehicle <span>→</span></a>}
+            {business.slug === "management" && <a className="management-hero-text-link" href="#enquiry">START A CONVERSATION ↗</a>}
           </div>
-          {business.slug === "management" && <div className="landing-hero-caption">{business.descriptor}</div>}
+          {business.slug === "management" && <div className="management-hero-bottom"><span>{business.descriptor}</span><span>PORT HARCOURT · NIGERIA</span></div>}
         </div>
         {business.slug !== "management" && <div className="landing-hero-caption">{business.descriptor}</div>}
       </section>
@@ -167,6 +178,23 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <section className="management-statement">
             <span>02 / THE YOU &amp; I PERSPECTIVE</span>
             <div><h2>Good work gets noticed.<br/><em>Great direction gives it meaning.</em></h2><p>We work at the intersection of talent, brand identity, public relations and modern media—building the right connections between a message and the people it needs to reach.</p></div>
+          </section>
+          <section className="management-pillars">
+            <div className="management-pillars-heading"><span>03 / HOW WE CREATE VALUE</span><h2>Clarity in strategy.<br/><em>Confidence in execution.</em></h2></div>
+            <div className="management-pillar-grid">
+              <article><span>01</span><h3>Representation</h3><p>We guide talent with considered positioning, professional support and opportunities aligned with long-term growth.</p></article>
+              <article><span>02</span><h3>Reputation</h3><p>We shape how brands are understood through thoughtful identity, public relations and consistent communication.</p></article>
+              <article><span>03</span><h3>Reach</h3><p>We connect strategy, campaigns and digital media to help meaningful ideas reach the right audience.</p></article>
+            </div>
+          </section>
+          <section className="management-approach">
+            <div><span>04 / THE PROCESS</span><h2>From first conversation<br/><em>to meaningful impact.</em></h2></div>
+            <ol>
+              <li><b>01</b><div><h3>Understand the ambition</h3><p>We listen, ask the right questions and define what success should look like.</p></div></li>
+              <li><b>02</b><div><h3>Shape the direction</h3><p>We establish the positioning, priorities and creative approach behind the work.</p></div></li>
+              <li><b>03</b><div><h3>Deliver with intention</h3><p>We coordinate the people, communication and execution needed to move the plan forward.</p></div></li>
+              <li><b>04</b><div><h3>Build what comes next</h3><p>We review progress, strengthen relationships and identify the next opportunity.</p></div></li>
+            </ol>
           </section>
         </>
       ) : (
