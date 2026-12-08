@@ -1,0 +1,2 @@
+ALTER TYPE "VehicleCondition" ADD VALUE IF NOT EXISTS 'PRE_ORDER';
+ALTER TABLE public."Vehicle" ADD COLUMN IF NOT EXISTS "bodyType" TEXT;
