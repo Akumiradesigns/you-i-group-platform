@@ -4,7 +4,7 @@ import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
 const managementServices = [
-  { title: "Talent Management & Representation", number: "01", note: "CAREERS / PEOPLE", description: "We represent talent, guide career decisions, negotiate opportunities and build the professional relationships that help individuals move forward." },
+  { title: "Talent Management and Representation", number: "01", note: "CAREERS / PEOPLE", description: "We represent talent, guide career decisions, negotiate opportunities and build the professional relationships that help individuals move forward." },
   { title: "Brand Management", number: "02", note: "IDENTITY / POSITION", description: "We shape how a business is seen — from brand identity and market positioning to the consistency of its voice and public presence." },
   { title: "Public Relations", number: "03", note: "REPUTATION / VOICE", description: "We manage communication with the public and media, develop clear narratives and protect the reputation our clients work hard to build." },
   { title: "Marketing & Promotions", number: "04", note: "AUDIENCE / REACH", description: "We plan and deliver promotional activity that puts the right product, person or message in front of the right audience." },
