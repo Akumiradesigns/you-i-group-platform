@@ -6627,6 +6627,26 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.structural-rebuild .sr-video-backdrop,.structural-rebuild .sr-video-main{display:none}}
 
 
+/* Structural hero video — prevent iOS Safari's native play overlay */
+.structural-rebuild .sr-hero-video video{
+  pointer-events:none;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.structural-rebuild .sr-hero-video video::-webkit-media-controls,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-enclosure,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-panel,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-start-playback-button,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-overlay-play-button{
+  display:none !important;
+  -webkit-appearance:none !important;
+}
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-start-playback-button{
+  opacity:0 !important;
+  width:0 !important;
+  height:0 !important;
+}
+ 
 /* Structural Studio typography — improve legibility on desktop and mobile */
 .structural-rebuild .sr-intro-label{
   font-size:11px;
