@@ -6885,3 +6885,45 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .structural-service-contact>a{justify-self:start}
  .structural-service-footer{flex-wrap:wrap;font-size:8px;padding:20px 18px}
 }
+
+
+/* Structural expertise cards — prevent mobile horizontal overflow */
+@media (max-width:560px){
+  .structural-rebuild .sr-expertise-feature{
+    display:block;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    padding-left:20px;
+    padding-right:20px;
+    overflow-x:clip;
+  }
+  .structural-rebuild .sr-expertise-feature-heading,
+  .structural-rebuild .sr-expertise-grid{
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+  }
+  .structural-rebuild .sr-expertise-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+  .structural-rebuild .sr-expertise-card{
+    display:block;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    min-height:390px;
+    box-sizing:border-box;
+    aspect-ratio:1.08/1;
+    margin:0;
+  }
+  .structural-rebuild .sr-expertise-card img,
+  .structural-rebuild .sr-expertise-card-shade{
+    width:100%;
+    max-width:100%;
+  }
+}
