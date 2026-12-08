@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const businesses = await sql`SELECT id, slug, name FROM public.companies WHERE slug = 'you-and-i-autos' AND is_active = true LIMIT 1`;
     if (!businesses.length) return NextResponse.json({ error: "Business not found." }, { status: 404 });
     const business = { id: String(businesses[0].id), slug: businessSlug, name: String(businesses[0].name) };
-    const rows = await sql`SELECT v.id, v.make, v.model, v.model_year, v.trim, v.vehicle_type, v.body_type, v.mileage_km, v.condition, v.price_ngn, v.description, v.transmission, v.fuel_type, v.exterior_color, COALESCE((SELECT json_agg(json_build_object('url', i.url, 'altText', NULL) ORDER BY i.sort_order) FROM public.autos_vehicle_images i WHERE i.vehicle_id = v.id AND i.media_type = 'image'), '[]'::json) AS images FROM public.autos_vehicles v WHERE v.company_id = ${business.id} AND v.is_active = true AND v.availability = 'available' ORDER BY v.model_year DESC, v.created_at DESC`;
+    const rows = await sql`SELECT v.id, v.make, v.model, v.model_year, v.trim, v.vehicle_type, to_jsonb(v)->>'body_type' AS body_type, v.mileage_km, v.condition, v.price_ngn, v.description, v.transmission, v.fuel_type, v.exterior_color, COALESCE((SELECT json_agg(json_build_object('url', i.url, 'altText', NULL) ORDER BY i.sort_order) FROM public.autos_vehicle_images i WHERE i.vehicle_id = v.id AND i.media_type = 'image'), '[]'::json) AS images FROM public.autos_vehicles v WHERE v.company_id = ${business.id} AND v.is_active = true AND v.availability = 'available' ORDER BY v.model_year DESC, v.created_at DESC`;
     return NextResponse.json({
       business,
       vehicles: rows.map((v: any) => ({
