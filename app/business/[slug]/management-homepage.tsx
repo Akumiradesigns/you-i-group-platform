@@ -4,13 +4,13 @@ import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
 const managementServices = [
-  { title: "Talent Management and Representation", number: "01", note: "CAREER. POSITIONING. OPPORTUNITY." },
-  { title: "Brand Management", number: "02", note: "IDENTITY. DIRECTION. GROWTH." },
-  { title: "Public Relations", number: "03", note: "STORY. REPUTATION. RELATIONSHIPS." },
-  { title: "Marketing & Promotions", number: "04", note: "STRATEGY. REACH. MOMENTUM." },
-  { title: "Digital Media", number: "05", note: "CONTENT. COMMUNITY. CULTURE." },
-  { title: "Campaign Strategy", number: "06", note: "IDEA. EXECUTION. IMPACT." },
-  { title: "Record Label", number: "07", note: "ARTISTRY. DEVELOPMENT. RELEASE." },
+  { title: "Talent Management & Representation", number: "01", note: "CAREERS / PEOPLE", description: "We represent talent, guide career decisions, negotiate opportunities and build the professional relationships that help individuals move forward." },
+  { title: "Brand Management", number: "02", note: "IDENTITY / POSITION", description: "We shape how a business is seen — from brand identity and market positioning to the consistency of its voice and public presence." },
+  { title: "Public Relations", number: "03", note: "REPUTATION / VOICE", description: "We manage communication with the public and media, develop clear narratives and protect the reputation our clients work hard to build." },
+  { title: "Marketing & Promotions", number: "04", note: "AUDIENCE / REACH", description: "We plan and deliver promotional activity that puts the right product, person or message in front of the right audience." },
+  { title: "Digital Media", number: "05", note: "CONTENT / COMMUNITY", description: "We develop digital content and channel strategies that give brands and talent a stronger, more consistent presence online." },
+  { title: "Campaign Strategy", number: "06", note: "IDEA / EXECUTION", description: "We turn objectives into joined-up campaigns, defining the message, audience, creative direction, rollout and measures of success." },
+  { title: "Record Label", number: "07", note: "MUSIC / ARTIST DEVELOPMENT", description: "We support music careers through artist development, project direction, release planning and the coordination of music opportunities." },
 ];
 
 export default function ManagementHomepage() {
@@ -84,21 +84,30 @@ export default function ManagementHomepage() {
 
       <section className="ym-world" id="ym-world">
         <div className="ym-world-heading">
-          <div><p className="ym-red-kicker">02 / WHAT WE DO</p><h2>One vision.<br /><em>Many ways to move.</em></h2></div>
-          <p>We connect the disciplines that shape perception, develop careers and build lasting relevance. Each capability has its own craft. Every engagement begins with a clear objective.</p>
+          <div>
+            <p className="ym-red-kicker">02 / THE MANAGEMENT HOUSE</p>
+            <h2>Seven disciplines.<br /><em>One clear direction.</em></h2>
+          </div>
+          <p>We work across talent, brands, media and music. Each discipline has a defined role — and every engagement is built around the people, goals and opportunities in front of us.</p>
         </div>
-        <div className="ym-capabilities">
+        <div className="ym-discipline-list">
           {managementServices.map((service, index) => (
-            <Link href={`/business/management/services/${serviceSlug(service.title)}`} className={index === 0 || index === 3 ? "ym-capability ym-capability-featured" : "ym-capability"} key={service.number}>
-              <div className="ym-capability-photo">
+            <Link href={`/business/management/services/${serviceSlug(service.title)}`} className={`ym-discipline ${index % 2 ? "ym-discipline-reverse" : ""}`} key={service.number}>
+              <div className="ym-discipline-image">
                 <img src={serviceImage("management", service.title)} alt={service.title} loading="lazy" />
-                <span className="ym-capability-number">{service.number}</span>
-                <span className="ym-capability-arrow">↗</span>
+                <span className="ym-discipline-image-index">{service.number} / 07</span>
+                <span className="ym-discipline-image-mark">Y&amp;I — MANAGEMENT</span>
               </div>
-              <div className="ym-capability-title"><div><p>{service.note}</p><h3>{service.title}</h3></div><span>EXPLORE ↗</span></div>
+              <div className="ym-discipline-copy">
+                <div className="ym-discipline-meta"><span>{service.number}</span><i />{service.note}</div>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+                <span className="ym-discipline-link">EXPLORE THIS DISCIPLINE <b>↗</b></span>
+              </div>
             </Link>
           ))}
         </div>
+        <div className="ym-world-endnote"><span>YOU &amp; I MANAGEMENT</span><i /><span>PEOPLE · BRANDS · CULTURE</span></div>
       </section>
 
       <section className="ym-manifesto">
