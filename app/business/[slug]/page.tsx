@@ -9,6 +9,7 @@ import { serviceImage } from "@/lib/service-images";
 export const dynamic = "force-dynamic";
 import StructuralServices from "./structural-services";
 import StructuralHomepage from "./structural-homepage";
+import ManagementHomepage from "./management-homepage";
 
 export function generateStaticParams() {
   return businesses.map((business) => ({ slug: business.slug }));
@@ -19,6 +20,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
   const business = getBusiness(slug);
   if (!business) notFound();
 
+  if (business.slug === "management") return <ManagementHomepage />;
   if (business.slug === "autos") return <AutosHomepage />;
   if (business.slug === "structural") return <StructuralHomepage name={business.name} descriptor={business.descriptor} summary={business.summary} services={business.services} whatsappNumber={business.whatsappNumber} />;
 
