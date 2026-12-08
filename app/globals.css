@@ -6713,3 +6713,20 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .structural-rebuild .sr-perspective-image{width:100%;height:clamp(420px,62vw,760px);overflow:hidden;background:#080808}
 .structural-rebuild .sr-perspective-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;filter:grayscale(1) contrast(1.04)}
 @media(max-width:560px){.structural-rebuild .sr-perspective-image{height:clamp(500px,80vw,590px)}.structural-rebuild .sr-perspective-image img{object-position:center center}}
+
+/* Structural expertise typography — improve legibility, especially on phones */
+.structural-rebuild .sr-expertise-feature-heading .sr-overline{font-size:11px;letter-spacing:.18em}
+.structural-rebuild .sr-expertise-feature-heading>p:not(.sr-overline){font-size:16px;line-height:1.75;max-width:680px}
+.structural-rebuild .sr-expertise-card-index{font-size:11px;letter-spacing:.16em}
+.structural-rebuild .sr-expertise-card-copy strong{font-size:clamp(27px,2.7vw,36px);line-height:1.12}
+.structural-rebuild .sr-expertise-card-copy>span{font-size:16px;line-height:1.65;max-width:420px}
+.structural-rebuild .sr-expertise-card-copy em{font-size:11px;letter-spacing:.14em}
+@media(max-width:560px){
+ .structural-rebuild .sr-expertise-feature-heading h2{font-size:clamp(48px,13vw,58px);line-height:.98}
+ .structural-rebuild .sr-expertise-feature-heading>p:not(.sr-overline){font-size:16px;line-height:1.75}
+ .structural-rebuild .sr-expertise-card{min-height:410px}
+ .structural-rebuild .sr-expertise-card-copy{left:24px;right:24px;bottom:25px}
+ .structural-rebuild .sr-expertise-card-copy strong{font-size:30px}
+ .structural-rebuild .sr-expertise-card-copy>span{font-size:16px;line-height:1.65}
+ .structural-rebuild .sr-expertise-card-copy em{font-size:11px}
+}
