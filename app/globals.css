@@ -6708,3 +6708,8 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .structural-rebuild .sr-expertise-card-copy{left:22px;right:22px;bottom:22px}
  .structural-rebuild .sr-expertise-card-copy strong{font-size:27px}
 }
+
+/* Restore the original Structural architectural perspective photograph */
+.structural-rebuild .sr-perspective-image{width:100%;height:clamp(420px,62vw,760px);overflow:hidden;background:#080808}
+.structural-rebuild .sr-perspective-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;filter:grayscale(1) contrast(1.04)}
+@media(max-width:560px){.structural-rebuild .sr-perspective-image{height:clamp(500px,80vw,590px)}.structural-rebuild .sr-perspective-image img{object-position:center center}}
