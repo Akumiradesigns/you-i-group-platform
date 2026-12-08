@@ -304,3 +304,31 @@
  .ym-hero h1{font-size:64px !important}
  .ym-capability-title h3{font-size:16px !important}
 }
+
+
+/* Mobile Management hero: lighter editorial headline with more breathing room */
+.ym-hero h1{
+  font-family:"Times New Roman",Georgia,serif !important;
+  font-weight:300 !important;
+  font-size:clamp(66px,7.2vw,100px) !important;
+  line-height:.98 !important;
+  letter-spacing:-.045em !important;
+}
+.ym-hero h1 em{font-weight:300 !important}
+@media(max-width:800px){
+  .ym-hero-content{max-width:100% !important;padding-top:52px !important}
+  .ym-eyebrow{margin-bottom:18px !important;letter-spacing:.11em !important}
+  .ym-hero h1{
+    font-size:clamp(52px,13.2vw,64px) !important;
+    line-height:.99 !important;
+    letter-spacing:-.045em !important;
+    font-weight:300 !important;
+  }
+  .ym-hero h1 em{font-weight:300 !important}
+  .ym-hero-bottom{margin-top:22px !important}
+  .ym-hero-bottom p{font-size:14px !important;line-height:1.75 !important;max-width:310px !important}
+  .ym-discover{margin-top:18px !important;font-size:9px !important;letter-spacing:.14em !important}
+}
+@media(max-width:380px){
+  .ym-hero h1{font-size:51px !important;line-height:1 !important}
+}
