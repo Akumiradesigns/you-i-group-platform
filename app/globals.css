@@ -6930,3 +6930,21 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 
 /* Structural service pages: navigation without the logo */
 .structural-service-nav{justify-content:flex-end}
+
+
+/* Structural FAQ answers — readable body copy on phones and desktop */
+.structural-rebuild .sr-faq-list details>p{
+  font-size:17px;
+  line-height:1.8;
+  color:#454545;
+  margin:0 42px 26px 45px;
+  max-width:680px;
+}
+@media(max-width:760px){
+  .structural-rebuild .sr-faq-list details>p{
+    font-size:16px;
+    line-height:1.75;
+    margin:0 22px 23px 32px;
+    max-width:none;
+  }
+}
