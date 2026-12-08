@@ -86,7 +86,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
       <section className="sr-hero">
         <div className="sr-hero-video" aria-hidden="true">
-          <video ref={heroVideoRef} className="sr-video-main" autoPlay muted defaultMuted loop playsInline preload="auto" controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-hidden="true">
+          <video ref={heroVideoRef} className="sr-video-main" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback" aria-hidden="true">
             <source src="/structural/hero.mp4" type="video/mp4" />
           </video>
         </div>
