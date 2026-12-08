@@ -103,6 +103,7 @@ CREATE TABLE "Vehicle" (
     "year" INTEGER NOT NULL,
     "trim" TEXT,
     "vehicleType" TEXT NOT NULL,
+    "bodyType" TEXT,
     "mileageKm" INTEGER,
     "condition" "VehicleCondition" NOT NULL,
     "priceKobo" BIGINT NOT NULL,
