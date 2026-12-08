@@ -6927,3 +6927,6 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     max-width:100%;
   }
 }
+
+/* Structural service pages: navigation without the logo */
+.structural-service-nav{justify-content:flex-end}
