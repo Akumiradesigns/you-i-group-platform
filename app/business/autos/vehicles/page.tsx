@@ -4,7 +4,7 @@ import Link from "next/link";
 
 type Vehicle = {
   id: string; make: string; model: string; year: number; vehicleType: string;
-  condition: string; priceKobo: string; trim?: string | null; mileageKm?: number | null;
+  condition: string; bodyType?: string | null; priceKobo: string; trim?: string | null; mileageKm?: number | null;
   transmission?: string | null; fuelType?: string | null;
   images: { url: string; altText: string | null }[];
 };
@@ -86,7 +86,7 @@ export default function AutosVehicleGalleryPage() {
   const advanceVehicleImage = (id: string) => setImageIndexes(current => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
   const filtered = useMemo(() => vehicles.filter(vehicle => {
     const q = search.trim().toLocaleLowerCase();
-    const matchesSearch = !q || [vehicle.make, vehicle.model, vehicle.trim ?? "", vehicle.vehicleType, String(vehicle.year)].join(" ").toLocaleLowerCase().includes(q);
+    const matchesSearch = !q || [vehicle.make, vehicle.model, vehicle.trim ?? "", vehicle.bodyType ?? "", vehicle.vehicleType, String(vehicle.year)].join(" ").toLocaleLowerCase().includes(q);
     const matchesMake = make === "All makes" || facet(vehicle.make) === facet(make);
     const bodyAliases: Record<string, string[]> = {
       sedan: ["sedan"], suv: ["suv", "sport utility vehicle"], coupe: ["coupe"],
@@ -97,7 +97,7 @@ export default function AutosVehicleGalleryPage() {
     };
     const selectedBody = facet(bodyType);
     const matchesBody = bodyType === "All body types" ||
-      (bodyAliases[selectedBody] ?? [selectedBody]).some(alias => facet(vehicle.vehicleType) === facet(alias));
+      (bodyAliases[selectedBody] ?? [selectedBody]).some(alias => facet(vehicle.bodyType ?? vehicle.vehicleType) === facet(alias));
     const matchesYear = year === "All years" || String(vehicle.year) === year;
     const requested = conditionFilter.toLocaleLowerCase().replace(/[^a-z]/g, "");
     const actual = vehicle.condition.toLocaleLowerCase().replace(/[^a-z]/g, "");
@@ -145,7 +145,7 @@ export default function AutosVehicleGalleryPage() {
                   <span className="photo-open">VIEW <b>↗</b></span>
                 </Link>
                 <div className="vehicle-details">
-                  <div className="vehicle-title"><p>{vehicle.year} <span>•</span> {vehicle.vehicleType}</p><h2>{vehicle.make} {vehicle.model}</h2>{vehicle.trim && <small>{vehicle.trim}</small>}</div>
+                  <div className="vehicle-title"><p>{vehicle.year} <span>•</span> {vehicle.bodyType || bodyTypeLabel(vehicle.vehicleType)}</p><h2>{vehicle.make} {vehicle.model}</h2>{vehicle.trim && <small>{vehicle.trim}</small>}</div>
                   <div className="vehicle-price"><span>PRICE</span><strong>{formatPrice(vehicle.priceKobo)}</strong></div>
                   <div className="vehicle-specs">{vehicle.condition && <span>{vehicle.condition}</span>}{vehicle.mileageKm != null && <span>{vehicle.mileageKm.toLocaleString("en-NG")} KM</span>}{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuelType && <span>{vehicle.fuelType}</span>}</div>
                   <Link href={detailHref} className="vehicle-more">EXPLORE THIS VEHICLE <span>↗</span></Link>
