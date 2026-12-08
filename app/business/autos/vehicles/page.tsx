@@ -147,7 +147,7 @@ export default function AutosVehicleGalleryPage() {
                 <div className="vehicle-details">
                   <div className="vehicle-title"><p>{vehicle.year} <span>•</span> {vehicle.bodyType || bodyTypeLabel(vehicle.vehicleType)}</p><h2>{vehicle.make} {vehicle.model}</h2>{vehicle.trim && <small>{vehicle.trim}</small>}</div>
                   <div className="vehicle-price"><span>PRICE</span><strong>{formatPrice(vehicle.priceKobo)}</strong></div>
-                  <div className="vehicle-specs">{vehicle.condition && <span>{vehicle.condition}</span>}{vehicle.mileageKm != null && <span>{vehicle.mileageKm.toLocaleString("en-NG")} KM</span>}{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuelType && <span>{vehicle.fuelType}</span>}</div>
+                  <div className="vehicle-specs">{vehicle.condition && <span>{conditionLabel(vehicle.condition)}</span>}{vehicle.mileageKm != null && <span>{vehicle.mileageKm.toLocaleString("en-NG")} KM</span>}{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuelType && <span>{vehicle.fuelType}</span>}</div>
                   <Link href={detailHref} className="vehicle-more">EXPLORE THIS VEHICLE <span>↗</span></Link>
                 </div>
               </article>
