@@ -52,10 +52,10 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
       <section className="sr-hero">
         <div className="sr-hero-video" aria-hidden="true">
-          <video className="sr-video-backdrop" autoPlay muted loop playsInline preload="metadata">
+          <video className="sr-video-backdrop" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback">
             <source src="/structural/hero.mp4" type="video/mp4" />
           </video>
-          <video className="sr-video-main" autoPlay muted loop playsInline preload="metadata">
+          <video className="sr-video-main" autoPlay muted loop playsInline preload="auto" controls={false} disablePictureInPicture controlsList="nodownload noplaybackrate noremoteplayback">
             <source src="/structural/hero.mp4" type="video/mp4" />
           </video>
         </div>
