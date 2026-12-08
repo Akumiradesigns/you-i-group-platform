@@ -70,8 +70,8 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
       <section className="sr-intro" id="studio">
         <div className="sr-intro-label"><span>01 / THE STUDIO</span><span>THOUGHTFUL BY DESIGN</span></div>
-        <div className="sr-intro-main"><p className="sr-overline">ENGINEERING WITH INTENTION</p><h2>The strongest work<br/>is <em>built on clarity.</em></h2></div>
-        <div className="sr-intro-aside"><p>{summary || "We bring technical understanding, thoughtful planning and hands-on project coordination together to create places and developments with purpose."}</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
+        <div className="sr-intro-main"><p className="sr-overline">ENGINEERING WITH PURPOSE</p><h2>Every great structure<br/>begins with <em>a clear vision.</em></h2></div>
+        <div className="sr-intro-aside"><p>At You &amp; I Structural, we believe exceptional construction begins long before the first foundation is laid. It begins with careful planning, sound engineering principles and a clear understanding of what every project is intended to achieve. Our approach brings together civil engineering, building and construction, project management and property development to guide projects from initial assessment through planning and execution to completion. With a commitment to structural integrity, safety, quality and precision, we focus on creating developments that are thoughtfully conceived, professionally executed and built to stand the test of time.</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
       </section>
 
       <section className="sr-feature" id="projects">
