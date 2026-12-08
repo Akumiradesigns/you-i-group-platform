@@ -20,7 +20,8 @@ function conditionLabel(value: string) {
   const key = value.trim().toLocaleUpperCase().replaceAll(" ", "_").replaceAll("-", "_");
   const labels: Record<string, string> = {
     BRAND_NEW: "Brand New",
-    FOREIGN_USED: "Foreign Used",\n    FAIRLY_USED: "Foreign Used",
+    FOREIGN_USED: "Foreign Used",
+    FAIRLY_USED: "Foreign Used",
     NIGERIAN_USED: "Nigerian Used",
   };
   return labels[key] ?? titleCaseLabel(value);
@@ -103,7 +104,8 @@ export default function AutosVehicleGalleryPage() {
     const actual = vehicle.condition.toLocaleLowerCase().replace(/[^a-z]/g, "");
     const matchesCondition = !requested || actual === requested ||
       (requested === "brandnew" && actual.includes("brandnew")) ||
-      (requested === "preorder" && actual.includes("preorder")) ||\n      (requested === "foreignused" && actual === "fairlyused");
+      (requested === "preorder" && actual.includes("preorder")) ||
+      (requested === "foreignused" && actual === "fairlyused");
     return matchesSearch && matchesMake && matchesBody && matchesYear && matchesCondition;
   }), [vehicles, search, make, bodyType, year, conditionFilter]);
   const resetFilters = () => { setSearch(""); setMake("All makes"); setBodyType("All body types"); setYear("All years"); setConditionFilter(""); };
