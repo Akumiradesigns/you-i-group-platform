@@ -161,8 +161,8 @@ export default function StructuralHomepage({ name, descriptor, summary, services
 
       <section className="sr-contact" id="contact">
         <div className="sr-contact-image" />
-        <div className="sr-contact-content"><p className="sr-overline">06 / YOUR NEXT PROJECT</p><h2>Let's make<br/><em>something matter.</em></h2><p>Have a site, a brief or an idea taking shape? Start a conversation with our team.</p><a className="sr-button sr-button-light" href={contact} target="_blank" rel="noreferrer">DISCUSS YOUR PROJECT <span>↗</span></a></div>
-        <div className="sr-contact-foot"><span>YOU &amp; I STRUCTURAL</span><span>{descriptor}</span><span>ENGINEERING · CONSTRUCTION · DEVELOPMENT</span></div>
+        <div className="sr-contact-content"><p className="sr-overline">06 / YOUR NEXT PROJECT</p><h2>Let's build<br/><em>something that lasts.</em></h2><p>Planning to build, develop a property or improve an existing site? Our team can help you plan, manage and complete your project.</p><a className="sr-button sr-button-light" href={contact} target="_blank" rel="noreferrer">DISCUSS YOUR PROJECT <span>↗</span></a></div>
+        <div className="sr-contact-foot"><span>YOU &amp; I STRUCTURAL</span><span>{descriptor}</span><span>CIVIL ENGINEERING · BUILDING &amp; CONSTRUCTION · PROJECT MANAGEMENT · PROPERTY DEVELOPMENT · SITE ASSESSMENT</span></div>
       </section>
 
       <footer className="sr-footer"><Link href="/" className="sr-footer-logo">YOU <i>&amp;</i> I <small>STRUCTURAL</small></Link><div><a href="#studio">ABOUT</a><a href="#projects">PROJECTS</a><a href="#expertise">EXPERTISE</a><a href="#contact">CONTACT</a><Link href="/">GROUP HOME ↗</Link></div><span>© {new Date().getFullYear()} YOU &amp; I STRUCTURAL</span></footer>
