@@ -75,6 +75,10 @@ export default function StructuralHomepage({ name, descriptor, summary, services
         <div className="sr-intro-aside"><p>At You &amp; I Structural, we believe exceptional construction begins long before the first foundation is laid. It begins with careful planning, sound engineering principles and a clear understanding of what every project is intended to achieve. Our approach brings together civil engineering, building and construction, project management and property development to guide projects from initial assessment through planning and execution to completion. With a commitment to structural integrity, safety, quality and precision, we focus on creating developments that are thoughtfully conceived, professionally executed and built to stand the test of time.</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
       </section>
 
+      <section className="sr-perspective-image" aria-label="Architectural perspective">
+        <img src={images.tower} alt="Black and white upward perspective of contemporary city skyscrapers" loading="lazy" />
+      </section>
+
       <section className="sr-expertise sr-expertise-feature" id="projects">
         <div className="sr-expertise-feature-heading">
           <p className="sr-overline">02 / OUR EXPERTISE</p>
