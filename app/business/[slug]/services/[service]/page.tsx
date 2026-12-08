@@ -89,9 +89,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 ) : business.slug === "structural" ? (
         <div className="structural-service-experience">
           <header className="structural-service-nav">
-            <Link href="/business/structural" className="structural-service-brand" aria-label="Structural home">
-              <img src="/logos/structural.svg" alt="Structural" />
-            </Link>
             <nav>
               <Link href="/business/structural">← BACK TO STRUCTURAL</Link>
               <MainMenuLink>GROUP HOME</MainMenuLink>
