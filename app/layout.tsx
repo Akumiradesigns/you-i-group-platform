@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./management-luxury.css";
 import { CartProvider } from "@/components/cart-provider";
 
 
