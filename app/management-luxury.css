@@ -332,3 +332,89 @@
 @media(max-width:380px){
   .ym-hero h1{font-size:51px !important;line-height:1 !important}
 }
+
+
+/* Final mobile-first hero art direction: let the uploaded film lead */
+.ym-hero{
+  background:#080808 !important;
+}
+.ym-hero-film{
+  filter:brightness(1.28) contrast(1.02) saturate(1.12) !important;
+  opacity:1 !important;
+}
+.ym-hero-veil{
+  background:linear-gradient(90deg,rgba(0,0,0,.10) 0%,rgba(0,0,0,.04) 48%,transparent 100%) !important;
+}
+.ym-hero-content{
+  max-width:650px !important;
+}
+.ym-hero h1{
+  font-family:"Cormorant Garamond",Georgia,serif !important;
+  font-size:clamp(68px,7.2vw,100px) !important;
+  font-weight:400 !important;
+  line-height:.98 !important;
+  letter-spacing:-.035em !important;
+}
+.ym-hero h1 em{font-weight:400 !important}
+@media(max-width:800px){
+  .ym-hero{
+    min-height:760px !important;
+    height:100svh !important;
+    padding:110px 22px 80px !important;
+    align-items:flex-end !important;
+  }
+  .ym-hero-film{
+    object-fit:cover !important;
+    object-position:center center !important;
+    filter:brightness(1.30) contrast(1.02) saturate(1.12) !important;
+  }
+  .ym-hero-veil{
+    background:linear-gradient(0deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,.06) 35%,transparent 68%) !important;
+  }
+  .ym-hero-content{
+    width:100% !important;
+    max-width:100% !important;
+    padding:0 0 95px !important;
+    margin:0 !important;
+  }
+  .ym-eyebrow{
+    font-size:8px !important;
+    letter-spacing:.12em !important;
+    margin:0 0 15px !important;
+  }
+  .ym-hero h1{
+    font-size:clamp(37px,9.6vw,48px) !important;
+    line-height:1.06 !important;
+    letter-spacing:-.025em !important;
+    font-weight:400 !important;
+    max-width:340px !important;
+  }
+  .ym-hero h1 em{font-weight:400 !important}
+  .ym-hero-bottom{
+    margin-top:16px !important;
+    display:block !important;
+  }
+  .ym-hero-bottom p{
+    font-size:12px !important;
+    line-height:1.6 !important;
+    max-width:285px !important;
+    color:rgba(255,255,255,.92) !important;
+    margin:0 !important;
+  }
+  .ym-discover{
+    margin-top:15px !important;
+    font-size:8px !important;
+    padding-bottom:7px !important;
+  }
+  .ym-hero-topline{
+    top:91px !important;
+    font-size:8px !important;
+  }
+  .ym-hero-index{
+    bottom:18px !important;
+    font-size:7px !important;
+  }
+}
+@media(max-width:380px){
+  .ym-hero h1{font-size:36px !important}
+}
