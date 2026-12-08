@@ -6948,3 +6948,31 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     max-width:none;
   }
 }
+
+
+/* Structural hero: suppress every Safari/iOS native video control surface */
+.structural-rebuild .sr-hero-video video,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-enclosure,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-panel,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-overlay-enclosure,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-overlay-play-button,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-start-playback-button,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-play-button{
+  -webkit-appearance:none !important;
+  appearance:none !important;
+}
+.structural-rebuild .sr-hero-video video::-webkit-media-controls,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-enclosure,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-panel,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-overlay-enclosure,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-overlay-play-button,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-start-playback-button,
+.structural-rebuild .sr-hero-video video::-webkit-media-controls-play-button{
+  display:none !important;
+  opacity:0 !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+  width:0 !important;
+  height:0 !important;
+}
