@@ -7,7 +7,8 @@ async function ctx(){
  if(!email||!admins.includes(email))return null;
  if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL missing");
  const sql=neon(process.env.DATABASE_URL),rows=await sql`SELECT id FROM public.companies WHERE slug='you-and-i-autos' AND is_active=true LIMIT 1`;
- await sql`ALTER TABLE public.autos_vehicles ADD COLUMN IF NOT EXISTS is_special_offer boolean NOT NULL DEFAULT false`;\n await sql`ALTER TABLE public.autos_vehicles ADD COLUMN IF NOT EXISTS body_type text`;
+ await sql`ALTER TABLE public.autos_vehicles ADD COLUMN IF NOT EXISTS is_special_offer boolean NOT NULL DEFAULT false`;
+ await sql`ALTER TABLE public.autos_vehicles ADD COLUMN IF NOT EXISTS body_type text`;
  if(!rows.length)throw new Error("Autos company is not provisioned");
  return {sql,companyId:String(rows[0].id)};
 }
