@@ -4,7 +4,7 @@ import { serviceSlug } from "@/lib/service-content";
 import { serviceImage } from "@/lib/service-images";
 
 const managementServices = [
-  { title: "Talent Management & Representation", number: "01", note: "CAREER. POSITIONING. OPPORTUNITY." },
+  { title: "Talent Management and Representation", number: "01", note: "CAREER. POSITIONING. OPPORTUNITY." },
   { title: "Brand Management", number: "02", note: "IDENTITY. DIRECTION. GROWTH." },
   { title: "Public Relations", number: "03", note: "STORY. REPUTATION. RELATIONSHIPS." },
   { title: "Marketing & Promotions", number: "04", note: "STRATEGY. REACH. MOMENTUM." },
