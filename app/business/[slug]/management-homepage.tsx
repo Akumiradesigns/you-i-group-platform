@@ -45,7 +45,7 @@ export default function ManagementHomepage() {
       </header>
 
       <section className="ym-hero" aria-label="You & I Management introduction">
-        <video className="ym-hero-film" autoPlay muted loop playsInline preload="auto" poster="/management-business-management.jpeg" aria-label="Uploaded You & I Management brand and talent film">
+        <video className="ym-hero-film" autoPlay muted loop playsInline preload="auto" aria-label="Uploaded You & I Management brand and talent film">
           <source src="/management/public%3Amanagement%3Ahero.mp4" type="video/mp4" />
         </video>
         <div className="ym-hero-veil" />
