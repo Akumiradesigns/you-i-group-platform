@@ -91,8 +91,29 @@ export default function StructuralHomepage({ name, descriptor, summary, services
       </section>
 
       <section className="sr-expertise" id="expertise">
-        <div className="sr-expertise-heading"><p className="sr-overline">04 / OUR EXPERTISE</p><h2>One team.<br/><em>Connected thinking.</em></h2><p>Specialist capabilities, brought together around the needs of each project.</p></div>
-        <div className="sr-services">{services.map((service, index) => <Link href={`/business/structural/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} key={service}><span>0{index + 1}</span><strong>{service}</strong><b>↗</b></Link>)}</div>
+        <div className="sr-expertise-heading">
+          <p className="sr-overline">04 / OUR EXPERTISE</p>
+          <h2>Expertise<br/><em>with purpose.</em></h2>
+          <p>Technical excellence begins with understanding the brief, the site and the outcome a project needs to achieve. We bring our core capabilities together to support clients from early assessment and planning through construction, coordination and development.</p>
+          <p className="sr-expertise-note">Five connected service areas. One considered approach to delivery.</p>
+        </div>
+        <div className="sr-services">
+          {services.map((service, index) => {
+            const displayName = service === "Building and Construction" ? "Building & Construction" : service === "Site Assessment and Consultation" ? "Site Assessment & Consultation" : service;
+            const descriptions: Record<string, string> = {
+              "Civil Engineering": "We bring engineering principles and practical site understanding to the planning and design of civil works, with attention to functionality, safety and long-term performance.",
+              "Building and Construction": "We coordinate construction activities, resources and workmanship around a clear project brief, with a focus on quality, safety and careful execution from groundwork to completion.",
+              "Project Management": "We help keep scope, schedules, budgets, consultants and contractors aligned, providing structured coordination and clear oversight throughout the project lifecycle.",
+              "Property Development": "We support the process of shaping property opportunities into viable developments, connecting site considerations, planning, project coordination and delivery objectives.",
+              "Site Assessment and Consultation": "We review site conditions, constraints and project requirements to help establish practical next steps and a sound basis for planning, design and investment decisions."
+            };
+            return <Link className="sr-service-detail" href={`/business/structural/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`} key={service}>
+              <span className="sr-service-index">0{index + 1} / 05</span>
+              <span className="sr-service-content"><strong>{displayName}</strong><span>{descriptions[service] ?? "Professional support shaped around the requirements and intended outcomes of your project."}</span><em>EXPLORE SERVICE <b>↗</b></em></span>
+              <b className="sr-service-arrow">↗</b>
+            </Link>;
+          })}
+        </div>
       </section>
 
       <section className="sr-quote">
