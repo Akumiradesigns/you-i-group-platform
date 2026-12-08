@@ -5,7 +5,7 @@ const oldAssets = "https://raw.githubusercontent.com/oluebubenwaele-design/you-i
 
 const companies = [
   { name: "CREATION", image: "IMG_8894.jpeg", alt: "Elegant living room interior", description: <>Interior Design · Decoration<br />& 3D Visualization</>, href: "/business/creation", mark: <>Y<span className="ampersand">&amp;</span>I</> },
-  { name: "MANAGEMENT", image: "IMG_9922.png", alt: "Modern commercial building", description: <>Talent · PR · Marketing<br />Branding &amp; Digital Media</>, href: "/business/management", mark: <>Y<span className="ampersand">&amp;</span>I</> },
+  { name: "MANAGEMENT", image: "/management-business-management.jpeg", alt: "Business management workspace", description: <>Talent · PR · Marketing<br />Branding &amp; Digital Media</>, href: "/business/management", mark: <>Y<span className="ampersand">&amp;</span>I</> },
   { name: "SWEEP FEET", image: "IMG_9921.jpeg", alt: "Professional floor cleaning", description: <>Cleaning Services<br />Clean Spaces. Healthy Living.</>, href: "/business/sweep-feet", mark: "✦" },
   { name: "YOU & I AUTOS", image: "IMG_9850.jpeg", alt: "Luxury black car", description: <>Drive Excellence.</>, href: "/business/autos", mark: "━" },
   { name: "STRUCTURAL", image: "00143994-AA71-4BCB-91B2-38AECCFBC6F2.png", alt: "Building under construction", description: <>Build Today. Last Tomorrow.</>, href: "/business/structural", mark: "▥" }
