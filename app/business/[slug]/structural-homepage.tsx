@@ -93,8 +93,8 @@ export default function StructuralHomepage({ name, descriptor, summary, services
         <div className="sr-hero-overlay" />
         <div className="sr-hero-copy">
           <p className="sr-eyebrow">STRUCTURAL <span>—</span> ENGINEERING · CONSTRUCTION · DEVELOPMENT</p>
-          <h1>Built with<br/><em>purpose.</em></h1>
-          <p className="sr-hero-intro">Civil engineering, construction and property development shaped by precision, disciplined execution and an uncompromising standard of finish.</p>
+          <h1>Vision,<br/><em>engineered.</em></h1>
+          <p className="sr-hero-intro">From strong foundations to landmark developments, we engineer, build and manage projects with precision — creating structures made to perform and built to last.</p>
           <div className="sr-hero-actions"><a href="#projects" className="sr-button sr-button-solid">DISCOVER OUR EXPERTISE <span>↗</span></a><a href="#contact" className="sr-play-link"><span>↗</span> DISCUSS A PROJECT</a></div>
         </div>
         <div className="sr-hero-meta"><span>ENGINEERING / DEVELOPMENT / DELIVERY</span><span>01 — 04 <i/></span></div>
@@ -103,7 +103,7 @@ export default function StructuralHomepage({ name, descriptor, summary, services
       <section className="sr-intro" id="studio">
         <div className="sr-intro-label"><span>01 / THE STUDIO</span><span>THOUGHTFUL BY DESIGN</span></div>
         <div className="sr-intro-main"><p className="sr-overline">ENGINEERING WITH PURPOSE</p><h2>Every great structure<br/>begins with <em>a clear vision.</em></h2></div>
-        <div className="sr-intro-aside"><p>At You &amp; I Structural, we believe exceptional construction begins long before the first foundation is laid. It begins with careful planning, sound engineering principles and a clear understanding of what every project is intended to achieve. Our approach brings together civil engineering, building and construction, project management and property development to guide projects from initial assessment through planning and execution to completion. With a commitment to structural integrity, safety, quality and precision, we focus on creating developments that are thoughtfully conceived, professionally executed and built to stand the test of time.</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
+        <div className="sr-intro-aside"><p>At Structural, we believe exceptional construction begins long before the first foundation is laid. It begins with careful planning, sound engineering principles and a clear understanding of what every project is intended to achieve. Our approach brings together civil engineering, building and construction, project management and property development to guide projects from initial assessment through planning and execution to completion. With a commitment to structural integrity, safety, quality and precision, we focus on creating developments that are thoughtfully conceived, professionally executed and built to stand the test of time.</p><a href="#approach">OUR APPROACH <span>↗</span></a></div>
       </section>
 
       <section className="sr-perspective-image" aria-label="Architectural perspective">
