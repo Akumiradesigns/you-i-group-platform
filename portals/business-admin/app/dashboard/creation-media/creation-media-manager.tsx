@@ -10,7 +10,7 @@ const services=[
  {id:"3d-visualisation",name:"3D Visualisation"},
 ];
 type Media={id:string;fileName:string;contentType:string;category:string;isPublic:boolean;downloadUrl?:string};
-type Project={id:string;title:string;serviceId:string;description:string|null;location:string|null;isPublic:boolean;media:Media[]};
+type Project={id:string;title:string;serviceId:string;description:string|null;location:string|null;customerEmail?:string|null;isPublic:boolean;media:Media[]};
 
 export default function CreationMediaManager(){
  const [projects,setProjects]=useState<Project[]>([]);
@@ -18,6 +18,7 @@ export default function CreationMediaManager(){
  const [serviceId,setServiceId]=useState(services[0].id);
  const [description,setDescription]=useState("");
  const [location,setLocation]=useState("");
+ const [customerEmail,setCustomerEmail]=useState("");
  const [busy,setBusy]=useState<string|null>(null);
  const [error,setError]=useState("");
  const [message,setMessage]=useState("");
@@ -43,9 +44,9 @@ export default function CreationMediaManager(){
  async function createProject(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy("create");setError("");setMessage("");
   try{
-   const response=await fetch("/api/creation-projects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,serviceId,description,location})});
+   const response=await fetch("/api/creation-projects",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,serviceId,description,location,customerEmail})});
    const result=await response.json();if(!response.ok)throw new Error(result.error||"Unable to create project.");
-   setTitle("");setDescription("");setLocation("");setExpanded(result.project.id);
+   setTitle("");setDescription("");setLocation("");setCustomerEmail("");setExpanded(result.project.id);
    await refresh();setMessage("Project created. You can now add its photos and videos.");
   }catch(e){setError(e instanceof Error?e.message:"Unable to create project.");}
   finally{setBusy(null);}
@@ -106,6 +107,7 @@ export default function CreationMediaManager(){
     <label style={{display:"grid",gap:5,fontSize:13,fontWeight:600}}>Project title<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Contemporary Family Residence" style={{padding:11,border:"1px solid #ccc",borderRadius:8}}/></label>
     <label style={{display:"grid",gap:5,fontSize:13,fontWeight:600}}>Service category<select value={serviceId} onChange={e=>setServiceId(e.target.value)} style={{padding:11,border:"1px solid #ccc",borderRadius:8,background:"#fff"}}>{services.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
     <label style={{display:"grid",gap:5,fontSize:13,fontWeight:600}}>Project location (optional)<input value={location} onChange={e=>setLocation(e.target.value)} placeholder="e.g. Asaba, Delta State" style={{padding:11,border:"1px solid #ccc",borderRadius:8}}/></label>
+    <label style={{display:"grid",gap:5,fontSize:13,fontWeight:600}}>Customer email (optional — for project updates)<input type="email" maxLength={254} value={customerEmail} onChange={e=>setCustomerEmail(e.target.value)} placeholder="Customer email address" style={{padding:11,border:"1px solid #ccc",borderRadius:8}}/></label>
     <label style={{display:"grid",gap:5,fontSize:13,fontWeight:600}}>Short project description (optional)<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} placeholder="Briefly describe the project…" style={{padding:11,border:"1px solid #ccc",borderRadius:8}}/></label>
     <button disabled={busy==="create"} type="submit" style={{justifySelf:"start",padding:"11px 16px",border:0,borderRadius:8,background:"#17130e",color:"#fff",fontWeight:650}}>{busy==="create"?"Creating…":"Create project"}</button>
    </form>
