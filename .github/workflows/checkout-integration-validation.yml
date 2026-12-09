@@ -1,0 +1,51 @@
+name: Abandoned checkout validation
+
+on:
+  push:
+    branches:
+      - abandoned-checkout-reminders
+  pull_request:
+    branches:
+      - autos-order-workflow-dec09
+    paths:
+      - "app/api/checkout-drafts/**"
+      - "app/api/cron/abandoned-checkouts/**"
+      - "app/checkout/**"
+      - "prisma/migrations/**"
+      - "prisma/schema.prisma"
+      - "package.json"
+      - "tsconfig.json"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Validate Prisma schema
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+        run: npx prisma validate
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+        run: npx prisma generate
+      - name: Type-check application
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          CUSTOMER_SESSION_SECRET: ci-placeholder-secret
+        run: npm run typecheck
+      - name: Build application
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          CUSTOMER_SESSION_SECRET: ci-placeholder-secret
+          NEXT_PUBLIC_SITE_URL: https://example.invalid
+        run: npm run build
