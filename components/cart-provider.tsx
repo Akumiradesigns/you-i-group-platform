@@ -158,13 +158,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setQuantity = useCallback((key: string, quantity: number) => {
-    if (quantity <= 0) {
-      setItems((current) => current.filter((item) => item.key !== key));
-      return;
-    }
-    setItems((current) => current.map((item) => item.key === key
-      ? { ...item, quantity: Math.min(Math.floor(quantity), item.maxQuantity), availabilityStatus: item.itemType === "product" ? "CHECKING" : item.availabilityStatus }
-      : item));
+    setItems((current) => {
+      const selected = current.find((item) => item.key === key);
+      if (!selected) return current;
+      const nextQuantity = Math.min(Math.floor(quantity), selected.maxQuantity);
+      if (nextQuantity <= 0) return current.filter((item) => item.key !== key);
+      return current.map((item) => item.key === key
+        ? { ...item, quantity: nextQuantity, availabilityStatus: item.itemType === "product" ? "CHECKING" : item.availabilityStatus }
+        : item);
+    });
   }, []);
 
   const removeItem = useCallback((key: string) => {
