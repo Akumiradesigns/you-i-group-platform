@@ -230,6 +230,37 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .mine{background:#f5f5f3;color:#111214;border-radius:18px 18px 3px 18px}
         .theirs{background:#08090b;color:#f5f4f1;border:1px solid #303238;border-radius:18px 18px 18px 3px}
         @media(max-width:480px){.hubPair{padding:0 15px}}
+
+        /* Mobile support hub: reset inherited card sizing on compact action rows. */
+        .supportHub .hubPrimary{
+          min-height:72px;height:auto;padding:0 20px;
+          display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+          text-align:left;white-space:normal;
+        }
+        .supportHub .hubPrimary b{
+          display:flex;align-items:center;justify-content:space-between;
+          width:100%;font-size:16px;line-height:1.35;text-align:left;
+        }
+        .supportHub .hubPrimary b span{margin-left:14px;flex:none}
+        .hubSuggestions button{
+          min-height:0;height:auto;padding:13px 0;
+          display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+          gap:12px;line-height:1.45;text-align:left;
+        }
+        .hubSuggestions button span{flex:none}
+        .hubArticles button{
+          min-height:0;height:auto;padding:17px 18px;
+          display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+          gap:8px;line-height:1.45;
+        }
+        .hubArticles button b{line-height:1.35}
+        .hubArticles button span{line-height:1.55}
+        @media(max-width:480px){
+          .supportHub .hubPrimary{min-height:68px;padding:0 17px}
+          .supportHub .hubPrimary b{font-size:15px}
+          .hubSuggestions button{padding:12px 0}
+          .hubArticles button{padding:15px}
+        }
       `}</style>
 
       <header className="topbar"><div className="topbarInner"><span className="brand">{fixedBusiness ? currentBusiness?.name.toUpperCase() : "YOU & I GROUP"}</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"}>← &nbsp;{fixedBusiness ? "Business Home" : "Group Home"}</Link></div></header>
