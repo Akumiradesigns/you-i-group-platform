@@ -106,7 +106,13 @@ export default function SupportPage() {
     return () => window.clearInterval(timer);
   }, [selected?.id, loadDetail]);
 
-  async function createFeedback() {\n    const text = message.trim(); if (!text) return;\n    setBusy(true); setError("");\n    try { const r = await fetch("/api/support", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({businessSlug, message:"[Feedback & suggestion] "+text}) }); const d=await r.json(); if(!r.ok) throw new Error(d.error || "Unable to submit feedback."); if(d.guestAccessToken){localStorage.setItem("yi_support_guest_"+d.conversation.id,d.guestAccessToken);localStorage.setItem(GUEST_LIST_KEY,JSON.stringify([...guestIds(),d.conversation.id]));} setMessage(""); await loadConversations(); await loadDetail(d.conversation.id); setView("messages"); } catch(e){setError(e instanceof Error?e.message:"Unable to submit feedback.");} finally{setBusy(false);}\n  }\n\n  async function start(e: React.FormEvent) {
+  async function createFeedback() {
+    const text = message.trim(); if (!text) return;
+    setBusy(true); setError("");
+    try { const r = await fetch("/api/support", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({businessSlug, message:"[Feedback & suggestion] "+text}) }); const d=await r.json(); if(!r.ok) throw new Error(d.error || "Unable to submit feedback."); if(d.guestAccessToken){localStorage.setItem("yi_support_guest_"+d.conversation.id,d.guestAccessToken);localStorage.setItem(GUEST_LIST_KEY,JSON.stringify([...guestIds(),d.conversation.id]));} setMessage(""); await loadConversations(); await loadDetail(d.conversation.id); setView("messages"); } catch(e){setError(e instanceof Error?e.message:"Unable to submit feedback.");} finally{setBusy(false);}
+  }
+
+  async function start(e: React.FormEvent) {
     e.preventDefault();
     if (!message.trim()) return;
     setBusy(true);
@@ -169,18 +175,18 @@ export default function SupportPage() {
         .home{font-size:13px;color:#b7b7b9;text-decoration:none}.home:hover{color:#987b55}
         .wrap{width:min(980px,100%);margin:0 auto;padding:44px 28px 64px}
         .intro{margin-bottom:25px}.eyebrow{font-size:10px;letter-spacing:1.9px;text-transform:uppercase;color:#9a7a50;font-weight:700;margin:0 0 10px}
-        h1{font-size:clamp(30px,4vw,40px);line-height:1.15;letter-spacing:-1px;font-weight:560;color:#1d2e3b;margin:0 0 8px}
-        .introText{font-size:14px;line-height:1.65;color:#71808b;margin:0}
+        h1{font-size:clamp(30px,4vw,40px);line-height:1.15;letter-spacing:-1px;font-weight:560;color:#f4f1eb;margin:0 0 8px}
+        .introText{font-size:14px;line-height:1.65;color:#a6a7aa;margin:0}
         .workspace{background:#17191d;border:1px solid #303238;border-radius:16px;overflow:hidden}
         .workspaceHead{padding:23px 26px;border-bottom:1px solid #303238;display:flex;justify-content:space-between;align-items:center;gap:16px}
         .workspaceHead h2{font-size:24px;font-family:Georgia,serif;font-weight:400;margin:0;color:#f1efeb}.sub{font-size:12px;color:#999da3;margin:5px 0 0;line-height:1.5}
         .conversationList{padding:0 26px}.conversation{width:100%;border:0;border-bottom:1px solid #303238;background:transparent;padding:16px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;cursor:pointer;color:inherit}
         .conversation:last-child{border-bottom:0}.conversation:hover strong{color:#987b55}.conversationCopy{min-width:0}.conversation strong{display:block;font-size:14px;font-weight:650;color:#f1efeb;margin-bottom:5px}.conversation small{display:block;font-size:11px;color:#999da3;line-height:1.5}.status{font-size:10px;color:#987b55;white-space:nowrap}
         .startArea{padding:26px}.startTitle{font-size:22px;font-family:Georgia,serif;font-weight:400;color:#f1efeb;margin:0 0 5px}.startHint{font-size:12px;color:#a1a4aa;margin:0 0 19px;line-height:1.6}
-        .route{display:block;width:100%;max-width:340px;min-height:43px;border:1px solid #41444a;border-radius:8px;background:#222429;padding:10px 12px;font:inherit;font-size:13px;color:#344653;outline:none;margin-bottom:14px}
+        .route{display:block;width:100%;max-width:340px;min-height:43px;border:1px solid #41444a;border-radius:8px;background:#222429;padding:10px 12px;font:inherit;font-size:13px;color:#f5f4f1;outline:none;margin-bottom:14px}
         .route:focus,.composeInput:focus{border-color:#9aafbd;box-shadow:0 0 0 3px rgba(87,119,140,.1)}
         .compose{display:flex;align-items:flex-end;gap:10px}.composeInput{width:100%;min-width:0;min-height:58px;max-height:180px;resize:vertical;border:1px solid #41444a;border-radius:8px;background:#222429;padding:13px 14px;font:inherit;font-size:13px;line-height:1.6;color:#f5f4f1;outline:none}
-        .send{min-height:46px;padding:0 19px;border:1px solid #c3a779;border-radius:8px;background:#c3a779;color:#171512;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}.send:hover{background:#2c4c61}.send:disabled{opacity:.45;cursor:not-allowed}
+        .send{min-height:46px;padding:0 19px;border:1px solid #c3a779;border-radius:8px;background:#c3a779;color:#171512;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}.send:hover{background:#d2b98f}.send:disabled{opacity:.45;cursor:not-allowed}
         .empty{padding:26px 0 8px;font-size:13px;line-height:1.6;color:#87939c}
         .chatHead{padding:20px 26px;border-bottom:1px solid #edf0f2;display:flex;justify-content:space-between;align-items:center;gap:16px}
         .chatHead h2{font-size:16px;font-weight:650;margin:0;color:#243643}.chatHead p{font-size:11px;color:#8b969e;margin:5px 0 0}
