@@ -1,0 +1,33 @@
+name: Abandoned checkout reminders
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request a short-lived GitHub identity token and trigger reminders
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const audience = "you-i-group-abandoned-checkout";
+            const token = await core.getIDToken(audience);
+            const response = await fetch(
+              "https://you-i-group-platform-production.up.railway.app/api/cron/abandoned-checkouts",
+              {
+                method: "GET",
+                headers: { Authorization: `Bearer ${token}` }
+              }
+            );
+            const body = await response.text();
+            core.info(`Reminder processor returned HTTP ${response.status}: ${body}`);
+            if (!response.ok) {
+              core.setFailed("The abandoned-checkout reminder processor did not complete successfully.");
+            }
