@@ -136,8 +136,8 @@ export async function PATCH(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     console.error("Customer order update failed", error);
-    if (message.includes("INSUFFICIENT_STOCK") || message.includes("RESERVED_STOCK_INCONSISTENT")) {
-      return NextResponse.json({ error: "There is not enough stock to confirm this order. Update stock or contact the customer before confirming." }, { status: 409 });
+    if (message.includes("INSUFFICIENT_STOCK") || message.includes("PRODUCT_OPTION_UNAVAILABLE_OR_INSUFFICIENT_STOCK") || message.includes("PRODUCT_UNAVAILABLE")) {
+      return NextResponse.json({ error: "One or more items are now out of stock. Contact the customer and resolve the order before confirming payment." }, { status: 409 });
     }
     if (message.includes("PAYMENT_CONFIRMATION_REQUIRED")) {
       return NextResponse.json({ error: "Confirm the order as paid before moving it to processing or delivery." }, { status: 409 });
