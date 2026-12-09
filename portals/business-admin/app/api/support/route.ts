@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";\nimport { randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
 
