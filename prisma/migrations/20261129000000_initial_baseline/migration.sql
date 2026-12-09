@@ -388,6 +388,7 @@ CREATE TABLE "Conversation" (
     "orderId" TEXT,
     "serviceRequestId" TEXT,
     "assignedToId" TEXT,
+    "guestAccessTokenHash" TEXT,
     "status" "ConversationStatus" NOT NULL DEFAULT 'OPEN',
     "subject" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -927,6 +928,9 @@ CREATE INDEX "Payment_orderId_status_idx" ON "Payment"("orderId", "status");
 
 -- CreateIndex
 CREATE INDEX "Payment_serviceRequestId_status_idx" ON "Payment"("serviceRequestId", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Conversation_guestAccessTokenHash_key" ON "Conversation"("guestAccessTokenHash");
 
 -- CreateIndex
 CREATE INDEX "Conversation_businessId_status_updatedAt_idx" ON "Conversation"("businessId", "status", "updatedAt");
