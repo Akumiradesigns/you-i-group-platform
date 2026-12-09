@@ -1,6 +1,11 @@
 name: Validate clean database migrations
 
 on:
+  pull_request:
+    paths:
+      - "prisma/migrations/**"
+      - "prisma/schema.prisma"
+      - ".github/workflows/validate-migrations.yml"
   push:
     branches: [unified-admin-enhancement]
     paths:
@@ -34,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: unified-admin-enhancement
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
