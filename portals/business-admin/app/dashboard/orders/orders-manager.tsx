@@ -50,7 +50,7 @@ export default function GroupOrdersManager() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to update order.");
-      setOrders((current) => current.map((item) => item.id === order.id ? { ...item, status: data.order.status, reservedQuantity: data.reservationReleased || data.stockDeducted ? 0 : item.reservedQuantity } : item));
+      setOrders((current) => current.map((item) => item.id === order.id ? { ...item, status: data.order.status } : item));
       setNotes((current) => ({ ...current, [order.id]: "" }));
       setMessage(`Order ${order.reference} updated to ${label(data.order.status)}.`);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to update order."); }
