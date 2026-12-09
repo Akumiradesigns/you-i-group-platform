@@ -15,7 +15,7 @@ type SubmittedOrder = {
 };
 
 export default function CartPage() {
-  const { items, setQuantity, removeItem, clearCart } = useCart();
+  const { items, setQuantity, removeItem, clearCart, refreshAvailability } = useCart();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -33,10 +33,16 @@ export default function CartPage() {
     return Array.from(map.entries());
   }, [items]);
   const containsVehicle = items.some((item) => item.itemType === "vehicle");
+  const hasUnavailableProducts = items.some((item) => item.itemType === "product" && item.availabilityStatus !== "AVAILABLE");
 
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!items.length || containsVehicle) return;
+    if (hasUnavailableProducts) {
+      setError("Some items are no longer available in the selected quantities. Review the stock messages in your cart.");
+      await refreshAvailability(true);
+      return;
+    }
     setSubmitting(true);
     setError("");
     setSuccess([]);
@@ -80,6 +86,7 @@ export default function CartPage() {
       clearCart();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "We could not submit your order. Please try again.");
+      void refreshAvailability(true);
     } finally {
       setSubmitting(false);
     }
@@ -131,6 +138,7 @@ export default function CartPage() {
                       <h3>{item.name}</h3>
                       {(item.sizeLabel || item.colorLabel) && <p className="cart-variant-label">{[item.sizeLabel, item.colorLabel].filter(Boolean).join(" · ")}</p>}
                       <p>₦{(Number(item.priceKobo) / 100).toLocaleString("en-NG")}</p>
+                      {item.itemType === "product" && item.availabilityStatus !== "AVAILABLE" && <p role="status" style={{ color: item.availabilityStatus === "OUT_OF_STOCK" || item.availabilityStatus === "UNAVAILABLE" ? "#a33b2d" : "#8a5a18", fontSize: 12, fontWeight: 700, margin: "6px 0" }}>{item.availabilityStatus === "OUT_OF_STOCK" ? "OUT OF STOCK" : item.availabilityStatus === "INSUFFICIENT_STOCK" ? `Only ${item.maxQuantity} available. Reduce quantity.` : item.availabilityStatus === "UNAVAILABLE" ? "NO LONGER AVAILABLE" : item.availabilityStatus === "CHECK_FAILED" ? "Could not refresh stock. Tap to retry." : "Checking availability…"}</p> }
                       <button type="button" className="cart-remove" onClick={() => removeItem(item.key)}>Remove</button>
                     </div>
                     <div className="cart-quantity">
@@ -162,7 +170,8 @@ export default function CartPage() {
                   </section>
                   <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1 }} />
                   {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
-                  <button type="submit" className="gold-btn" disabled={submitting}>{submitting ? "Submitting order…" : "Submit order request"}</button>
+                  {hasUnavailableProducts && <p role="alert" style={{ color: "#a33b2d", margin: 0, lineHeight: 1.5 }}>Please update or remove unavailable items before submitting your order.</p>}
+                  <button type="submit" className="gold-btn" disabled={submitting || hasUnavailableProducts}>{submitting ? "Submitting order…" : "Submit order request"}</button>
                   <small style={{ color: "#68635b", lineHeight: 1.5 }}>We will send your order receipt and reference to this email address. No online payment is taken. The business will confirm product availability, delivery and payment instructions. Your cart is cleared only after all business orders are saved successfully.</small>
                 </form>
               )}
