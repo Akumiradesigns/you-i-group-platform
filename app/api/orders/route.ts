@@ -155,20 +155,8 @@ export async function POST(request: NextRequest) {
           select: { id: true, reference: true, totalKobo: true }
         });
 
-        const reservationItems = await tx.orderItem.findMany({
-          where: { orderId: order.id },
-          select: { id: true, productId: true, productVariantId: true, quantity: true },
-          orderBy: [{ productId: "asc" }, { productVariantId: "asc" }]
-        });
-        for (const line of reservationItems) {
-          if (!line.productId) continue;
-          await tx.$queryRaw`
-            SELECT public.reserve_order_item_stock(
-              ${business.id}, ${order.id}, ${line.id}, ${line.productId},
-              ${line.productVariantId}, ${line.quantity}
-            )
-          `;
-        }
+        // No stock is reserved or deducted for an unpaid order. Stock is checked
+        // again atomically when the business confirms that payment was received.
 
         await tx.businessNotification.create({
           data: {
@@ -243,8 +231,8 @@ export async function POST(request: NextRequest) {
     const errorDetails = error && typeof error === "object"
       ? [message, String((error as { meta?: { message?: unknown } }).meta?.message ?? ""), String((error as { meta?: { code?: unknown } }).meta?.code ?? "")].join(" ")
       : message;
-    const status = /insufficient_available_stock|insufficient_available_variant_stock|product_unavailable|product_option_unavailable/i.test(errorDetails) ? 409 : /PAYMENT_METHOD_REQUIRED|PAYMENT_METHOD_UNAVAILABLE|invalid|provide|valid contact|select|available|only \\d|cart must/i.test(message) ? 400 : 503;
+    const status = /insufficient_available_stock|insufficient_available_variant_stock|insufficient_stock|product_unavailable|product_option_unavailable/i.test(errorDetails) ? 409 : /PAYMENT_METHOD_REQUIRED|PAYMENT_METHOD_UNAVAILABLE|invalid|provide|valid contact|select|available|only \\d|cart must/i.test(message) ? 400 : 503;
     console.error("Customer order submission failed", error);
-    return NextResponse.json({ error: status === 400 || status === 409 ? (status === 409 ? "Some items have just been reserved by another customer or are no longer available. Please refresh your cart and try again." : message === "PAYMENT_METHOD_REQUIRED" ? "Select the bank-transfer option to continue." : message === "PAYMENT_METHOD_UNAVAILABLE" ? "Bank transfer is not available for this business yet. Please contact the business for payment instructions." : message) : "We could not submit your order right now. Please try again later." }, { status });
+    return NextResponse.json({ error: status === 400 || status === 409 ? (status === 409 ? "Some items are now out of stock or no longer available. Please refresh your cart and try again." : message === "PAYMENT_METHOD_REQUIRED" ? "Select the bank-transfer option to continue." : message === "PAYMENT_METHOD_UNAVAILABLE" ? "Bank transfer is not available for this business yet. Please contact the business for payment instructions." : message) : "We could not submit your order right now. Please try again later." }, { status });
   }
 }
