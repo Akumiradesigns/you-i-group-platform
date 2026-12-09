@@ -39,15 +39,10 @@ export async function POST(request: NextRequest) {
           data: { status: "CANCELLED" }
         });
         if (changed.count) {
-          await tx.orderStatusUpdate.create({
-            data: {
-              id: randomUUID(),
-              orderId: order.id,
-              status: "CANCELLED",
-              note: "The 30-minute bank-transfer payment window expired without a customer payment report.",
-              visibleToCustomer: true
-            }
-          });
+          await tx.$executeRaw`INSERT INTO public."OrderStatusUpdate"
+            ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
+            VALUES (${randomUUID()}, ${order.id}, 'CANCELLED'::"OrderStatus",
+              'The 30-minute bank-transfer payment window expired without a customer payment report.', TRUE, NOW())`;
           for (const item of order.items) {
             if (item.sku?.startsWith("VEH-")) {
               await tx.vehicle.updateMany({
@@ -76,15 +71,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The payment window has expired or this order has already been updated. Refresh your order status." }, { status: 409 });
     }
 
-    await prisma.orderStatusUpdate.create({
-      data: {
-        id: randomUUID(),
-        orderId: order.id,
-        status: "PENDING_PAYMENT",
-        note: "Customer marked that the bank transfer has been made. Awaiting business verification.",
-        visibleToCustomer: true
-      }
-    });
+    await prisma.$executeRaw`INSERT INTO public."OrderStatusUpdate"
+      ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
+      VALUES (${randomUUID()}, ${order.id}, 'PENDING_PAYMENT'::"OrderStatus",
+        'Customer marked that the bank transfer has been made. Awaiting business verification.', TRUE, NOW())`;
 
     return NextResponse.json({
       success: true,
