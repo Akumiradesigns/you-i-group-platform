@@ -290,6 +290,8 @@ CREATE TABLE "Order" (
     "deliveryAddress" TEXT,
     "status" "OrderStatus" NOT NULL DEFAULT 'PENDING_PAYMENT',
     "paymentMethod" TEXT,
+    "paymentExpiresAt" TIMESTAMP(3),
+    "paymentReportedAt" TIMESTAMP(3),
     "currency" TEXT NOT NULL DEFAULT 'NGN',
     "subtotalKobo" BIGINT NOT NULL,
     "deliveryKobo" BIGINT NOT NULL DEFAULT 0,
