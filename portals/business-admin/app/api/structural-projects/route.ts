@@ -183,6 +183,11 @@ export async function POST(request: NextRequest) {
       SELECT saved.* FROM saved INNER JOIN audited ON TRUE
     `;
     if (!rows.length) return NextResponse.json({ error: "Project not found in Structural." }, { status: 404 });
+    if (visibleToCustomer) {
+      const recipients = await ctx.sql`SELECT sr."reference",sr."customerName",c."email" FROM public."ServiceRequest" sr LEFT JOIN public."Customer" c ON c."id"=sr."customerId" WHERE sr."id"=${serviceRequestId} AND sr."businessId"=${ctx.business.id} LIMIT 1`;
+      const recipient = String(recipients[0]?.email || "").trim();
+      if (recipient) await sendCustomerEmail({to:recipient,subject:`You & I Structural — project update ${String(recipients[0].reference)}`,heading:"A new update is available for your project",message:`Hello ${String(recipients[0].customerName || "there")}, You & I Structural has added a customer-visible update to your project.`,details:[`Project reference: ${String(recipients[0].reference)}`,`Update: ${title}`,details]});
+    }
     return NextResponse.json({ update: rows[0] }, { status: 201 });
   } catch (error) {
     console.error("Structural project update failed", error);
