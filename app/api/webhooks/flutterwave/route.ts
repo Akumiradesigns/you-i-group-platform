@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     const payload = await request.json();
     const transactionId = payload?.data?.id;
     const txRef = payload?.data?.tx_ref;
-    if (payload?.event === "charge.completed" && transactionId && txRef) {
+    if (payload?.event === "charge.completed" && payload?.data?.status === "successful" && transactionId && txRef) {
       await verifyAndRecordFlutterwavePayment(String(transactionId), String(txRef));
     }
     return NextResponse.json({ received: true });
