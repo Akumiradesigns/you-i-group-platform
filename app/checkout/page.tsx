@@ -174,7 +174,7 @@ export default function CheckoutPage() {
   return <main style={{ minHeight: "100svh", background: "#f7f4ee", color: "#25231f" }}>
     <header aria-label="Checkout navigation" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", columnGap: 20, rowGap: 12, padding: "18px clamp(18px,5vw,72px)", borderBottom: "1px solid #e6dfd4", boxSizing: "border-box", width: "100%" }}>
       <Link href="/" style={{ color: "inherit", textDecoration: "none", fontSize: 14, fontWeight: 700, letterSpacing: ".09em", lineHeight: 1.3, whiteSpace: "nowrap" }}>YOU &amp; I GROUP</Link>
-      <Link href="/cart" style={{ color: "inherit", textDecoration: "none", fontSize: 13, lineHeight: 1.4, whiteSpace: "nowrap" }}>Return to cart</Link>
+      {!confirmation && <Link href="/cart" style={{ color: "inherit", textDecoration: "none", fontSize: 13, lineHeight: 1.4, whiteSpace: "nowrap" }}>Return to cart</Link>}
     </header>
     <section style={{ maxWidth: 980, margin: "0 auto", padding: "clamp(36px,7vw,72px) 22px" }}>
       {confirmation ? <>
@@ -219,8 +219,8 @@ export default function CheckoutPage() {
             <p style={{ margin: 0, color: "#68635b" }}>The business will contact you to confirm payment and delivery arrangements.</p>
           </section>}
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18, marginTop: 22 }}>
-            <Link href="/customer" style={{ display: "inline-flex", justifyContent: "center", padding: "13px 19px", background: "#292720", color: "#fff", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>Track your order</Link>
-            {account && <Link href="/customer/account" style={{ color: "#8a6938", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>View account and order history</Link>}
+            <Link href={account ? "/customer/account" : `/customer?reference=${encodeURIComponent(confirmation.reference)}#track-order`} style={{ display: "inline-flex", justifyContent: "center", padding: "13px 19px", background: "#292720", color: "#fff", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>View order</Link>
+            <Link href={businessSlug ? `/business/${businessSlug}` : "/"} style={{ color: "#8a6938", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>Continue shopping</Link>
           </div>
         </div>
       </> : <>
