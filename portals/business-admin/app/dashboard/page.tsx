@@ -294,13 +294,13 @@ export default async function DashboardPage({
             <h3 style={{ fontSize: 18 }}>Customer orders</h3>
             <Link href="/dashboard/orders" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View and update customer orders</Link>
           </section>
-          <section style={{ marginTop: 26 }}>
+          {(access.isGroupAdmin || selected.role === "BUSINESS_ADMIN") && <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Payments</h3>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               <Link href={`/dashboard/payment-settings?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Payment settings</Link>
               <Link href={`/dashboard/payment-verification?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#fff", color: "#171717", border: "1px solid #ccc", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Verify bank transfers</Link>
             </div>
-          </section>
+          </section>}
           <section style={{ marginTop: 26 }}>
             <h3 style={{ fontSize: 18 }}>Customer notifications</h3>
             <Link href={`/dashboard/notifications/outbox?business=${encodeURIComponent(selected.slug)}`} style={{ display: "inline-block", background: "#fff", color: "#171717", border: "1px solid #ccc", padding: "11px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>View this business notification queue</Link>
