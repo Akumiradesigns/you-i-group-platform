@@ -7372,3 +7372,17 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
       linear-gradient(0deg,rgba(8,7,6,.48) 0%,transparent 48%,rgba(8,7,6,.14) 100%);
   }
 }
+
+/* Hide iOS/Safari's native video playback overlay on the Creation hero. */
+.business-landing-creation .creation-hero-video::-webkit-media-controls,
+.business-landing-creation .creation-hero-video::-webkit-media-controls-panel,
+.business-landing-creation .creation-hero-video::-webkit-media-controls-play-button,
+.business-landing-creation .creation-hero-video::-webkit-media-controls-start-playback-button{
+  display:none !important;
+  -webkit-appearance:none !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+.business-landing-creation .creation-hero-video{
+  pointer-events:none;
+}
