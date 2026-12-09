@@ -202,12 +202,12 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
     <main className="support">
       <style jsx>{`
         .support{min-height:100vh;background:#111214;color:#f5f4f1;font-family:Arial,Helvetica,sans-serif}
-        .topbar{height:70px;background:#090a0c;border-bottom:1px solid #292b30;display:flex;align-items:center}
+        .topbar{height:62px;min-height:62px;position:relative;z-index:2;background:#090a0c;border-bottom:1px solid #292b30;display:flex;align-items:center;flex-shrink:0}
         .topbarInner{width:min(1120px,100%);padding:0 28px;margin:auto;display:flex;align-items:center;justify-content:space-between}
         .brand{font-size:12px;font-weight:750;letter-spacing:3px;color:#f4f1e9}
         .home{font-size:13px;color:#d1d1d2;text-decoration:none}.home:hover{color:#c3a779}
-        .wrap{width:min(820px,100%);margin:0 auto;padding:40px 28px 58px}
-        .intro{margin-bottom:27px}.eyebrow{font-size:10px;letter-spacing:1.9px;text-transform:uppercase;color:#c3a779;font-weight:700;margin:0 0 10px}
+        .wrap{position:relative;z-index:1;width:min(820px,100%);margin:0 auto;padding:22px 28px 58px;box-sizing:border-box}
+        .intro{display:flow-root;position:relative;margin:0 0 27px;padding:0;overflow:visible}.eyebrow{font-size:10px;letter-spacing:1.9px;text-transform:uppercase;color:#c3a779;font-weight:700;margin:0 0 8px}
         h1{font-size:clamp(31px,5vw,42px);line-height:1.15;letter-spacing:-1.2px;font-weight:600;color:#f5f3ef;margin:0 0 10px}
         .introText{font-size:15px;line-height:1.65;color:#a5a6aa;margin:0}
         .workspace{background:#17191d;border:1px solid #303238;border-radius:17px;overflow:hidden}
