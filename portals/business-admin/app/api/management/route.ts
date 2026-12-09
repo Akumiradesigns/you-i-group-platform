@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { getBusinessForSlug } from "@/lib/auth/business-access";
+import { getBusinessForSlug } from "@/lib/auth/business-access";\nimport { sendCustomerEmail } from "@/lib/notifications/customer-email";
 
 export const runtime = "nodejs";
 type Body = Record<string, unknown>;
@@ -105,8 +105,11 @@ export async function PATCH(request: Request) {
       const description=value(b.description);if(!description)throw new Error("Payment description is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId),contractId=nullable(b.contractId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);await checkRef(sql,"ManagementContract",contractId,businessId);
       const status=value(b.status)||"Pending";
+      const previous=await sql`SELECT p."status",cl."email",cl."contactName",cl."companyName" FROM public."ManagementPayment" p LEFT JOIN public."ManagementClient" cl ON cl."id"=p."clientId" AND cl."businessId"=p."businessId" WHERE p."id"=${id} AND p."businessId"=${businessId} LIMIT 1` as any[];
       const rows=await sql`UPDATE public."ManagementPayment" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractId"=${contractId},"description"=${description},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"status"=${status},"dueDate"=${dateValue(b.dueDate)},"paidAt"=${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},"paymentMethod"=${nullable(b.paymentMethod)},"reference"=${nullable(b.reference)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
-      if(!rows.length)throw new Error("Payment record not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Payment record not found.");
+      if(status==="Paid" && previous[0]?.status!=="Paid" && previous[0]?.email) await sendCustomerEmail({to:String(previous[0].email),subject:"You & I Management — payment received",heading:"Payment confirmation",message:`Hello ${String(previous[0].contactName||previous[0].companyName||"there")}, your payment to You & I Management has been recorded.`,details:[String(description),`Amount: ${String(value(b.currency)||"NGN")} ${String(b.amount)}`,`Reference: ${String(nullable(b.reference)||"Not provided")}`]});
+      return NextResponse.json({record:rows[0]});
     }
     return NextResponse.json({error:"Unknown Management record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to update record.";return NextResponse.json({error:message},{status:400});}
