@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 type Line = { name: string; quantity: number; lineTotalKobo: string };
-type Order = { id: string; reference: string; customerName: string; customerEmail: string | null; customerPhone: string; totalKobo: string; currency: string; createdAt: string; items: Line[] };
+type Order = { id: string; reference: string; customerName: string; customerEmail: string | null; customerPhone: string; totalKobo: string; currency: string; createdAt: string; paymentExpiresAt?: string | null; paymentReportedAt?: string | null; items: Line[] };
 const money = (v: string) => "₦" + (Number(v) / 100).toLocaleString("en-NG", { maximumFractionDigits: 2 });
 export default function PaymentVerificationPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -38,7 +38,7 @@ export default function PaymentVerificationPage() {
     {error && <p role="alert" style={{ color: "#a32121", background: "#fff0ef", padding: 12, borderRadius: 8 }}>{error}</p>}
     {notice && <p role="status" style={{ color: "#23623a", background: "#eef7ef", padding: 12, borderRadius: 8 }}>{notice}</p>}
     {loading ? <p>Loading pending transfers…</p> : orders.length === 0 ? <div style={{ padding: 24, border: "1px solid #e5e5df", borderRadius: 10, color: "#666" }}>There are no pending bank transfers for this business.</div> : <div style={{ display: "grid", gap: 14 }}>{orders.map(order => <article key={order.id} style={{ border: "1px solid #e5e5df", borderRadius: 11, padding: 18, background: "#fff" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong style={{ fontSize: 17 }}>{order.reference}</strong><p style={{ margin: "5px 0", color: "#777", fontSize: 12 }}>{new Date(order.createdAt).toLocaleString("en-NG")} · Awaiting payment</p></div><strong style={{ fontSize: 20 }}>{money(order.totalKobo)}</strong></div>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong style={{ fontSize: 17 }}>{order.reference}</strong><p style={{ margin: "5px 0", color: "#777", fontSize: 12 }}>{new Date(order.createdAt).toLocaleString("en-NG")} · {order.paymentReportedAt ? "Customer reports transfer made · awaiting verification" : "Awaiting customer transfer"}</p>{order.paymentExpiresAt && <p style={{ margin: "4px 0", color: "#777", fontSize: 12 }}>Payment deadline: {new Date(order.paymentExpiresAt).toLocaleString("en-NG")}</p> }</div><strong style={{ fontSize: 20 }}>{money(order.totalKobo)}</strong></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12, margin: "14px 0", fontSize: 13 }}><div><b>Customer</b><p>{order.customerName}</p></div><div><b>Phone</b><p>{order.customerPhone}</p></div><div><b>Email</b><p>{order.customerEmail || "Not supplied"}</p></div></div>
       <div style={{ borderTop: "1px solid #eee", paddingTop: 9 }}>{order.items.map((item, index) => <p key={index} style={{ margin: "5px 0", fontSize: 13 }}>{item.name} × {item.quantity} <strong>{money(item.lineTotalKobo)}</strong></p>)}</div>
       <label style={{ display: "grid", gap: 7, marginTop: 14, fontSize: 12, fontWeight: 700 }}>Bank transaction reference (optional)<input value={references[order.id] || ""} onChange={e => setReferences(current => ({ ...current, [order.id]: e.target.value }))} placeholder="Enter the bank statement reference" style={field} /></label>
