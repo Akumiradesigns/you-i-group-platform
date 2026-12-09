@@ -14,19 +14,19 @@ export default function SupportPage() {
   const [businessSlug,setBusinessSlug]=useState("creation"), [subject,setSubject]=useState(""), [message,setMessage]=useState("");
   const [name,setName]=useState(""), [email,setEmail]=useState(""), [phone,setPhone]=useState("");
   const [reply,setReply]=useState(""), [busy,setBusy]=useState(false), [error,setError]=useState("");
-  const headers=()=>guestToken?{"x-support-access-token":guestToken}:{};
+  const headers=(token=guestToken)=>token?{"x-support-access-token":token}:{};
   const loadList=useCallback(async()=>{try{const r=await fetch("/api/support",{cache:"no-store"});if(r.ok){const d=await r.json();setConversations(d.conversations||[]);setSignedIn(true)}else setSignedIn(false)}catch{}},[]);
-  const loadDetail=useCallback(async(id:string)=>{try{const r=await fetch("/api/support/"+id,{headers:headers(),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load conversation");setSelected(d.conversation)}catch(e){setError(e instanceof Error?e.message:"Unable to load conversation")}},[guestToken]);
+  const loadDetail=useCallback(async(id:string,token=guestToken)=>{try{const saved=token||sessionStorage.getItem("yi_support_guest_"+id)||"";const r=await fetch("/api/support/"+id,{headers:headers(saved),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load conversation");setSelected(d.conversation)}catch(e){setError(e instanceof Error?e.message:"Unable to load conversation")}},[guestToken]);
   useEffect(()=>{void loadList()},[loadList]);
   useEffect(()=>{if(!selected)return;const timer=setInterval(()=>{void loadDetail(selected.id)},5000);return()=>clearInterval(timer)},[selected?.id,loadDetail]);
-  async function start(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const r=await fetch("/api/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessSlug,subject,message,name,email,phone})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to start chat");setMessage("");if(d.guestAccessToken)setGuestToken(d.guestAccessToken);await loadDetail(d.conversation.id);await loadList()}catch(e){setError(e instanceof Error?e.message:"Unable to start chat")}finally{setBusy(false)}}
+  async function start(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const r=await fetch("/api/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessSlug,subject,message,name,email,phone})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to start chat");setMessage("");if(d.guestAccessToken){setGuestToken(d.guestAccessToken);sessionStorage.setItem("yi_support_guest_"+d.conversation.id,d.guestAccessToken)}await loadDetail(d.conversation.id,d.guestAccessToken||"");await loadList()}catch(e){setError(e instanceof Error?e.message:"Unable to start chat")}finally{setBusy(false)}}
   async function send(e:React.FormEvent){e.preventDefault();if(!selected||!reply.trim())return;setBusy(true);setError("");try{const r=await fetch("/api/support/"+selected.id,{method:"POST",headers:{"Content-Type":"application/json",...headers()},body:JSON.stringify({message:reply})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to send message");setReply("");await loadDetail(selected.id)}catch(e){setError(e instanceof Error?e.message:"Unable to send message")}finally{setBusy(false)}}
   const status=(s:string)=>s.replaceAll("_"," ").toLowerCase().replace(/^./,c=>c.toUpperCase());
   return <main style={{maxWidth:980,margin:"0 auto",padding:"28px 16px 60px",color:"#171717"}}>
     <Link href="/" style={{color:"#555",textDecoration:"none",fontSize:13}}>← Group Home</Link>
     <header style={{margin:"28px 0"}}><p style={{letterSpacing:2,fontSize:11,color:"#8a7048",fontWeight:700}}>YOU & I GROUP OF COMPANIES</p><h1 style={{fontSize:32,margin:"8px 0"}}>Customer Support</h1><p style={{color:"#666",lineHeight:1.6}}>Tell us what you need help with. Your message will go directly to the relevant business support team.</p></header>
     {error&&<p role="alert" style={{background:"#fff2f0",padding:12,borderRadius:8,color:"#9b2525"}}>{error}</p>}
-    <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1.35fr)",gap:18,alignItems:"start"}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,340px),1fr))",gap:18,alignItems:"start"}}>
       <section style={{border:"1px solid #e8e5df",borderRadius:14,padding:18,background:"#fff"}}>
         <h2 style={{fontSize:18,marginTop:0}}>Start a conversation</h2>
         <form onSubmit={start} style={{display:"grid",gap:12}}>
