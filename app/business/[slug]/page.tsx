@@ -83,6 +83,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
           {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
           <a href="#enquiry">Contact</a>
+          <Link href={`/business/${business.slug}/support`}>Customer Support</Link>
         </nav>
         {business.slug !== "structural" && (
           <details className="landing-mobile-menu">
@@ -94,6 +95,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
               {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
               {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
               <a href="#enquiry">Contact</a>
+              <Link href={`/business/${business.slug}/support`}>Customer Support</Link>
             </nav>
           </details>
         )}
