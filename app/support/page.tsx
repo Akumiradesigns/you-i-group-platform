@@ -205,29 +205,25 @@ export default function SupportPage() {
 
       <header className="topbar"><div className="topbarInner"><span className="brand">YOU & I GROUP</span><Link className="home" href="/">← &nbsp;Group Home</Link></div></header>
       <div className="wrap">
-        <div className="intro"><p className="eyebrow">CUSTOMER SUPPORT</p><h1>How can we help?</h1><p className="introText">Send us a message. Our support team will reply here.</p></div>
+        <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? "How can we help?" : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? "Find an answer, continue a conversation or speak directly with the right team." : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>
         {error && <div className="error" role="alert">{error}</div>}
-        {view !== "help" && view !== "feedback" && <section className="workspace" aria-label="Customer support chat">
-          {selected ? <>
-            <div className="chatHead"><div><h2>{selected.business.name} support</h2><p>{status(selected.status)} · Replies appear in this conversation</p></div><button className="back" type="button" onClick={() => { setSelected(null); setError(""); }}>← All conversations</button></div>
-            <div className="messages" aria-live="polite">{selected.messages.map(item => <div key={item.id} className={`bubble ${item.senderType === "CUSTOMER" ? "mine" : "theirs"}`}>{item.body}<span className="meta">{item.senderType === "CUSTOMER" ? "You" : "You & I Support"} · {new Date(item.createdAt).toLocaleString()}</span></div>)}</div>
-            {selected.status !== "CLOSED" ? <form className="reply" onSubmit={send}><textarea className="composeInput" aria-label="Write a message" value={reply} onChange={e => setReply(e.target.value)} placeholder="Write your message…" maxLength={3000} rows={2}/><button className="send" disabled={busy || !reply.trim()}>{busy ? "Sending…" : "Send"}</button></form> : <div className="closed">This conversation is closed. Start a new conversation if you need further assistance.</div>}
-          </> : <>
-            {conversations.length > 0 && <>
-              <div className="workspaceHead"><div><h2>Your conversations</h2><p className="sub">Select a conversation to continue.</p></div></div>
-              <div className="conversationList">{conversations.map(item => <button className="conversation" type="button" key={item.id} onClick={() => void loadDetail(item.id)}><span className="conversationCopy"><strong>{item.business.name} support</strong><small>{item.messages?.[0]?.body || item.subject || "Conversation"} · Updated {new Date(item.updatedAt).toLocaleDateString()}</small></span><span className="status">{status(item.status)} →</span></button>)}</div>
-            </>}
-            <div className="startArea">
-              <h2 className="startTitle">{conversations.length ? "Need more help?" : "Start a conversation"}</h2>
-              <p className="startHint">Choose the business your message is about, then send your message. No contact form or account details required.</p>
-              <form onSubmit={start}>
-                <select className="route" aria-label="Choose a business" value={businessSlug} onChange={e => setBusinessSlug(e.target.value)}>{businesses.map(b => <option key={b.slug} value={b.slug}>{b.name}</option>)}</select>
-                <div className="compose"><textarea className="composeInput" aria-label="Your message" required value={message} onChange={e => setMessage(e.target.value)} placeholder="Type your message…" maxLength={3000} rows={2}/><button className="send" disabled={busy || !message.trim()}>{busy ? "Opening…" : "Send message"}</button></div>
-              </form>
-            </div>
+        {view === "home" && <div className="supportHub">
+          <button onClick={() => { setView("messages"); setSelected(null); void loadConversations(); }}><b>Messages</b><span>Continue a previous conversation with our team.</span></button>
+          <button onClick={() => setView("help")}><b>Help</b><span>Browse answers, guides and common questions.</span></button>
+          <button className="hubPrimary" onClick={() => { setSelected(null); setView("messages"); }}><b>Send us a message　→</b><span>Speak directly with the team best placed to help.</span></button>
+          <button onClick={() => setView("feedback")}><b>Feedback & suggestions</b><span>Share an idea or tell us how we can improve.</span></button>
+          <button onClick={() => setView("help")}><b>Search for help</b><span>Find answers across our support topics.</span></button>
+        </div>}
+        {view === "help" && <section className="workspace"><div className="startArea"><input className="route" style={{maxWidth:"100%"}} placeholder="Search for help…" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)}/>{helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).map(x=><details className="helpItem" key={x[1]}><summary><small>{x[0]}</small><b>{x[1]}</b></summary><p>{x[2]}</p></details>)}<button className="send" onClick={()=>setView("messages")}>Still need help? Contact our team</button></div></section>}
+        {view === "feedback" && <section className="workspace"><div className="startArea"><h2 className="startTitle">Your feedback matters</h2><p className="startHint">Choose the business your feedback relates to. It will be sent to that team's support inbox.</p><select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)}>{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select><textarea className="composeInput" value={message} onChange={e=>setMessage(e.target.value)} placeholder="Share your feedback or suggestion…" rows={4}/><button className="send" disabled={busy||!message.trim()} onClick={()=>void createFeedback()}>Submit feedback</button></div></section>}
+        {view === "messages" && <section className="workspace">
+          {selected ? <><div className="chatHead"><div><h2>{selected.business.name}</h2><p>{status(selected.status)} · Replies appear here</p></div><button className="back" onClick={()=>setSelected(null)}>All messages</button></div><div className="messages" aria-live="polite">{selected.messages.map(item=><div key={item.id} className={`bubble ${item.senderType==="CUSTOMER"?"mine":"theirs"}`}>{item.body}<span className="meta">{item.senderType==="CUSTOMER"?"You":"YOU & I Support"} · {new Date(item.createdAt).toLocaleString()}</span></div>)}</div>{selected.status!=="CLOSED"?<form className="reply" onSubmit={send}><textarea className="composeInput" value={reply} onChange={e=>setReply(e.target.value)} placeholder="Write a message…" rows={2}/><button className="send" disabled={busy||!reply.trim()}>Send</button></form>:<div className="empty">This conversation is closed. Start a new message if you need further assistance.</div>}</> : <>
+            <div className="workspaceHead"><div><h2>Your conversations</h2><p className="sub">Select a conversation to continue.</p></div></div>
+            {conversations.length ? <div className="conversationList">{conversations.map(item=><button className="conversation" key={item.id} onClick={()=>void loadDetail(item.id)}><span className="conversationCopy"><strong>{item.business.name}</strong><small>{item.messages?.[0]?.body||item.subject||"Conversation"} · Updated {new Date(item.updatedAt).toLocaleDateString()}</small></span><span className="status">{status(item.status)} →</span></button>)}</div> : <p className="empty">{ready?"No conversations yet. Start a message below.":"Loading conversations…"}</p>}
+            <div className="startArea"><h2 className="startTitle">Send us a message</h2><p className="startHint">Choose the business and tell us how we can help. No contact details required.</p><form onSubmit={start}><select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)}>{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select><div className="compose"><textarea className="composeInput" required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Type your message…" rows={3}/><button className="send" disabled={busy||!message.trim()}>{busy?"Sending…":"Send message"}</button></div></form></div>
           </>}
-        </section>
-        <p className="foot">Please do not share passwords or full payment card details in chat.</p>
+        </section>}
+        <p className="foot">For your security, never share passwords, one-time passcodes or full payment card details in support messages.</p>
       </div>
     </main>
   );
