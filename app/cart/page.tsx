@@ -18,6 +18,7 @@ export default function CartPage() {
   const { items, setQuantity, removeItem, clearCart } = useCart();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +54,7 @@ export default function CartPage() {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerName, customerPhone, deliveryAddress, website, orders })
+        body: JSON.stringify({ customerName, customerEmail, customerPhone, deliveryAddress, website, orders })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to submit your order.");
@@ -151,6 +152,7 @@ export default function CartPage() {
                 <form onSubmit={submitOrder} style={{ display: "grid", gap: 13, marginTop: 20 }}>
                   <h2 style={{ margin: "0 0 3px", fontSize: 20 }}>Customer and delivery details</h2>
                   <label style={{ display: "grid", gap: 7 }}>Full name<input required maxLength={100} autoComplete="name" value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Enter your full name" style={inputStyle} /></label>
+                  <label style={{ display: "grid", gap: 7 }}>Email address<input required type="email" maxLength={254} autoComplete="email" value={customerEmail} onChange={(event) => setCustomerEmail(event.target.value)} placeholder="Enter your email address" style={inputStyle} /></label>
                   <label style={{ display: "grid", gap: 7 }}>Phone number<input required type="tel" maxLength={25} autoComplete="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="Enter your phone number" style={inputStyle} /></label>
                   <label style={{ display: "grid", gap: 7 }}>Address<textarea required maxLength={1000} autoComplete="street-address" rows={3} value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} placeholder="Enter your delivery address" style={inputStyle} /></label>
                   <section aria-label="Payment options" style={{ border: "1px solid #e6dfd4", borderRadius: 8, padding: 15, background: "#faf9f6", display: "grid", gap: 6 }}>
@@ -161,7 +163,7 @@ export default function CartPage() {
                   <input name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1 }} />
                   {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
                   <button type="submit" className="gold-btn" disabled={submitting}>{submitting ? "Submitting order…" : "Submit order request"}</button>
-                  <small style={{ color: "#68635b", lineHeight: 1.5 }}>No online payment is taken. The business will confirm product availability, delivery and payment instructions. Your cart is cleared only after all business orders are saved successfully.</small>
+                  <small style={{ color: "#68635b", lineHeight: 1.5 }}>We will send your order receipt and reference to this email address. No online payment is taken. The business will confirm product availability, delivery and payment instructions. Your cart is cleared only after all business orders are saved successfully.</small>
                 </form>
               )}
               <button type="button" className="cart-remove" onClick={clearCart} style={{ marginTop: 16 }}>Clear cart</button>
