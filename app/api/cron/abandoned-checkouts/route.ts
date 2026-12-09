@@ -35,7 +35,7 @@ async function isTrustedSchedulerToken(request: NextRequest) {
     const jwk = jwks.keys?.find((key) => key.kid === header.kid && key.kty === "RSA");
     if (!jwk) return false;
 
-    const publicKey = createPublicKey({ key: jwk as JsonWebKey, format: "jwk" });
+    const publicKey = createPublicKey({ key: JSON.parse(JSON.stringify(jwk)), format: "jwk" });
     return verify(
       "RSA-SHA256",
       Buffer.from(parts[0] + "." + parts[1]),
