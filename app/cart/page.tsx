@@ -90,7 +90,7 @@ export default function CartPage() {
                   <p role="alert" style={{ color: "#a33b2d", textAlign: "right", fontSize: 13 }}>Update or remove unavailable items before checkout.</p>
                 ) : (
                   <div style={{ display: "flex", justifyContent: "flex-end", padding: "18px 0 4px" }}>
-                    <Link href={`/checkout?business=${encodeURIComponent(slug)}`} onClick={() => { window.localStorage.setItem(`you-i-checkout-started:${slug}`, String(Date.now())); }} className="gold-btn">Continue to checkout →</Link>
+                    <Link href={`/checkout?business=${encodeURIComponent(slug)}`} className="gold-btn">Continue to checkout →</Link>
                   </div>
                 )}
               </section>
