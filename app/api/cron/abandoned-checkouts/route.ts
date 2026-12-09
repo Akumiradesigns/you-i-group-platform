@@ -1,8 +1,52 @@
+import { createPublicKey, verify } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
+const OIDC_AUDIENCE = "you-i-group-abandoned-checkout";
+const TRUSTED_SUBJECT = "repo:Akumiradesigns/you-i-group-platform:ref:refs/heads/main";
+
+function decodePart(value: string) {
+  return JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+}
+
+async function isTrustedSchedulerToken(request: NextRequest) {
+  const authorization = request.headers.get("authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+
+  try {
+    const header = decodePart(parts[0]);
+    const claims = decodePart(parts[1]);
+    if (header.alg !== "RS256" || typeof header.kid !== "string") return false;
+    if (claims.iss !== OIDC_ISSUER || claims.sub !== TRUSTED_SUBJECT) return false;
+    if (claims.aud !== OIDC_AUDIENCE) return false;
+    if (typeof claims.exp !== "number" || claims.exp <= Math.floor(Date.now() / 1000)) return false;
+    if (typeof claims.nbf === "number" && claims.nbf > Math.floor(Date.now() / 1000) + 30) return false;
+    if (claims.repository !== "Akumiradesigns/you-i-group-platform" || claims.ref !== "refs/heads/main") return false;
+
+    const jwksResponse = await fetch(`${OIDC_ISSUER}/.well-known/jwks`, { cache: "no-store" });
+    if (!jwksResponse.ok) return false;
+    const jwks = await jwksResponse.json() as { keys?: Array<Record<string, unknown>> };
+    const jwk = jwks.keys?.find((key) => key.kid === header.kid && key.kty === "RSA");
+    if (!jwk) return false;
+
+    const publicKey = createPublicKey({ key: jwk as JsonWebKey, format: "jwk" });
+    return verify(
+      "RSA-SHA256",
+      Buffer.from(parts[0] + "." + parts[1]),
+      publicKey,
+      Buffer.from(parts[2], "base64url")
+    );
+  } catch (error) {
+    console.error("Abandoned checkout scheduler token validation failed", error);
+    return false;
+  }
+}
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, char => ({
@@ -11,8 +55,7 @@ function escapeHtml(value: string) {
 }
 
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!(await isTrustedSchedulerToken(request))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!process.env.RESEND_API_KEY) {
@@ -26,6 +69,10 @@ export async function GET(request: NextRequest) {
     where: { lastActivityAt: { lte: cutoff, gte: expiry }, reminderAttemptedAt: null },
     orderBy: { lastActivityAt: "asc" },
     take: 50
+  });
+
+  await prisma.abandonedCheckout.deleteMany({
+    where: { lastActivityAt: { lt: expiry } }
   });
 
   let sent = 0;
@@ -49,10 +96,11 @@ export async function GET(request: NextRequest) {
       continue;
     }
 
-    // Claim the single reminder before sending so overlapping runs cannot duplicate it.
+    // Atomically claim the reminder so overlapping scheduler runs cannot duplicate it.
+    const claimedAt = new Date();
     const claim = await prisma.abandonedCheckout.updateMany({
       where: { id: draft.id, reminderAttemptedAt: null, lastActivityAt: { lte: cutoff, gte: expiry } },
-      data: { reminderAttemptedAt: new Date() }
+      data: { reminderAttemptedAt: claimedAt }
     });
     if (claim.count !== 1) {
       skipped++;
@@ -91,9 +139,17 @@ export async function GET(request: NextRequest) {
         sent++;
       } else {
         console.error("Abandoned checkout email was not accepted by Resend", response.status, await response.text());
+        await prisma.abandonedCheckout.updateMany({
+          where: { id: draft.id, reminderAttemptedAt: claimedAt },
+          data: { reminderAttemptedAt: null }
+        });
       }
     } catch (error) {
       console.error("Abandoned checkout email failed", error);
+      await prisma.abandonedCheckout.updateMany({
+        where: { id: draft.id, reminderAttemptedAt: claimedAt },
+        data: { reminderAttemptedAt: null }
+      });
     }
   }
 
