@@ -8,7 +8,10 @@ async function context(){
  const access=await getBusinessForSlug("autos");
  if(!access.ok)return {response:NextResponse.json({error:access.error},{status:access.status})} as const;
  if(!process.env.DATABASE_URL)return {response:NextResponse.json({error:"Database is not configured."},{status:500})} as const;
- return {sql:neon(process.env.DATABASE_URL),businessId:access.business.id,email:access.access.email,role:access.business.role} as const;
+ const sql=neon(process.env.DATABASE_URL);
+ await sql`ALTER TABLE public."AutosCustomer" ADD COLUMN IF NOT EXISTS "email" TEXT`;
+ await sql`CREATE INDEX IF NOT EXISTS "AutosCustomer_email_idx" ON public."AutosCustomer" ("email")`;
+ return {sql,businessId:access.business.id,email:access.access.email,role:access.business.role} as const;
 }
 const fail=(error:string,status=400)=>NextResponse.json({error},{status});
 const clean=(v:unknown,max=1000)=>typeof v==="string"?v.trim().slice(0,max):"";
