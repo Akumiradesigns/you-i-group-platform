@@ -25,18 +25,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Choose items and enter a complete delivery address to continue." }, { status: 400 });
     }
 
-    const items: { productId: string; variantId: string | null; quantity: number }[] = requestedItems.map((item: any) => ({
+    const items: { itemType: "product" | "vehicle"; productId: string; variantId: string | null; quantity: number }[] = requestedItems.map((item: any) => ({
+      itemType: item?.itemType === "vehicle" ? "vehicle" : "product",
       productId: clean(item?.productId, 100),
       variantId: clean(item?.variantId, 100) || null,
       quantity: Number(item?.quantity)
     }));
+    const vehicleOrder = businessSlug === "autos" && items.every(item => item.itemType === "vehicle");
+    if (items.some(item => item.itemType === "vehicle") && !vehicleOrder) return NextResponse.json({ error: "Vehicle orders must be checked out separately from other products." }, { status: 400 });
+    if (vehicleOrder && items.some(item => item.quantity !== 1 || item.variantId)) return NextResponse.json({ error: "Each vehicle must be ordered individually." }, { status: 400 });
 
     if (items.some(item => !item.productId || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 50)) {
       return NextResponse.json({ error: "One or more cart items are invalid. Please review your cart." }, { status: 400 });
-    }
-
-    if (requestedItems.some((item: any) => item?.itemType === "vehicle")) {
-      return NextResponse.json({ error: "Vehicle enquiries are arranged directly with YOU & I Autos. Please remove vehicles from this checkout and contact Autos." }, { status: 400 });
     }
 
     const account = await getCustomerSession();
@@ -45,6 +45,57 @@ export async function POST(request: NextRequest) {
     const guestPhone = clean(body.phone, 25);
     if (!account && (guestName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail) || guestPhone.replace(/\D/g, "").length < 7)) {
       return NextResponse.json({ error: "Enter your name, a valid email address and a phone number." }, { status: 400 });
+    }
+
+    if (vehicleOrder) {
+      const order = await prisma.$transaction(async tx => {
+        const business = await tx.business.findUnique({ where: { slug: "autos", isActive: true }, select: { id: true, name: true, whatsappNumber: true } });
+        if (!business) throw new Error("BUSINESS_NOT_FOUND");
+        const vehicles = await tx.vehicle.findMany({ where: { id: { in: items.map(item => item.productId) }, businessId: business.id, isActive: true, availability: "AVAILABLE" }, select: { id: true, make: true, model: true, year: true, trim: true, priceKobo: true } });
+        if (vehicles.length !== new Set(items.map(item => item.productId)).size) throw new Error("VEHICLE_UNAVAILABLE");
+        let total = BigInt(0);
+        const lines = items.map(item => {
+          const vehicle = vehicles.find(v => v.id === item.productId)!;
+          total += vehicle.priceKobo;
+          return { id: randomBytes(16).toString("hex"), productId: null, productName: [vehicle.year, vehicle.make, vehicle.model, vehicle.trim].filter(Boolean).join(" "), sku: "VEH-" + vehicle.id, quantity: 1, unitPriceKobo: vehicle.priceKobo, lineTotalKobo: vehicle.priceKobo, vehicleId: vehicle.id };
+        });
+        let customerId: string, customerName: string, customerEmail: string | null, customerPhone: string;
+        if (account) {
+          const customer = await tx.customer.findUnique({ where: { accountId: account.id }, select: { id: true } });
+          if (!customer) throw new Error("CUSTOMER_PROFILE_MISSING");
+          customerId = customer.id; customerName = account.name; customerEmail = account.email; customerPhone = account.phone;
+        } else {
+          const customer = await tx.customer.create({ data: { name: guestName, email: guestEmail, phone: guestPhone }, select: { id: true, name: true, email: true, phone: true } });
+          customerId = customer.id; customerName = customer.name; customerEmail = customer.email; customerPhone = customer.phone;
+        }
+        const reference = "YI-ORD-" + randomBytes(5).toString("hex").toUpperCase();
+        const created = await tx.order.create({
+          data: { businessId: business.id, customerId, reference, customerName, customerEmail, customerPhone, deliveryAddress, status: "PENDING_PAYMENT", currency: "NGN", subtotalKobo: total, deliveryKobo: BigInt(0), totalKobo: total,
+            items: { create: lines.map(({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo }) => ({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo })) } },
+          select: { id: true, reference: true, status: true, totalKobo: true, business: { select: { name: true } } }
+        });
+        for (const line of lines) {
+          const reserved = await tx.vehicle.updateMany({ where: { id: line.vehicleId, businessId: business.id, isActive: true, availability: "AVAILABLE" }, data: { availability: "RESERVED" } });
+          if (reserved.count !== 1) throw new Error("VEHICLE_UNAVAILABLE");
+        }
+        await tx.$executeRaw`INSERT INTO public."OrderStatusUpdate" ("id","orderId","status","note","visibleToCustomer","createdAt") VALUES (${"osu_" + randomBytes(16).toString("hex")}, ${created.id}, 'PENDING_PAYMENT', 'Your vehicle order has been received by YOU & I Autos.', TRUE, NOW())`;
+        const payload = { businessName: business.name, reference, customerName, customerEmail, customerPhone, deliveryAddress, totalKobo: total.toString(), items: lines.map(line => ({ name: line.productName, sku: line.sku, quantity: 1, lineTotalKobo: line.lineTotalKobo.toString() })) };
+        await tx.$executeRaw`INSERT INTO public."BusinessNotification" ("id","businessId","eventType","recipientNumber","payload","status","createdAt","updatedAt") VALUES (${"bn_" + randomBytes(16).toString("hex")}, ${business.id}, 'ORDER_CREATED', ${business.whatsappNumber}, ${JSON.stringify(payload)}::jsonb, 'PENDING_PROVIDER_SETUP', NOW(), NOW())`;
+        return created;
+      });
+      if (order && process.env.RESEND_API_KEY) {
+        try {
+          const details = await prisma.order.findFirst({ where: { reference: order.reference }, select: { customerName: true, customerEmail: true, totalKobo: true, items: { select: { productName: true, quantity: true } } } });
+          if (details?.customerEmail) {
+            const amount = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(Number(details.totalKobo) / 100);
+            const rows = details.items.map(line => "<li>" + escapeHtml(line.productName) + " × " + line.quantity + "</li>").join("");
+            const html = "<div style='font-family:Arial,sans-serif;line-height:1.6'><h1>Vehicle order received</h1><p>Hello " + escapeHtml(details.customerName) + ",</p><p>Your vehicle order with YOU &amp; I Autos has been received.</p><p><strong>Order reference:</strong> " + escapeHtml(order.reference) + "<br><strong>Status:</strong> Received — awaiting payment confirmation<br><strong>Total:</strong> " + amount + "</p><ul>" + rows + "</ul><p>Keep this reference to track your order. Our team will contact you to confirm availability, inspection and payment arrangements.</p></div>";
+            const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: "You & I Group <orders@notify.youandicreation.site>", to: [details.customerEmail], subject: "We received your vehicle order — " + order.reference, html }) });
+            if (!response.ok) console.error("Autos order email was not accepted by Resend", response.status, await response.text());
+          }
+        } catch (emailError) { console.error("Autos order receipt email failed", emailError); }
+      }
+      return NextResponse.json({ reference: order.reference, status: order.status, totalKobo: order.totalKobo.toString(), business: order.business.name }, { status: 201, headers: { "Cache-Control": "no-store" } });
     }
 
     const order = await prisma.$transaction(async tx => {
@@ -228,7 +279,8 @@ export async function POST(request: NextRequest) {
       INSUFFICIENT_AVAILABLE_STOCK: "One or more items no longer have enough available stock. Please refresh your cart.",
       INSUFFICIENT_AVAILABLE_VARIANT_STOCK: "A selected product option no longer has enough stock. Please refresh your cart.",
       PRODUCT_UNAVAILABLE: "A product in your cart is no longer available.",
-      PRODUCT_OPTION_UNAVAILABLE: "A selected product option is no longer available."
+      PRODUCT_OPTION_UNAVAILABLE: "A selected product option is no longer available.",
+      VEHICLE_UNAVAILABLE: "One or more selected vehicles are no longer available. Please refresh the collection."
     };
     if (knownErrors[message]) return NextResponse.json({ error: knownErrors[message] }, { status: 409 });
     console.error("Order submission failed", error);
