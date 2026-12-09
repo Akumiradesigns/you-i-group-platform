@@ -67,7 +67,7 @@ export default function ManagementHomepage() {
       </div>
 
       <section className="ym-intro" id="ym-point-of-view">
-        <div className="ym-section-index"><span>01 / WHO WE ARE</span><span>ABOUT YOU &amp; I MANAGEMENT</span></div>
+        <div className="ym-section-index"><span>01 / WHO WE ARE</span></div>
         <div className="ym-intro-layout">
           <h2>We manage people.<br /><em>We build brands.</em></h2>
           <div className="ym-intro-copy">
