@@ -28,9 +28,9 @@ export async function PUT(request:NextRequest) {
     const b=await request.json();
     const bankName=typeof b.bankName==="string"?b.bankName.trim().slice(0,120):"";
     const bankAccountName=typeof b.bankAccountName==="string"?b.bankAccountName.trim().slice(0,160):"";
-    const bankAccountNumber=typeof b.bankAccountNumber==="string"?b.bankAccountNumber.replace(/\\s/g,"").slice(0,20):"";
+    const bankAccountNumber=typeof b.bankAccountNumber==="string"?b.bankAccountNumber.replace(/\s/g,"").slice(0,20):"";
     const enabled=b.bankTransferEnabled===true;
-    if(enabled&&(!bankName||!bankAccountName||!/^\\d{10}$/.test(bankAccountNumber))) return NextResponse.json({error:"Enter the bank name, account name and a valid 10-digit account number before enabling transfers."},{status:400});
+    if(enabled&&(!bankName||!bankAccountName||!/^\d{10}$/.test(bankAccountNumber))) return NextResponse.json({error:"Enter the bank name, account name and a valid 10-digit account number before enabling transfers."},{status:400});
     await c.sql`INSERT INTO public."BusinessPaymentSettings" ("id","businessId","bankTransferEnabled","bankName","bankAccountName","bankAccountNumber","flutterwaveEnabled","createdAt","updatedAt") VALUES (${"bps_"+crypto.randomUUID()},${c.businessId},${enabled},${bankName||null},${bankAccountName||null},${bankAccountNumber||null},false,NOW(),NOW()) ON CONFLICT ("businessId") DO UPDATE SET "bankTransferEnabled"=EXCLUDED."bankTransferEnabled","bankName"=EXCLUDED."bankName","bankAccountName"=EXCLUDED."bankAccountName","bankAccountNumber"=EXCLUDED."bankAccountNumber","updatedAt"=NOW()`;
     return NextResponse.json({success:true,message:"Bank-transfer settings saved. Checkout will display them after the migration and checkout update are deployed."});
   } catch(error) {
