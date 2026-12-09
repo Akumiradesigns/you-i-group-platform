@@ -18,6 +18,8 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const businessSlug = clean(body.businessSlug, 80);
+    const paymentMethod = clean(body.paymentMethod, 32);
+    if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
     const deliveryAddress = clean(body.deliveryAddress, 1000);
     const requestedItems = Array.isArray(body.items) ? body.items : [];
 
@@ -51,6 +53,11 @@ export async function POST(request: NextRequest) {
       const order = await prisma.$transaction(async tx => {
         const business = await tx.business.findUnique({ where: { slug: "autos", isActive: true }, select: { id: true, name: true, whatsappNumber: true } });
         if (!business) throw new Error("BUSINESS_NOT_FOUND");
+        const paymentSettings = await tx.businessPaymentSettings.findUnique({ where: { businessId: business.id } });
+        if (paymentSettings?.bankTransferEnabled) {
+          if (paymentMethod !== "bank-transfer") throw new Error("PAYMENT_METHOD_REQUIRED");
+          if (!paymentSettings.bankName?.trim() || !paymentSettings.bankAccountName?.trim() || !paymentSettings.bankAccountNumber?.trim()) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
+        } else if (paymentMethod) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
         const vehicles = await tx.vehicle.findMany({ where: { id: { in: items.map(item => item.productId) }, businessId: business.id, isActive: true, availability: "AVAILABLE" }, select: { id: true, make: true, model: true, year: true, trim: true, priceKobo: true } });
         if (vehicles.length !== new Set(items.map(item => item.productId)).size) throw new Error("VEHICLE_UNAVAILABLE");
         let total = BigInt(0);
@@ -70,7 +77,7 @@ export async function POST(request: NextRequest) {
         }
         const reference = "YI-ORD-" + randomBytes(5).toString("hex").toUpperCase();
         const created = await tx.order.create({
-          data: { businessId: business.id, customerId, reference, customerName, customerEmail, customerPhone, deliveryAddress, status: "PENDING_PAYMENT", currency: "NGN", subtotalKobo: total, deliveryKobo: BigInt(0), totalKobo: total,
+          data: { businessId: business.id, customerId, reference, customerName, customerEmail, customerPhone, deliveryAddress, status: "PENDING_PAYMENT", paymentMethod: paymentMethod || null, currency: "NGN", subtotalKobo: total, deliveryKobo: BigInt(0), totalKobo: total,
             items: { create: lines.map(({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo }) => ({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo })) } },
           select: { id: true, reference: true, status: true, totalKobo: true, business: { select: { name: true } } }
         });
@@ -104,6 +111,11 @@ export async function POST(request: NextRequest) {
         select: { id: true, name: true, whatsappNumber: true }
       });
       if (!business) throw new Error("BUSINESS_NOT_FOUND");
+      const paymentSettings = await tx.businessPaymentSettings.findUnique({ where: { businessId: business.id } });
+      if (paymentSettings?.bankTransferEnabled) {
+        if (paymentMethod !== "bank-transfer") throw new Error("PAYMENT_METHOD_REQUIRED");
+        if (!paymentSettings.bankName?.trim() || !paymentSettings.bankAccountName?.trim() || !paymentSettings.bankAccountNumber?.trim()) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
+      } else if (paymentMethod) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
 
       const products = await tx.product.findMany({
         where: { id: { in: items.map(item => item.productId) }, businessId: business.id, isActive: true },
@@ -169,6 +181,7 @@ export async function POST(request: NextRequest) {
           customerPhone,
           deliveryAddress,
           status: "PENDING_PAYMENT",
+          paymentMethod: paymentMethod || null,
           currency: "NGN",
           subtotalKobo,
           deliveryKobo: BigInt(0),
@@ -273,6 +286,8 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : "";
     const knownErrors: Record<string, string> = {
       BUSINESS_NOT_FOUND: "This business is not currently available.",
+      PAYMENT_METHOD_REQUIRED: "Choose an available payment method to continue.",
+      PAYMENT_METHOD_UNAVAILABLE: "That payment method is not currently available for this business.",
       CART_CHANGED: "One or more products are no longer available. Please refresh your cart.",
       VARIANT_UNAVAILABLE: "A selected product option is no longer available. Please update your cart.",
       CHOOSE_VARIANT: "Please select an option for each product before checkout.",

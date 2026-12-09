@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 type Account = { id: string; name: string; email: string; phone: string };
-type Confirmation = { reference: string; business: string; totalKobo: string; status: string };
+type Confirmation = { reference: string; business: string; totalKobo: string; status: string; paymentMethod?: string };
+type PaymentOptions = { bankTransfer: { enabled: boolean; bankName?: string; accountName?: string; accountNumber?: string }; flutterwave: { enabled: boolean } };
 
 export default function CheckoutPage() {
   const { items, removeItem } = useCart();
@@ -19,6 +20,8 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [paymentOptions, setPaymentOptions] = useState<PaymentOptions | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -37,6 +40,18 @@ export default function CheckoutPage() {
       }
     }).catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (!businessSlug) return;
+    fetch(`/api/payment-options?business=${encodeURIComponent(businessSlug)}`, { cache: "no-store" }).then(async response => {
+      if (!response.ok) return null;
+      return await response.json() as { methods: PaymentOptions };
+    }).then(data => {
+      const methods = data?.methods || null;
+      setPaymentOptions(methods);
+      if (methods?.bankTransfer.enabled) setPaymentMethod("bank-transfer");
+    }).catch(() => setPaymentOptions(null));
+  }, [businessSlug]);
 
   const visibleItems = useMemo(() => items.filter(item => item.businessSlug === businessSlug), [items, businessSlug]);
   const totalKobo = useMemo(() => visibleItems.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)), [visibleItems]);
@@ -58,12 +73,12 @@ export default function CheckoutPage() {
             variantId: item.variantId || null,
             quantity: item.quantity
           })),
-          name, email, phone, deliveryAddress
+          name, email, phone, deliveryAddress, paymentMethod
         })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "We could not submit your order.");
-      setConfirmation(data as Confirmation);
+      setConfirmation({ ...(data as Confirmation), paymentMethod });
       visibleItems.forEach(item => removeItem(item.key));
     } catch (err) {
       setError(err instanceof Error ? err.message : "We could not submit your order.");
@@ -81,7 +96,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!scopeReady || confirmation || !businessSlug || visibleItems.length === 0) return;
     const normalizedEmail = email.trim().toLowerCase();
-    if (!name.trim() || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) return;
+    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return;
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
@@ -120,7 +135,7 @@ export default function CheckoutPage() {
           <p><strong>{confirmation.business}</strong></p>
           <p>Order total: <strong>{formatMoney(confirmation.totalKobo)}</strong></p>
           <p>Status: <strong>Awaiting payment confirmation</strong></p>
-          <p style={{ color: "#68635b", lineHeight: 1.7 }}>The business will contact you to confirm payment and delivery arrangements. Any delivery charge will be confirmed before fulfilment.</p>
+          {confirmation.paymentMethod === "bank-transfer" && paymentOptions?.bankTransfer.enabled ? <div style={{ marginTop: 18, padding: 18, background: "#f7f4ee", border: "1px solid #e6dfd4" }}><h3 style={{ marginTop: 0 }}>Bank transfer details</h3><p><strong>Bank:</strong> {paymentOptions.bankTransfer.bankName}</p><p><strong>Account name:</strong> {paymentOptions.bankTransfer.accountName}</p><p><strong>Account number:</strong> {paymentOptions.bankTransfer.accountNumber}</p><p style={{ color: "#68635b", lineHeight: 1.7, marginBottom: 0 }}>Use your order reference as the transfer narration. Your order remains awaiting payment confirmation until the business verifies the transfer. Do not send payment to any other account.</p></div> : <p style={{ color: "#68635b", lineHeight: 1.7 }}>The business will contact you to confirm payment and delivery arrangements. Any delivery charge will be confirmed before fulfilment.</p>}
           <Link href="/customer" style={{ display: "inline-block", marginTop: 12, color: "#8a6938" }}>Track your order →</Link>
           {account && <p><Link href="/customer/account" style={{ color: "#8a6938" }}>View your account and order history →</Link></p>}
         </section>
@@ -139,6 +154,8 @@ export default function CheckoutPage() {
                 <p style={{ margin: 0, fontSize: 13, color: "#68635b" }}>Guest checkout is available. <Link href="/customer/login" style={{ color: "#8a6938" }}>Sign in instead</Link></p>
               </>}
               <label style={labelStyle}>Delivery address<textarea required value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} rows={4} style={{ ...fieldStyle, resize: "vertical" }} placeholder="House number, street, area, city and state" autoComplete="street-address" /></label>
+              {paymentOptions?.bankTransfer.enabled && <section style={{ border: "1px solid #e6dfd4", padding: 16, background: "#f7f4ee" }}><h3 style={{ margin: "0 0 12px", font: "400 20px Georgia,serif" }}>Payment method</h3><label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}><input type="radio" name="paymentMethod" value="bank-transfer" checked={paymentMethod === "bank-transfer"} onChange={() => setPaymentMethod("bank-transfer")} /> Bank transfer</label><p style={{ color: "#68635b", fontSize: 12, lineHeight: 1.6, marginBottom: 0 }}>The business’s bank details and transfer instructions will appear after you place your order. Payment is only confirmed after the business verifies receipt.</p></section>}
+
               {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
               <button disabled={loading} style={{ padding: 16, border: 0, background: loading ? "#aaa49a" : "#292720", color: "#fff", cursor: loading ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
               <small style={{ color: "#777064", lineHeight: 1.5 }}>Placing this order does not charge your card. The business will confirm payment and delivery arrangements with you.</small>
