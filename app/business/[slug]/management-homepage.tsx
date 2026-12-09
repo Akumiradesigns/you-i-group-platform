@@ -67,39 +67,39 @@ export default function ManagementHomepage() {
       </div>
 
       <section className="ym-intro" id="ym-point-of-view">
-        <div className="ym-section-index"><span>01 / OUR POINT OF VIEW</span><span>THE YOU &amp; I APPROACH</span></div>
+        <div className="ym-section-index"><span>01 / WHO WE ARE</span><span>ABOUT YOU &amp; I MANAGEMENT</span></div>
         <div className="ym-intro-layout">
-          <h2>Influence is not an accident.<br /><em>It is built with intention.</em></h2>
+          <h2>We manage people.<br /><em>We build brands.</em></h2>
           <div className="ym-intro-copy">
-            <p className="ym-lead">The right people. A clear point of view. A story that connects.</p>
-            <p>We bring talent representation, brand management, public relations and modern media into one considered practice. We help people find their position, brands define their voice and ideas move from possibility to presence.</p>
-            <a href="#ym-world" className="ym-underlined-link">MEET OUR CAPABILITIES <span>↘</span></a>
+            <p className="ym-lead">Professional management for talent, businesses and creative work.</p>
+            <p>We represent talented individuals, manage brands, handle public relations and plan marketing and media campaigns. Our work helps clients build their careers, strengthen their reputation and reach new opportunities.</p>
+            <a href="#ym-world" className="ym-underlined-link">SEE OUR SERVICES <span>↘</span></a>
           </div>
         </div>
         <div className="ym-intro-image">
           <img src={serviceImage("management", "Brand Management")} alt="Creative brand direction and management" loading="lazy" />
-          <span>PEOPLE / PURPOSE / POSSIBILITY</span>
+          <span>BRAND STRATEGY &amp; DIRECTION</span>
         </div>
       </section>
 
       <section className="ym-world" id="ym-world">
         <div className="ym-world-heading">
           <div>
-            <p className="ym-red-kicker">02 / THE MANAGEMENT HOUSE</p>
-            <h2>Seven disciplines.<br /><em>One clear direction.</em></h2>
+            <p className="ym-red-kicker">02 / OUR SERVICES</p>
+            <h2>What we do.<br /><em>How we help.</em></h2>
           </div>
-          <p>We work across talent, brands, media and music. Each discipline has a defined role — and every engagement is built around the people, goals and opportunities in front of us.</p>
+          <p>Choose a service to see exactly how we can help. We work with individuals, businesses and creative teams across seven areas.</p>
         </div>
         <div className="ym-discipline-list">
           {managementServices.map((service, index) => (
             <Link href={`/business/management/services/${serviceSlug(service.title)}`} className={`ym-discipline ${index % 2 ? "ym-discipline-reverse" : ""}`} key={service.number}>
               <div className="ym-discipline-image">
                 <img src={serviceImage("management", service.title)} alt={service.title} loading="lazy" />
-                <span className="ym-discipline-image-index">{service.number} / 07</span>
+                
                 <span className="ym-discipline-image-mark">Y&amp;I — MANAGEMENT</span>
               </div>
               <div className="ym-discipline-copy">
-                <div className="ym-discipline-meta"><span>{service.number}</span><i />{service.note}</div>
+                <div className="ym-discipline-meta"><span>SERVICE {service.number} OF 07</span><i />{service.note}</div>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>
                 <span className="ym-discipline-link">EXPLORE THIS DISCIPLINE <b>↗</b></span>
