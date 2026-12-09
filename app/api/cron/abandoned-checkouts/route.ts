@@ -7,7 +7,10 @@ export const dynamic = "force-dynamic";
 
 const OIDC_ISSUER = "https://token.actions.githubusercontent.com";
 const OIDC_AUDIENCE = "you-i-group-abandoned-checkout";
-const TRUSTED_SUBJECT = "repo:Akumiradesigns/you-i-group-platform:ref:refs/heads/main";
+const TRUSTED_SUBJECTS = new Set([
+  "repo:Akumiradesigns/you-i-group-platform:ref:refs/heads/main",
+  "repo:Akumiradesigns@362522636/you-i-group-platform@1476152614:ref:refs/heads/main"
+]);
 
 function decodePart(value: string) {
   return JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
@@ -23,11 +26,12 @@ async function isTrustedSchedulerToken(request: NextRequest) {
     const header = decodePart(parts[0]);
     const claims = decodePart(parts[1]);
     if (header.alg !== "RS256" || typeof header.kid !== "string") return false;
-    if (claims.iss !== OIDC_ISSUER || claims.sub !== TRUSTED_SUBJECT) return false;
-    if (claims.aud !== OIDC_AUDIENCE) return false;
+    if (claims.iss !== OIDC_ISSUER || !TRUSTED_SUBJECTS.has(claims.sub)) return false;
+    const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!audiences.includes(OIDC_AUDIENCE)) return false;
     if (typeof claims.exp !== "number" || claims.exp <= Math.floor(Date.now() / 1000)) return false;
     if (typeof claims.nbf === "number" && claims.nbf > Math.floor(Date.now() / 1000) + 30) return false;
-    if (claims.repository !== "Akumiradesigns/you-i-group-platform" || claims.ref !== "refs/heads/main") return false;
+    if (claims.repository !== "Akumiradesigns/you-i-group-platform" || claims.repository_owner !== "Akumiradesigns" || claims.repository_id !== "1476152614" || claims.repository_owner_id !== "362522636" || claims.ref !== "refs/heads/main") return false;
 
     const jwksResponse = await fetch(`${OIDC_ISSUER}/.well-known/jwks`, { cache: "no-store" });
     if (!jwksResponse.ok) return false;
