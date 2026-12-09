@@ -122,7 +122,7 @@ export default function CheckoutPage() {
   }, [scopeReady, confirmation, businessSlug, name, email, phone, deliveryAddress, visibleItems.length]);
 
   return <main style={{ minHeight: "100svh", background: "#f7f4ee", color: "#25231f" }}>
-    <header aria-label="Checkout navigation" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", columnGap: 20, rowGap: 12, padding: "18px clamp(18px,5vw,72px)", borderBottom: "1px solid #e6dfd4", boxSizing: "border-box", width: "100%" }}>
+    <header className="checkout-page-header" aria-label="Checkout navigation" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", columnGap: 20, rowGap: 12, padding: "18px clamp(18px,5vw,72px)", borderBottom: "1px solid #e6dfd4", boxSizing: "border-box", width: "100%" }}>
       <Link href="/" style={{ color: "inherit", textDecoration: "none", fontSize: 14, fontWeight: 700, letterSpacing: ".09em", lineHeight: 1.3, whiteSpace: "nowrap" }}>YOU &amp; I GROUP</Link>
       <Link href="/cart" style={{ color: "inherit", textDecoration: "none", fontSize: 13, lineHeight: 1.4, whiteSpace: "nowrap" }}>Return to cart</Link>
     </header>
