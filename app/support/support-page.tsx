@@ -201,15 +201,19 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
   return (
     <main className="support">
       <style jsx>{`
-        .support{min-height:100vh;background:#111214;color:#f5f4f1;font-family:Arial,Helvetica,sans-serif}
-        .topbar{height:48px;min-height:48px;position:relative;z-index:2;background:#090a0c;border-bottom:1px solid #292b30;display:flex;align-items:center;flex-shrink:0}
-        .topbarInner{width:min(1120px,100%);padding:0 28px;margin:auto;display:flex;align-items:center;justify-content:space-between}
-        .brand{font-size:12px;font-weight:750;letter-spacing:3px;color:#f4f1e9}
-        .home{font-size:13px;color:#d1d1d2;text-decoration:none}.home:hover{color:#c3a779}
-        .wrap{position:relative;z-index:1;width:min(820px,100%);margin:0 auto;padding:22px 28px 58px;box-sizing:border-box}
-        .intro{display:flow-root;position:relative;margin:0 0 27px;padding:0;overflow:visible}.eyebrow{font-size:10px;letter-spacing:1.9px;text-transform:uppercase;color:#c3a779;font-weight:700;margin:0 0 8px}
-        h1{font-size:clamp(31px,5vw,42px);line-height:1.15;letter-spacing:-1.2px;font-weight:600;color:#f5f3ef;margin:0 0 10px}
-        .introText{font-size:15px;line-height:1.65;color:#a5a6aa;margin:0}
+        .support{min-height:100vh;background:#000;color:#f5f5f6;font-family:Arial,Helvetica,sans-serif}
+        .topbar{height:165px;min-height:165px;position:relative;z-index:2;background:#000;display:flex;align-items:center;flex-shrink:0}
+        .topbarInner{width:min(1000px,100%);padding:42px 4.6vw 0;margin:auto;display:flex;align-items:center;justify-content:space-between}
+        .brandLogo{display:block;width:62px;height:62px;object-fit:contain;object-position:left center}
+        .teamActions{display:flex;align-items:center;gap:0}
+        .teamAvatar{width:64px;height:64px;border-radius:50%;border:2px solid #000;background:#d7d9dc;color:#17191d;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;margin-left:-9px}
+        .teamAvatar:nth-child(2){background:#bd8b52;color:#fff}.teamAvatar:nth-child(3){background:#777f8d;color:#fff}
+        .home{width:64px;height:64px;margin-left:14px;border-radius:50%;border:1px solid #292b30;background:#101114;color:#f4f4f4;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:300;line-height:1}
+        .home:hover{background:#202126}
+        .wrap{position:relative;z-index:1;width:min(1000px,100%);margin:0 auto;padding:64px 4.6vw 58px;box-sizing:border-box}
+        .intro{display:flow-root;position:relative;margin:0 0 58px;padding:0;overflow:visible}.eyebrow{display:none}
+        h1{font-size:clamp(34px,5vw,50px);line-height:1.22;letter-spacing:-1.1px;font-weight:500;color:#f5f5f6;margin:0}
+        .introText{font-size:15px;line-height:1.65;color:#a5a6aa;margin:0;display:none}
         .workspace{background:#17191d;border:1px solid #303238;border-radius:17px;overflow:hidden}
         .workspaceHead{padding:23px 25px;border-bottom:1px solid #303238;display:flex;justify-content:space-between;align-items:center;gap:16px}
         .workspaceHead h2{font-size:25px;font-family:Georgia,serif;font-weight:400;margin:0;color:#f1efeb}.sub{font-size:13px;color:#999da3;margin:6px 0 0;line-height:1.5}
@@ -232,30 +236,30 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .reply{display:flex;gap:10px;align-items:flex-end;padding:17px 25px 23px;border-top:1px solid #303238}
         .reply .composeInput{flex:1}.closed{padding:16px 25px;border-top:1px solid #303238;font-size:12px;color:#9ca1a8}
         .error{margin:0 0 15px;padding:12px 14px;background:#2a1716;border:1px solid #673a35;border-radius:8px;color:#f0b8ae;font-size:12px;line-height:1.6}
-        .supportHub{display:grid;grid-template-columns:1fr;gap:13px;margin:24px 0 34px}
-        .hubPair{display:grid;grid-template-columns:1fr;background:#17191d;border:1px solid #303238;border-radius:16px;padding:0 22px}
-        .hubPair button{position:relative;min-height:78px;padding:16px 42px 16px 0;background:transparent;border:0;border-bottom:1px solid #303238;border-radius:0;color:#f5f4f1;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:7px;cursor:pointer}
+        .supportHub{display:grid;grid-template-columns:1fr;gap:20px;margin:0 0 34px}
+        .hubPair{display:grid;grid-template-columns:1fr;background:#141519;border:1px solid #292b30;border-radius:19px;padding:0 30px}
+        .hubPair button{position:relative;min-height:88px;padding:14px 48px 14px 0;background:transparent;border:0;border-bottom:1px solid #303238;border-radius:0;color:#f5f4f1;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:0;cursor:pointer}
         .hubPair button+button{padding-left:0;border-left:0}.hubPair button:last-child{border-bottom:0}
-        .hubPair b{font-size:17px;font-weight:600}.hubPair span{font-size:13px;line-height:1.45;color:#a1a4aa}.hubPair i{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-style:normal;color:#a4adb7;font-size:22px}
-        .supportHub .hubPrimary{min-height:80px;padding:0 22px;border:1px solid #c3a779;border-radius:15px;display:flex;align-items:center;justify-content:space-between;background:#c3a779;color:#171512;text-align:left;cursor:pointer}
-        .hubPrimary b{font-size:17px;font-weight:650}.hubPrimary b span{margin-left:14px}
-        .hubSearch{background:#17191d;border:1px solid #303238;border-radius:16px;padding:15px 18px}
-        .hubSearchField{height:52px;border-radius:11px;background:#292c32;display:flex;align-items:center;padding:0 15px;gap:10px}
+        .hubPair b{font-size:19px;font-weight:500}.hubPair span{display:none}.hubPair i{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-style:normal;color:#929ba7;font-size:24px}
+        .supportHub .hubPrimary{min-height:88px;padding:0 30px;border:1px solid #292b30;border-radius:19px;display:flex;align-items:center;justify-content:space-between;background:#141519;color:#f5f5f6;text-align:left;cursor:pointer}
+        .hubPrimary b{font-size:19px;font-weight:500}.hubPrimary b span{margin-left:14px}
+        .hubSearch{background:#141519;border:1px solid #292b30;border-radius:19px;padding:14px 16px}
+        .hubSearchField{height:64px;border-radius:12px;background:#292c32;display:flex;align-items:center;padding:0 16px;gap:10px}
         .hubSearchField input{width:100%;background:transparent;border:0;outline:0;color:#f5f4f1;font:inherit;font-size:14px}.hubSearchField input::placeholder{color:#a1a4aa}.hubSearchField span{font-size:24px;color:#a4adb7}
-        .hubSuggestions{display:grid}.hubSuggestions button{background:transparent;border:0;border-bottom:1px solid #303238;color:#f1f0ed;padding:15px 0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;line-height:1.45;cursor:pointer}.hubSuggestions button:last-child{border:0}.hubSuggestions button span{color:#a4adb7;font-size:22px;line-height:18px}
-        .hubFeedback{width:100%;min-height:48px;background:transparent;border:1px solid #303238;border-radius:11px;color:#c3a779;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:13px;cursor:pointer}
-        .helpItem{padding:17px 0;border-bottom:1px solid #303238}.helpItem summary{list-style:none;cursor:pointer;display:grid;gap:7px}.helpItem summary::-webkit-details-marker{display:none}.helpItem small{color:#c3a779;font-size:10px;text-transform:uppercase;letter-spacing:1px}.helpItem b{font-size:14px;font-weight:600}.helpItem p{font-size:13px;line-height:1.7;color:#b6b7bb;margin:12px 0 0}.foot{font-size:11px;color:#858990;text-align:center;margin:22px 0 0;line-height:1.6}
-        @media(max-width:620px){.topbar{height:48px;min-height:48px}.topbarInner{padding:0 17px}.wrap{padding:12px 16px 42px}.workspaceHead{padding:19px 18px}.conversationList{padding:0 18px}.startArea{padding:21px 18px}.compose,.reply{gap:8px}.send{padding:0 16px}.chatHead{padding:18px}.messages{padding:19px 18px;min-height:210px}.reply{padding:14px 18px 18px}.bubble{max-width:88%}.hubPair{padding:0 16px}.hubPair button{min-height:72px}.hubPair b{font-size:16px}.supportHub .hubPrimary{min-height:72px;padding:0 18px}.hubPrimary b{font-size:16px}.hubSearch{padding:13px 15px}}
+        .hubSuggestions{display:grid}.hubSuggestions button{background:transparent;border:0;border-bottom:1px solid transparent;color:#f1f0ed;padding:17px 0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;line-height:1.45;cursor:pointer}.hubSuggestions button:last-child{border:0}.hubSuggestions button span{color:#a4adb7;font-size:24px;line-height:18px}
+        .hubFeedback{width:100%;min-height:48px;background:transparent;border:1px solid #303238;border-radius:11px;color:#c3a779;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:13px;cursor:pointer}.hubArticles{display:grid;gap:14px}.hubArticle{display:grid;gap:9px;text-align:left;padding:24px 22px;background:#141519;border:1px solid #292b30;border-radius:19px;color:#f4f4f5;cursor:pointer}.hubArticle b{font-size:16px;font-weight:600;line-height:1.4}.hubArticle span{font-size:14px;line-height:1.6;color:#a1a4aa}
+        .helpItem{padding:22px 20px;border:1px solid #292b30;border-radius:18px;background:#141519;margin:0 0 14px}.helpItem summary{list-style:none;cursor:pointer;display:grid;gap:7px}.helpItem summary::-webkit-details-marker{display:none}.helpItem small{color:#c3a779;font-size:10px;text-transform:uppercase;letter-spacing:1px}.helpItem b{font-size:14px;font-weight:600}.helpItem p{font-size:13px;line-height:1.7;color:#b6b7bb;margin:12px 0 0}.foot{font-size:11px;color:#858990;text-align:center;margin:22px 0 0;line-height:1.6}
+        @media(max-width:620px){.topbar{height:48px;min-height:48px}.topbarInner{padding:0 17px}.wrap{padding:12px 16px 42px}.workspaceHead{padding:19px 18px}.conversationList{padding:0 18px}.startArea{padding:21px 18px}.compose,.reply{gap:8px}.send{padding:0 16px}.chatHead{padding:18px}.messages{padding:19px 18px;min-height:210px}.reply{padding:14px 18px 18px}.bubble{max-width:88%}.hubPair{padding:0 22px}.hubPair button{min-height:78px}.hubPair b{font-size:18px}.supportHub .hubPrimary{min-height:78px;padding:0 22px}.hubPrimary b{font-size:18px}.hubSearch{padding:13px 14px}.hubSearchField{height:58px}.hubSuggestions button{font-size:15px;padding:15px 0}.intro{margin-bottom:52px}}
         @media(max-width:390px){.compose,.reply{flex-direction:column;align-items:stretch}.send{width:100%;min-height:46px}.route{max-width:none}.workspaceHead{align-items:flex-start}}
 `}</style>
 
-      <header className="topbar"><div className="topbarInner"><span className="brand">{fixedBusiness ? currentBusiness?.name.toUpperCase() : "YOU & I GROUP"}</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"}>← &nbsp;{fixedBusiness ? "Business Home" : "Group Home"}</Link></div></header>
+      <header className="topbar"><div className="topbarInner"><img className="brandLogo" src={fixedBusiness ? `/logos/${initialBusinessSlug === "sweep-feet" ? "sweep-feet" : initialBusinessSlug}.svg` : "/logos/creation.svg"} alt={currentBusiness?.name || "You & I Group"} /><div className="teamActions" aria-label="Support team"><span className="teamAvatar">YI</span><span className="teamAvatar">SC</span><span className="teamAvatar">CS</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"} aria-label="Close support">×</Link></div></div></header>
       <div className="wrap">
         <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? <>Hello there 👋,<br/>How can we help?</> : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? `Find answers, continue a conversation or speak directly with ${currentBusiness?.name || "our support team"}.` : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>
         {error && <div className="error" role="alert">{error}</div>}
         {view === "home" && <div className="supportHub">
           <div className="hubPair">
-            <button onClick={() => { setView("messages"); setSelected(null); void loadConversations(); }}><b>Messages</b><span>Continue a previous conversation.</span><i aria-hidden="true">▤</i></button>
+            <button onClick={() => { setView("messages"); setSelected(null); void loadConversations(); }}><b>Messages</b><span>Continue a previous conversation.</span><i aria-hidden="true">▰</i></button>
             <button onClick={() => setView("help")}><b>Help</b><span>Browse answers and common questions.</span><i aria-hidden="true">?</i></button>
           </div>
           <button className="hubPrimary" onClick={() => { setSelected(null); setView("messages"); }}><b>Send us a message</b><b aria-hidden="true">➤</b></button>
@@ -265,7 +269,9 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
               {helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).slice(0,4).map(item=><button key={item[1]} onClick={()=>setView("help")}>{item[1]} <span aria-hidden="true">›</span></button>)}
             </div>
           </section>
-          <button className="hubFeedback" onClick={()=>setView("feedback")}>Feedback &amp; suggestions <span>→</span></button>
+          <div className="hubArticles">
+            {helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).slice(0,4).map(item=><button className="hubArticle" key={item[1]} onClick={()=>setView("help")}><b>{item[1]}</b><span>{item[2]}</span></button>)}
+          </div>
         </div>}
         {view === "help" && <section className="workspace"><div className="startArea"><input className="route" style={{maxWidth:"100%"}} placeholder="Search for help…" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)}/>{helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).map(x=><details className="helpItem" key={x[1]}><summary><small>{x[0]}</small><b>{x[1]}</b></summary><p>{x[2]}</p></details>)}<button className="send" onClick={()=>setView("messages")}>Still need help? Contact our team</button></div></section>}
         {view === "feedback" && <section className="workspace"><div className="startArea"><h2 className="startTitle">Your feedback matters</h2><p className="startHint">Choose the business your feedback relates to. It will be sent to that team's support inbox.</p>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)}>{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<textarea className="composeInput" value={message} onChange={e=>setMessage(e.target.value)} placeholder="Share your feedback or suggestion…" rows={4}/><button className="send" disabled={busy||!message.trim()} onClick={()=>void createFeedback()}>Submit feedback</button></div></section>}
