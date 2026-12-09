@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
           }
         },
         select: {
-          id: true, reference: true, totalKobo: true,
+          id: true, reference: true, status: true, totalKobo: true,
           business: { select: { name: true } }
         }
       });
