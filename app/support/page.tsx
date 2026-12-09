@@ -14,7 +14,7 @@ export default function SupportPage() {
   const [businessSlug,setBusinessSlug]=useState("creation"), [subject,setSubject]=useState(""), [message,setMessage]=useState(""), [orderReference,setOrderReference]=useState("");
   const [name,setName]=useState(""), [email,setEmail]=useState(""), [phone,setPhone]=useState("");
   const [reply,setReply]=useState(""), [busy,setBusy]=useState(false), [error,setError]=useState("");
-  const headers=(token=guestToken)=>token?{"x-support-access-token":token}:{};
+  const headers=(token=guestToken):Record<string,string>=>token?{"x-support-access-token":token}:{};
   const loadList=useCallback(async()=>{try{const r=await fetch("/api/support",{cache:"no-store"});if(r.ok){const d=await r.json();setConversations(d.conversations||[]);setSignedIn(true)}else setSignedIn(false)}catch{}},[]);
   const loadDetail=useCallback(async(id:string,token=guestToken)=>{try{const saved=token||localStorage.getItem("yi_support_guest_"+id)||"";const r=await fetch("/api/support/"+id,{headers:headers(saved),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load conversation");setSelected(d.conversation)}catch(e){setError(e instanceof Error?e.message:"Unable to load conversation")}},[guestToken]);
   useEffect(()=>{void loadList()},[loadList]);
