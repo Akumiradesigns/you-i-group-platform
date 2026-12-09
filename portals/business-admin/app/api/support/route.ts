@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";\nimport { randomBytes } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
 
@@ -47,7 +47,7 @@ export async function POST(request:NextRequest){
     const conversation=await s.db`SELECT "id","status" FROM public."Conversation" WHERE "id"=${id} AND "businessId"=ANY(${ids}::text[]) LIMIT 1`;
     if(!conversation.length)return NextResponse.json({error:"Conversation not found."},{status:404});
     if(message){
-      await s.db`INSERT INTO public."ChatMessage" ("id","conversationId","senderType","body","createdAt") VALUES (${"chat_"+crypto.randomUUID().replaceAll("-","")},${id},'STAFF',${message},NOW())`;
+      await s.db`INSERT INTO public."ChatMessage" ("id","conversationId","senderType","body","createdAt") VALUES (${"chat_"+randomBytes(16).toString("hex")},${id},'STAFF',${message},NOW())`;
       await s.db`UPDATE public."Conversation" SET "status"='WAITING_FOR_CUSTOMER',"updatedAt"=NOW() WHERE "id"=${id}`;
     }
     if(["OPEN","ASSIGNED","WAITING_FOR_CUSTOMER","RESOLVED","CLOSED"].includes(status)){
