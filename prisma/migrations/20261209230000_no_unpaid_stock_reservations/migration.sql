@@ -48,6 +48,36 @@ BEGIN
   END IF;
 
   IF v_order."status" = 'PENDING_PAYMENT' AND p_status = 'PAID' THEN
+    -- Vehicles are not held for unpaid orders. The first confirmed payment
+    -- marks the vehicle sold; another pending order for the same vehicle blocks it.
+    FOR v_item IN
+      SELECT oi."sku", oi."productName"
+        FROM public."OrderItem" oi
+       WHERE oi."orderId" = v_order."id"
+         AND oi."sku" LIKE 'VEH-%'
+       ORDER BY oi."sku"
+    LOOP
+      UPDATE public."Vehicle" v
+         SET "availability" = 'SOLD'::"VehicleAvailability",
+             "updatedAt" = NOW()
+       WHERE v."id" = SUBSTRING(v_item."sku" FROM 5)
+         AND v."businessId" = p_business_id
+         AND v."isActive" = TRUE
+         AND v."availability" IN ('AVAILABLE'::"VehicleAvailability", 'RESERVED'::"VehicleAvailability")
+         AND NOT EXISTS (
+           SELECT 1
+             FROM public."OrderItem" other_item
+             JOIN public."Order" other_order ON other_order."id" = other_item."orderId"
+            WHERE other_item."sku" = v_item."sku"
+              AND other_order."id" <> v_order."id"
+              AND other_order."status" = 'PENDING_PAYMENT'
+         );
+
+      IF NOT FOUND THEN
+        RAISE EXCEPTION 'VEHICLE_UNAVAILABLE: %', v_item."productName";
+      END IF;
+    END LOOP;
+
     -- Lock/update the parent product first. This serializes concurrent sales
     -- of different variants belonging to the same product.
     FOR v_item IN
