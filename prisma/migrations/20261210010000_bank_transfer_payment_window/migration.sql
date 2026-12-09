@@ -1,9 +1,9 @@
 ALTER TABLE public."Order"
-  ADD COLUMN "paymentExpiresAt" TIMESTAMP(3),
-  ADD COLUMN "paymentReportedAt" TIMESTAMP(3);
+  ADD COLUMN IF NOT EXISTS "paymentExpiresAt" TIMESTAMP(3),
+  ADD COLUMN IF NOT EXISTS "paymentReportedAt" TIMESTAMP(3);
 
-CREATE INDEX "Order_paymentExpiresAt_idx"
+CREATE INDEX IF NOT EXISTS "Order_paymentExpiresAt_idx"
   ON public."Order" ("paymentExpiresAt");
 
-CREATE INDEX "Order_paymentReportedAt_idx"
+CREATE INDEX IF NOT EXISTS "Order_paymentReportedAt_idx"
   ON public."Order" ("paymentReportedAt");
