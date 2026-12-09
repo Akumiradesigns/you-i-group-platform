@@ -31,7 +31,7 @@ Increase and decrease directions are determined by the movement type. Users ente
 
 - The migration is additive and has not been applied to any database.
 - Existing stock quantities have not been backfilled as opening balances. This avoids inventing historical dates or movements. An authorised administrator can record an opening balance when ready to establish the ledger baseline.
-- Customer orders validate current product and variant stock when submitted, but they do not reserve or deduct stock while awaiting payment. A pending unpaid order therefore does not reduce stock available to other customers.
+- Cart availability is refreshed from current product and variant stock when the cart is opened, revisited or remains active. Order submission validates stock again, but does not reserve or deduct it while awaiting payment. A pending unpaid order therefore does not reduce stock available to other customers.
 - When the business confirms actual payment, the database rechecks current product and variant stock and atomically deducts the order quantity. It writes one SALE movement per product line together with the PAID status and audit history. If stock is insufficient, the entire confirmation fails and no successful payment record is created.
 - Unpaid cancellations do not release stock because new orders do not hold stock. Paid orders do not automatically restore stock on cancellation/refund; record a RETURN only after goods are physically received and accepted. Orders cannot be moved backwards to PENDING_PAYMENT.
 - Older reservation records are historical data and are not automatically deleted or released by this workflow. They must not be treated as stock held for new unpaid orders.
