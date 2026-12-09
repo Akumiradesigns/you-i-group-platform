@@ -22,6 +22,7 @@ export default function ManagementHomepage() {
     <main className="ym-site">
       <header className="ym-nav">
         <Link href="/business/management" className="ym-brand" aria-label="You & I Management home">
+            <img src="/logos/management.svg" alt="You & I Management" />
           </Link>
         <nav className="ym-nav-links" aria-label="Main navigation">
           <a href="#ym-world">What We Do</a>
