@@ -23,7 +23,7 @@ export async function GET() {
     if ("error" in ctx) return ctx.error;
     const projects = await ctx.sql`
       SELECT sr."id", sr."reference", sr."serviceName", sr."description", sr."status",
-             sr."customerName", sr."customerPhone", sr."customerAddress", sr."quotationKobo", sr."quotationNotes", sr."inspectionAt", sr."createdAt",
+             sr."customerName", sr."customerPhone", sr."customerAddress", COALESCE(c."email",'') AS "customerEmail", sr."quotationKobo", sr."quotationNotes", sr."inspectionAt", sr."createdAt",
              COALESCE((
                SELECT jsonb_agg(jsonb_build_object(
                  'id', pu."id", 'title', pu."title", 'details', pu."details",
@@ -32,6 +32,7 @@ export async function GET() {
                FROM public."ProjectUpdate" pu WHERE pu."serviceRequestId"=sr."id"
              ), '[]'::jsonb) AS updates
       FROM public."ServiceRequest" sr
+      LEFT JOIN public."Customer" c ON c."id"=sr."customerId"
       WHERE sr."businessId"=${ctx.business.id}
       ORDER BY sr."createdAt" DESC
       LIMIT 250
@@ -51,11 +52,15 @@ export async function PATCH(request: NextRequest) {
     const serviceRequestId = clean(body.serviceRequestId, 120);
     const status = clean(body.status, 40);
     const quotationNotes = clean(body.quotationNotes, 5000);
+    const customerEmail = clean(body.customerEmail, 254).toLowerCase();
     const inspectionAtRaw = clean(body.inspectionAt, 40);
     const quotationNaira = body.quotationNaira;
     const allowedStatuses = ["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"];
     if (!serviceRequestId || !allowedStatuses.includes(status)) {
       return NextResponse.json({ error: "Choose a valid project status." }, { status: 400 });
+    }
+    if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      return NextResponse.json({ error: "Enter a valid customer email address." }, { status: 400 });
     }
     const hasQuote = quotationNaira !== undefined && quotationNaira !== null && String(quotationNaira).trim() !== "";
     const quote = hasQuote ? Number(quotationNaira) : null;
@@ -65,6 +70,31 @@ export async function PATCH(request: NextRequest) {
     const inspectionAt = inspectionAtRaw ? new Date(inspectionAtRaw) : null;
     if (inspectionAtRaw && (!inspectionAt || Number.isNaN(inspectionAt.getTime()))) {
       return NextResponse.json({ error: "Enter a valid inspection date and time." }, { status: 400 });
+    }
+    const currentRows = await ctx.sql`
+      SELECT sr."id",sr."status",CAST(sr."quotationKobo" AS TEXT) AS "quotationKobo",sr."inspectionAt",
+        sr."customerId",sr."customerName",sr."customerPhone",COALESCE(c."email",'') AS "customerEmail"
+      FROM public."ServiceRequest" sr
+      LEFT JOIN public."Customer" c ON c."id"=sr."customerId"
+      WHERE sr."id"=${serviceRequestId} AND sr."businessId"=${ctx.business.id} LIMIT 1
+    `;
+    if (!currentRows.length) return NextResponse.json({ error: "Project not found in Structural." }, { status: 404 });
+    const current = currentRows[0];
+    let recipientEmail = customerEmail || String(current.customerEmail || "");
+    if (customerEmail) {
+      let customerId = current.customerId ? String(current.customerId) : "";
+      if (!customerId) {
+        const matches = await ctx.sql`SELECT "id" FROM public."Customer" WHERE "phone"=${current.customerPhone} ORDER BY "createdAt" ASC LIMIT 1`;
+        if (matches.length) customerId = String(matches[0].id);
+        else customerId = "cus_" + randomUUID();
+      }
+      const existingCustomer = await ctx.sql`SELECT "id" FROM public."Customer" WHERE "id"=${customerId} LIMIT 1`;
+      if (existingCustomer.length) {
+        await ctx.sql`UPDATE public."Customer" SET "name"=${current.customerName},"email"=${customerEmail},"phone"=${current.customerPhone},"updatedAt"=NOW() WHERE "id"=${customerId}`;
+      } else {
+        await ctx.sql`INSERT INTO public."Customer" ("id","name","email","phone","createdAt","updatedAt") VALUES (${customerId},${current.customerName},${customerEmail},${current.customerPhone},NOW(),NOW())`;
+      }
+      await ctx.sql`UPDATE public."ServiceRequest" SET "customerId"=${customerId},"updatedAt"=NOW() WHERE "id"=${serviceRequestId} AND "businessId"=${ctx.business.id}`;
     }
     const id = randomUUID();
     const rows = await ctx.sql`
@@ -90,7 +120,25 @@ export async function PATCH(request: NextRequest) {
       SELECT saved.* FROM saved INNER JOIN audited ON TRUE
     `;
     if (!rows.length) return NextResponse.json({ error: "Project not found in Structural." }, { status: 404 });
-    return NextResponse.json({ project: rows[0] });
+    const statusChanged = String(current.status) !== status;
+    const quoteChanged = hasQuote && String(current.quotationKobo ?? "") !== String(Math.round((quote ?? 0) * 100));
+    const inspectionChanged = inspectionAtRaw !== "" && String(current.inspectionAt ?? "") !== String(inspectionAt?.toISOString() ?? "");
+    if (recipientEmail && process.env.RESEND_API_KEY && (statusChanged || quoteChanged || inspectionChanged)) {
+      try {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: "You & I Group <orders@notify.youandicreation.site>",
+            to: [recipientEmail],
+            subject: `Structural project update — ${rows[0].reference}`,
+            html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#292720;max-width:600px;margin:auto"><h2>Project update</h2><p>Hello ${String(current.customerName).replace(/&/g,"&amp;").replace(/</g,"&lt;")},</p><p>Your Structural project <strong>${rows[0].reference}</strong> has been updated.</p><p><strong>Status:</strong> ${status.replaceAll("_"," ")}${hasQuote ? `<br><strong>Quotation:</strong> ₦${Number(quote).toLocaleString("en-NG")}` : ""}${inspectionAtRaw ? `<br><strong>Inspection:</strong> ${inspectionAt?.toLocaleString("en-NG")}` : ""}</p><p>Our team will contact you if any further action is required.</p><p>You &amp; I Structural</p></div>`
+          })
+        });
+        if (!response.ok) console.error("Structural project email was not accepted by Resend", response.status, await response.text());
+      } catch (emailError) { console.error("Structural project email failed", emailError); }
+    }
+    return NextResponse.json({ project: { ...rows[0], customerEmail: recipientEmail } });
   } catch (error) {
     console.error("Structural project details update failed", error);
     return NextResponse.json({ error: "Unable to update Structural project details." }, { status: 500 });
