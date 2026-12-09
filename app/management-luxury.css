@@ -507,3 +507,30 @@
  .ym-discipline-image-mark{right:15px;bottom:15px}
  .ym-world-endnote{font-size:7px;gap:12px;letter-spacing:.12em}
 }
+
+
+/* Clear hierarchy and numbering for the Management page */
+.ym-intro{padding-bottom:66px !important}
+.ym-intro-layout h2{font-size:clamp(42px,5.2vw,72px) !important}
+.ym-world{padding-top:76px !important}
+.ym-world-heading{margin-bottom:48px !important}
+.ym-world-heading h2{font-size:clamp(44px,5.5vw,76px) !important}
+.ym-discipline-image-index{display:none !important}
+.ym-discipline-meta{font-size:10px !important;letter-spacing:.12em !important}
+.ym-discipline-meta>span{font-size:11px !important;font-weight:700}
+.ym-discipline-meta i{display:block;flex:0 0 24px}
+@media(max-width:800px){
+ .ym-intro{padding:72px 20px 44px !important}
+ .ym-intro-layout{margin-top:34px !important;gap:24px !important}
+ .ym-intro-layout h2{font-size:clamp(38px,9vw,50px) !important;line-height:1.02 !important}
+ .ym-intro-copy .ym-lead{font-size:19px !important}
+ .ym-intro-copy p:not(.ym-lead){font-size:14px !important;line-height:1.75 !important}
+ .ym-intro-image{margin-top:34px !important;height:58vw !important;max-height:340px !important}
+ .ym-world{padding:54px 20px 64px !important}
+ .ym-world-heading{margin-bottom:30px !important}
+ .ym-world-heading h2{font-size:clamp(40px,9.5vw,52px) !important;line-height:1 !important}
+ .ym-world-heading>p{font-size:14px !important;line-height:1.75 !important}
+ .ym-discipline-image-index{display:none !important}
+ .ym-discipline-meta{font-size:8px !important;letter-spacing:.1em !important}
+ .ym-discipline-meta>span{font-size:9px !important}
+}
