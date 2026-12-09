@@ -5103,7 +5103,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     height:42px;
     margin-left:auto;
   }
-  .business-landing:not(.business-landing-structural) .landing-mobile-menu summary{
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu-toggle{
     display:grid;
     place-items:center;
     width:42px;
@@ -5114,7 +5114,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     border-radius:3px;
     background:#fff;
   }
-  .business-landing:not(.business-landing-structural) .landing-mobile-menu summary::-webkit-details-marker{display:none}
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu-toggle{appearance:none;-webkit-appearance:none;padding:0;color:inherit;font:inherit;cursor:pointer}
   .business-landing:not(.business-landing-structural) .landing-menu-icon{
     display:flex;
     width:19px;
@@ -5260,19 +5260,14 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     z-index:50;
     align-self:center;
   }
-  .business-landing:not(.business-landing-structural) .landing-mobile-menu summary{
+  .business-landing:not(.business-landing-structural) .landing-mobile-menu-toggle{
     position:relative;
     z-index:52;
     pointer-events:auto;
     -webkit-tap-highlight-color:transparent;
     user-select:none;
   }
-  .business-landing:not(.business-landing-structural) .landing-mobile-menu:not([open]) .landing-mobile-links{
-    display:none!important;
-  }
-  .business-landing:not(.business-landing-structural) .landing-mobile-menu[open] .landing-mobile-links{
-    display:flex!important;
-  }
+  .business-landing:not(.business-landing-structural) 
   .business-landing:not(.business-landing-structural) .landing-mobile-links{
     z-index:60;
     pointer-events:auto;
