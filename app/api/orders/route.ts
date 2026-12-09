@@ -17,7 +17,9 @@ function escapeHtml(value: string) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const businessSlug = clean(body.businessSlug, 80);\n    const paymentMethod = clean(body.paymentMethod, 32);\n    if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
+    const businessSlug = clean(body.businessSlug, 80);
+    const paymentMethod = clean(body.paymentMethod, 32);
+    if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
     const deliveryAddress = clean(body.deliveryAddress, 1000);
     const requestedItems = Array.isArray(body.items) ? body.items : [];
 
@@ -272,7 +274,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const knownErrors: Record<string, string> = {
-      BUSINESS_NOT_FOUND: "This business is not currently available.",\n      PAYMENT_METHOD_REQUIRED: "Choose an available payment method to continue.",\n      PAYMENT_METHOD_UNAVAILABLE: "That payment method is not currently available for this business.",
+      BUSINESS_NOT_FOUND: "This business is not currently available.",
+      PAYMENT_METHOD_REQUIRED: "Choose an available payment method to continue.",
+      PAYMENT_METHOD_UNAVAILABLE: "That payment method is not currently available for this business.",
       CART_CHANGED: "One or more products are no longer available. Please refresh your cart.",
       VARIANT_UNAVAILABLE: "A selected product option is no longer available. Please update your cart.",
       CHOOSE_VARIANT: "Please select an option for each product before checkout.",
