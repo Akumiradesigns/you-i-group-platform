@@ -26,6 +26,11 @@ export default function CustomerAccountPage(){
   const [ordersLoading,setOrdersLoading]=useState(true);
   const [error,setError]=useState("");
   const [ordersError,setOrdersError]=useState("");
+  const [editing,setEditing]=useState(false);
+  const [profileDraft,setProfileDraft]=useState({name:"",email:"",phone:""});
+  const [profileSaving,setProfileSaving]=useState(false);
+  const [profileMessage,setProfileMessage]=useState("");
+  const [profileError,setProfileError]=useState("");
   useEffect(()=>{
     let active=true;
     (async()=>{
@@ -33,7 +38,10 @@ export default function CustomerAccountPage(){
         const response=await fetch("/api/customer/me",{cache:"no-store"});
         const data=await response.json();
         if(!response.ok)throw new Error("Please sign in to view your account.");
-        if(active)setAccount(data.account as Account);
+        if(active){
+          setAccount(data.account as Account);
+          setProfileDraft({name:data.account.name,email:data.account.email,phone:data.account.phone});
+        }
         try{
           const orderResponse=await fetch("/api/customer/orders",{cache:"no-store"});
           const orderData=await orderResponse.json();
@@ -50,6 +58,17 @@ export default function CustomerAccountPage(){
     })();
     return()=>{active=false;};
   },[]);
+  async function saveProfile(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault();setProfileSaving(true);setProfileError("");setProfileMessage("");
+    try{
+      const response=await fetch("/api/customer/me",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(profileDraft)});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Could not update your profile.");
+      setAccount(data.account as Account);setProfileDraft({name:data.account.name,email:data.account.email,phone:data.account.phone});
+      setEditing(false);setProfileMessage("Your account details have been updated.");
+    }catch(e){setProfileError(e instanceof Error?e.message:"Could not update your profile.");}
+    finally{setProfileSaving(false);}
+  }
   async function logout(){await fetch("/api/customer/logout",{method:"POST"});router.replace("/customer/login");router.refresh();}
   return <main style={{minHeight:"100svh",background:"#f7f4ee",color:"#25231f"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"22px clamp(20px,5vw,72px)",borderBottom:"1px solid #e6dfd4"}}><Link href="/" style={{color:"inherit",textDecoration:"none",fontWeight:700,letterSpacing:".08em"}}>YOU &amp; I GROUP</Link><Link href="/customer" style={{color:"inherit"}}>Customer portal</Link></header>
@@ -57,8 +76,18 @@ export default function CustomerAccountPage(){
       <p style={{color:"#9a7845",letterSpacing:".16em",fontSize:11,fontWeight:700}}>YOUR ACCOUNT</p><h1 style={{font:"400 clamp(38px,6vw,58px)/1.08 Georgia,serif",margin:"12px 0 28px"}}>Account overview</h1>
       {loading?<p>Loading your account…</p>:error?<div style={{background:"#fffdf9",padding:24,border:"1px solid #e6dfd4"}}><p>{error}</p><Link href="/customer/login" style={{color:"#8a6938"}}>Sign in</Link></div>:account&&<>
         <section style={{background:"#fffdf9",border:"1px solid #e6dfd4",padding:"clamp(22px,4vw,34px)"}}>
-          <h2 style={{font:"400 28px Georgia,serif",marginTop:0}}>{account.name}</h2>
-          <p style={{color:"#68635b"}}>{account.email}</p><p style={{color:"#68635b"}}>{account.phone}</p>
+          {editing?<form onSubmit={saveProfile} style={{display:"grid",gap:13,maxWidth:520}}>
+            <label style={{display:"grid",gap:6,fontSize:13,fontWeight:600}}>Full name<input required minLength={2} value={profileDraft.name} onChange={e=>setProfileDraft({...profileDraft,name:e.target.value})} style={{padding:13,border:"1px solid #cfc5b7",background:"#fff",font:"inherit"}}/></label>
+            <label style={{display:"grid",gap:6,fontSize:13,fontWeight:600}}>Email address<input required type="email" value={profileDraft.email} onChange={e=>setProfileDraft({...profileDraft,email:e.target.value})} style={{padding:13,border:"1px solid #cfc5b7",background:"#fff",font:"inherit"}}/></label>
+            <label style={{display:"grid",gap:6,fontSize:13,fontWeight:600}}>Phone number<input required type="tel" value={profileDraft.phone} onChange={e=>setProfileDraft({...profileDraft,phone:e.target.value})} style={{padding:13,border:"1px solid #cfc5b7",background:"#fff",font:"inherit"}}/></label>
+            {profileError&&<p role="alert" style={{color:"#a33b2d",margin:0}}>{profileError}</p>}
+            <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button type="submit" disabled={profileSaving} style={{padding:"12px 18px",background:"#292720",border:0,color:"#fff"}}>{profileSaving?"Saving…":"Save changes"}</button><button type="button" onClick={()=>{setEditing(false);setProfileDraft({name:account.name,email:account.email,phone:account.phone});setProfileError("");}} style={{padding:"12px 18px",background:"transparent",border:"1px solid #b8ad9e",color:"#292720"}}>Cancel</button></div>
+          </form>:<>
+            <h2 style={{font:"400 28px Georgia,serif",marginTop:0}}>{account.name}</h2>
+            <p style={{color:"#68635b"}}>{account.email}</p><p style={{color:"#68635b"}}>{account.phone}</p>
+            <button onClick={()=>{setEditing(true);setProfileMessage("");}} style={{marginTop:12,padding:"12px 18px",background:"transparent",border:"1px solid #b8ad9e",color:"#292720"}}>Edit profile</button>
+          </>}
+          {profileMessage&&<p role="status" style={{color:"#3b7548",marginBottom:0}}>{profileMessage}</p>}
           <button onClick={logout} style={{marginTop:12,padding:"12px 18px",background:"transparent",border:"1px solid #b8ad9e",color:"#292720"}}>Sign out</button>
         </section>
         <section style={{marginTop:34}}>
