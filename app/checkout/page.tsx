@@ -41,7 +41,6 @@ export default function CheckoutPage() {
   const visibleItems = useMemo(() => items.filter(item => item.businessSlug === businessSlug), [items, businessSlug]);
   const totalKobo = useMemo(() => visibleItems.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)), [visibleItems]);
   const businessName = visibleItems[0]?.businessName || businessSlug.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
-  const hasVehicle = visibleItems.some(item => item.itemType === "vehicle");
 
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -111,9 +110,8 @@ export default function CheckoutPage() {
                 <p style={{ margin: 0, fontSize: 13, color: "#68635b" }}>Guest checkout is available. <Link href="/customer/login" style={{ color: "#8a6938" }}>Sign in instead</Link></p>
               </>}
               <label style={labelStyle}>Delivery address<textarea required value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} rows={4} style={{ ...fieldStyle, resize: "vertical" }} placeholder="House number, street, area, city and state" autoComplete="street-address" /></label>
-              {hasVehicle && <p role="alert" style={{ color: "#a33b2d", lineHeight: 1.6 }}>Vehicle enquiries are arranged directly with YOU &amp; I Autos. Remove the vehicle from your cart to continue with product checkout.</p>}
               {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
-              <button disabled={loading || hasVehicle} style={{ padding: 16, border: 0, background: loading || hasVehicle ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasVehicle ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
+              <button disabled={loading} style={{ padding: 16, border: 0, background: loading ? "#aaa49a" : "#292720", color: "#fff", cursor: loading ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
               <small style={{ color: "#777064", lineHeight: 1.5 }}>Placing this order does not charge your card. The business will confirm payment and delivery arrangements with you.</small>
             </form>
             <aside style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: 24 }}>
