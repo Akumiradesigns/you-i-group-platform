@@ -13,6 +13,17 @@ function validStatus(value: string, allowed: string[]) { if (!allowed.includes(v
 function dateValue(v: unknown) { const raw=str(v); if(!raw)return null; const d=new Date(raw); if(Number.isNaN(d.getTime()))throw new Error("Enter a valid date and time."); return d; }
 function nairaToKobo(v: unknown) { const raw=str(v); const n=Number(raw||0); if(!Number.isFinite(n)||n<0)throw new Error("Enter a valid non-negative price."); return BigInt(Math.round(n*100)).toString(); }
 function stockValue(v: unknown) { const raw=str(v); const n=Number(raw); if(!raw||!Number.isInteger(n)||n<0)throw new Error("Stock must be a non-negative whole number."); return n; }
+function escapeHtml(value: string) { return value.replace(/[&<>"\']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "\'":"&#39;" }[char] ?? char)); }
+async function sendPaymentConfirmationEmail(sql: any, orderId: string) {
+  if (!process.env.RESEND_API_KEY) return;
+  const rows = await sql`SELECT o."reference",o."customerName",o."customerEmail",o."totalKobo",b."name" AS "businessName" FROM public."Order" o JOIN public."Business" b ON b."id"=o."businessId" WHERE o."id"=${orderId} LIMIT 1`;
+  const order = rows[0]; if (!order?.customerEmail) return;
+  const amount = new Intl.NumberFormat("en-NG", { style:"currency", currency:"NGN", maximumFractionDigits:2 }).format(Number(order.totalKobo)/100);
+  const reference = String(order.reference);
+  const html = `<div style="font-family:Arial,sans-serif;color:#171717;max-width:600px;margin:auto;line-height:1.6"><h1 style="font-size:24px">Payment confirmed</h1><p>Hello ${escapeHtml(String(order.customerName))},</p><p>We have confirmed your payment for your order with <strong>${escapeHtml(String(order.businessName))}</strong>.</p><p><strong>Tracking code:</strong> ${escapeHtml(reference)}<br><strong>Amount received:</strong> ${amount}<br><strong>Payment status:</strong> Confirmed</p><p>To track your order, visit <a href="https://you-i-group-platform-production.up.railway.app/track-order">your order tracking page</a> and enter this tracking code together with the phone number used at checkout.</p><p>Regards,<br>You &amp; I Group</p></div>`;
+  const response = await fetch("https://api.resend.com/emails", { method:"POST", headers:{ Authorization:`Bearer ${process.env.RESEND_API_KEY}`, "Content-Type":"application/json" }, body:JSON.stringify({ from:"You & I Group <orders@notify.youandicreation.site>", to:[String(order.customerEmail)], subject:`Payment confirmed — tracking code ${reference}`, html }) });
+  if (!response.ok) console.error("Payment confirmation email was not accepted by Resend", response.status, await response.text());
+}
 
 async function context() {
   const {data}=await auth.getSession(); const email=data?.user?.email?.toLowerCase()||"";
@@ -103,8 +114,17 @@ export async function PATCH(request:Request) {
     }
     if(resource==="orders"){
       const status=validStatus(str(b.status),orderStatuses);
+      const before=await sql`SELECT "id","status" FROM public."Order" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`;
+      if(!before.length)throw new Error("Order not found.");
+      const wasPaid=String(before[0].status)==="PAID";
       const rows=await sql`UPDATE public."Order" SET "status"=${status},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","reference","status"`;
-      if(!rows.length)throw new Error("Order not found.");return NextResponse.json({record:rows[0]});
+      const order=rows[0];
+      await sql`INSERT INTO public."OrderStatusUpdate" ("id","orderId","status","note","visibleToCustomer","createdAt") VALUES (${"osu_"+randomUUID()},${id},${status},${status==="PAID"?"Your payment has been confirmed. Your tracking code is "+String(order.reference)+".":"Your order status has been updated to "+status.replace(/_/g," ").toLowerCase()+"."},TRUE,NOW())`;
+      if(status==="PAID"&&!wasPaid){
+        try { await sendPaymentConfirmationEmail(sql,id); }
+        catch(emailError){ console.error("Payment confirmation email failed",emailError); }
+      }
+      return NextResponse.json({record:order});
     }
     return NextResponse.json({error:"Unknown Sweep Feet record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to update record.";return NextResponse.json({error:message},{status:400});}
