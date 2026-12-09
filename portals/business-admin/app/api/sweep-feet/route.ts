@@ -8,7 +8,7 @@ type Body = Record<string, unknown>;
 const str = (v: unknown) => typeof v === "string" ? v.trim() : "";
 const nullable = (v: unknown) => str(v) || null;
 const serviceStatuses = ["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"];
-const orderStatuses = ["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
+const orderStatuses = ["PENDING_PAYMENT","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
 function validStatus(value: string, allowed: string[]) { if (!allowed.includes(value)) throw new Error("Choose a valid status."); return value; }
 function dateValue(v: unknown) { const raw=str(v); if(!raw)return null; const d=new Date(raw); if(Number.isNaN(d.getTime()))throw new Error("Enter a valid date and time."); return d; }
 function nairaToKobo(v: unknown) { const raw=str(v); const n=Number(raw||0); if(!Number.isFinite(n)||n<0)throw new Error("Enter a valid non-negative price."); return BigInt(Math.round(n*100)).toString(); }
