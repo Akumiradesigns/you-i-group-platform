@@ -77,7 +77,7 @@ export default function ManagementHomepage() {
           </div>
         </div>
         <div className="ym-intro-image">
-          <img src={serviceImage("management", "Brand Management")} alt="Creative brand direction and management" loading="lazy" />
+          <img src={serviceImage("management", "Management Overview")} alt="Creative brand direction and management" loading="lazy" />
           <span>BRAND STRATEGY &amp; DIRECTION</span>
         </div>
       </section>
@@ -112,7 +112,7 @@ export default function ManagementHomepage() {
 
       <section className="ym-manifesto">
         <div className="ym-manifesto-image">
-          <img src={serviceImage("management", "Talent Management and Representation")} alt="Talent representation and creative collaboration" loading="lazy" />
+          <img src={serviceImage("management", "Management Philosophy")} alt="Talent representation and creative collaboration" loading="lazy" />
           <span>THE HUMAN SIDE OF INFLUENCE</span>
         </div>
         <div className="ym-manifesto-copy">
