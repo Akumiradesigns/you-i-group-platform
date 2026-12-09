@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       const seenBusinesses = new Set<string>();
       const results: Array<{
         reference: string; businessSlug: string; businessName: string;
-        whatsappNumber: string | null; totalKobo: string; paymentMethod: string | null;
+        whatsappNumber: string | null; totalKobo: string; paymentMethod: string | null; paymentExpiresAt: string | null;
         bankTransfer: { bankName: string; accountName: string; accountNumber: string } | null;
         items: Array<{ name: string; quantity: number; unitPriceKobo: string }>;
       }> = [];
@@ -193,6 +193,7 @@ export async function POST(request: NextRequest) {
           whatsappNumber: business.whatsappNumber,
           totalKobo: order.totalKobo.toString(),
           paymentMethod: paymentMethod || null,
+          paymentExpiresAt: paymentMethod === "bank-transfer" ? paymentExpiresAt!.toISOString() : null,
           bankTransfer: bankTransferReady ? { bankName: paymentSettings!.bankName!, accountName: paymentSettings!.bankAccountName!, accountNumber: paymentSettings!.bankAccountNumber! } : null,
           items: orderLines.map((line) => ({
             name: line.productName, quantity: line.quantity,
