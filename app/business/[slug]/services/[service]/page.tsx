@@ -86,6 +86,61 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             </div>
           </section>
         </div>
+ ) : business.slug === "management" ? (
+        <div className="ym-service-editorial">
+          <header className="ym-service-header">
+            <Link href="/business/management" className="ym-service-wordmark">YOU <i>&amp;</i> I <span>MANAGEMENT</span></Link>
+            <nav>
+              <Link href="/business/management">ALL SERVICES <span>↗</span></Link>
+              <MainMenuLink>GROUP HOME</MainMenuLink>
+            </nav>
+          </header>
+          <section className="ym-service-hero">
+            <div className="ym-service-hero-copy">
+              <p className="ym-service-overline">YOU &amp; I MANAGEMENT <span>/</span> {String(business.services.indexOf(serviceName) + 1).padStart(2, "0")} — 07</p>
+              <p className="ym-service-category">PEOPLE. BRANDS. CULTURE.</p>
+              <h1>{serviceName}</h1>
+              <p className="ym-service-lead">{details.intro}</p>
+              <a className="ym-service-hero-link" href="#service-detail">EXPLORE THE SERVICE <span>↓</span></a>
+            </div>
+            <div className="ym-service-hero-image" style={{ backgroundImage: `url("${image}")` }}>
+              <span>01 / THE DISCIPLINE</span>
+            </div>
+          </section>
+          <section className="ym-service-story" id="service-detail">
+            <div className="ym-service-story-label"><span>THE THINKING</span><b>01</b></div>
+            <div className="ym-service-story-copy">
+              <p className="ym-service-kicker">A MORE INTENTIONAL APPROACH</p>
+              <h2>{details.heading}</h2>
+              <p>{details.body}</p>
+            </div>
+            <div className="ym-service-story-aside"><span>Y&amp;I</span><p>We bring direction, relationships and execution together to move the work forward.</p></div>
+          </section>
+          <section className="ym-service-capabilities">
+            <div className="ym-service-capabilities-heading">
+              <p className="ym-service-kicker">02 / WHAT WE BRING</p>
+              <h2>Where the work<br/><em>takes shape.</em></h2>
+              <p>Every engagement is shaped around the people, the ambition and the outcome. These are the areas we can take on with you.</p>
+            </div>
+            <div className="ym-service-capabilities-list">
+              {details.includes.map((item, index) => <article key={item}><span>{String(index + 1).padStart(2, "0")}</span><h3>{item}</h3><b>↗</b></article>)}
+            </div>
+          </section>
+          <section className="ym-service-journey">
+            <div className="ym-service-journey-heading">
+              <p className="ym-service-kicker">03 / WORKING TOGETHER</p>
+              <h2>From first conversation<br/><em>to considered action.</em></h2>
+            </div>
+            <div className="ym-service-journey-list">
+              {details.steps.map((step, index) => <article key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></article>)}
+            </div>
+          </section>
+          <section className="ym-service-contact">
+            <div><p className="ym-service-kicker">04 / START A CONVERSATION</p><h2>Let’s put the<br/><em>right things in motion.</em></h2><p>Tell us what you are building, developing or looking to achieve. We’ll take it from there.</p></div>
+            {whatsapp ? <a href={whatsapp} target="_blank" rel="noreferrer">DISCUSS THIS SERVICE <span>↗</span></a> : <Link href="/business/management">RETURN TO MANAGEMENT <span>↗</span></Link>}
+          </section>
+          <footer className="ym-service-footer"><Link href="/business/management">YOU &amp; I MANAGEMENT</Link><span>{serviceName.toUpperCase()}</span><Link href="/business/management">BACK TO ALL SERVICES ↑</Link></footer>
+        </div>
 ) : business.slug === "structural" ? (
         <div className="structural-service-experience">
           <header className="structural-service-nav">
