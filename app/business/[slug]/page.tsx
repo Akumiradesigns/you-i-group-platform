@@ -90,7 +90,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         <Link href="/" className="landing-nav-group-home" aria-label="Return to You & I Group homepage"><span aria-hidden="true">←</span> GROUP HOME</Link>
       </header>
 
-      <section className={business.slug === "management" ? "landing-hero management-hero" : "landing-hero"} id="business-home">
+      <section className={business.slug === "management" ? "landing-hero management-hero" : business.slug === "creation" ? "landing-hero business-landing-creation" : "landing-hero"} id="business-home">
         {business.slug === "management" && (
           <>
             <video className="management-hero-video" autoPlay muted loop playsInline preload="auto" poster="/management-business-management.jpeg" aria-label="You & I Management brand strategy and creative production film">
