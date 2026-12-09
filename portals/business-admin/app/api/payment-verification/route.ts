@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
     if (!slug) return NextResponse.json({ error: "Choose a business workspace first." }, { status: 400 });
     const ctx = await context(slug);
     if ("response" in ctx) return ctx.response;
-    const orders = await ctx.sql`SELECT o."id", o."reference", o."customerName", o."customerEmail", o."customerPhone", o."totalKobo"::text AS "totalKobo", o."currency", o."createdAt", COALESCE(json_agg(json_build_object('name', i."productName", 'quantity', i."quantity", 'lineTotalKobo', i."lineTotalKobo"::text)) FILTER (WHERE i."id" IS NOT NULL), '[]'::json) AS items
+    const orders = await ctx.sql`SELECT o."id", o."reference", o."customerName", o."customerEmail", o."customerPhone", o."totalKobo"::text AS "totalKobo", o."currency", o."createdAt", o."paymentExpiresAt", o."paymentReportedAt", COALESCE(json_agg(json_build_object('name', i."productName", 'quantity', i."quantity", 'lineTotalKobo', i."lineTotalKobo"::text)) FILTER (WHERE i."id" IS NOT NULL), '[]'::json) AS items
       FROM public."Order" o
       LEFT JOIN public."OrderItem" i ON i."orderId" = o."id"
       WHERE o."businessId" = ${ctx.businessId} AND o."paymentMethod" = 'bank-transfer' AND o."status" = 'PENDING_PAYMENT'
@@ -75,6 +75,7 @@ export async function PATCH(request: NextRequest) {
           (SELECT "reference" FROM public."Order"
            WHERE "id" = ${orderId} AND "businessId" = ${ctx.businessId}
              AND "paymentMethod" = 'bank-transfer' AND "status" = 'PENDING_PAYMENT'
+             AND ("paymentExpiresAt" IS NULL OR ("paymentReportedAt" IS NOT NULL AND "paymentReportedAt" <= "paymentExpiresAt"))
            LIMIT 1),
           'PAID'::"OrderStatus",
           ${"Payment received and verified by " + ctx.businessName + "."},
