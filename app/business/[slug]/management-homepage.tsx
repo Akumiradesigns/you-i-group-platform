@@ -130,7 +130,6 @@ export default function ManagementHomepage() {
 
       <footer className="ym-footer">
         <Link href="/" className="ym-footer-group">YOU &amp; I GROUP OF COMPANIES <span>↗</span></Link>
-        <img src="/logos/management.svg" alt="You & I Management" />
         <span>© {new Date().getFullYear()} YOU &amp; I MANAGEMENT</span>
       </footer>
     </main>
