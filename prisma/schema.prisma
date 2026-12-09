@@ -80,6 +80,7 @@ model Business {
   whatsappNumber  String?
   isActive        Boolean              @default(true)
   memberships     BusinessMembership[]
+  paymentSettings  BusinessPaymentSettings?
   categories      Category[]
   products        Product[]
   vehicles        Vehicle[]
@@ -137,6 +138,19 @@ model BusinessNotification {
 
   @@index([businessId, status, createdAt])
   @@index([status, nextAttemptAt])
+}
+
+model BusinessPaymentSettings {
+  id                  String   @id @default(cuid())
+  businessId          String   @unique
+  bankTransferEnabled Boolean  @default(false)
+  bankName            String?
+  bankAccountName     String?
+  bankAccountNumber   String?
+  flutterwaveEnabled  Boolean  @default(false)
+  business            Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 }
 
 model User {
@@ -388,6 +402,7 @@ model Order {
   customerPhone   String
   deliveryAddress String?      @db.Text
   status          OrderStatus  @default(PENDING_PAYMENT)
+  paymentMethod   String?
   currency        String       @default("NGN")
   subtotalKobo    BigInt
   deliveryKobo    BigInt       @default(0)
