@@ -133,9 +133,9 @@ export default function CheckoutPage() {
           <h1 style={{ font: "400 clamp(34px,5.5vw,48px)/1.1 Georgia,serif", margin: "0 0 10px" }}>Thank you for your order.</h1>
           <p style={{ color: "#68635b", lineHeight: 1.65, margin: "0 0 26px" }}>Your order has been received.</p>
           {confirmation.paymentMethod === "bank-transfer" && paymentOptions?.bankTransfer.enabled ? <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(20px,4vw,30px)", boxShadow: "0 12px 34px rgba(40,32,20,.05)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
-              <h2 style={{ font: "400 25px Georgia,serif", margin: 0 }}>Complete your payment</h2>
-              <span style={{ display: "inline-flex", padding: "7px 11px", background: "#f4eee2", color: "#785d32", fontSize: 12, fontWeight: 600, borderRadius: 2 }}>Awaiting payment</span>
+            <div style={{ display: "grid", justifyItems: "start", alignItems: "start", gap: 10, marginBottom: 24, minWidth: 0 }}>
+              <h2 style={{ font: "400 clamp(23px,5vw,28px)/1.2 Georgia,serif", margin: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>Complete your payment</h2>
+              <span style={{ display: "inline-flex", alignItems: "center", width: "fit-content", maxWidth: "100%", boxSizing: "border-box", padding: "7px 11px", background: "#f4eee2", color: "#785d32", fontSize: 12, lineHeight: 1.4, fontWeight: 600, borderRadius: 2, whiteSpace: "normal" }}>Awaiting payment</span>
             </div>
             <p style={{ color: "#777064", fontSize: 10, letterSpacing: ".14em", fontWeight: 700, margin: "0 0 7px" }}>AMOUNT TO PAY</p>
             <p style={{ font: "600 clamp(30px,5vw,38px)/1.15 Georgia,serif", margin: "0 0 24px", color: "#25231f" }}>{formatMoney(confirmation.totalKobo)}.00</p>
