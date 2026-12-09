@@ -7312,9 +7312,11 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     linear-gradient(0deg,rgba(8,7,6,.58) 0%,transparent 42%,rgba(8,7,6,.12) 100%);
   pointer-events:none;
 }
-.business-landing-creation .landing-hero-copy,
-.business-landing-creation .landing-hero-caption{
+.business-landing-creation .landing-hero-copy{
   position:relative;
+  z-index:2;
+}
+.business-landing-creation .landing-hero-caption{
   z-index:2;
 }
 @media(max-width:760px){
