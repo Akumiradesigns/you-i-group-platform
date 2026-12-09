@@ -116,9 +116,9 @@ export default function ManagementHomepage() {
           <span>THE HUMAN SIDE OF INFLUENCE</span>
         </div>
         <div className="ym-manifesto-copy">
-          <p className="ym-red-kicker">03 / WHAT WE BELIEVE</p>
-          <h2>Visibility gets attention.<br /><em>Meaning creates staying power.</em></h2>
-          <p>We believe lasting influence is built through clarity, trust and consistency. That means understanding the person behind the talent, the purpose behind the brand and the audience behind every message.</p>
+          <p className="ym-red-kicker">03 / OUR APPROACH</p>
+          <h2>People come first.<br /><em>Every decision has a purpose.</em></h2>
+          <p>Good management is more than promoting a name. We take time to understand each person or business, agree on clear goals and identify the right opportunities. We communicate honestly, manage the work professionally and focus on progress that matters to our clients.</p>
           <div className="ym-manifesto-signature"><span>YOU &amp; I MANAGEMENT</span><i /></div>
         </div>
       </section>
