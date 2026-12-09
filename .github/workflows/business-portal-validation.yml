@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "portals/business-admin/**"
+      - "portals/creation/**"
       - ".github/workflows/business-portal-validation.yml"
   push:
     branches:
@@ -11,20 +12,27 @@ on:
       - business-payment-admin-integration-dec09
     paths:
       - "portals/business-admin/**"
+      - "portals/creation/**"
       - ".github/workflows/business-portal-validation.yml"
 
 permissions:
   contents: read
 
 jobs:
-  validate-business-admin:
+  validate-portals:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: portals/business-admin
+    strategy:
+      fail-fast: false
+      matrix:
+        portal:
+          - portals/business-admin
+          - portals/creation
     env:
       NEON_AUTH_BASE_URL: https://auth-ci.example.invalid
       NEON_AUTH_COOKIE_SECRET: ci-only-placeholder-secret-not-used-in-build
+    defaults:
+      run:
+        working-directory: ${{ matrix.portal }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
