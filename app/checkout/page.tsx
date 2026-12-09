@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 type Account = { id: string; name: string; email: string; phone: string };
-type Confirmation = { reference: string; business: string; totalKobo: string; status: string; paymentMethod?: string; paymentExpiresAt?: string | null };
+type Confirmation = { reference: string; business: string; totalKobo: string; status: string; paymentMethod?: string; paymentExpiresAt?: string | null; customerPhone?: string };
 type PaymentOptions = { bankTransfer: { enabled: boolean; bankName?: string; accountName?: string; accountNumber?: string }; flutterwave: { enabled: boolean } };
 
 export default function CheckoutPage() {
@@ -132,7 +132,7 @@ export default function CheckoutPage() {
       const response = await fetch("/api/orders/payment-reported", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference: confirmation.reference, customerPhone: phone, action: "reported" })
+        body: JSON.stringify({ reference: confirmation.reference, customerPhone: confirmation.customerPhone || phone, action: "reported" })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to report your payment.");
@@ -150,7 +150,7 @@ export default function CheckoutPage() {
     fetch("/api/orders/payment-reported", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reference: confirmation.reference, customerPhone: phone, action: "expire" })
+      body: JSON.stringify({ reference: confirmation.reference, customerPhone: confirmation.customerPhone || phone, action: "expire" })
     }).catch(() => undefined);
   }, [confirmation, paymentReported, secondsRemaining, paymentExpired, phone]);
 
