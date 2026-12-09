@@ -215,10 +215,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .support{min-height:100vh;background:#000;color:#f5f5f6;font-family:Arial,Helvetica,sans-serif}
         .topbar{height:165px;min-height:165px;position:relative;z-index:2;background:#000;display:flex;align-items:center;flex-shrink:0}
         .topbarInner{width:min(1000px,100%);padding:42px 4.6vw 0;margin:auto;display:flex;align-items:center;justify-content:space-between}
-        .brandLogo{display:block;width:62px;height:62px;object-fit:contain;object-position:left center}
-        .teamActions{display:flex;align-items:center;gap:0}
-        .teamAvatar{width:64px;height:64px;border-radius:50%;border:2px solid #000;background:#d7d9dc;color:#17191d;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;margin-left:-9px}
-        .teamAvatar:nth-child(2){background:#bd8b52;color:#fff}.teamAvatar:nth-child(3){background:#777f8d;color:#fff}
+        .brandName{display:flex;flex-direction:column;gap:4px;color:#f4f1eb;font-family:Georgia,serif;font-size:17px;letter-spacing:.04em}.brandName small{font-family:Arial,Helvetica,sans-serif;font-size:9px;letter-spacing:.22em;color:#c3a779;text-transform:uppercase}
         .home{width:64px;height:64px;margin-left:14px;border-radius:50%;border:1px solid #292b30;background:#101114;color:#f4f4f4;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:31px;font-weight:300;line-height:1}
         .home:hover{background:#202126}
         .wrap{position:relative;z-index:1;width:min(1000px,100%);margin:0 auto;padding:64px 4.6vw 58px;box-sizing:border-box}
@@ -304,7 +301,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         @media(max-width:390px){.compose,.reply{flex-direction:column;align-items:stretch}.send{width:100%;min-height:46px}.route{max-width:none}.workspaceHead{align-items:flex-start}}
 `}</style>
 
-      {!(view === "messages" && selected) && <header className="topbar"><div className="topbarInner"><img className="brandLogo" src={fixedBusiness ? `/logos/${initialBusinessSlug === "sweep-feet" ? "sweep-feet" : initialBusinessSlug}.svg` : "/logos/creation.svg"} alt={currentBusiness?.name || "You & I Group"} /><div className="teamActions" aria-label="Support team"><span className="teamAvatar">YI</span><span className="teamAvatar">SC</span><span className="teamAvatar">CS</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"} aria-label="Close support">×</Link></div></div></header>}
+      {!(view === "messages" && selected) && <header className="topbar"><div className="topbarInner"><div className="brandName">{fixedBusiness ? currentBusiness?.name || "Customer Support" : "YOU & I GROUP"}<small>Customer Care</small></div><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"} aria-label="Close support">×</Link></div></header>}
       <div className="wrap">
         {!(view === "messages" && selected) && <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? <>Hello there 👋,<br/>How can we help?</> : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? `Find answers, continue a conversation or speak directly with ${currentBusiness?.name || "our support team"}.` : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>}
         {error && <div className="error" role="alert">{error}</div>}
