@@ -78,12 +78,19 @@ export default function CartPage() {
                     <strong>₦{(Number(item.priceKobo) * item.quantity / 100).toLocaleString("en-NG")}</strong>
                   </article>
                 ))}
+                {groupItems.every((item) => item.itemType === "product") ? (
+                  <div style={{ display: "flex", justifyContent: "flex-end", padding: "18px 0 4px" }}>
+                    <Link href={`/checkout?business=${encodeURIComponent(slug)}`} className="gold-btn">Continue to checkout →</Link>
+                  </div>
+                ) : (
+                  <p style={{ color: "#68635b", lineHeight: 1.6, marginTop: 18 }}>Vehicle enquiries are arranged directly with the business. Please contact YOU &amp; I Autos to discuss availability and next steps.</p>
+                )}
               </section>
             ))}
             <div className="cart-summary">
               <div><span>Subtotal</span><strong>₦{(Number(totalKobo) / 100).toLocaleString("en-NG")}</strong></div>
               <p>Delivery charges, if applicable, will be confirmed at checkout.</p>
-              <button type="button" className="gold-btn" disabled>Secure checkout is being connected</button>
+              <p>Checkout is completed separately for each business above. Delivery charges are confirmed by the business before fulfilment.</p>
               <small>Your cart is saved on this device. No order or payment has been submitted.</small>
               <button type="button" className="cart-remove" onClick={clearVisibleCart}>Clear {businessSlug ? businessLabel + " " : ""}cart</button>
             </div>
