@@ -7386,3 +7386,62 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 .business-landing-creation .creation-hero-video{
   pointer-events:none;
 }
+
+
+/* Creation hero: let the 9:16 film be the hero, not a darkened background. */
+.landing-hero.business-landing-creation{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#080706;
+}
+.landing-hero.business-landing-creation:before{
+  display:none !important;
+  content:none !important;
+}
+.landing-hero.business-landing-creation .creation-hero-video{
+  display:block;
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center center;
+  filter:none !important;
+  opacity:1 !important;
+}
+.landing-hero.business-landing-creation .landing-hero-copy{
+  position:relative;
+  z-index:2;
+  text-shadow:0 2px 16px rgba(0,0,0,.5);
+}
+.landing-hero.business-landing-creation .landing-hero-caption{
+  z-index:2;
+  text-shadow:0 2px 12px rgba(0,0,0,.65);
+}
+@media(max-width:760px){
+  .landing-hero.business-landing-creation{
+    width:100%;
+    height:auto;
+    min-height:0;
+    aspect-ratio:9 / 16;
+    padding:clamp(28px,7vw,54px) 22px 58px;
+    align-items:center;
+  }
+  .landing-hero.business-landing-creation .creation-hero-video{
+    object-fit:cover;
+    object-position:center center;
+    filter:none !important;
+    opacity:1 !important;
+  }
+  .landing-hero.business-landing-creation .landing-hero-copy{
+    max-width:100%;
+  }
+  .landing-hero.business-landing-creation .landing-hero-caption{
+    left:22px;
+    right:22px;
+    bottom:18px;
+    line-height:1.6;
+  }
+}
