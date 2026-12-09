@@ -86,9 +86,14 @@ export default function CustomerPortalPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reference: result.reference, customerPhone: result.customerPhone || phone, action: "expire" })
-    }).then(() => {
-      setResult(current => current ? { ...current, status: "CANCELLED" } : current);
-    }).catch(() => undefined).finally(() => setPaymentActionBusy(false));
+    }).then(async response => {
+      if (response.status === 410) {
+        setResult(current => current ? { ...current, status: "CANCELLED" } : current);
+      } else if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setPaymentActionError(data.error || "Unable to refresh the payment deadline.");
+      }
+    }).catch(() => setPaymentActionError("Unable to refresh the payment deadline.")).finally(() => setPaymentActionBusy(false));
   }, [result, paymentSecondsRemaining, paymentActionBusy, phone]);
 
   async function track(event: React.FormEvent<HTMLFormElement>) {
