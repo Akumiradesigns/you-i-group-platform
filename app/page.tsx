@@ -77,7 +77,7 @@ export default function HomePage() {
       <footer id="contact">
         <div className="container">
           <div className="footer-main">
-            <nav className="footer-nav"><a href="#home">Home</a><a href="#companies">Our Companies</a><a href="#about">About Us</a><a href="#portfolio">Our Portfolio</a><a href="#contact">Contact Us</a><Link href="/support">Customer Support</Link></nav>
+            <nav className="footer-nav"><a href="#home">Home</a><a href="#companies">Our Companies</a><a href="#about">About Us</a><a href="#portfolio">Our Portfolio</a><a href="#contact">Contact Us</a></nav>
             <div className="social">Follow Us: <a href="https://www.instagram.com/youandigroupofcompanies/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.tiktok.com/@youandigroupofcompanies" target="_blank" rel="noopener noreferrer">TikTok</a></div>
           </div>
           <div className="contact-details">
