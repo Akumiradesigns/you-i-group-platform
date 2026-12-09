@@ -99,30 +99,40 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
   }, []);
 
   const loadConversations = useCallback(async () => {
+    const byId = new Map<string, Conversation>();
     try {
-      const r = await fetch("/api/support", { cache: "no-store" });
-      if (r.ok) {
-        const d = await r.json();
+      const accountResponse = await fetch("/api/support", { cache: "no-store" });
+      if (accountResponse.ok) {
+        const data = await accountResponse.json();
+        for (const item of (data.conversations || []) as Conversation[]) byId.set(item.id, item);
         setSignedIn(true);
-        setConversations((d.conversations || []).filter((item: Conversation) => !initialBusinessSlug || item.business.slug === initialBusinessSlug));
-        return;
+      } else {
+        setSignedIn(false);
       }
     } catch {
-      // Guest conversations are loaded from their private browser access tokens below.
+      setSignedIn(false);
     }
-    setSignedIn(false);
+
+    // Guest conversations are database-backed too; the private browser token
+    // is only the access key. Always merge them with account conversations.
     const ids = guestIds();
-    const items = await Promise.all(ids.map(async id => {
+    const guestItems = await Promise.all(ids.map(async id => {
       try {
-        const r = await fetch("/api/support/" + encodeURIComponent(id), { headers: headers(id), cache: "no-store" });
-        if (!r.ok) return null;
-        const d = await r.json();
-        return d.conversation as Conversation;
+        const response = await fetch("/api/support/" + encodeURIComponent(id), {
+          headers: headers(id),
+          cache: "no-store",
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        return data.conversation as Conversation;
       } catch {
         return null;
       }
     }));
-    setConversations(items.filter((item): item is Conversation => item !== null && (!initialBusinessSlug || item.business.slug === initialBusinessSlug)).sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt)));
+    for (const item of guestItems) if (item) byId.set(item.id, item);
+    setConversations(Array.from(byId.values())
+      .filter(item => !initialBusinessSlug || item.business.slug === initialBusinessSlug)
+      .sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt)));
   }, [initialBusinessSlug]);
 
   useEffect(() => {
@@ -326,7 +336,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
             </div>
             <div className="zaraBottom">
               {selected.status!=="CLOSED" ? <form className="zaraChatComposer" onSubmit={send}><textarea value={reply} onChange={e=>setReply(e.target.value)} placeholder="Write a message…" rows={2}/><button disabled={busy||!reply.trim()}>{busy?"Sending…":"Send"}</button></form> : <div className="empty">This conversation is closed. Start a new message if you need further assistance.</div>}
-              <div className="zaraChoices"><button type="button" onClick={()=>{setSelected(null);setView("messages");}}>All messages</button><button type="button" onClick={()=>{setSelected(null);setView("home");}}>Support home</button></div>
+              <div className="zaraChoices"><button type="button" onClick={()=>{setSelected(null);setShowConversationList(true);setView("messages");void loadConversations();}}>All messages</button><button type="button" onClick={()=>{setSelected(null);setView("home");}}>Support home</button></div>
             </div>
           </div> : <div className="zaraPanel">
             {showConversationList ? <><div className="zaraHeader"><div className="zaraMark" aria-hidden="true">✿</div><div className="zaraIdentity"><strong>Messages</strong><span>Your previous conversations</span></div><button className="zaraClose" aria-label="Close messages" onClick={()=>setView("home")}>×</button></div><div className="zaraConversationList">{conversations.length ? conversations.map(item=><button className="zaraConversationItem" key={item.id} onClick={()=>void loadDetail(item.id)}><span><strong>{item.business.name}</strong><small>{item.messages?.[0]?.body || item.subject || "Customer support"}</small></span><span className="zaraConversationMeta">{status(item.status)}<b>›</b></span></button>) : <div className="zaraNoConversations">Your previous conversations will appear here.</div>}</div><div className="zaraBottom"><button className="zaraNewMessage" type="button" onClick={()=>{setShowConversationList(false);setMessage("");}}>Send us a new message</button><button className="zaraBackHome" type="button" onClick={()=>setView("home")}>Support home</button></div></> : <><div className="zaraHeader"><div className="zaraMark" aria-hidden="true">✿</div><div className="zaraIdentity"><strong>Zara</strong><span>The team can also help</span></div><button className="zaraClose" aria-label="Close chat" onClick={()=>setView("home")}>×</button></div>
