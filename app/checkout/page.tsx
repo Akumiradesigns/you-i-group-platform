@@ -248,7 +248,7 @@ export default function CheckoutPage() {
 
               {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
               {hasUnavailableProducts && <p role="alert" style={{ color: "#a33b2d", lineHeight: 1.5, margin: 0 }}>Please return to your cart and update or remove unavailable items before placing the order.</p>}
-              <button disabled={loading || hasUnavailableProducts || false} style={{ padding: 16, border: 0, background: loading || hasUnavailableProducts || false ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasUnavailableProducts || false ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
+              <button disabled={loading || hasUnavailableProducts} style={{ padding: 16, border: 0, background: loading || hasUnavailableProducts ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasUnavailableProducts ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
               <small style={{ color: "#777064", lineHeight: 1.5 }}>Placing this order does not charge your card. The business will confirm payment and delivery arrangements with you.</small>
             </form>
             <aside style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: 24, width: "100%", minWidth: 0, boxSizing: "border-box" }}>
