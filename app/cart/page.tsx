@@ -83,7 +83,9 @@ export default function CartPage() {
                     <Link href={`/checkout?business=${encodeURIComponent(slug)}`} className="gold-btn">Continue to checkout →</Link>
                   </div>
                 ) : (
-                  <p style={{ color: "#68635b", lineHeight: 1.6, marginTop: 18 }}>Vehicle enquiries are arranged directly with the business. Please contact YOU &amp; I Autos to discuss availability and next steps.</p>
+                  <div style={{ display: "flex", justifyContent: "flex-end", padding: "18px 0 4px" }}>
+                    <Link href={`/checkout?business=${encodeURIComponent(slug)}`} className="gold-btn">Continue to checkout →</Link>
+                  </div>
                 )}
               </section>
             ))}
