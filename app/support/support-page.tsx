@@ -231,13 +231,13 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .zaraMark{width:38px;height:38px;display:grid;place-items:center;font-size:31px;color:#f4f5f6}
         .zaraIdentity{display:flex;flex-direction:column;gap:4px}.zaraIdentity strong{font-size:18px;font-weight:600}.zaraIdentity span{font-size:14px;color:#858990}
         .zaraClose{margin-left:auto;width:58px;height:58px;border:1px solid #34373d;border-radius:50%;background:transparent;color:#f4f5f6;font-size:34px;font-weight:300;line-height:1;cursor:pointer}
-        .zaraAvailability{text-align:center;color:#858990;font-size:15px;line-height:1.55;padding:26px 28px 28px;max-width:720px;margin:0 auto}
+        .zaraAvailability{text-align:center;color:#858990;font-size:14px;line-height:1.5;padding:10px 24px 20px;max-width:620px;margin:0 auto;flex-shrink:0}
         .zaraBubble{align-self:flex-start;margin:0 16px;background:#292c31;border-radius:28px;padding:22px 24px;max-width:min(82%,520px);color:#f4f5f6}
         .zaraBubble strong{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;margin-bottom:20px}
         .zaraBubble p{font-size:17px;line-height:1.5;margin:0}
-        .zaraPrevious{padding:14px 18px 0;display:grid;gap:8px;overflow:auto}
+        .zaraPrevious{display:none}
         .zaraPrevious button{background:transparent;border:1px solid #3b3e44;border-radius:22px;color:#aeb5bf;padding:11px 16px;text-align:left;font-size:14px}
-        .zaraBottom{margin-top:auto;padding:18px 16px 28px;display:grid;gap:14px}
+        .zaraBottom{margin-top:auto;padding:18px 16px max(26px,env(safe-area-inset-bottom));display:grid;gap:14px;flex-shrink:0}
         .zaraChoices{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
         .zaraChoices button{border:1px solid #41444b;border-radius:28px;background:transparent;color:#aeb5bf;padding:13px 18px;font-size:14px;cursor:pointer}
         .zaraCompose{display:flex;align-items:flex-end;gap:10px}
@@ -254,7 +254,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .zaraChatComposer textarea{flex:1;min-width:0;min-height:56px;max-height:130px;resize:vertical;border:1px solid #41444a;border-radius:16px;background:#22252a;padding:15px 16px;font:inherit;font-size:15px;line-height:1.5;color:#f5f4f1;outline:none}
         .zaraChatComposer button{height:56px;padding:0 20px;border:0;border-radius:15px;background:#c3a779;color:#171512;font-size:14px;font-weight:650;white-space:nowrap}
         .zaraChatComposer button:disabled{opacity:.45}
-        @media(max-width:620px){.zaraHeader{min-height:112px;padding:22px 16px 16px}.zaraAvailability{font-size:14px;padding:24px 26px 28px}.zaraBubble{margin:0 16px;padding:21px 22px;border-radius:28px;max-width:84%}.zaraBubble p{font-size:16px}.zaraBottom{padding:16px 16px 26px}.zaraChoices button{font-size:13px;padding:12px 15px}.zaraCompose{gap:8px}.zaraCompose textarea{min-height:54px}.zaraCompose button{padding:0 15px}}
+        @media(max-width:620px){.zaraHeader{min-height:94px;padding:18px 16px 12px}.zaraAvailability{font-size:13px;padding:8px 22px 16px}.zaraBubble{margin:0 16px;padding:21px 22px;border-radius:28px;max-width:84%}.zaraBubble p{font-size:16px}.zaraBottom{padding:16px 16px 26px}.zaraChoices button{font-size:13px;padding:12px 15px}.zaraCompose{gap:8px}.zaraCompose textarea{min-height:54px}.zaraCompose button{padding:0 15px}}
 
         .chatHead h2{font-size:16px;font-weight:650;margin:0;color:#f4f1eb}.chatHead p{font-size:12px;color:#9ca1a8;margin:5px 0 0}
         .back{border:0;background:transparent;color:#c3a779;font-size:12px;font-weight:650;cursor:pointer;padding:7px 0}
@@ -321,7 +321,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
             <div className="zaraHeader"><div className="zaraMark" aria-hidden="true">✿</div><div className="zaraIdentity"><strong>Zara</strong><span>The team can also help</span></div><button className="zaraClose" aria-label="Close chat" onClick={()=>setView("home")}>×</button></div>
             <div className="zaraAvailability">We're available 24/7 to support you.<br/>Our team is here around the clock, every day of the week, ready to assist with any questions or concerns you may have.</div>
             <div className="zaraBubble"><strong><span aria-hidden="true">✿</span> Zara</strong><p>Hi,<br/>What brings you here today?</p></div>
-            {conversations.length>0 && <div className="zaraPrevious"><span className="zaraPreviousTitle">YOUR PREVIOUS CONVERSATIONS</span>{conversations.slice(0,3).map(item=><button key={item.id} onClick={()=>void loadDetail(item.id)}>{item.business.name} · {item.messages?.[0]?.body||item.subject||"Conversation"}</button>)}</div>}
+            
             <div className="zaraBottom">
               <div className="zaraChoices"><button type="button" onClick={()=>setMessage("I need help with an order or purchase.")}>Orders &amp; purchases</button><button type="button" onClick={()=>setMessage("I need help with a service or booking.")}>Services &amp; bookings</button></div>
               <form className="zaraCompose" onSubmit={start}>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)} aria-label="Choose a business">{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<textarea required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Type your message…" rows={2}/><button disabled={busy||!message.trim()}>{busy?"Sending…":"Send"}</button></form>
