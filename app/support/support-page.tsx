@@ -40,13 +40,44 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
   const [error, setError] = useState("");
   const [view, setView] = useState<"home" | "messages" | "help" | "feedback">("home");
   const [helpSearch, setHelpSearch] = useState("");
-  const helpItems = [
-    ["Orders & purchases", "How do I ask about a product or order?", "Choose the relevant business and send its team a message. Include the product name or order reference if available."],
-    ["Services & bookings", "How do I request a service or inspection?", "Select the service business and describe what you need. The team will guide you through availability, inspection and quotation."],
-    ["Your conversations", "How do I return to a previous conversation?", "Open Messages and select the conversation you want to continue. Guest conversations can be restored on the same browser and device."],
-    ["Your privacy", "Do I need to provide my contact details?", "No. You can start a support conversation without entering your name, phone number or email address."],
-    ["Your privacy", "What should I never share in chat?", "Never share passwords, one-time passcodes or full payment card details."],
-  ];
+  const helpByBusiness: Record<string, string[][]> = {
+    creation: [
+      ["Furniture & home décor", "How do I enquire about furniture or décor?", "Tell the You & I Creation team which item interests you. We can help with product details, availability, pricing and ordering."],
+      ["Interior design", "How do I request an interior design consultation?", "Send a message describing your space, location and design needs. Our team will guide you through the consultation and next steps."],
+      ["Curtains & lighting", "How do I enquire about curtains, soft furnishings or lighting?", "Share the room requirements, preferred style and any measurements or reference images you have."],
+      ["Renovation & space planning", "How do I discuss a renovation or space-planning project?", "Describe the property and the work you have in mind. The team will discuss the project scope and arrange the appropriate follow-up."],
+      ["Orders & delivery", "How do I check an order or delivery?", "Open Messages to continue your conversation with Creation. Include the product or order details if available."],
+    ],
+    management: [
+      ["Talent representation", "How do I enquire about talent representation?", "Tell You & I Management about your talent profile, discipline and the representation you are seeking. The team will explain the submission process."],
+      ["Talent management", "How do I discuss management for an existing talent?", "Share the type of talent and the management support required, such as career direction, bookings or representation."],
+      ["Brand management", "How do I request brand management services?", "Describe your brand, its current needs and the support you are looking for. Our team will discuss a suitable approach."],
+      ["PR & publicity", "How do I enquire about PR, publicity or media coverage?", "Tell us about the announcement, campaign or publicity objective and any relevant dates."],
+      ["Marketing & campaigns", "How do I discuss a marketing or promotional campaign?", "Share your campaign goals, audience, platforms and expected timeframe so the team can direct your enquiry."],
+    ],
+    "sweep-feet": [
+      ["Residential cleaning", "How do I book home cleaning?", "Tell Sweep Feet the property type, location, size and cleaning required. The team will help arrange availability and a quotation."],
+      ["Commercial cleaning", "How do I arrange office or commercial cleaning?", "Share the business premises location, approximate size, cleaning frequency and areas that need attention."],
+      ["Deep & post-construction cleaning", "How do I request deep or post-construction cleaning?", "Describe the property's condition, size and the work recently completed. Photos can help the team understand the scope."],
+      ["Specialist cleaning", "Can I request chair, upholstery cleaning or fumigation?", "Tell us what needs treatment, the location and any relevant access or safety information. The team will advise on the service."],
+      ["Monthly cleaning", "How do I arrange a monthly cleaning plan?", "Share the property type, preferred frequency and cleaning requirements so Sweep Feet can discuss a recurring schedule."],
+    ],
+    autos: [
+      ["Vehicle enquiries", "How do I enquire about a vehicle?", "Send the vehicle make, model or listing you are interested in. You & I Autos can help confirm availability, condition and asking price."],
+      ["Purchases & preorders", "How do I buy or preorder a vehicle?", "Tell the team which vehicle you want and whether you are enquiring about a ready vehicle or a preorder. They will explain the next steps."],
+      ["Viewing & test drives", "How do I arrange a vehicle viewing or test drive?", "Send the vehicle listing and your preferred date. The team will confirm the available viewing or test-drive arrangements."],
+      ["Sourcing", "How do I request a vehicle to be sourced?", "Share your preferred make, model, year, budget and key specifications so the sourcing team can understand your requirements."],
+      ["Vehicle rental", "How do I enquire about renting a vehicle?", "Tell us the vehicle type, rental dates and intended use. The team will confirm availability and rental requirements."],
+    ],
+    structural: [
+      ["Construction projects", "How do I discuss a building or construction project?", "Describe the project location, property type, current stage and the construction work you want to undertake."],
+      ["Civil engineering", "How do I enquire about civil engineering services?", "Tell the Structural team about the engineering requirement, project location and any available drawings or specifications."],
+      ["Site assessment", "How do I request a site assessment?", "Share the site location, purpose of the assessment and your preferred timing. The team will advise on the next steps."],
+      ["Project management", "How do I request construction project management?", "Describe the project scope, timeline and current progress so the team can understand the management support required."],
+      ["Property development", "How do I discuss a property development opportunity?", "Share the location, development concept and stage of the opportunity. The team will direct your enquiry appropriately."],
+    ],
+  };
+  const helpItems = helpByBusiness[initialBusinessSlug || businessSlug] || helpByBusiness.creation;
 
   const tokenFor = (id: string) => localStorage.getItem("yi_support_guest_" + id) || "";
   const headers = (id?: string): Record<string, string> => {
@@ -220,7 +251,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
 
       <header className="topbar"><div className="topbarInner"><span className="brand">{fixedBusiness ? currentBusiness?.name.toUpperCase() : "YOU & I GROUP"}</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"}>← &nbsp;{fixedBusiness ? "Business Home" : "Group Home"}</Link></div></header>
       <div className="wrap">
-        <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? <>Hello there 👋,<br/>How can we help?</> : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? "Find an answer, continue a conversation or speak directly with the right team." : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>
+        <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? <>Hello there 👋,<br/>How can we help?</> : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? "Find answers, continue a conversation or speak directly with ${currentBusiness?.name || "our support team"}." : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>
         {error && <div className="error" role="alert">{error}</div>}
         {view === "home" && <div className="supportHub">
           <div className="hubPair">
@@ -239,7 +270,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         {view === "help" && <section className="workspace"><div className="startArea"><input className="route" style={{maxWidth:"100%"}} placeholder="Search for help…" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)}/>{helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).map(x=><details className="helpItem" key={x[1]}><summary><small>{x[0]}</small><b>{x[1]}</b></summary><p>{x[2]}</p></details>)}<button className="send" onClick={()=>setView("messages")}>Still need help? Contact our team</button></div></section>}
         {view === "feedback" && <section className="workspace"><div className="startArea"><h2 className="startTitle">Your feedback matters</h2><p className="startHint">Choose the business your feedback relates to. It will be sent to that team's support inbox.</p>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)}>{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<textarea className="composeInput" value={message} onChange={e=>setMessage(e.target.value)} placeholder="Share your feedback or suggestion…" rows={4}/><button className="send" disabled={busy||!message.trim()} onClick={()=>void createFeedback()}>Submit feedback</button></div></section>}
         {view === "messages" && <section className="workspace">
-          {selected ? <><div className="chatHead"><div><h2>{selected.business.name}</h2><p>{status(selected.status)} · Replies appear here</p></div><button className="back" onClick={()=>setSelected(null)}>All messages</button></div><div className="messages" aria-live="polite">{selected.messages.map(item=><div key={item.id} className={`bubble ${item.senderType==="CUSTOMER"?"mine":"theirs"}`}>{item.body}<span className="meta">{item.senderType==="CUSTOMER"?"You":"YOU & I Support"} · {new Date(item.createdAt).toLocaleString()}</span></div>)}</div>{selected.status!=="CLOSED"?<form className="reply" onSubmit={send}><textarea className="composeInput" value={reply} onChange={e=>setReply(e.target.value)} placeholder="Write a message…" rows={2}/><button className="send" disabled={busy||!reply.trim()}>Send</button></form>:<div className="empty">This conversation is closed. Start a new message if you need further assistance.</div>}</> : <>
+          {selected ? <><div className="chatHead"><div><h2>{selected.business.name}</h2><p>{status(selected.status)} · Replies appear here</p></div><button className="back" onClick={()=>setSelected(null)}>All messages</button></div><div className="messages" aria-live="polite">{selected.messages.map(item=><div key={item.id} className={`bubble ${item.senderType==="CUSTOMER"?"mine":"theirs"}`}>{item.body}<span className="meta">{item.senderType==="CUSTOMER"?"You":`${selected.business.name} Support`} · {new Date(item.createdAt).toLocaleString()}</span></div>)}</div>{selected.status!=="CLOSED"?<form className="reply" onSubmit={send}><textarea className="composeInput" value={reply} onChange={e=>setReply(e.target.value)} placeholder="Write a message…" rows={2}/><button className="send" disabled={busy||!reply.trim()}>Send</button></form>:<div className="empty">This conversation is closed. Start a new message if you need further assistance.</div>}</> : <>
             <div className="workspaceHead"><div><h2>Your conversations</h2><p className="sub">Select a conversation to continue.</p></div></div>
             {conversations.length ? <div className="conversationList">{conversations.map(item=><button className="conversation" key={item.id} onClick={()=>void loadDetail(item.id)}><span className="conversationCopy"><strong>{item.business.name}</strong><small>{item.messages?.[0]?.body||item.subject||"Conversation"} · Updated {new Date(item.updatedAt).toLocaleDateString()}</small></span><span className="status">{status(item.status)} →</span></button>)}</div> : <p className="empty">{ready?"No conversations yet. Start a message below.":"Loading conversations…"}</p>}
             <div className="startArea"><h2 className="startTitle">Send us a message</h2><p className="startHint">Choose the business and tell us how we can help. No contact details required.</p><form onSubmit={start}>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)}>{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<div className="compose"><textarea className="composeInput" required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Type your message…" rows={3}/><button className="send" disabled={busy||!message.trim()}>{busy?"Sending…":"Send message"}</button></div></form></div>
