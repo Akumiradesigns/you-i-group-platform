@@ -71,7 +71,7 @@ export default function CustomerAccountPage(){
   }
   async function logout(){await fetch("/api/customer/logout",{method:"POST"});router.replace("/customer/login");router.refresh();}
   return <main style={{minHeight:"100svh",background:"#f7f4ee",color:"#25231f"}}>
-    <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"22px clamp(20px,5vw,72px)",borderBottom:"1px solid #e6dfd4"}}><Link href="/" style={{color:"inherit",textDecoration:"none",fontWeight:700,letterSpacing:".08em"}}>YOU &amp; I GROUP</Link><Link href="/customer" style={{color:"inherit"}}>Customer portal</Link></header>
+    <header style={{position:"relative",top:"auto",left:"auto",right:"auto",height:"auto",minHeight:76,zIndex:1,display:"flex",justifyContent:"space-between",alignItems:"center",gap:16,flexWrap:"wrap",padding:"20px clamp(20px,5vw,72px)",borderBottom:"1px solid #e6dfd4",background:"#f7f4ee",color:"#25231f",boxSizing:"border-box",width:"100%"}}><Link href="/" style={{color:"inherit",textDecoration:"none",fontWeight:700,letterSpacing:".08em"}}>YOU &amp; I GROUP</Link><Link href="/customer" style={{color:"inherit"}}>Customer portal</Link></header>
     <section style={{maxWidth:1000,margin:"0 auto",padding:"clamp(36px,7vw,72px) 22px"}}>
       <p style={{color:"#9a7845",letterSpacing:".16em",fontSize:11,fontWeight:700}}>YOUR ACCOUNT</p><h1 style={{font:"400 clamp(38px,6vw,58px)/1.08 Georgia,serif",margin:"12px 0 28px"}}>Account overview</h1>
       {loading?<p>Loading your account…</p>:error?<div style={{background:"#fffdf9",padding:24,border:"1px solid #e6dfd4"}}><p>{error}</p><Link href="/customer/login" style={{color:"#8a6938"}}>Sign in</Link></div>:account&&<>
