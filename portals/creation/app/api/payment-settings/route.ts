@@ -9,7 +9,10 @@ async function context() {
   const allowed = (process.env.CREATION_ADMIN_EMAILS || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
   if (!email || !allowed.includes(email)) return { response: NextResponse.json({ error: "Not authorised." }, { status: 403 }) };
   if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
-  return { sql: neon(process.env.DATABASE_URL), businessId: "cuid_creation" };
+  const sql = neon(process.env.DATABASE_URL);
+  const rows = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'creation' AND "isActive" = true LIMIT 1`;
+  if (!rows.length) return { response: NextResponse.json({ error: "You & I Creation business record was not found." }, { status: 404 }) };
+  return { sql, businessId: String(rows[0].id) };
 }
 export async function GET() {
   try {
