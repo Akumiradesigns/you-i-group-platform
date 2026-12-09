@@ -3,7 +3,7 @@ import {randomUUID} from "node:crypto";
 import {neon} from "@neondatabase/serverless";
 import {auth} from "@/lib/auth/server";
 export const runtime="nodejs";
-const statuses=["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
+const statuses=["PENDING_PAYMENT","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
 const esc=(v:string)=>v.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]??ch));
 async function context(){
  const {data}=await auth.getSession(),email=data?.user?.email?.toLowerCase()||"";
