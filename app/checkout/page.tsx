@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 type Account = { id: string; name: string; email: string; phone: string };
-type Confirmation = { reference: string; business: string; totalKobo: string; status: string; paymentMethod?: string };
+type Confirmation = { reference: string; business: string; totalKobo: string; status: string; paymentMethod?: string; paymentExpiresAt?: string | null };
 type PaymentOptions = { bankTransfer: { enabled: boolean; bankName?: string; accountName?: string; accountNumber?: string }; flutterwave: { enabled: boolean } };
 
 export default function CheckoutPage() {
@@ -23,6 +23,11 @@ export default function CheckoutPage() {
   const [paymentOptions, setPaymentOptions] = useState<PaymentOptions | null>(null);
   const [paymentMethod, setPaymentMethod] = useState("");
   const [accountCopied, setAccountCopied] = useState(false);
+  const [checkoutStartedAt, setCheckoutStartedAt] = useState<number | null>(null);
+  const [clockNow, setClockNow] = useState(Date.now());
+  const [paymentReported, setPaymentReported] = useState(false);
+  const [paymentExpired, setPaymentExpired] = useState(false);
+  const [reportingPayment, setReportingPayment] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -44,6 +49,22 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!businessSlug) return;
+    const key = `you-i-checkout-started:${businessSlug}`;
+    const stored = window.localStorage.getItem(key);
+    const parsed = stored ? Number(stored) : NaN;
+    const startedAt = Number.isFinite(parsed) && parsed > 0 && parsed <= Date.now() + 60_000 && Date.now() - parsed < 30 * 60 * 1000 ? parsed : Date.now();
+    if (startedAt !== parsed) window.localStorage.setItem(key, String(startedAt));
+    setCheckoutStartedAt(startedAt);
+  }, [businessSlug]);
+
+  useEffect(() => {
+    if (!checkoutStartedAt || paymentReported) return;
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [checkoutStartedAt, paymentReported]);
+
+  useEffect(() => {
+    if (!businessSlug) return;
     fetch(`/api/payment-options?business=${encodeURIComponent(businessSlug)}`, { cache: "no-store" }).then(async response => {
       if (!response.ok) return null;
       return await response.json() as { methods: PaymentOptions };
@@ -58,12 +79,19 @@ export default function CheckoutPage() {
   const hasUnavailableProducts = visibleItems.some(item => item.itemType === "product" && item.availabilityStatus !== "AVAILABLE");
   const totalKobo = useMemo(() => visibleItems.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)), [visibleItems]);
   const businessName = visibleItems[0]?.businessName || businessSlug.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+  const paymentDeadline = confirmation?.paymentExpiresAt ? new Date(confirmation.paymentExpiresAt).getTime() : checkoutStartedAt !== null ? checkoutStartedAt + 30 * 60 * 1000 : null;
+  const secondsRemaining = paymentDeadline === null || paymentReported ? 0 : Math.max(0, Math.ceil((paymentDeadline - clockNow) / 1000));
+  const formatCountdown = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (hasUnavailableProducts) {
       setError("Some items are no longer available in the selected quantities. Return to your cart to review stock.");
       await refreshAvailability(true);
+      return;
+    }
+    if (paymentMethod === "bank-transfer" && secondsRemaining <= 0) {
+      setError("Your 30-minute checkout window has expired. Return to your cart and begin a new checkout.");
       return;
     }
     setLoading(true);
@@ -80,12 +108,13 @@ export default function CheckoutPage() {
             variantId: item.variantId || null,
             quantity: item.quantity
           })),
-          name, email, phone, deliveryAddress, paymentMethod
+          name, email, phone, deliveryAddress, paymentMethod, checkoutStartedAt
         })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "We could not submit your order.");
       setConfirmation({ ...(data as Confirmation), paymentMethod });
+      window.localStorage.removeItem(`you-i-checkout-started:${businessSlug}`);
       visibleItems.forEach(item => removeItem(item.key));
     } catch (err) {
       setError(err instanceof Error ? err.message : "We could not submit your order.");
@@ -94,6 +123,36 @@ export default function CheckoutPage() {
       setLoading(false);
     }
   }
+
+  async function reportPaymentMade() {
+    if (!confirmation || reportingPayment || paymentReported) return;
+    setReportingPayment(true);
+    setError("");
+    try {
+      const response = await fetch("/api/orders/payment-reported", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: confirmation.reference, customerPhone: phone, action: "reported" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to report your payment.");
+      setPaymentReported(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to report your payment.");
+    } finally {
+      setReportingPayment(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!confirmation || confirmation.paymentMethod !== "bank-transfer" || paymentReported || secondsRemaining > 0 || paymentExpired) return;
+    setPaymentExpired(true);
+    fetch("/api/orders/payment-reported", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reference: confirmation.reference, customerPhone: phone, action: "expire" })
+    }).catch(() => undefined);
+  }, [confirmation, paymentReported, secondsRemaining, paymentExpired, phone]);
 
   const fieldStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: 14, border: "1px solid #cfc5b7", background: "#fff", color: "#292720", font: "inherit" };
   const labelStyle: React.CSSProperties = { display: "grid", gap: 7, fontSize: 13, fontWeight: 600 };
@@ -144,6 +203,11 @@ export default function CheckoutPage() {
               <h2 style={{ font: "400 clamp(23px,5vw,28px)/1.2 Georgia,serif", margin: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>Complete your payment</h2>
               <span style={{ display: "inline-flex", alignItems: "center", width: "fit-content", maxWidth: "100%", boxSizing: "border-box", padding: "7px 11px", background: "#f4eee2", color: "#785d32", fontSize: 12, lineHeight: 1.4, fontWeight: 600, borderRadius: 2, whiteSpace: "normal" }}>Awaiting payment</span>
             </div>
+
+            {!paymentReported && !paymentExpired ? <div style={{ padding: 14, marginBottom: 18, background: "#f7f4ee", border: "1px solid #e6dfd4" }}>
+              <p style={{ margin: "0 0 6px", color: "#68635b", fontSize: 12 }}>Complete your transfer within</p>
+              <p style={{ margin: 0, font: "500 30px Georgia,serif", color: secondsRemaining <= 300 ? "#a33b2d" : "#292720" }}>{formatCountdown(secondsRemaining)}</p>
+            </div> : null}
             <p style={{ color: "#777064", fontSize: 10, letterSpacing: ".14em", fontWeight: 700, margin: "0 0 7px" }}>AMOUNT TO PAY</p>
             <p style={{ font: "600 clamp(30px,5vw,38px)/1.15 Georgia,serif", margin: "0 0 24px", color: "#25231f" }}>{formatMoney(confirmation.totalKobo)}.00</p>
             <div style={{ borderTop: "1px solid #e9e2d8", paddingTop: 20 }}>
@@ -162,6 +226,8 @@ export default function CheckoutPage() {
               <strong style={{ overflowWrap: "anywhere", textAlign: "right" }}>{confirmation.reference}</strong>
             </div>
             <p style={{ color: "#68635b", fontSize: 13, lineHeight: 1.6, margin: "18px 0 0" }}>Your order status will update once the business confirms receipt of payment.</p>
+            {!paymentReported && !paymentExpired ? <button type="button" onClick={reportPaymentMade} disabled={reportingPayment || secondsRemaining <= 0} style={{ marginTop: 16, width: "100%", padding: 14, border: 0, background: reportingPayment || secondsRemaining <= 0 ? "#aaa49a" : "#292720", color: "#fff", font: "inherit", cursor: reportingPayment || secondsRemaining <= 0 ? "not-allowed" : "pointer" }}>{reportingPayment ? "Sending…" : "I have made payment"}</button> : paymentReported ? <p role="status" style={{ margin: "16px 0 0", color: "#23623a", lineHeight: 1.6 }}>Your payment report has been received. The countdown has stopped. The business will verify the transfer and update your order.</p> : <p role="alert" style={{ margin: "16px 0 0", color: "#a33b2d", lineHeight: 1.6 }}>The 30-minute payment window has expired. If you already transferred the money, contact the business directly.</p>}
+
           </section> : <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(20px,4vw,30px)" }}>
             <h2 style={{ font: "400 24px Georgia,serif", margin: "0 0 16px" }}>Order summary</h2>
             <p style={{ margin: "0 0 10px" }}><strong>{confirmation.business}</strong></p>
@@ -190,11 +256,12 @@ export default function CheckoutPage() {
                 <p style={{ margin: 0, fontSize: 13, color: "#68635b" }}>Guest checkout is available. <Link href="/customer/login" style={{ color: "#8a6938" }}>Sign in instead</Link></p>
               </>}
               <label style={labelStyle}>Delivery address<textarea required value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} rows={4} style={{ ...fieldStyle, resize: "vertical" }} placeholder="House number, street, area, city and state" autoComplete="street-address" /></label>
+              {paymentOptions?.bankTransfer.enabled && paymentMethod === "bank-transfer" && <p style={{ margin: 0, padding: "12px 14px", background: "#f7f4ee", border: "1px solid #e6dfd4", color: "#68635b", fontSize: 13 }}>Bank-transfer payment window: <strong style={{ color: secondsRemaining <= 300 ? "#a33b2d" : "#292720" }}>{formatCountdown(secondsRemaining)}</strong> remaining from the time you entered checkout.</p>}
               {paymentOptions?.bankTransfer.enabled && <section style={{ border: "1px solid #e6dfd4", padding: 16, background: "#f7f4ee" }}><h3 style={{ margin: "0 0 12px", font: "400 20px Georgia,serif" }}>Payment method</h3><label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}><input type="radio" name="paymentMethod" value="bank-transfer" checked={paymentMethod === "bank-transfer"} onChange={() => setPaymentMethod("bank-transfer")} /> Bank transfer</label><p style={{ color: "#68635b", fontSize: 12, lineHeight: 1.6, marginBottom: 0 }}>The business’s bank account details will be displayed after you place your order. Payment confirmation is completed by the business.</p></section>}
 
               {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
               {hasUnavailableProducts && <p role="alert" style={{ color: "#a33b2d", lineHeight: 1.5, margin: 0 }}>Please return to your cart and update or remove unavailable items before placing the order.</p>}
-              <button disabled={loading || hasUnavailableProducts} style={{ padding: 16, border: 0, background: loading || hasUnavailableProducts ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasUnavailableProducts ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
+              <button disabled={loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && secondsRemaining <= 0)} style={{ padding: 16, border: 0, background: loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && secondsRemaining <= 0) ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && secondsRemaining <= 0) ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
               <small style={{ color: "#777064", lineHeight: 1.5 }}>Placing this order does not charge your card. The business will confirm payment and delivery arrangements with you.</small>
             </form>
             <aside style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: 24, width: "100%", minWidth: 0, boxSizing: "border-box" }}>
