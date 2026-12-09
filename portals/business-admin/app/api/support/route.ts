@@ -25,8 +25,8 @@ export async function GET(request:NextRequest){
     const id=clean(request.nextUrl.searchParams.get("id"),100);
     if(id){
       const allowed=s.businesses.map((b:any)=>String(b.id));
-      const rows=await s.db`SELECT c."id",c."subject",c."status",c."createdAt",c."updatedAt",b."name" AS "businessName",b."slug" AS "businessSlug",cu."name" AS "customerName",cu."email" AS "customerEmail",cu."phone" AS "customerPhone"
-        FROM public."Conversation" c JOIN public."Business" b ON b."id"=c."businessId" LEFT JOIN public."Customer" cu ON cu."id"=c."customerId"
+      const rows=await s.db`SELECT c."id",c."subject",c."status",c."createdAt",c."updatedAt",b."name" AS "businessName",b."slug" AS "businessSlug",cu."name" AS "customerName",cu."email" AS "customerEmail",cu."phone" AS "customerPhone",o."reference" AS "orderReference"
+        FROM public."Conversation" c JOIN public."Business" b ON b."id"=c."businessId" LEFT JOIN public."Customer" cu ON cu."id"=c."customerId" LEFT JOIN public."Order" o ON o."id"=c."orderId"
         WHERE c."id"=${id} AND c."businessId"=ANY(${allowed}::text[]) LIMIT 1`;
       if(!rows.length)return NextResponse.json({error:"Conversation not found."},{status:404});
       const messages=await s.db`SELECT m."id",m."senderType",m."body",m."createdAt",u."name" AS "staffName" FROM public."ChatMessage" m LEFT JOIN public."User" u ON u."id"=m."senderUserId" WHERE m."conversationId"=${id} ORDER BY m."createdAt" ASC LIMIT 300`;
@@ -34,7 +34,7 @@ export async function GET(request:NextRequest){
     }
     const ids=s.businesses.map((b:any)=>String(b.id));
     const rows=await s.db`SELECT c."id",c."subject",c."status",c."createdAt",c."updatedAt",b."name" AS "businessName",b."slug" AS "businessSlug",cu."name" AS "customerName",cu."email" AS "customerEmail",cu."phone" AS "customerPhone",o."reference" AS "orderReference",last."body" AS "lastMessage",last."createdAt" AS "lastMessageAt"
-      FROM public."Conversation" c JOIN public."Business" b ON b."id"=c."businessId" LEFT JOIN public."Customer" cu ON cu."id"=c."customerId"
+      FROM public."Conversation" c JOIN public."Business" b ON b."id"=c."businessId" LEFT JOIN public."Customer" cu ON cu."id"=c."customerId" LEFT JOIN public."Order" o ON o."id"=c."orderId"
       LEFT JOIN LATERAL (SELECT "body","createdAt" FROM public."ChatMessage" WHERE "conversationId"=c."id" ORDER BY "createdAt" DESC LIMIT 1) last ON true
       WHERE c."businessId"=ANY(${ids}::text[]) ORDER BY c."updatedAt" DESC LIMIT 100`;
     return NextResponse.json({businesses:s.businesses,conversations:rows,isGroupAdmin:s.isGroup},{headers:{"Cache-Control":"no-store"}});
