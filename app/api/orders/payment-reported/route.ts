@@ -72,29 +72,33 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, alreadyReported: true, message: "Your payment report has already been received. The business still needs to verify the transfer." });
     }
 
-    const updated = await prisma.order.updateMany({
-      where: { id: order.id, status: "PENDING_PAYMENT", paymentReportedAt: null, paymentExpiresAt: { gt: now } },
-      data: { paymentReportedAt: now }
+    const reported = await prisma.$transaction(async (tx) => {
+      const updated = await tx.order.updateMany({
+        where: { id: order.id, status: "PENDING_PAYMENT", paymentReportedAt: null, paymentExpiresAt: { gt: now } },
+        data: { paymentReportedAt: now }
+      });
+      if (!updated.count) return false;
+
+      await tx.auditLog.create({
+        data: {
+          id: randomUUID(),
+          businessId: order.businessId,
+          action: "CUSTOMER_REPORTED_BANK_TRANSFER",
+          entityType: "Order",
+          entityId: order.id,
+          metadata: { reference: order.reference, reportedAt: now.toISOString() }
+        }
+      });
+      await tx.$executeRaw`INSERT INTO public."OrderStatusUpdate"
+        ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
+        VALUES (${randomUUID()}, ${order.id}, 'PENDING_PAYMENT'::"OrderStatus",
+          'Customer marked that the bank transfer has been made. Awaiting business verification.', TRUE, NOW())`;
+      return true;
     });
 
-    if (!updated.count) {
+    if (!reported) {
       return NextResponse.json({ error: "The payment window has expired or this order has already been updated. Refresh your order status." }, { status: 409 });
     }
-
-    await prisma.auditLog.create({
-      data: {
-        id: randomUUID(),
-        businessId: order.businessId,
-        action: "CUSTOMER_REPORTED_BANK_TRANSFER",
-        entityType: "Order",
-        entityId: order.id,
-        metadata: { reference: order.reference, reportedAt: now.toISOString() }
-      }
-    });
-    await prisma.$executeRaw`INSERT INTO public."OrderStatusUpdate"
-      ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
-      VALUES (${randomUUID()}, ${order.id}, 'PENDING_PAYMENT'::"OrderStatus",
-        'Customer marked that the bank transfer has been made. Awaiting business verification.', TRUE, NOW())`;
 
     return NextResponse.json({
       success: true,
