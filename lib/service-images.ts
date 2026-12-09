@@ -15,6 +15,8 @@ const photos: Record<string, string> = {
   "sweep-feet|fumigation": "https://images.pexels.com/photos/19789841/pexels-photo-19789841.jpeg?cs=srgb&dl=pexels-garda-pest-control-indonesia-895947270-19789841.jpg&fm=jpg",
   "sweep-feet|monthly-scheduled-cleaning": "https://brightstonecleaning.com/images/move-out-cleaning-cleaner.webp",
 
+  "management|management-overview": "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=90",
+  "management|management-philosophy": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=90",
   "management|talent-management-and-representation": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85",
   "management|brand-management": "https://static.wixstatic.com/media/f4d120_b99939a5042d449d9e5deb3361911ff7~mv2.jpg/v1/fill/w_1400,h_1050,al_c,q_90/104.jpg",
   "management|public-relations": "https://www.mpcvfx.com/app/uploads/2023/10/13509-second-tour-01-1.jpg",
