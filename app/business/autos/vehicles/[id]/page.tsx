@@ -1,16 +1,18 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useCart } from "@/components/cart-provider";
 import { useParams } from "next/navigation";
 type VehicleImage = { url: string; altText: string | null };
 type Vehicle = { id:string; make:string; model:string; year:number; trim?:string|null; vehicleType:string; bodyType?:string|null; condition:string; priceKobo:string; description?:string|null; mileageKm?:number|null; transmission?:string|null; fuelType?:string|null; exteriorColor?:string|null; images:VehicleImage[] };
 function price(value:string){const amount=Number(value)/100;return Number.isFinite(amount)?"₦"+amount.toLocaleString("en-NG",{maximumFractionDigits:0}):"Contact for price";}
 export default function AutosVehicleDetailsPage(){
  const params=useParams<{id:string}>(); const id=String(params.id??"");
+ const { addItem } = useCart();
  const [vehicle,setVehicle]=useState<Vehicle|null>(null); const [loading,setLoading]=useState(true); const [activeImage,setActiveImage]=useState(0);
  useEffect(()=>{let active=true;fetch("/api/vehicles?business=autos",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("Inventory unavailable");return r.json();}).then(data=>{if(active)setVehicle((data.vehicles??[]).find((item:Vehicle)=>item.id===id)??null);}).catch(()=>{if(active)setVehicle(null);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[id]);
  const images=useMemo(()=>vehicle?.images?.filter(item=>item.url)??[],[vehicle]);
- const enquiry=vehicle?encodeURIComponent(`Hello You & I Autos, I am interested in the ${vehicle.year} ${vehicle.make} ${vehicle.model}. Please share more details.`):"";
+ const addVehicleToCart=()=>{if(!vehicle)return;addItem({businessSlug:"autos",businessName:"YOU & I Autos",itemType:"vehicle",itemId:vehicle.id,name:[vehicle.year,vehicle.make,vehicle.model,vehicle.trim].filter(Boolean).join(" "),priceKobo:vehicle.priceKobo,maxQuantity:1,imageUrl:images[0]?.url??null});};
  return <main className="autos-vehicle-detail">
   <header className="avd-header"><Link href="/business/autos">← YOU &amp; I AUTOS</Link><Link href="/business/autos/vehicles">ALL VEHICLES</Link></header>
   {loading?<div className="avd-state">Loading vehicle details…</div>:!vehicle?<div className="avd-state"><h1>Vehicle not found</h1><p>This vehicle may no longer be available in the published catalogue.</p><Link href="/business/autos/vehicles">Browse available vehicles</Link></div>:<section className="avd-main">
@@ -18,7 +20,7 @@ export default function AutosVehicleDetailsPage(){
    {images.length>1&&<div className="avd-thumbnails">{images.map((item,index)=><button type="button" key={item.url+index} className={activeImage===index?"active":""} onClick={()=>setActiveImage(index)} aria-label={`View vehicle photo ${index+1}`}><img src={item.url} alt={item.altText??`Vehicle photo ${index+1}`}/></button>)}</div>}</div>
    <div className="avd-info"><p className="avd-eyebrow">YOU &amp; I AUTOS · VEHICLE DETAILS</p><p className="avd-meta">{vehicle.year} <span>·</span> {vehicle.bodyType || vehicle.vehicleType} <span>·</span> {vehicle.condition}</p><h1>{vehicle.make} {vehicle.model}</h1>{vehicle.trim&&<p className="avd-trim">{vehicle.trim}</p>}<strong className="avd-price">{price(vehicle.priceKobo)}</strong>{vehicle.description&&<p className="avd-description">{vehicle.description}</p>}
     <div className="avd-specs">{vehicle.mileageKm!=null&&<div><span>MILEAGE</span><b>{vehicle.mileageKm.toLocaleString("en-NG")} km</b></div>}{vehicle.transmission&&<div><span>TRANSMISSION</span><b>{vehicle.transmission}</b></div>}{vehicle.fuelType&&<div><span>FUEL TYPE</span><b>{vehicle.fuelType}</b></div>}{vehicle.exteriorColor&&<div><span>EXTERIOR COLOUR</span><b>{vehicle.exteriorColor}</b></div>}<div><span>BODY TYPE</span><b>{vehicle.bodyType || vehicle.vehicleType}</b></div><div><span>YEAR</span><b>{vehicle.year}</b></div></div>
-    <a className="avd-enquire" href={`https://wa.me/2349162534308?text=${enquiry}`} target="_blank" rel="noreferrer">ENQUIRE ABOUT THIS VEHICLE <span>↗</span></a><Link className="avd-back" href="/business/autos/vehicles">← Browse all vehicles</Link></div>
+    <button className="avd-enquire" type="button" onClick={addVehicleToCart}>ADD TO ORDER <span>＋</span></button><Link className="avd-back" href="/cart?business=autos">VIEW YOUR ORDER →</Link><Link className="avd-back" href="/business/autos/vehicles">← Browse all vehicles</Link></div>
   </section>}
   <style jsx global>{`
    .autos-vehicle-detail{min-height:100vh;background:#f5f5f3;color:#17191c;font-family:Arial,Helvetica,sans-serif}.autos-vehicle-detail *{box-sizing:border-box}
