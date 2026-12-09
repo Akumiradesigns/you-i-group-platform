@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { getBusinessForSlug } from "@/lib/auth/business-access";\nimport { sendCustomerEmail } from "@/lib/notifications/customer-email";
+import { getBusinessForSlug } from "@/lib/auth/business-access";
+import { sendCustomerEmail } from "@/lib/notifications/customer-email";
 
 export const runtime = "nodejs";
 type Body = Record<string, unknown>;
