@@ -129,6 +129,7 @@ CREATE TABLE "AutosCustomer" (
     "businessId" TEXT NOT NULL,
     "fullName" TEXT NOT NULL,
     "phone" TEXT NOT NULL,
+    "email" TEXT,
     "address" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -318,6 +319,7 @@ CREATE TABLE "ServiceRequest" (
     "reference" TEXT NOT NULL,
     "customerName" TEXT NOT NULL,
     "customerPhone" TEXT NOT NULL,
+    "customerEmail" TEXT,
     "customerAddress" TEXT NOT NULL,
     "serviceName" TEXT NOT NULL,
     "description" TEXT NOT NULL,
@@ -811,6 +813,9 @@ CREATE INDEX "AutosCustomer_businessId_phone_idx" ON "AutosCustomer"("businessId
 
 -- CreateIndex
 CREATE INDEX "AutosCustomer_businessId_fullName_idx" ON "AutosCustomer"("businessId", "fullName");
+
+-- CreateIndex
+CREATE INDEX "AutosCustomer_email_idx" ON "AutosCustomer"("email");
 
 -- CreateIndex
 CREATE INDEX "AutosSale_businessId_status_saleDate_idx" ON "AutosSale"("businessId", "status", "saleDate");
