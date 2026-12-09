@@ -53,6 +53,11 @@ export async function POST(request: NextRequest) {
       const order = await prisma.$transaction(async tx => {
         const business = await tx.business.findUnique({ where: { slug: "autos", isActive: true }, select: { id: true, name: true, whatsappNumber: true } });
         if (!business) throw new Error("BUSINESS_NOT_FOUND");
+        const paymentSettings = await tx.businessPaymentSettings.findUnique({ where: { businessId: business.id } });
+        if (paymentSettings?.bankTransferEnabled) {
+          if (paymentMethod !== "bank-transfer") throw new Error("PAYMENT_METHOD_REQUIRED");
+          if (!paymentSettings.bankName?.trim() || !paymentSettings.bankAccountName?.trim() || !paymentSettings.bankAccountNumber?.trim()) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
+        } else if (paymentMethod) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
         const vehicles = await tx.vehicle.findMany({ where: { id: { in: items.map(item => item.productId) }, businessId: business.id, isActive: true, availability: "AVAILABLE" }, select: { id: true, make: true, model: true, year: true, trim: true, priceKobo: true } });
         if (vehicles.length !== new Set(items.map(item => item.productId)).size) throw new Error("VEHICLE_UNAVAILABLE");
         let total = BigInt(0);
@@ -106,6 +111,11 @@ export async function POST(request: NextRequest) {
         select: { id: true, name: true, whatsappNumber: true }
       });
       if (!business) throw new Error("BUSINESS_NOT_FOUND");
+      const paymentSettings = await tx.businessPaymentSettings.findUnique({ where: { businessId: business.id } });
+      if (paymentSettings?.bankTransferEnabled) {
+        if (paymentMethod !== "bank-transfer") throw new Error("PAYMENT_METHOD_REQUIRED");
+        if (!paymentSettings.bankName?.trim() || !paymentSettings.bankAccountName?.trim() || !paymentSettings.bankAccountNumber?.trim()) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
+      } else if (paymentMethod) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
 
       const products = await tx.product.findMany({
         where: { id: { in: items.map(item => item.productId) }, businessId: business.id, isActive: true },
@@ -171,6 +181,7 @@ export async function POST(request: NextRequest) {
           customerPhone,
           deliveryAddress,
           status: "PENDING_PAYMENT",
+          paymentMethod: paymentMethod || null,
           currency: "NGN",
           subtotalKobo,
           deliveryKobo: BigInt(0),
