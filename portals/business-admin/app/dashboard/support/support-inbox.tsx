@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useState} from "react";
 type Row={id:string;subject:string;status:string;businessName:string;businessSlug:string;customerName:string;customerEmail:string|null;customerPhone:string;lastMessage:string|null;lastMessageAt:string|null};
 type Message={id:string;senderType:string;body:string;createdAt:string;staffName:string|null};
-type Detail={id:string;subject:string;status:string;businessName:string;businessSlug:string;customerName:string;customerEmail:string|null;customerPhone:string};
+type Detail={id:string;subject:string;status:string;businessName:string;businessSlug:string;customerName:string;customerEmail:string|null;customerPhone:string;orderReference:string|null};
 const statuses=["OPEN","ASSIGNED","WAITING_FOR_CUSTOMER","RESOLVED","CLOSED"];
 export default function SupportInbox(){
  const [rows,setRows]=useState<Row[]>([]),[selected,setSelected]=useState<Detail|null>(null),[messages,setMessages]=useState<Message[]>([]),[reply,setReply]=useState(""),[status,setStatus]=useState("OPEN"),[filter,setFilter]=useState("ALL"),[busy,setBusy]=useState(false),[error,setError]=useState("");
@@ -23,7 +23,7 @@ export default function SupportInbox(){
    </section>
    <section style={{...panel,minHeight:480}}>
     {!selected?<p style={muted}>Select a conversation to read and respond.</p>:<>
-     <div style={{borderBottom:"1px solid #eee",paddingBottom:12}}><h2 style={h2}>{selected.subject}</h2><p style={muted}>{selected.customerName} · {selected.customerEmail||"No email"} · {selected.customerPhone}</p><p style={muted}>{selected.businessName}</p></div>
+     <div style={{borderBottom:"1px solid #eee",paddingBottom:12}}><h2 style={h2}>{selected.subject}</h2><p style={muted}>{selected.customerName} · {selected.customerEmail||"No email"} · {selected.customerPhone}</p><p style={muted}>{selected.businessName}{selected.orderReference?" · Order "+selected.orderReference:""}</p></div>
      <div style={{display:"grid",gap:10,maxHeight:420,overflowY:"auto",padding:"16px 0"}}>{messages.map(m=><div key={m.id} style={{justifySelf:m.senderType==="CUSTOMER"?"start":"end",maxWidth:"88%",background:m.senderType==="CUSTOMER"?"#f3f1ed":"#eceff3",padding:12,borderRadius:10}}><p style={{margin:"0 0 6px",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{m.body}</p><small style={{color:"#777"}}>{m.senderType==="CUSTOMER"?"Customer":m.staffName||"Support"} · {new Date(m.createdAt).toLocaleString()}</small></div>)}</div>
      <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"12px 0"}}><select value={status} onChange={e=>{setStatus(e.target.value);void update("",e.target.value)}} style={input}>{statuses.map(s=><option key={s} value={s}>{label(s)}</option>)}</select><span style={muted}>Status updates are saved immediately.</span></div>
      {selected.status!=="CLOSED"&&<form onSubmit={e=>{e.preventDefault();if(reply.trim())void update(reply.trim(),"")}} style={{display:"flex",gap:8}}><textarea value={reply} onChange={e=>setReply(e.target.value)} maxLength={3000} rows={3} placeholder="Write a response to the customer…" style={{...input,flex:1,resize:"vertical"}}/><button disabled={busy||!reply.trim()} style={sendButton}>{busy?"Sending…":"Send reply"}</button></form>}
