@@ -25,6 +25,9 @@ export default async function DashboardPage() {
   try {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing.");
     const sql = neon(process.env.DATABASE_URL);
+    const businessRows = await sql`SELECT "id" FROM public."Business" WHERE "slug" = 'creation' AND "isActive" = true LIMIT 1`;
+    if (!businessRows.length) throw new Error("You & I Creation business record was not found.");
+    const businessId = String(businessRows[0].id);
     const productRows = await sql`SELECT p."id", p."name", p."sku", p."description", p."priceKobo" AS price, p."stock", COALESCE((SELECT json_agg(i."url" ORDER BY i."sortOrder") FROM public."ProductImage" i WHERE i."productId" = p."id"), '[]'::json) AS images, COALESCE((SELECT json_agg(json_build_object('id', v."id", 'size', v."size", 'color', v."color", 'stock', v."stock") ORDER BY v."createdAt") FROM public."ProductVariant" v WHERE v."productId" = p."id" AND v."isActive" = true), '[]'::json) AS variants FROM public."Product" p WHERE p."businessId" = ${businessId} AND p."isActive" = true ORDER BY p."createdAt" DESC`;
     products = productRows.map((p: any) => ({ ...p, price: Number(p.price), stock: Number(p.stock), variants: Array.isArray(p.variants) ? p.variants.map((v: any) => ({ ...v, stock: Number(v.stock) })) : [], images: Array.isArray(p.images) ? p.images : [] }));
     const categoryRows = await sql`SELECT "name" FROM public."Category" WHERE "businessId" = ${businessId} ORDER BY "name"`;
