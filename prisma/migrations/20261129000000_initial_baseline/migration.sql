@@ -893,6 +893,12 @@ CREATE INDEX "Order_businessId_status_createdAt_idx" ON "Order"("businessId", "s
 CREATE INDEX "Order_customerPhone_reference_idx" ON "Order"("customerPhone", "reference");
 
 -- CreateIndex
+CREATE INDEX "Order_paymentExpiresAt_idx" ON "Order"("paymentExpiresAt");
+
+-- CreateIndex
+CREATE INDEX "Order_paymentReportedAt_idx" ON "Order"("paymentReportedAt");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Order_businessId_reference_key" ON "Order"("businessId", "reference");
 
 -- CreateIndex
