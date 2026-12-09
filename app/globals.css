@@ -7289,11 +7289,50 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
 
 
 /* YOU & I CREATION — scoped hero film background */
-.business-landing-creation .landing-hero{
+.landing-hero.business-landing-creation{
   position:relative;
   isolation:isolate;
   overflow:hidden;
   background:#080706;
+}
+.landing-hero.business-landing-creation .creation-hero-video{
+  display:block;
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 42%;
+  filter:brightness(.78);
+}
+.landing-hero.business-landing-creation:before{
+  z-index:1;
+  background:
+    linear-gradient(90deg,rgba(10,8,6,.88) 0%,rgba(10,8,6,.68) 38%,rgba(10,8,6,.22) 100%),
+    linear-gradient(0deg,rgba(8,7,6,.58) 0%,transparent 42%,rgba(8,7,6,.12) 100%);
+  pointer-events:none;
+}
+.landing-hero.business-landing-creation .landing-hero-copy{
+  position:relative;
+  z-index:2;
+}
+.landing-hero.business-landing-creation .landing-hero-caption{
+  z-index:2;
+}
+@media(max-width:760px){
+  .landing-hero.business-landing-creation{
+    min-height:510px;
+  }
+  .landing-hero.business-landing-creation .creation-hero-video{
+    object-position:center center;
+    filter:brightness(.72);
+  }
+  .landing-hero.business-landing-creation:before{
+    background:
+      linear-gradient(90deg,rgba(10,8,6,.82) 0%,rgba(10,8,6,.60) 58%,rgba(10,8,6,.24) 100%),
+      linear-gradient(0deg,rgba(8,7,6,.48) 0%,transparent 48%,rgba(8,7,6,.14) 100%);
+  }
 }
 .business-landing-creation .creation-hero-video{
   position:absolute;
