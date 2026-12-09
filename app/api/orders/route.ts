@@ -10,6 +10,10 @@ function clean(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] ?? char));
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -172,6 +176,40 @@ export async function POST(request: NextRequest) {
 
       return createdOrder;
     });
+
+    // Send the customer a receipt email after the order transaction commits.
+    // Email delivery is best-effort: a provider outage must not undo a valid order.
+    if (order && process.env.RESEND_API_KEY) {
+      try {
+        const orderDetails = await prisma.order.findFirst({
+          where: { reference: order.reference },
+          select: {
+            customerName: true, customerEmail: true, currency: true, totalKobo: true,
+            items: { select: { productName: true, quantity: true, lineTotalKobo: true } },
+          },
+        });
+        if (orderDetails?.customerEmail) {
+          const naira = (value: bigint) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(Number(value) / 100);
+          const itemRows = (orderDetails.items ?? []).map(item =>
+            `<tr><td style="padding:10px 0;border-bottom:1px solid #eee;">${escapeHtml(item.productName)} × ${item.quantity}</td><td style="padding:10px 0;border-bottom:1px solid #eee;text-align:right;">${naira(item.lineTotalKobo)}</td></tr>`
+          ).join("");
+          const html = `<div style="font-family:Arial,sans-serif;color:#171717;max-width:600px;margin:auto;line-height:1.6"><h1 style="font-size:24px">Thank you for your order</h1><p>Hello ${escapeHtml(orderDetails.customerName)},</p><p>We have received your order with <strong>${escapeHtml(order.business.name)}</strong>.</p><p><strong>Order reference:</strong> ${escapeHtml(order.reference)}<br><strong>Status:</strong> Received — awaiting payment confirmation</p><table style="width:100%;border-collapse:collapse">${itemRows}<tr><td style="padding:14px 0;font-weight:bold">Total</td><td style="padding:14px 0;text-align:right;font-weight:bold">${naira(orderDetails.totalKobo)}</td></tr></table><p>Keep your order reference to track updates. We will notify you when its status changes.</p><p>Regards,<br>You &amp; I Group</p></div>`;
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              from: "You & I Group <orders@notify.youandicreation.site>",
+              to: [orderDetails.customerEmail],
+              subject: `We received your order — ${order.reference}`,
+              html,
+            }),
+          });
+          if (!response.ok) console.error("Order receipt email was not accepted by Resend", response.status, await response.text());
+        }
+      } catch (emailError) {
+        console.error("Order receipt email failed", emailError);
+      }
+    }
 
     return NextResponse.json({
       reference: order.reference,
