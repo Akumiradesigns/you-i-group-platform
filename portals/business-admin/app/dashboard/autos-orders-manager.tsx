@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 type Line={name:string;quantity:number;lineTotalKobo:string;sku:string};
 type Order={id:string;reference:string;customerName:string;customerEmail:string|null;customerPhone:string;deliveryAddress:string|null;status:string;totalKobo:string;createdAt:string;items:Line[]};
-const statuses=["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIVERED","CANCELLED"];
+const statuses=["PENDING_PAYMENT","PROCESSING","DISPATCHED","DELIVERED","CANCELLED"];
 const money=(v:string)=>"₦"+(Number(v)/100).toLocaleString("en-NG",{maximumFractionDigits:0});
 const field:React.CSSProperties={padding:10,border:"1px solid #ddd",borderRadius:7,background:"#fff",fontSize:13};
 export default function AutosOrdersManager(){
