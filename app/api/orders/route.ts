@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Choose items and enter a delivery address to continue." }, { status: 400 });
     }
 
-    const items = requestedItems.map((item: any) => ({
+    const items: { productId: string; variantId: string | null; quantity: number }[] = requestedItems.map((item: any) => ({
       productId: clean(item?.productId, 100),
       variantId: clean(item?.variantId, 100) || null,
       quantity: Number(item?.quantity)
