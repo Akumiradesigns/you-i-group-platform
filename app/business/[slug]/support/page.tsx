@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getBusiness } from "@/lib/businesses";
-import SupportPage from "@/app/support/page";
+import SupportPage from "@/app/support/support-page";
 
 export const dynamic = "force-dynamic";
 
