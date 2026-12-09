@@ -33,6 +33,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
   const [selected, setSelected] = useState<Detail | null>(null);
   const [businessSlug, setBusinessSlug] = useState(initialBusinessSlug || "creation");
   const fixedBusiness = Boolean(initialBusinessSlug);
+  const currentBusiness = businesses.find(item => item.slug === businessSlug);
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
@@ -222,7 +223,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         @media(max-width:480px){.hubPair{padding:0 13px}.hubPair button{min-height:83px}.hubPair button+button{padding-left:13px}.hubPair b{font-size:14px}.hubPair span{font-size:11px}.hubArticles{grid-template-columns:1fr}.hubArticles button{padding:15px}}
       `}</style>
 
-      <header className="topbar"><div className="topbarInner"><span className="brand">YOU & I GROUP</span><Link className="home" href="/">← &nbsp;Group Home</Link></div></header>
+      <header className="topbar"><div className="topbarInner"><span className="brand">{fixedBusiness ? currentBusiness?.name.toUpperCase() : "YOU & I GROUP"}</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"}>← &nbsp;{fixedBusiness ? "Business Home" : "Group Home"}</Link></div></header>
       <div className="wrap">
         <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? "How can we help?" : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? "Find an answer, continue a conversation or speak directly with the right team." : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>
         {error && <div className="error" role="alert">{error}</div>}
