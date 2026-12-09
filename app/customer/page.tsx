@@ -50,6 +50,12 @@ export default function CustomerPortalPage() {
   const [paymentActionError, setPaymentActionError] = useState("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const orderReference = params.get("reference");
+    if (orderReference) setReference(orderReference);
+  }, []);
+
+  useEffect(() => {
     if (!result || result.type !== "order" || result.status !== "PENDING_PAYMENT" || !result.paymentExpiresAt || result.paymentReportedAt) return;
     const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
