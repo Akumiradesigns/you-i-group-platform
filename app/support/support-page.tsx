@@ -202,7 +202,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
     <main className="support">
       <style jsx>{`
         .support{min-height:100vh;background:#111214;color:#f5f4f1;font-family:Arial,Helvetica,sans-serif}
-        .topbar{height:62px;min-height:62px;position:relative;z-index:2;background:#090a0c;border-bottom:1px solid #292b30;display:flex;align-items:center;flex-shrink:0}
+        .topbar{height:48px;min-height:48px;position:relative;z-index:2;background:#090a0c;border-bottom:1px solid #292b30;display:flex;align-items:center;flex-shrink:0}
         .topbarInner{width:min(1120px,100%);padding:0 28px;margin:auto;display:flex;align-items:center;justify-content:space-between}
         .brand{font-size:12px;font-weight:750;letter-spacing:3px;color:#f4f1e9}
         .home{font-size:13px;color:#d1d1d2;text-decoration:none}.home:hover{color:#c3a779}
@@ -245,7 +245,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .hubSuggestions{display:grid}.hubSuggestions button{background:transparent;border:0;border-bottom:1px solid #303238;color:#f1f0ed;padding:15px 0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;line-height:1.45;cursor:pointer}.hubSuggestions button:last-child{border:0}.hubSuggestions button span{color:#a4adb7;font-size:22px;line-height:18px}
         .hubFeedback{width:100%;min-height:48px;background:transparent;border:1px solid #303238;border-radius:11px;color:#c3a779;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:13px;cursor:pointer}
         .helpItem{padding:17px 0;border-bottom:1px solid #303238}.helpItem summary{list-style:none;cursor:pointer;display:grid;gap:7px}.helpItem summary::-webkit-details-marker{display:none}.helpItem small{color:#c3a779;font-size:10px;text-transform:uppercase;letter-spacing:1px}.helpItem b{font-size:14px;font-weight:600}.helpItem p{font-size:13px;line-height:1.7;color:#b6b7bb;margin:12px 0 0}.foot{font-size:11px;color:#858990;text-align:center;margin:22px 0 0;line-height:1.6}
-        @media(max-width:620px){.topbar{height:62px}.topbarInner{padding:0 17px}.wrap{padding:31px 16px 42px}.workspaceHead{padding:19px 18px}.conversationList{padding:0 18px}.startArea{padding:21px 18px}.compose,.reply{gap:8px}.send{padding:0 16px}.chatHead{padding:18px}.messages{padding:19px 18px;min-height:210px}.reply{padding:14px 18px 18px}.bubble{max-width:88%}.hubPair{padding:0 16px}.hubPair button{min-height:72px}.hubPair b{font-size:16px}.supportHub .hubPrimary{min-height:72px;padding:0 18px}.hubPrimary b{font-size:16px}.hubSearch{padding:13px 15px}}
+        @media(max-width:620px){.topbar{height:48px;min-height:48px}.topbarInner{padding:0 17px}.wrap{padding:12px 16px 42px}.workspaceHead{padding:19px 18px}.conversationList{padding:0 18px}.startArea{padding:21px 18px}.compose,.reply{gap:8px}.send{padding:0 16px}.chatHead{padding:18px}.messages{padding:19px 18px;min-height:210px}.reply{padding:14px 18px 18px}.bubble{max-width:88%}.hubPair{padding:0 16px}.hubPair button{min-height:72px}.hubPair b{font-size:16px}.supportHub .hubPrimary{min-height:72px;padding:0 18px}.hubPrimary b{font-size:16px}.hubSearch{padding:13px 15px}}
         @media(max-width:390px){.compose,.reply{flex-direction:column;align-items:stretch}.send{width:100%;min-height:46px}.route{max-width:none}.workspaceHead{align-items:flex-start}}
 `}</style>
 
