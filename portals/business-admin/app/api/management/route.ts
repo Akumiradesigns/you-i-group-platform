@@ -17,6 +17,14 @@ function money(v: unknown) {
   if (!Number.isFinite(n) || n < 0) throw new Error("Enter a valid non-negative amount.");
   return n.toFixed(2);
 }
+async function sendManagementPaymentEmail(email:string|null,contactName:string,clientName:string,description:string,amount:string,currency:string,reference:string|null){
+if(!email||!process.env.RESEND_API_KEY)return;
+const esc=(v:string)=>v.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]??ch));
+const formatted=new Intl.NumberFormat("en-NG",{style:"currency",currency:currency||"NGN",maximumFractionDigits:2}).format(Number(amount));
+const html="<div style=\"font-family:Arial,sans-serif;color:#171717;max-width:600px;margin:auto;line-height:1.6\"><h1>Payment confirmed</h1><p>Hello "+esc(contactName||clientName||"there")+",</p><p>Your payment to <strong>You &amp; I Management</strong> has been marked as received.</p><p><strong>Payment:</strong> "+esc(description)+"<br><strong>Amount:</strong> "+formatted+(reference?"<br><strong>Reference:</strong> "+esc(reference):"")+"</p><p>Thank you for working with You &amp; I Management.</p><p>Regards,<br>You &amp; I Management</p></div>";
+const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:"You & I Group <orders@notify.youandicreation.site>",to:[email],subject:"Payment confirmed — "+description,html})});
+if(!response.ok)console.error("Management payment email was not accepted by Resend",response.status,await response.text());
+}
 async function context() {
   const { data } = await auth.getSession();
   const email = data?.user?.email?.toLowerCase() || "";
@@ -76,6 +84,7 @@ export async function POST(request: Request) {
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId),contractId=nullable(b.contractId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);await checkRef(sql,"ManagementContract",contractId,businessId);
       const status=value(b.status)||"Pending";
       const rows=await sql`INSERT INTO public."ManagementPayment" ("id","businessId","clientId","bookingId","contractId","description","amount","currency","status","dueDate","paidAt","paymentMethod","reference","notes") VALUES (${id},${businessId},${clientId},${bookingId},${contractId},${description},${money(b.amount)},${value(b.currency)||"NGN"},${status},${dateValue(b.dueDate)},${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},${nullable(b.paymentMethod)},${nullable(b.reference)},${nullable(b.notes)}) RETURNING *` as any[];
+      if(status==="Paid"&&clientId){try{const recipient=await sql`SELECT "companyName","contactName","email" FROM public."ManagementClient" WHERE "id"=${clientId} AND "businessId"=${businessId} LIMIT 1` as any[];await sendManagementPaymentEmail(recipient[0]?.email||null,recipient[0]?.contactName||"",recipient[0]?.companyName||"",description,String(rows[0].amount),String(rows[0].currency||"NGN"),nullable(b.reference));}catch(emailError){console.error("Management payment email failed",emailError);}}
       return NextResponse.json({record:rows[0]},{status:201});
     }
     return NextResponse.json({error:"Unknown Management record type."},{status:400});
@@ -107,8 +116,9 @@ export async function PATCH(request: Request) {
       const description=value(b.description);if(!description)throw new Error("Payment description is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId),contractId=nullable(b.contractId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);await checkRef(sql,"ManagementContract",contractId,businessId);
       const status=value(b.status)||"Pending";
+      const previous=await sql`SELECT p."status",cl."companyName",cl."contactName",cl."email" FROM public."ManagementPayment" p LEFT JOIN public."ManagementClient" cl ON cl."id"=p."clientId" WHERE p."id"=${id} AND p."businessId"=${businessId} LIMIT 1` as any[];
       const rows=await sql`UPDATE public."ManagementPayment" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractId"=${contractId},"description"=${description},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"status"=${status},"dueDate"=${dateValue(b.dueDate)},"paidAt"=${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},"paymentMethod"=${nullable(b.paymentMethod)},"reference"=${nullable(b.reference)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
-      if(!rows.length)throw new Error("Payment record not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Payment record not found.");if(status==="Paid"&&String(previous[0]?.status)!=="Paid"){try{await sendManagementPaymentEmail(previous[0]?.email||null,previous[0]?.contactName||"",previous[0]?.companyName||"",description,String(rows[0].amount),String(rows[0].currency||"NGN"),nullable(b.reference));}catch(emailError){console.error("Management payment email failed",emailError);}}return NextResponse.json({record:rows[0]});
     }
     return NextResponse.json({error:"Unknown Management record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to update record.";return NextResponse.json({error:message},{status:400});}
