@@ -17,7 +17,7 @@ function escapeHtml(value: string) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const businessSlug = clean(body.businessSlug, 80);
+    const businessSlug = clean(body.businessSlug, 80);\n    const paymentMethod = clean(body.paymentMethod, 32);\n    if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
     const deliveryAddress = clean(body.deliveryAddress, 1000);
     const requestedItems = Array.isArray(body.items) ? body.items : [];
 
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         }
         const reference = "YI-ORD-" + randomBytes(5).toString("hex").toUpperCase();
         const created = await tx.order.create({
-          data: { businessId: business.id, customerId, reference, customerName, customerEmail, customerPhone, deliveryAddress, status: "PENDING_PAYMENT", currency: "NGN", subtotalKobo: total, deliveryKobo: BigInt(0), totalKobo: total,
+          data: { businessId: business.id, customerId, reference, customerName, customerEmail, customerPhone, deliveryAddress, status: "PENDING_PAYMENT", paymentMethod: paymentMethod || null, currency: "NGN", subtotalKobo: total, deliveryKobo: BigInt(0), totalKobo: total,
             items: { create: lines.map(({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo }) => ({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo })) } },
           select: { id: true, reference: true, status: true, totalKobo: true, business: { select: { name: true } } }
         });
@@ -272,7 +272,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const knownErrors: Record<string, string> = {
-      BUSINESS_NOT_FOUND: "This business is not currently available.",
+      BUSINESS_NOT_FOUND: "This business is not currently available.",\n      PAYMENT_METHOD_REQUIRED: "Choose an available payment method to continue.",\n      PAYMENT_METHOD_UNAVAILABLE: "That payment method is not currently available for this business.",
       CART_CHANGED: "One or more products are no longer available. Please refresh your cart.",
       VARIANT_UNAVAILABLE: "A selected product option is no longer available. Please update your cart.",
       CHOOSE_VARIANT: "Please select an option for each product before checkout.",
