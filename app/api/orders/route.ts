@@ -18,18 +18,26 @@ function makeReference() {
   return "YI-ORD-" + randomBytes(5).toString("hex").toUpperCase();
 }
 
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     if (clean(body.website, 200)) return NextResponse.json({ error: "Unable to submit this order." }, { status: 400 });
     const customerName = clean(body.customerName, 100);
     const customerPhone = clean(body.customerPhone, 25);
+    const customerEmail = clean(body.customerEmail, 254).toLowerCase();
     const deliveryAddress = clean(body.deliveryAddress, 1000);
     const digits = phoneDigits(customerPhone);
     const requested = Array.isArray(body.orders) ? body.orders as RequestedBusiness[] : [];
 
-    if (!customerName || !customerPhone || !deliveryAddress) {
-      return NextResponse.json({ error: "Please provide your full name, phone number and delivery address." }, { status: 400 });
+    if (!customerName || !customerPhone || !customerEmail || !deliveryAddress) {
+      return NextResponse.json({ error: "Please provide your full name, email address, phone number and delivery address." }, { status: 400 });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      return NextResponse.json({ error: "Enter a valid email address so we can send your order confirmation." }, { status: 400 });
     }
     if (digits.length < 7 || digits.length > 15) {
       return NextResponse.json({ error: "Enter a valid contact phone number." }, { status: 400 });
@@ -124,6 +132,7 @@ export async function POST(request: NextRequest) {
             businessId: business.id,
             reference,
             customerName,
+            customerEmail,
             customerPhone,
             deliveryAddress,
             status: "PENDING_PAYMENT",
@@ -186,6 +195,31 @@ export async function POST(request: NextRequest) {
       }
       return results;
     });
+
+    // Send a receipt after the order transaction commits. Email delivery failure
+    // must never undo or duplicate a successfully recorded customer order.
+    if (process.env.RESEND_API_KEY && customerEmail) {
+      await Promise.all(created.map(async (order) => {
+        try {
+          const itemRows = order.items.map((item) => `<li>${escapeHtml(item.name)} × ${item.quantity} — ₦${(Number(item.unitPriceKobo) / 100).toLocaleString("en-NG")}</li>`).join("");
+          const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://you-i-group-platform-production.up.railway.app").replace(/\/$/, "");
+          const tracker = `${baseUrl}/customer?reference=${encodeURIComponent(order.reference)}#track-order`;
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              from: "You & I Group <orders@notify.youandicreation.site>",
+              to: [customerEmail],
+              subject: `We received your ${order.businessName} order — ${order.reference}`,
+              html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#292720;max-width:600px;margin:auto"><h2>Thank you for your order, ${escapeHtml(customerName)}.</h2><p>Your order request has been received by <strong>${escapeHtml(order.businessName)}</strong>.</p><p><strong>Order reference:</strong> ${escapeHtml(order.reference)}<br><strong>Order total:</strong> ₦${(Number(order.totalKobo) / 100).toLocaleString("en-NG")}<br><strong>Current status:</strong> Awaiting payment instructions</p><h3>Items</h3><ul>${itemRows}</ul><p>The business will confirm availability, delivery and payment instructions. No payment has been collected through this order submission.</p><p><a href="${tracker}" style="display:inline-block;background:#292720;color:#fff;padding:12px 18px;text-decoration:none">Track your order</a></p><p>Thank you,<br>You &amp; I Group of Companies</p></div>`
+            })
+          });
+          if (!response.ok) console.error("Customer order confirmation email was not accepted by Resend", response.status, await response.text());
+        } catch (emailError) {
+          console.error("Customer order confirmation email failed", emailError);
+        }
+      }));
+    }
 
     return NextResponse.json({
       message: "Your order request has been received. Each business will confirm availability and payment details.",
