@@ -40,7 +40,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const businessSlug = clean(body.businessSlug, 40).toLowerCase();
     const subject = clean(body.subject, 120);
-    const message = clean(body.message, 3000);\n    const orderReference = clean(body.orderReference, 60).toUpperCase();
+    const message = clean(body.message, 3000);
+    const orderReference = clean(body.orderReference, 60).toUpperCase();
     if (!businesses.includes(businessSlug) || subject.length < 3 || message.length < 1) {
       return NextResponse.json({ error: "Choose a business, enter a subject and write your message." }, { status: 400 });
     }
@@ -53,7 +54,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Enter your name, a valid email address and phone number." }, { status: 400 });
     }
     const business = await prisma.business.findUnique({ where: { slug: businessSlug }, select: { id: true, name: true, isActive: true } });
-    if (!business?.isActive) return NextResponse.json({ error: "This business is currently unavailable." }, { status: 404 });\n    let linkedOrderId: string | null = null;\n    if (orderReference) {\n      const matchedOrder = await prisma.order.findFirst({ where: { businessId: business.id, reference: orderReference, ...(identity?.customerId ? { customerId: identity.customerId } : { customerPhone }) }, select: { id: true } });\n      if (!matchedOrder) return NextResponse.json({ error: "We could not match that order reference to your details for this business. Check the reference and phone number." }, { status: 400 });\n      linkedOrderId = matchedOrder.id;\n    }
+    if (!business?.isActive) return NextResponse.json({ error: "This business is currently unavailable." }, { status: 404 });
+    let linkedOrderId: string | null = null;
+    if (orderReference) {
+      const matchedOrder = await prisma.order.findFirst({ where: { businessId: business.id, reference: orderReference, ...(identity?.customerId ? { customerId: identity.customerId } : { customerPhone }) }, select: { id: true } });
+      if (!matchedOrder) return NextResponse.json({ error: "We could not match that order reference to your details for this business. Check the reference and phone number." }, { status: 400 });
+      linkedOrderId = matchedOrder.id;
+    }
     const rawGuestToken = identity ? null : randomBytes(32).toString("base64url");
     const conversation = await prisma.$transaction(async tx => {
       if (!customerId) {
