@@ -17,8 +17,8 @@ export default function BusinessSupportLink({ slug }: { slug: string }) {
         right: "20px",
         bottom: "28px",
         zIndex: 1000,
-        width: "68px",
-        height: "68px",
+        width: "50px",
+        height: "50px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -31,7 +31,7 @@ export default function BusinessSupportLink({ slug }: { slug: string }) {
         WebkitTapHighlightColor: "transparent",
       }}
     >
-      <svg aria-hidden="true" width="62" height="62" viewBox="0 0 128 128" fill="none">
+      <svg aria-hidden="true" width="46" height="46" viewBox="0 0 128 128" fill="none">
         <path d="M14 128c2-27 16-42 36-50l14-5 14 5c20 8 34 23 36 50H14Z" fill="#F2F2F2"/>
         <path d="m48 79 16 17 16-17-8-10H56l-8 10Z" fill="#E4E4E4"/>
         <path d="m64 91 10 9-6 28H60l-6-28 10-9Z" fill="#40579A"/>
