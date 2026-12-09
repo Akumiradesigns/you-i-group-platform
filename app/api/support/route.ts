@@ -63,13 +63,19 @@ export async function POST(request: NextRequest) {
     }
     const rawGuestToken = identity ? null : randomBytes(32).toString("base64url");
     const conversation = await prisma.$transaction(async tx => {
-      if (!customerId) {
-        const existing = !identity && customerEmail ? await tx.customer.findFirst({ where: { email: customerEmail, phone: customerPhone }, select: { id: true } }) : null;
-        customerId = existing?.id ?? (await tx.customer.create({ data: { name: customerName, email: customerEmail || null, phone: customerPhone, ...(identity ? { accountId: identity.account.id } : {}) }, select: { id: true } })).id;
+      // Only link conversations to verified signed-in customer accounts.
+      // Guest contact details are unverified and must never attach a chat to
+      // an existing customer profile. A guest's order can still be linked
+      // after the order reference and phone number have been matched above.
+      if (identity && !customerId) {
+        customerId = (await tx.customer.create({
+          data: { name: customerName, email: customerEmail || null, phone: customerPhone, accountId: identity.account.id },
+          select: { id: true }
+        })).id;
       }
       return tx.conversation.create({
         data: {
-          businessId: business.id, customerId, subject, orderId: linkedOrderId,
+          businessId: business.id, customerId: identity ? customerId : null, subject, orderId: linkedOrderId,
           guestAccessTokenHash: rawGuestToken ? hashToken(rawGuestToken) : null,
           messages: { create: { senderType: "CUSTOMER", body: message } }
         },
