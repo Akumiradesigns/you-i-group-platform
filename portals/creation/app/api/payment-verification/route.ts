@@ -12,6 +12,19 @@ async function getContext() {
   if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
   return { sql: neon(process.env.DATABASE_URL), businessId: "cuid_creation" };
 }
+
+async function sendPaymentEmail(sql: any, orderId: string) {
+  if (!process.env.RESEND_API_KEY) return;
+  const rows = await sql\`SELECT "reference", "customerName", "customerEmail", "totalKobo"::text AS "totalKobo" FROM public."Order" WHERE "id" = \${orderId} LIMIT 1\`;
+  const order = rows[0]; if (!order?.customerEmail) return;
+  const esc = (v: string) => v.replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch] || ch));
+  const amount = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(Number(order.totalKobo) / 100);
+  const reference = String(order.reference);
+  const html = "<div style='font-family:Arial,sans-serif;color:#171717;max-width:600px;margin:auto;line-height:1.6'><h1>Payment confirmed</h1><p>Hello " + esc(String(order.customerName)) + ",</p><p>You &amp; I Creation has confirmed receipt of your bank transfer.</p><p><strong>Order reference:</strong> " + esc(reference) + "<br><strong>Amount:</strong> " + amount + "<br><strong>Status:</strong> Payment confirmed</p><p>Track your order at <a href='https://you-i-group-platform-production.up.railway.app/customer#track-order'>your order tracking page</a> using this reference and the phone number used when ordering.</p></div>";
+  const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: "You & I Group <orders@notify.youandicreation.site>", to: [String(order.customerEmail)], subject: "Payment confirmed — tracking code " + reference, html }) });
+  if (!response.ok) console.error("Creation payment confirmation email rejected", response.status, await response.text());
+}
+
 export async function GET() {
   try {
     const c = await getContext(); if ("response" in c) return c.response;
@@ -32,6 +45,7 @@ export async function PATCH(request: NextRequest) {
     const note = "Bank transfer manually verified by an authorised You & I Creation administrator." + (bankReference ? " Bank reference: " + bankReference : "");
     const result = await c.sql\`WITH updated AS (UPDATE public."Order" SET "status" = 'PAID', "updatedAt" = NOW() WHERE "id" = \${orderId} AND "businessId" = \${c.businessId} AND "paymentMethod" = 'bank-transfer' AND "status" = 'PENDING_PAYMENT' RETURNING "id", "reference", "totalKobo", "currency"), payment AS (INSERT INTO public."Payment" ("id", "orderId", "provider", "providerReference", "amountKobo", "currency", "status", "verifiedAt", "createdAt", "updatedAt") SELECT \${paymentId}, updated."id", 'BANK_TRANSFER', \${paymentReference}, updated."totalKobo", updated."currency", 'SUCCESSFUL', NOW(), NOW(), NOW() FROM updated RETURNING "id"), status_update AS (INSERT INTO public."OrderStatusUpdate" ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt") SELECT \${updateId}, updated."id", 'PAID', \${note}, TRUE, NOW() FROM updated RETURNING "id") SELECT updated."id", updated."reference" FROM updated INNER JOIN payment ON TRUE INNER JOIN status_update ON TRUE\`;
     if (!result.length) return NextResponse.json({ error: "The order was updated by another administrator. Refresh the list." }, { status: 409 });
+    try { await sendPaymentEmail(c.sql, orderId); } catch (emailError) { console.error("Creation payment confirmation email failed", emailError); }
     return NextResponse.json({ success: true, message: "Transfer verified. The order is now marked as paid." });
   } catch (error) { console.error("Creation transfer verification failed", error); return NextResponse.json({ error: "Unable to verify this transfer. No payment confirmation was recorded." }, { status: 500 }); }
 }
