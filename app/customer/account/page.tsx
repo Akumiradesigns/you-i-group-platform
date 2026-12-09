@@ -33,15 +33,16 @@ export default function CustomerAccountPage(){
         const data=await response.json();
         if(!response.ok)throw new Error("Please sign in to view your account.");
         if(active)setAccount(data.account as Account);
-        const orderResponse=await fetch("/api/customer/orders",{cache:"no-store"});
-        const orderData=await orderResponse.json();
-        if(!orderResponse.ok)throw new Error(orderData.error||"Could not load your orders.");
-        if(active)setOrders(orderData.orders as Order[]);
-      }catch(e){
-        if(active){
-          const message=e instanceof Error?e.message:"Something went wrong.";
-          if(!account)setError(message);else setOrdersError(message);
+        try{
+          const orderResponse=await fetch("/api/customer/orders",{cache:"no-store"});
+          const orderData=await orderResponse.json();
+          if(!orderResponse.ok)throw new Error(orderData.error||"Could not load your orders.");
+          if(active)setOrders(orderData.orders as Order[]);
+        }catch(e){
+          if(active)setOrdersError(e instanceof Error?e.message:"Could not load your orders.");
         }
+      }catch(e){
+        if(active)setError(e instanceof Error?e.message:"Something went wrong.");
       }finally{
         if(active){setLoading(false);setOrdersLoading(false);}
       }
