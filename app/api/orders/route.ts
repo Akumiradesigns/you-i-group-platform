@@ -33,6 +33,12 @@ export async function POST(request: NextRequest) {
     const digits = phoneDigits(customerPhone);
     const requested = Array.isArray(body.orders) ? body.orders as RequestedBusiness[] : [];
     const paymentMethod = clean(body.paymentMethod, 32);
+    const checkoutStartedAtMs = Number(body.checkoutStartedAt);
+    const checkoutStartedAt = Number.isFinite(checkoutStartedAtMs) ? new Date(checkoutStartedAtMs) : null;
+    const paymentExpiresAt = checkoutStartedAt ? new Date(checkoutStartedAt.getTime() + 30 * 60 * 1000) : null;
+    if (paymentMethod === "bank-transfer" && (!checkoutStartedAt || checkoutStartedAt.getTime() > Date.now() + 60_000 || !paymentExpiresAt || paymentExpiresAt.getTime() <= Date.now())) {
+      return NextResponse.json({ error: "Your 30-minute checkout window has expired. Return to your cart and start checkout again." }, { status: 410 });
+    }
     if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
 
     if (!customerName || !customerPhone || !customerEmail || !deliveryAddress) {
@@ -146,6 +152,7 @@ export async function POST(request: NextRequest) {
             deliveryAddress,
             status: "PENDING_PAYMENT",
             paymentMethod: paymentMethod || null,
+            paymentExpiresAt: paymentMethod === "bank-transfer" ? paymentExpiresAt : null,
             currency: "NGN",
             subtotalKobo: subtotal,
             deliveryKobo: 0n,
