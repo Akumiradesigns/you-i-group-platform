@@ -52,12 +52,12 @@ export async function GET(request: NextRequest) {
            AND "status" = 'PENDING_PAYMENT'
            AND "paymentExpiresAt" IS NOT NULL
            AND "paymentExpiresAt" <= NOW()
-           AND "paymentReportedAt" IS NULL
+           AND ("paymentReportedAt" IS NULL OR "paymentReportedAt" > "paymentExpiresAt")
          RETURNING "id", "reference"
       ), status_updates AS (
         INSERT INTO public."OrderStatusUpdate" ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
         SELECT gen_random_uuid()::TEXT, expired."id", 'CANCELLED'::"OrderStatus",
-          'The 30-minute bank-transfer payment window expired without a customer payment report.', TRUE, NOW()
+          'The 30-minute bank-transfer payment window expired without a timely customer payment report.', TRUE, NOW()
         FROM expired
         RETURNING "orderId"
       )
