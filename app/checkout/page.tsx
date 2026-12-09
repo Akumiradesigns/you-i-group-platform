@@ -9,7 +9,7 @@ type Confirmation = { reference: string; business: string; totalKobo: string; st
 type PaymentOptions = { bankTransfer: { enabled: boolean; bankName?: string; accountName?: string; accountNumber?: string }; flutterwave: { enabled: boolean } };
 
 export default function CheckoutPage() {
-  const { items, removeItem, hydrated: cartHydrated } = useCart();
+  const { items, removeItem, hydrated: cartHydrated, refreshAvailability } = useCart();
   const [businessSlug, setBusinessSlug] = useState("");
   const [account, setAccount] = useState<Account | null>(null);
   const [scopeReady, setScopeReady] = useState(false);
@@ -55,11 +55,17 @@ export default function CheckoutPage() {
   }, [businessSlug]);
 
   const visibleItems = useMemo(() => items.filter(item => item.businessSlug === businessSlug), [items, businessSlug]);
+  const hasUnavailableProducts = visibleItems.some(item => item.itemType === "product" && item.availabilityStatus !== "AVAILABLE");
   const totalKobo = useMemo(() => visibleItems.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)), [visibleItems]);
   const businessName = visibleItems[0]?.businessName || businessSlug.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
 
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (hasUnavailableProducts) {
+      setError("Some items are no longer available in the selected quantities. Return to your cart to review stock.");
+      await refreshAvailability(true);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -83,6 +89,7 @@ export default function CheckoutPage() {
       visibleItems.forEach(item => removeItem(item.key));
     } catch (err) {
       setError(err instanceof Error ? err.message : "We could not submit your order.");
+      void refreshAvailability(true);
     } finally {
       setLoading(false);
     }
@@ -186,13 +193,14 @@ export default function CheckoutPage() {
               {paymentOptions?.bankTransfer.enabled && <section style={{ border: "1px solid #e6dfd4", padding: 16, background: "#f7f4ee" }}><h3 style={{ margin: "0 0 12px", font: "400 20px Georgia,serif" }}>Payment method</h3><label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}><input type="radio" name="paymentMethod" value="bank-transfer" checked={paymentMethod === "bank-transfer"} onChange={() => setPaymentMethod("bank-transfer")} /> Bank transfer</label><p style={{ color: "#68635b", fontSize: 12, lineHeight: 1.6, marginBottom: 0 }}>The business’s bank account details will be displayed after you place your order. Payment confirmation is completed by the business.</p></section>}
 
               {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
-              <button disabled={loading} style={{ padding: 16, border: 0, background: loading ? "#aaa49a" : "#292720", color: "#fff", cursor: loading ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
+              {hasUnavailableProducts && <p role="alert" style={{ color: "#a33b2d", lineHeight: 1.5, margin: 0 }}>Please return to your cart and update or remove unavailable items before placing the order.</p>}
+              <button disabled={loading || hasUnavailableProducts} style={{ padding: 16, border: 0, background: loading || hasUnavailableProducts ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasUnavailableProducts ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
               <small style={{ color: "#777064", lineHeight: 1.5 }}>Placing this order does not charge your card. The business will confirm payment and delivery arrangements with you.</small>
             </form>
             <aside style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: 24, width: "100%", minWidth: 0, boxSizing: "border-box" }}>
               <p style={{ color: "#9a7845", fontSize: 11, letterSpacing: ".14em", fontWeight: 700 }}>{businessName.toUpperCase()}</p>
               <h2 style={{ font: "400 25px Georgia,serif", margin: "8px 0 18px" }}>Order summary</h2>
-              {visibleItems.map(item => <div key={item.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid #eee8df", fontSize: 14 }}><span>{item.name} × {item.quantity}</span><strong>₦{(Number(item.priceKobo) * item.quantity / 100).toLocaleString("en-NG")}</strong></div>)}
+              {visibleItems.map(item => <div key={item.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid #eee8df", fontSize: 14 }}><span>{item.name} × {item.quantity}{item.itemType === "product" && item.availabilityStatus !== "AVAILABLE" && <small style={{ display: "block", color: item.availabilityStatus === "OUT_OF_STOCK" || item.availabilityStatus === "UNAVAILABLE" ? "#a33b2d" : "#8a5a18", marginTop: 5 }}>{item.availabilityStatus === "OUT_OF_STOCK" ? "Out of stock" : item.availabilityStatus === "INSUFFICIENT_STOCK" ? `Only ${item.maxQuantity} available` : item.availabilityStatus === "UNAVAILABLE" ? "No longer available" : item.availabilityStatus === "CHECK_FAILED" ? "Stock check failed" : "Checking stock…"}</small>}</span><strong>₦{(Number(item.priceKobo) * item.quantity / 100).toLocaleString("en-NG")}</strong></div>)}
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, paddingTop: 18 }}><span>Subtotal</span><strong>{formatMoney(totalKobo.toString())}</strong></div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 10, color: "#68635b", fontSize: 13 }}><span>Delivery</span><span>Confirmed by business</span></div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 18, paddingTop: 16, borderTop: "1px solid #dcd3c7", fontSize: 18 }}><strong>Order total</strong><strong>{formatMoney(totalKobo.toString())}</strong></div>
