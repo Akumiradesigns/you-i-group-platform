@@ -4938,3 +4938,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     margin-bottom:13px;
   }
 }
+
+
+/* Keep checkout navigation in document flow; the global site header is absolutely positioned. */
+.checkout-page-header{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;inset:auto!important;z-index:1!important;height:auto!important;min-height:76px!important;width:100%!important;box-sizing:border-box!important;flex:0 0 auto!important;background:#f7f4ee!important;color:#25231f!important}

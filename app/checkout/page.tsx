@@ -135,7 +135,7 @@ export default function CheckoutPage() {
   }, [scopeReady, confirmation, businessSlug, name, email, phone, deliveryAddress, visibleItems.length]);
 
   return <main style={{ minHeight: "100svh", background: "#f7f4ee", color: "#25231f" }}>
-    <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px clamp(20px,5vw,72px)", borderBottom: "1px solid #e6dfd4" }}>
+    <header className="checkout-page-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px clamp(20px,5vw,72px)", borderBottom: "1px solid #e6dfd4" }}>
       <Link href="/" style={{ color: "inherit", textDecoration: "none", fontWeight: 700, letterSpacing: ".08em" }}>YOU &amp; I GROUP</Link>
       <Link href="/cart" style={{ color: "inherit" }}>Return to cart</Link>
     </header>
