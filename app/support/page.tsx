@@ -221,11 +221,20 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .hubArticles b{font-size:14px;font-weight:600}.hubArticles span{font-size:12px;line-height:1.55;color:#a1a4aa}
         .supportHub .hubFeedback{grid-column:auto;min-height:46px;background:transparent;border:1px solid #303238;border-radius:10px;color:#c3a779;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:13px;cursor:pointer}
         @media(max-width:480px){.hubPair{padding:0 13px}.hubPair button{min-height:83px}.hubPair button+button{padding-left:13px}.hubPair b{font-size:14px}.hubPair span{font-size:11px}.hubArticles{grid-template-columns:1fr}.hubArticles button{padding:15px}}
+
+        .hubPair{grid-template-columns:1fr;padding:0 18px}
+        .hubPair button{min-height:68px;padding:14px 34px 14px 0}
+        .hubPair button+button{padding-left:0;border-left:0;border-top:1px solid #303238}
+        .hubPair button:last-child{border-bottom:0}
+        .hubPair i{right:4px}
+        .mine{background:#f5f5f3;color:#111214;border-radius:18px 18px 3px 18px}
+        .theirs{background:#08090b;color:#f5f4f1;border:1px solid #303238;border-radius:18px 18px 18px 3px}
+        @media(max-width:480px){.hubPair{padding:0 15px}}
       `}</style>
 
       <header className="topbar"><div className="topbarInner"><span className="brand">{fixedBusiness ? currentBusiness?.name.toUpperCase() : "YOU & I GROUP"}</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"}>← &nbsp;{fixedBusiness ? "Business Home" : "Group Home"}</Link></div></header>
       <div className="wrap">
-        <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? "How can we help?" : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? "Find an answer, continue a conversation or speak directly with the right team." : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>
+        <div className="intro"><p className="eyebrow">{view === "home" ? "WE’RE HERE TO HELP" : "SUPPORT CENTRE"}</p><h1>{view === "home" ? <>Hello there 👋,<br/>How can we help?</> : view === "messages" ? "Messages" : view === "help" ? "Help centre" : view === "feedback" ? "Feedback & suggestions" : "Your conversation"}</h1><p className="introText">{view === "home" ? "Find an answer, continue a conversation or speak directly with the right team." : view === "messages" ? "Return to a previous conversation or start a new one." : view === "help" ? "Search helpful information and browse common questions." : view === "feedback" ? "Share your thoughts with the team." : "Your messages with our support team."}</p>{view !== "home" && <button className="back" onClick={() => { setSelected(null); setView("home"); }}>← Support home</button>}</div>
         {error && <div className="error" role="alert">{error}</div>}
         {view === "home" && <div className="supportHub">
           <div className="hubPair">
