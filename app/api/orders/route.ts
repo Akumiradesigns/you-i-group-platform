@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
         const created = await tx.order.create({
           data: { businessId: business.id, customerId, reference, customerName, customerEmail, customerPhone, deliveryAddress, status: "PENDING_PAYMENT", paymentMethod: paymentMethod || null, paymentExpiresAt: paymentMethod === "bank-transfer" ? paymentExpiresAt : null, currency: "NGN", subtotalKobo: total, deliveryKobo: BigInt(0), totalKobo: total,
             items: { create: lines.map(({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo }) => ({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo })) } },
-          select: { id: true, reference: true, status: true, totalKobo: true, paymentExpiresAt: true, business: { select: { name: true } } }
+          select: { id: true, reference: true, status: true, totalKobo: true, paymentExpiresAt: true, customerPhone: true, business: { select: { name: true } } }
         });
         for (const line of lines) {
           const reserved = await tx.vehicle.updateMany({ where: { id: line.vehicleId, businessId: business.id, isActive: true, availability: "AVAILABLE" }, data: { availability: "RESERVED" } });
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
           }
         } catch (emailError) { console.error("Autos order receipt email failed", emailError); }
       }
-      return NextResponse.json({ reference: order.reference, status: order.status, totalKobo: order.totalKobo.toString(), business: order.business.name, paymentExpiresAt: order.paymentExpiresAt?.toISOString() ?? null }, { status: 201, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ reference: order.reference, status: order.status, totalKobo: order.totalKobo.toString(), business: order.business.name, customerPhone: order.customerPhone, paymentExpiresAt: order.paymentExpiresAt?.toISOString() ?? null }, { status: 201, headers: { "Cache-Control": "no-store" } });
     }
 
     const order = await prisma.$transaction(async tx => {
@@ -294,6 +294,7 @@ export async function POST(request: NextRequest) {
       status: order.status,
       totalKobo: order.totalKobo.toString(),
       business: order.business.name,
+      customerPhone: order.customerPhone,
       paymentExpiresAt: order.paymentExpiresAt?.toISOString() ?? null
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
