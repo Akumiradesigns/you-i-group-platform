@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const requestedItems = Array.isArray(body.items) ? body.items : [];
 
     if (!businessSlug || deliveryAddress.length < 10 || requestedItems.length < 1 || requestedItems.length > 30) {
-      return NextResponse.json({ error: "Choose items and enter a delivery address to continue." }, { status: 400 });
+      return NextResponse.json({ error: "Choose items and enter a complete delivery address to continue." }, { status: 400 });
     }
 
     const items: { productId: string; variantId: string | null; quantity: number }[] = requestedItems.map((item: any) => ({
@@ -27,13 +27,10 @@ export async function POST(request: NextRequest) {
       quantity: Number(item?.quantity)
     }));
 
-    if (items.some((item: { productId: string; quantity: number }) =>
-      !item.productId || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 50
-    )) {
+    if (items.some(item => !item.productId || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 50)) {
       return NextResponse.json({ error: "One or more cart items are invalid. Please review your cart." }, { status: 400 });
     }
 
-    // Vehicles are handled as direct enquiries, not paid product checkout orders.
     if (requestedItems.some((item: any) => item?.itemType === "vehicle")) {
       return NextResponse.json({ error: "Vehicle enquiries are arranged directly with YOU & I Autos. Please remove vehicles from this checkout and contact Autos." }, { status: 400 });
     }
@@ -49,7 +46,7 @@ export async function POST(request: NextRequest) {
     const order = await prisma.$transaction(async tx => {
       const business = await tx.business.findUnique({
         where: { slug: businessSlug, isActive: true },
-        select: { id: true, name: true }
+        select: { id: true, name: true, whatsappNumber: true }
       });
       if (!business) throw new Error("BUSINESS_NOT_FOUND");
 
@@ -57,7 +54,7 @@ export async function POST(request: NextRequest) {
         where: { id: { in: items.map(item => item.productId) }, businessId: business.id, isActive: true },
         select: {
           id: true, sku: true, name: true, priceKobo: true, stock: true,
-          variants: { where: { isActive: true }, select: { id: true, sku: true, priceKobo: true, stock: true } }
+          variants: { where: { isActive: true }, select: { id: true, sku: true, size: true, color: true, priceKobo: true, stock: true } }
         }
       });
       if (products.length !== new Set(items.map(item => item.productId)).size) throw new Error("CART_CHANGED");
@@ -68,14 +65,15 @@ export async function POST(request: NextRequest) {
         const variant = item.variantId ? product.variants.find(candidate => candidate.id === item.variantId) : null;
         if (item.variantId && !variant) throw new Error("VARIANT_UNAVAILABLE");
         if (!item.variantId && product.variants.length > 0) throw new Error("CHOOSE_VARIANT");
-        const availableStock = variant ? variant.stock : product.stock;
-        if (item.quantity > availableStock) throw new Error("INSUFFICIENT_STOCK");
         const unitPriceKobo = variant ? variant.priceKobo : product.priceKobo;
         const lineTotalKobo = unitPriceKobo * BigInt(item.quantity);
         subtotalKobo += lineTotalKobo;
+        const optionLabel = variant ? [variant.size, variant.color].filter(Boolean).join(" / ") : "";
         return {
+          id: randomBytes(16).toString("hex"),
           productId: product.id,
-          productName: product.name,
+          productVariantId: variant?.id ?? null,
+          productName: optionLabel ? product.name + " (" + optionLabel + ")" : product.name,
           sku: variant?.sku ?? product.sku,
           quantity: item.quantity,
           unitPriceKobo,
@@ -105,8 +103,8 @@ export async function POST(request: NextRequest) {
         customerPhone = customer.phone;
       }
 
-      const reference = `YI-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString("hex").toUpperCase()}`;
-      return tx.order.create({
+      const reference = "YI-ORD-" + randomBytes(5).toString("hex").toUpperCase();
+      const createdOrder = await tx.order.create({
         data: {
           businessId: business.id,
           customerId,
@@ -120,13 +118,49 @@ export async function POST(request: NextRequest) {
           subtotalKobo,
           deliveryKobo: BigInt(0),
           totalKobo: subtotalKobo,
-          items: { create: orderItems }
+          items: {
+            create: orderItems.map(({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo }) => ({
+              id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo
+            }))
+          }
         },
         select: {
-          reference: true, status: true, totalKobo: true,
+          id: true, reference: true, totalKobo: true,
           business: { select: { name: true } }
         }
       });
+
+      // Link each order line to its selected variant and reserve stock atomically.
+      // The reservation function checks both parent-product and variant availability.
+      for (const line of orderItems) {
+        await tx.$executeRaw`UPDATE public."OrderItem" SET "productVariantId" = ${line.productVariantId} WHERE "id" = ${line.id} AND "orderId" = ${createdOrder.id}`;
+        await tx.$queryRaw`SELECT public.reserve_order_item_stock(
+          ${business.id}, ${createdOrder.id}, ${line.id}, ${line.productId},
+          ${line.productVariantId}, ${line.quantity}
+        )`;
+      }
+
+      const notificationPayload = {
+        businessName: business.name,
+        reference: createdOrder.reference,
+        customerName,
+        customerPhone,
+        deliveryAddress,
+        totalKobo: subtotalKobo.toString(),
+        items: orderItems.map(line => ({
+          name: line.productName,
+          sku: line.sku,
+          quantity: line.quantity,
+          lineTotalKobo: line.lineTotalKobo.toString()
+        }))
+      };
+      await tx.$executeRaw`INSERT INTO public."BusinessNotification"
+        ("id", "businessId", "eventType", "recipientNumber", "payload", "status", "createdAt", "updatedAt")
+        VALUES (${"bn_" + randomBytes(16).toString("hex")}, ${business.id}, 'ORDER_CREATED',
+          ${business.whatsappNumber}, ${JSON.stringify(notificationPayload)}::jsonb,
+          'PENDING_PROVIDER_SETUP', NOW(), NOW())`;
+
+      return createdOrder;
     });
 
     return NextResponse.json({
@@ -142,8 +176,11 @@ export async function POST(request: NextRequest) {
       CART_CHANGED: "One or more products are no longer available. Please refresh your cart.",
       VARIANT_UNAVAILABLE: "A selected product option is no longer available. Please update your cart.",
       CHOOSE_VARIANT: "Please select an option for each product before checkout.",
-      INSUFFICIENT_STOCK: "One or more items no longer have enough stock. Please update your cart.",
-      CUSTOMER_PROFILE_MISSING: "Your account profile could not be matched. Please sign out and sign in again."
+      CUSTOMER_PROFILE_MISSING: "Your account profile could not be matched. Please sign out and sign in again.",
+      INSUFFICIENT_AVAILABLE_STOCK: "One or more items no longer have enough available stock. Please refresh your cart.",
+      INSUFFICIENT_AVAILABLE_VARIANT_STOCK: "A selected product option no longer has enough stock. Please refresh your cart.",
+      PRODUCT_UNAVAILABLE: "A product in your cart is no longer available.",
+      PRODUCT_OPTION_UNAVAILABLE: "A selected product option is no longer available."
     };
     if (knownErrors[message]) return NextResponse.json({ error: knownErrors[message] }, { status: 409 });
     console.error("Order submission failed", error);
