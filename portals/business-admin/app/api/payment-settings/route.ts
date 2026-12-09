@@ -48,9 +48,9 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const bankName = typeof body.bankName === "string" ? body.bankName.trim().slice(0, 120) : "";
     const bankAccountName = typeof body.bankAccountName === "string" ? body.bankAccountName.trim().slice(0, 160) : "";
-    const bankAccountNumber = typeof body.bankAccountNumber === "string" ? body.bankAccountNumber.replace(/\\s/g, "").slice(0, 20) : "";
+    const bankAccountNumber = typeof body.bankAccountNumber === "string" ? body.bankAccountNumber.replace(/\s/g, "").slice(0, 20) : "";
     const enable = body.bankTransferEnabled === true;
-    if (enable && (!bankName || !bankAccountName || !/^\\d{10}$/.test(bankAccountNumber))) {
+    if (enable && (!bankName || !bankAccountName || !/^\d{10}$/.test(bankAccountNumber))) {
       return NextResponse.json({ error: "Enter the bank name, account name and a valid 10-digit account number before enabling transfers." }, { status: 400 });
     }
     await ctx.sql`INSERT INTO public."BusinessPaymentSettings" ("id", "businessId", "bankTransferEnabled", "bankName", "bankAccountName", "bankAccountNumber", "flutterwaveEnabled", "createdAt", "updatedAt")
