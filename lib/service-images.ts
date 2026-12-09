@@ -16,11 +16,11 @@ const photos: Record<string, string> = {
   "sweep-feet|monthly-scheduled-cleaning": "https://brightstonecleaning.com/images/move-out-cleaning-cleaner.webp",
 
   "management|talent-management-and-representation": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85",
-  "management|brand-management": "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1000&q=85",
-  "management|public-relations": "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=85",
-  "management|marketing-and-promotions": "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1000&q=85",
-  "management|digital-media": "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?auto=format&fit=crop&w=1000&q=85",
-  "management|campaign-strategy": "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=85",
+  "management|brand-management": "https://static.wixstatic.com/media/f4d120_b99939a5042d449d9e5deb3361911ff7~mv2.jpg/v1/fill/w_1400,h_1050,al_c,q_90/104.jpg",
+  "management|public-relations": "https://www.mpcvfx.com/app/uploads/2023/10/13509-second-tour-01-1.jpg",
+  "management|marketing-and-promotions": "https://images.squarespace-cdn.com/content/v1/67d2274ad7fcaf11782dc592/a57765d8-ddbc-4777-914c-61002256d1f5/BCU%2BBank%2BFootography-4.jpg",
+  "management|digital-media": "https://cliplay.co.il/images/services/video-production.jpg",
+  "management|campaign-strategy": "https://images.squarespace-cdn.com/content/v1/6106f69ae9b0073c7ea8c9f0/966408c5-b0e8-4869-a808-0528a3a3ad5d/brand-brief-mood-board-commercial-photography-los-angeles.jpg",
   "management|record-label": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
 
   "autos|vehicle-sourcing": "https://www.ukcarsource.com/images/arrivals-page-hero.webp",
