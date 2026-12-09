@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 type SubmittedOrder = {
@@ -34,6 +34,13 @@ export default function CartPage() {
   }, [items]);
   const containsVehicle = items.some((item) => item.itemType === "vehicle");
   const hasUnavailableProducts = items.some((item) => item.itemType === "product" && item.availabilityStatus !== "AVAILABLE");
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshAvailability(true);
+    }, 30000);
+    return () => window.clearInterval(interval);
+  }, [refreshAvailability]);
 
   async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -138,7 +145,7 @@ export default function CartPage() {
                       <h3>{item.name}</h3>
                       {(item.sizeLabel || item.colorLabel) && <p className="cart-variant-label">{[item.sizeLabel, item.colorLabel].filter(Boolean).join(" · ")}</p>}
                       <p>₦{(Number(item.priceKobo) / 100).toLocaleString("en-NG")}</p>
-                      {item.itemType === "product" && item.availabilityStatus !== "AVAILABLE" && <p role="status" style={{ color: item.availabilityStatus === "OUT_OF_STOCK" || item.availabilityStatus === "UNAVAILABLE" ? "#a33b2d" : "#8a5a18", fontSize: 12, fontWeight: 700, margin: "6px 0" }}>{item.availabilityStatus === "OUT_OF_STOCK" ? "OUT OF STOCK" : item.availabilityStatus === "INSUFFICIENT_STOCK" ? `Only ${item.maxQuantity} available. Reduce quantity.` : item.availabilityStatus === "UNAVAILABLE" ? "NO LONGER AVAILABLE" : item.availabilityStatus === "CHECK_FAILED" ? "Could not refresh stock. Tap to retry." : "Checking availability…"}</p> }
+                      {item.itemType === "product" && item.availabilityStatus !== "AVAILABLE" && <p role="status" style={{ color: item.availabilityStatus === "OUT_OF_STOCK" || item.availabilityStatus === "UNAVAILABLE" ? "#a33b2d" : "#8a5a18", fontSize: 12, fontWeight: 700, margin: "6px 0" }}>{item.availabilityStatus === "OUT_OF_STOCK" ? "OUT OF STOCK" : item.availabilityStatus === "INSUFFICIENT_STOCK" ? `Only ${item.maxQuantity} available. Reduce quantity.` : item.availabilityStatus === "UNAVAILABLE" ? "NO LONGER AVAILABLE" : item.availabilityStatus === "CHECK_FAILED" ? "Could not refresh stock. Refresh this page." : "Checking availability…"}</p> }
                       <button type="button" className="cart-remove" onClick={() => removeItem(item.key)}>Remove</button>
                     </div>
                     <div className="cart-quantity">
