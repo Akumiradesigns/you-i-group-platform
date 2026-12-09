@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
       const results: Array<{
         reference: string; businessSlug: string; businessName: string;
         whatsappNumber: string | null; totalKobo: string; paymentMethod: string | null;
+        bankTransfer: { bankName: string; accountName: string; accountNumber: string } | null;
         items: Array<{ name: string; quantity: number; unitPriceKobo: string }>;
       }> = [];
 
@@ -197,6 +198,7 @@ export async function POST(request: NextRequest) {
           whatsappNumber: business.whatsappNumber,
           totalKobo: order.totalKobo.toString(),
           paymentMethod: paymentMethod || null,
+          bankTransfer: bankTransferReady ? { bankName: paymentSettings!.bankName!, accountName: paymentSettings!.bankAccountName!, accountNumber: paymentSettings!.bankAccountNumber! } : null,
           items: orderLines.map((line) => ({
             name: line.productName, quantity: line.quantity,
             unitPriceKobo: line.unitPriceKobo.toString()
@@ -213,6 +215,7 @@ export async function POST(request: NextRequest) {
         try {
           const itemRows = order.items.map((item) => `<li>${escapeHtml(item.name)} × ${item.quantity} — ₦${(Number(item.unitPriceKobo) / 100).toLocaleString("en-NG")}</li>`).join("");
           const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://you-i-group-platform-production.up.railway.app").replace(/\/$/, "");
+          const bankInstructions = order.paymentMethod === "bank-transfer" && order.bankTransfer ? `<div style="padding:16px;background:#f7f4ee;border:1px solid #e6dfd4;margin:18px 0"><h3>Bank transfer details</h3><p><strong>Bank:</strong> ${escapeHtml(order.bankTransfer.bankName)}</p><p><strong>Account name:</strong> ${escapeHtml(order.bankTransfer.accountName)}</p><p><strong>Account number:</strong> ${escapeHtml(order.bankTransfer.accountNumber)}</p><p>Use your order reference ${escapeHtml(order.reference)} as the transfer narration. Your order remains pending until the business verifies receipt.</p></div>` : "";
           const tracker = `${baseUrl}/customer?reference=${encodeURIComponent(order.reference)}#track-order`;
           const response = await fetch("https://api.resend.com/emails", {
             method: "POST",
@@ -221,7 +224,7 @@ export async function POST(request: NextRequest) {
               from: "You & I Group <orders@notify.youandicreation.site>",
               to: [customerEmail],
               subject: `We received your ${order.businessName} order — ${order.reference}`,
-              html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#292720;max-width:600px;margin:auto"><h2>Thank you for your order, ${escapeHtml(customerName)}.</h2><p>Your order request has been received by <strong>${escapeHtml(order.businessName)}</strong>.</p><p><strong>Order reference:</strong> ${escapeHtml(order.reference)}<br><strong>Order total:</strong> ₦${(Number(order.totalKobo) / 100).toLocaleString("en-NG")}<br><strong>Current status:</strong> ${order.paymentMethod === "bank-transfer" ? "Awaiting bank-transfer verification" : "Awaiting payment instructions"}</p><h3>Items</h3><ul>${itemRows}</ul><p>The business will confirm availability, delivery and payment instructions. No payment has been collected through this order submission.</p><p><a href="${tracker}" style="display:inline-block;background:#292720;color:#fff;padding:12px 18px;text-decoration:none">Track your order</a></p><p>Thank you,<br>You &amp; I Group of Companies</p></div>`
+              html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#292720;max-width:600px;margin:auto"><h2>Thank you for your order, ${escapeHtml(customerName)}.</h2><p>Your order request has been received by <strong>${escapeHtml(order.businessName)}</strong>.</p><p><strong>Order reference:</strong> ${escapeHtml(order.reference)}<br><strong>Order total:</strong> ₦${(Number(order.totalKobo) / 100).toLocaleString("en-NG")}<br><strong>Current status:</strong> ${order.paymentMethod === "bank-transfer" ? "Awaiting bank-transfer verification" : "Awaiting payment instructions"}</p>${bankInstructions}<h3>Items</h3><ul>${itemRows}</ul><p>The business will confirm availability, delivery and payment instructions. No payment has been collected through this order submission.</p><p><a href="${tracker}" style="display:inline-block;background:#292720;color:#fff;padding:12px 18px;text-decoration:none">Track your order</a></p><p>Thank you,<br>You &amp; I Group of Companies</p></div>`
             })
           });
           if (!response.ok) console.error("Customer order confirmation email was not accepted by Resend", response.status, await response.text());
