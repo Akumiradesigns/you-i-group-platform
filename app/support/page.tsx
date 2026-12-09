@@ -154,3 +154,5 @@ export default function SupportPage() {
     </div>
     <p className="footer">You & I Group Customer Support · Please never share passwords or full payment card details in chat.</p>
   </main>;
+
+}
