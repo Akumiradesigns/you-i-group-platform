@@ -9,6 +9,7 @@ type Order={
   id:string;reference:string;status:string;currency:string;subtotalKobo:string;deliveryKobo:string;totalKobo:string;
   deliveryAddress:string|null;createdAt:string;updatedAt:string;business:{name:string;slug:string};
   items:{id:string;productName:string;quantity:number;unitPriceKobo:string;lineTotalKobo:string}[];
+  statusUpdates:{id:string;status:string;note:string|null;createdAt:string}[];
 };
 const statusLabels:Record<string,string>={
   PENDING_PAYMENT:"Awaiting payment",PAID:"Payment confirmed",PROCESSING:"Being prepared",
@@ -78,6 +79,14 @@ export default function CustomerAccountPage(){
                 </div>
                 <div style={{borderTop:"1px solid #eee8df",marginTop:17,paddingTop:13}}>
                   {order.items.map(item=><p key={item.id} style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:14,color:"#555047",margin:"7px 0"}}><span>{item.productName} × {item.quantity}</span><span>{money(item.lineTotalKobo,order.currency)}</span></p>)}
+                  {order.statusUpdates.length>0&&<div style={{marginTop:16,paddingTop:13,borderTop:"1px solid #eee8df"}}>
+                    <p style={{fontSize:11,letterSpacing:".12em",fontWeight:700,color:"#9a7845",margin:"0 0 10px"}}>ORDER UPDATES</p>
+                    {order.statusUpdates.map(update=><div key={update.id} style={{padding:"0 0 12px 13px",marginBottom:10,borderLeft:"2px solid #c7b18d"}}>
+                      <strong style={{fontSize:13}}>{statusLabels[update.status]||update.status.replaceAll("_"," ")}</strong>
+                      {update.note&&<p style={{fontSize:13,color:"#68635b",lineHeight:1.55,margin:"5px 0"}}>{update.note}</p>}
+                      <small style={{color:"#888176"}}>{new Date(update.createdAt).toLocaleString("en-NG")}</small>
+                    </div>)}
+                  </div>}
                   {order.deliveryAddress&&<p style={{fontSize:13,color:"#68635b",margin:"14px 0 0"}}>Delivery address: {order.deliveryAddress}</p>}
                   <Link href={`/customer#track-order`} style={{display:"inline-block",marginTop:13,color:"#8a6938",fontSize:13}}>View tracking details →</Link>
                 </div>
