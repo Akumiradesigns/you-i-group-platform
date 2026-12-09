@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
+import { sendCustomerEmail } from "@/lib/notifications/customer-email";
 
 export const runtime = "nodejs";
 type Body = Record<string, unknown>;
@@ -22,13 +23,15 @@ async function context() {
   if (!process.env.DATABASE_URL) {
     return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
   }
-  return { sql: neon(process.env.DATABASE_URL), businessId: result.business.id };
+  const sql = neon(process.env.DATABASE_URL);
+  await sql`ALTER TABLE public."ServiceRequest" ADD COLUMN IF NOT EXISTS "customerEmail" TEXT`;
+  return { sql, businessId: result.business.id };
 }
 export async function GET() {
   try {
     const ctx=await context(); if("response" in ctx)return ctx.response;
     const [services,products,orders,customers,categories]=await Promise.all([
-      ctx.sql`SELECT "id","reference","customerName","customerPhone","serviceName","description","status","inspectionAt",CAST("quotationKobo" AS TEXT) AS "quotationKobo","quotationNotes","createdAt","updatedAt" FROM public."ServiceRequest" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
+      ctx.sql`SELECT "id","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt",CAST("quotationKobo" AS TEXT) AS "quotationKobo","quotationNotes","createdAt","updatedAt" FROM public."ServiceRequest" WHERE "businessId"=${ctx.businessId} ORDER BY "updatedAt" DESC`,
       ctx.sql`SELECT p."id",p."sku",p."name",p."description",CAST(p."priceKobo" AS TEXT) AS "priceKobo",p."stock",p."isActive",p."createdAt",p."updatedAt",c."name" AS "categoryName",c."slug" AS "categorySlug" FROM public."Product" p LEFT JOIN public."Category" c ON c."id"=p."categoryId" WHERE p."businessId"=${ctx.businessId} ORDER BY p."updatedAt" DESC`,
       ctx.sql`SELECT o."id",o."reference",o."customerName",o."customerPhone",o."customerEmail",o."status",o."currency",CAST(o."totalKobo" AS TEXT) AS "totalKobo",o."deliveryAddress",o."createdAt",o."updatedAt" FROM public."Order" o WHERE o."businessId"=${ctx.businessId} ORDER BY o."createdAt" DESC`,
       ctx.sql`SELECT "id","name","email","phone" FROM (SELECT DISTINCT c."id",c."name",c."email",c."phone" FROM public."Customer" c WHERE EXISTS (SELECT 1 FROM public."Order" o WHERE o."customerId"=c."id" AND o."businessId"=${ctx.businessId}) OR EXISTS (SELECT 1 FROM public."ServiceRequest" s WHERE s."customerId"=c."id" AND s."businessId"=${ctx.businessId}) UNION SELECT DISTINCT ('service_'||s."id") AS "id",s."customerName" AS "name",NULL::text AS "email",s."customerPhone" AS "phone" FROM public."ServiceRequest" s WHERE s."businessId"=${ctx.businessId}) AS business_customers ORDER BY "name"`,
@@ -66,7 +69,9 @@ export async function POST(request:Request) {
       const customerName=str(b.customerName),customerPhone=str(b.customerPhone),serviceName=str(b.serviceName);
       if(!customerName||!customerPhone||!serviceName)throw new Error("Customer name, phone number and service are required.");
       const reference="SF-"+Date.now().toString(36).toUpperCase();
-      const rows=await sql`INSERT INTO public."ServiceRequest" ("id","businessId","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt","quotationKobo","quotationNotes") VALUES (${id},${businessId},${reference},${customerName},${customerPhone},${nullable(b.customerEmail)},${serviceName},${str(b.description)},${validStatus(str(b.status)||"ENQUIRY",serviceStatuses)},${dateValue(b.inspectionAt)},${b.quotationNaira?BigInt(nairaToKobo(b.quotationNaira)):null},${nullable(b.quotationNotes)}) RETURNING *`;
+      const customerEmail=nullable(b.customerEmail);
+      const rows=await sql`INSERT INTO public."ServiceRequest" ("id","businessId","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt","quotationKobo","quotationNotes") VALUES (${id},${businessId},${reference},${customerName},${customerPhone},${customerEmail},${serviceName},${str(b.description)},${validStatus(str(b.status)||"ENQUIRY",serviceStatuses)},${dateValue(b.inspectionAt)},${b.quotationNaira?BigInt(nairaToKobo(b.quotationNaira)):null},${nullable(b.quotationNotes)}) RETURNING *`;
+      if(customerEmail) await sendCustomerEmail({to:customerEmail,subject:"Sweep Feet — service request received",heading:"We have received your service request",message:`Hello ${customerName}, Sweep Feet Cleaning Services has recorded your request. Our team will contact you to coordinate the next step.`,details:[`Service: ${serviceName}`,`Reference: ${reference}`]});
       return NextResponse.json({record:rows[0]},{status:201});
     }
     if(resource==="products"){
@@ -107,8 +112,12 @@ export async function PATCH(request:Request) {
     const b=await request.json() as Body;const resource=str(b.resource),id=str(b.id);if(!id)return NextResponse.json({error:"Record ID is required."},{status:400});
     const sql=ctx.sql,businessId=ctx.businessId;
     if(resource==="services"){
+      const previous=await sql`SELECT "status","customerEmail","customerName","serviceName","reference" FROM public."ServiceRequest" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`;
       const rows=await sql`UPDATE public."ServiceRequest" SET "customerName"=${str(b.customerName)},"customerPhone"=${str(b.customerPhone)},"customerEmail"=${nullable(b.customerEmail)},"serviceName"=${str(b.serviceName)},"description"=${str(b.description)},"status"=${validStatus(str(b.status),serviceStatuses)},"inspectionAt"=${dateValue(b.inspectionAt)},"quotationKobo"=${b.quotationNaira?BigInt(nairaToKobo(b.quotationNaira)):null},"quotationNotes"=${nullable(b.quotationNotes)},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt",CAST("quotationKobo" AS TEXT) AS "quotationKobo","quotationNotes","updatedAt"`;
-      if(!rows.length)throw new Error("Service enquiry not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Service enquiry not found.");
+      const recipient=nullable(b.customerEmail)||String(previous[0]?.customerEmail||"");
+      if(recipient && previous[0]?.status!==String(rows[0].status)) await sendCustomerEmail({to:recipient,subject:"Sweep Feet — service update",heading:"Your cleaning service request has been updated",message:`Hello ${String(rows[0].customerName)}, Sweep Feet has updated your service request.`,details:[`Service: ${String(rows[0].serviceName)}`,`Reference: ${String(rows[0].reference)}`,`Status: ${String(rows[0].status).replaceAll("_"," ")}`]});
+      return NextResponse.json({record:rows[0]});
     }
     if(resource==="products"){
       const sku=str(b.sku),name=str(b.name),categoryName=str(b.categoryName);if(!sku||!name)throw new Error("Product SKU and name are required.");
@@ -230,8 +239,11 @@ export async function PATCH(request:Request) {
     }
     if(resource==="orders"){
       const status=validStatus(str(b.status),orderStatuses);
+      const previous=await sql`SELECT "status","customerEmail","customerName","reference","totalKobo"::text AS "totalKobo" FROM public."Order" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`;
       const rows=await sql`UPDATE public."Order" SET "status"=${status},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","reference","status"`;
-      if(!rows.length)throw new Error("Order not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Order not found.");
+      if(previous[0]?.status!==status && previous[0]?.customerEmail) await sendCustomerEmail({to:String(previous[0].customerEmail),subject:"Sweep Feet — order status update",heading:status==="PAID"?"Your payment has been confirmed":"Your order status has been updated",message:`Hello ${String(previous[0].customerName||"there")}, Sweep Feet Cleaning Services has updated your product order.`,details:[`Order reference: ${String(previous[0].reference)}`,`Order total: ₦${(Number(previous[0].totalKobo)/100).toLocaleString("en-NG")}`,`Status: ${status.replaceAll("_"," ")}`]});
+      return NextResponse.json({record:rows[0]});
     }
     return NextResponse.json({error:"Unknown Sweep Feet record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to update record.";return NextResponse.json({error:message},{status:400});}

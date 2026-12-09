@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 type Update = { id: string; title: string; details: string; visibleToCustomer: boolean; createdAt: string };
-type Project = { id: string; reference: string; serviceName: string; description: string; status: string; customerName: string; customerPhone: string; customerAddress: string; quotationKobo: string | number | null; quotationNotes: string | null; inspectionAt: string | null; createdAt: string; updates: Update[] };
+type Project = { id: string; reference: string; serviceName: string; description: string; status: string; customerName: string; customerPhone: string; customerAddress: string; customerEmail?: string; quotationKobo: string | number | null; quotationNotes: string | null; inspectionAt: string | null; createdAt: string; updates: Update[] };
 type Attachment = { id: string; fileName: string; contentType: string; category: string; createdAt: string; downloadUrl?: string };
 type ProjectCost = { id: string; entryType: string; description: string; supplierName: string | null; reference: string | null; status: string; occurredAt: string; notes: string | null; amountKobo: string };
 type Milestone = { id: string; title: string; description: string | null; status: string; plannedStartAt: string | null; plannedEndAt: string | null; completedAt: string | null; sortOrder: number };
@@ -38,7 +38,7 @@ export default function StructuralProjectsManager() {
   const [milestoneEdits, setMilestoneEdits] = useState<Record<string, { title: string; description: string; status: string; plannedStartAt: string; plannedEndAt: string }>>({});
   const [costDrafts, setCostDrafts] = useState<Record<string, { entryType: string; amountNaira: string; description: string; supplierName: string; reference: string; notes: string; occurredAt: string }>>({});
   const [drafts, setDrafts] = useState<Record<string, { title: string; details: string; visible: boolean }>>({});
-  const [projectDrafts, setProjectDrafts] = useState<Record<string, { status: string; quotationNaira: string; quotationNotes: string; inspectionAt: string }>>({});
+  const [projectDrafts, setProjectDrafts] = useState<Record<string, { status: string; quotationNaira: string; quotationNotes: string; inspectionAt: string; customerEmail: string }>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -332,7 +332,8 @@ export default function StructuralProjectsManager() {
       status: project.status,
       quotationNaira: project.quotationKobo == null ? "" : (Number(project.quotationKobo) / 100).toString(),
       quotationNotes: project.quotationNotes || "",
-      inspectionAt: project.inspectionAt ? new Date(project.inspectionAt).toISOString().slice(0,16) : ""
+      inspectionAt: project.inspectionAt ? new Date(project.inspectionAt).toISOString().slice(0,16) : "",
+      customerEmail: project.customerEmail || ""
     };
     setBusy(project.id); setError(""); setNotice("");
     try {
@@ -419,7 +420,8 @@ export default function StructuralProjectsManager() {
         status: project.status,
         quotationNaira: project.quotationKobo == null ? "" : (Number(project.quotationKobo) / 100).toString(),
         quotationNotes: project.quotationNotes || "",
-        inspectionAt: project.inspectionAt ? new Date(project.inspectionAt).toISOString().slice(0,16) : ""
+        inspectionAt: project.inspectionAt ? new Date(project.inspectionAt).toISOString().slice(0,16) : "",
+        customerEmail: project.customerEmail || ""
       };
       return <article key={project.id} style={{ background: "#fff", border: "1px solid #e4e4df", borderRadius: 12, padding: 16, display: "grid", gap: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
@@ -435,6 +437,9 @@ export default function StructuralProjectsManager() {
         {open && <div style={{ display: "grid", gap: 12, paddingTop: 8 }}>
           <section style={{ display: "grid", gap: 8 }}>
             <strong>Inspection, quotation &amp; project status</strong>
+             <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Customer email for project notifications
+               <input type="email" maxLength={254} value={projectDraft.customerEmail} onChange={e => setProjectDrafts(v => ({ ...v, [project.id]: { ...projectDraft, customerEmail: e.target.value } }))} placeholder="Enter the customer's email address" style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }} />
+             </label>
             <label style={{ display: "grid", gap: 4, fontSize: 12 }}>Project status
               <select value={projectDraft.status} onChange={e => setProjectDrafts(v => ({ ...v, [project.id]: { ...projectDraft, status: e.target.value } }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7 }}>
                 {["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"].map(status => <option key={status} value={status}>{status.replaceAll("_"," ")}</option>)}

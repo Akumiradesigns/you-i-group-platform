@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
+import { sendCustomerEmail } from "@/lib/notifications/customer-email";
 
 export const runtime = "nodejs";
 type Body = Record<string, unknown>;
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId),contractId=nullable(b.contractId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);await checkRef(sql,"ManagementContract",contractId,businessId);
       const status=value(b.status)||"Pending";
       const rows=await sql`INSERT INTO public."ManagementPayment" ("id","businessId","clientId","bookingId","contractId","description","amount","currency","status","dueDate","paidAt","paymentMethod","reference","notes") VALUES (${id},${businessId},${clientId},${bookingId},${contractId},${description},${money(b.amount)},${value(b.currency)||"NGN"},${status},${dateValue(b.dueDate)},${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},${nullable(b.paymentMethod)},${nullable(b.reference)},${nullable(b.notes)}) RETURNING *` as any[];
+      if(status==="Paid" && clientId){const recipients=await sql`SELECT "email","contactName","companyName" FROM public."ManagementClient" WHERE "id"=${clientId} AND "businessId"=${businessId} LIMIT 1`;const recipient=String(recipients[0]?.email||"").trim();if(recipient)await sendCustomerEmail({to:recipient,subject:"You & I Management — payment received",heading:"Payment confirmation",message:`Hello ${String(recipients[0].contactName||recipients[0].companyName||"there")}, your payment to You & I Management has been recorded.`,details:[description,`Amount: ${String(value(b.currency)||"NGN")} ${String(b.amount)}`,`Reference: ${String(nullable(b.reference)||"Not provided")}`]});}
       return NextResponse.json({record:rows[0]},{status:201});
     }
     return NextResponse.json({error:"Unknown Management record type."},{status:400});
@@ -92,21 +94,30 @@ export async function PATCH(request: Request) {
     if(resource==="bookings"){
       const name=value(b.campaignName);if(!name)throw new Error("Campaign or booking name is required.");
       const clientId=nullable(b.clientId),talentId=nullable(b.talentId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementTalent",talentId,businessId);
+      const previous=await sql`SELECT bk."status",cl."email",cl."contactName",cl."companyName" FROM public."ManagementBooking" bk LEFT JOIN public."ManagementClient" cl ON cl."id"=bk."clientId" AND cl."businessId"=bk."businessId" WHERE bk."id"=${id} AND bk."businessId"=${businessId} LIMIT 1` as any[];
       const rows=await sql`UPDATE public."ManagementBooking" SET "clientId"=${clientId},"talentId"=${talentId},"campaignName"=${name},"bookingType"=${value(b.bookingType)||"Influencer campaign"},"platform"=${nullable(b.platform)},"status"=${value(b.status)||"Enquiry"},"startDate"=${dateValue(b.startDate)},"endDate"=${dateValue(b.endDate)},"feeAmount"=${money(b.feeAmount)},"currency"=${value(b.currency)||"NGN"},"deliverables"=${nullable(b.deliverables)},"brief"=${nullable(b.brief)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
-      if(!rows.length)throw new Error("Booking record not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Booking record not found.");
+      if(previous[0]?.status!==String(rows[0].status) && previous[0]?.email) await sendCustomerEmail({to:String(previous[0].email),subject:"You & I Management — booking update",heading:"Your booking status has been updated",message:`Hello ${String(previous[0].contactName||previous[0].companyName||"there")}, there is an update to your booking with You & I Management.`,details:[String(rows[0].campaignName),`Status: ${String(rows[0].status)}`]});
+      return NextResponse.json({record:rows[0]});
     }
     if(resource==="contracts"){
       const title=value(b.title);if(!title)throw new Error("Contract title is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);
+      const previous=await sql`SELECT ct."status",cl."email",cl."contactName",cl."companyName" FROM public."ManagementContract" ct LEFT JOIN public."ManagementClient" cl ON cl."id"=ct."clientId" AND cl."businessId"=ct."businessId" WHERE ct."id"=${id} AND ct."businessId"=${businessId} LIMIT 1` as any[];
       const rows=await sql`UPDATE public."ManagementContract" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractNumber"=${nullable(b.contractNumber)},"title"=${title},"status"=${value(b.status)||"Draft"},"startDate"=${dateValue(b.startDate)},"endDate"=${dateValue(b.endDate)},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"documentUrl"=${nullable(b.documentUrl)},"terms"=${nullable(b.terms)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
-      if(!rows.length)throw new Error("Contract record not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Contract record not found.");
+      if(previous[0]?.status!==String(rows[0].status) && previous[0]?.email) await sendCustomerEmail({to:String(previous[0].email),subject:"You & I Management — contract update",heading:"Your contract status has changed",message:`Hello ${String(previous[0].contactName||previous[0].companyName||"there")}, your contract with You & I Management has an update.`,details:[String(rows[0].title),`Status: ${String(rows[0].status)}`]});
+      return NextResponse.json({record:rows[0]});
     }
     if(resource==="payments"){
       const description=value(b.description);if(!description)throw new Error("Payment description is required.");
       const clientId=nullable(b.clientId),bookingId=nullable(b.bookingId),contractId=nullable(b.contractId);await checkRef(sql,"ManagementClient",clientId,businessId);await checkRef(sql,"ManagementBooking",bookingId,businessId);await checkRef(sql,"ManagementContract",contractId,businessId);
       const status=value(b.status)||"Pending";
+      const previous=await sql`SELECT p."status",cl."email",cl."contactName",cl."companyName" FROM public."ManagementPayment" p LEFT JOIN public."ManagementClient" cl ON cl."id"=p."clientId" AND cl."businessId"=p."businessId" WHERE p."id"=${id} AND p."businessId"=${businessId} LIMIT 1` as any[];
       const rows=await sql`UPDATE public."ManagementPayment" SET "clientId"=${clientId},"bookingId"=${bookingId},"contractId"=${contractId},"description"=${description},"amount"=${money(b.amount)},"currency"=${value(b.currency)||"NGN"},"status"=${status},"dueDate"=${dateValue(b.dueDate)},"paidAt"=${status==="Paid"?(dateValue(b.paidAt)||new Date()):dateValue(b.paidAt)},"paymentMethod"=${nullable(b.paymentMethod)},"reference"=${nullable(b.reference)},"notes"=${nullable(b.notes)},"updatedAt"=CURRENT_TIMESTAMP WHERE "id"=${id} AND "businessId"=${businessId} RETURNING *` as any[];
-      if(!rows.length)throw new Error("Payment record not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Payment record not found.");
+      if(status==="Paid" && previous[0]?.status!=="Paid" && previous[0]?.email) await sendCustomerEmail({to:String(previous[0].email),subject:"You & I Management — payment received",heading:"Payment confirmation",message:`Hello ${String(previous[0].contactName||previous[0].companyName||"there")}, your payment to You & I Management has been recorded.`,details:[String(description),`Amount: ${String(value(b.currency)||"NGN")} ${String(b.amount)}`,`Reference: ${String(nullable(b.reference)||"Not provided")}`]});
+      return NextResponse.json({record:rows[0]});
     }
     return NextResponse.json({error:"Unknown Management record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to update record.";return NextResponse.json({error:message},{status:400});}

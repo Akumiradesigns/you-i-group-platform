@@ -222,6 +222,7 @@ model AutosCustomer {
   businessId String
   fullName   String
   phone      String
+  email      String?
   address    String?  @db.Text
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
   sales      AutosSale[]
@@ -229,6 +230,7 @@ model AutosCustomer {
   updatedAt  DateTime @updatedAt
   @@index([businessId, phone])
   @@index([businessId, fullName])
+  @@index([email])
 }
 
 model AutosSale {
@@ -442,6 +444,7 @@ model ServiceRequest {
   reference       String
   customerName    String
   customerPhone   String
+  customerEmail   String?
   customerAddress String  @db.Text
   serviceName     String
   description     String               @db.Text
