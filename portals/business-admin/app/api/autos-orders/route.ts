@@ -7,9 +7,9 @@ const statuses=["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIVERED","
 const esc=(v:string)=>v.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]??ch));
 async function context(){
  const {data}=await auth.getSession(),email=data?.user?.email?.toLowerCase()||"";
- const allowed=[...(process.env.PORTAL_ADMIN_EMAILS||"").split(","),...(process.env.PORTAL_GROUP_ADMIN_EMAILS||"").split(",")].map(x=>x.trim().toLowerCase()).filter(Boolean);
- if(!email||!allowed.includes(email))return {response:NextResponse.json({error:"Not authorised."},{status:403})};
- if(process.env.PORTAL_BUSINESS_SLUG!=="autos")return {response:NextResponse.json({error:"Autos portal only."},{status:403})};
+ const businessAdmins=(process.env.PORTAL_ADMIN_EMAILS||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const groupAdmins=(process.env.PORTAL_GROUP_ADMIN_EMAILS||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+ if(!email||(!groupAdmins.includes(email)&&!(businessAdmins.includes(email)&&process.env.PORTAL_BUSINESS_SLUG==="autos")))return {response:NextResponse.json({error:"Not authorised."},{status:403})};
  if(!process.env.DATABASE_URL)return {response:NextResponse.json({error:"Database is not configured."},{status:500})};
  const sql=neon(process.env.DATABASE_URL),rows=await sql`SELECT "id" FROM public."Business" WHERE "slug"='autos' AND "isActive"=true LIMIT 1`;
  if(!rows.length)return {response:NextResponse.json({error:"Autos business is not provisioned."},{status:404})};
