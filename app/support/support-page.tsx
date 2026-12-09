@@ -214,7 +214,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .intro{display:flow-root;position:relative;margin:0 0 58px;padding:0;overflow:visible}.eyebrow{display:none}
         h1{font-size:clamp(34px,5vw,50px);line-height:1.22;letter-spacing:-1.1px;font-weight:500;color:#f5f5f6;margin:0}
         .introText{font-size:15px;line-height:1.65;color:#a5a6aa;margin:0;display:none}
-        .workspace{background:#17191d;border:1px solid #303238;border-radius:17px;overflow:hidden}
+        .workspace{background:#17191d;border:1px solid #303238;border-radius:17px;overflow:hidden}.workspace.activeChat{position:static;background:transparent;border:0;border-radius:0;overflow:visible}
         .workspaceHead{padding:23px 25px;border-bottom:1px solid #303238;display:flex;justify-content:space-between;align-items:center;gap:16px}
         .workspaceHead h2{font-size:25px;font-family:Georgia,serif;font-weight:400;margin:0;color:#f1efeb}.sub{font-size:13px;color:#999da3;margin:6px 0 0;line-height:1.5}
         .conversationList{padding:0 25px}.conversation{width:100%;border:0;border-bottom:1px solid #303238;background:transparent;padding:17px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;cursor:pointer;color:inherit}
@@ -305,7 +305,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         </div>}
         {view === "help" && <section className="workspace"><div className="startArea"><input className="route" style={{maxWidth:"100%"}} placeholder="Search for help…" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)}/>{helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).map(x=><details className="helpItem" key={x[1]}><summary><small>{x[0]}</small><b>{x[1]}</b></summary><p>{x[2]}</p></details>)}<button className="send" onClick={()=>setView("messages")}>Still need help? Contact our team</button></div></section>}
         {view === "feedback" && <section className="workspace"><div className="startArea"><h2 className="startTitle">Your feedback matters</h2><p className="startHint">Choose the business your feedback relates to. It will be sent to that team's support inbox.</p>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)}>{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<textarea className="composeInput" value={message} onChange={e=>setMessage(e.target.value)} placeholder="Share your feedback or suggestion…" rows={4}/><button className="send" disabled={busy||!message.trim()} onClick={()=>void createFeedback()}>Submit feedback</button></div></section>}
-        {view === "messages" && <section className="workspace">
+        {view === "messages" && <section className={selected ? "workspace activeChat" : "workspace"}>
           {selected ? <div className="zaraPanel">
             <div className="zaraHeader"><div className="zaraMark" aria-hidden="true">✿</div><div className="zaraIdentity"><strong>Zara</strong><span>The team can also help · {status(selected.status)}</span></div><button className="zaraClose" aria-label="Close chat" onClick={()=>{setSelected(null);setView("home");}}>×</button></div>
             <div className="zaraAvailability">We're available 24/7 to support you.<br/>Our team is here around the clock, ready to assist.</div>
