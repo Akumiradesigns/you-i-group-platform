@@ -187,6 +187,11 @@ export default async function DashboardPage({
             </div>
           </section>
           <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+            <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer support</h2>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Open customer conversations, reply to messages and manage support status for your authorised businesses.</p>
+            <Link href="/dashboard/support" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open support inbox</Link>
+          </section>
+          <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
             <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer orders</h2>
             <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Review customer orders and update their progress across the businesses you can access.</p>
             <Link href="/dashboard/orders" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Manage customer orders</Link>
