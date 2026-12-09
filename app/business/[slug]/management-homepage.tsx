@@ -39,6 +39,7 @@ export default function ManagementHomepage() {
             <a href="#ym-world">What We Do</a>
             <a href="#ym-point-of-view">Our Point of View</a>
             <a href="#ym-contact">Contact</a>
+            <Link href="/business/management/support">Customer Support</Link>
             <Link href="/">Group Home ↗</Link>
           </nav>
         </details>
