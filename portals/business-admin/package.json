@@ -24,7 +24,7 @@
   },
   "overrides": {
     "@neondatabase/auth-ui": {
-      "@neondatabase/auth": "$@neondatabase/auth"
+      "@neondatabase/auth": "0.7.0-beta"
     },
     "better-auth": "1.7.16",
     "@better-auth/core": "1.7.16",
