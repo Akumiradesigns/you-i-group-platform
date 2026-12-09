@@ -9,6 +9,7 @@ on:
       - autos-order-workflow-dec09
     paths:
       - "app/api/checkout-drafts/**"
+      - "app/api/orders/**"
       - "app/api/cron/abandoned-checkouts/**"
       - "app/checkout/**"
       - "prisma/migrations/**"
