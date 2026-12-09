@@ -6,7 +6,7 @@ import type { CSSProperties, FormEvent } from "react";
 type Section = "services" | "products" | "orders" | "customers" | "inspections";
 type RecordItem = Record<string, any>;
 const serviceStatuses = ["ENQUIRY","INSPECTION_SCHEDULED","INSPECTED","QUOTED","AWAITING_APPROVAL","APPROVED","IN_PROGRESS","COMPLETED","CANCELLED"];
-const orderStatuses = ["PENDING_PAYMENT","PAID","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
+const orderStatuses = ["PENDING_PAYMENT","PROCESSING","DISPATCHED","DELIVERED","CANCELLED","REFUND_PENDING","REFUNDED"];
 const inputStyle: CSSProperties = {width:"100%",boxSizing:"border-box",padding:12,border:"1px solid #d8d8d2",borderRadius:8,fontSize:15,background:"#fff"};
 const buttonStyle: CSSProperties = {padding:"11px 15px",border:0,borderRadius:8,background:"#20251f",color:"#fff",fontWeight:700,cursor:"pointer"};
 const labelStyle: CSSProperties = {display:"grid",gap:6,fontSize:13,fontWeight:650,color:"#444"};
