@@ -117,13 +117,13 @@ export default function CustomerAccountPage(){
                     </div>)}
                   </div>}
                   {order.deliveryAddress&&<p style={{fontSize:13,color:"#68635b",margin:"14px 0 0"}}>Delivery address: {order.deliveryAddress}</p>}
-                  <Link href={`/customer#track-order`} style={{display:"inline-block",marginTop:13,color:"#8a6938",fontSize:13}}>View tracking details →</Link>
+                  <div style={{display:"flex",gap:18,flexWrap:"wrap",marginTop:13}}><Link href={`/customer#track-order`} style={{color:"#8a6938",fontSize:13}}>View tracking details →</Link><Link href={`/business/${order.business.slug}/support`} style={{color:"#8a6938",fontSize:13}}>Contact {order.business.name} support →</Link></div>
                 </div>
               </article>)}
             </div>
           }
         </section>
-        <div style={{marginTop:22,background:"#fffdf9",border:"1px solid #e6dfd4",padding:22}}><strong>Need assistance?</strong><p style={{color:"#68635b"}}>Chat with the relevant You & I Group business about your orders, products or services.</p><Link href="/support" style={{color:"#8a6938"}}>Open customer support →</Link></div>
+        
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:14,marginTop:24}}>
           <Link href="/cart" style={{background:"#fffdf9",border:"1px solid #e6dfd4",padding:22,color:"inherit",textDecoration:"none"}}><strong>My cart</strong><p style={{color:"#68635b"}}>{count} item(s) currently in your cart.</p>View cart →</Link>
           <Link href="/wishlist" style={{background:"#fffdf9",border:"1px solid #e6dfd4",padding:22,color:"inherit",textDecoration:"none"}}><strong>My wishlist</strong><p style={{color:"#68635b"}}>Your saved products.</p>View wishlist →</Link>
