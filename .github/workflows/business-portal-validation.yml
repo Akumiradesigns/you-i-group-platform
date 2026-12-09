@@ -22,6 +22,9 @@ permissions:
 jobs:
   validate-portals:
     runs-on: ubuntu-latest
+    env:
+      NEON_AUTH_BASE_URL: https://auth-ci.example.invalid
+      NEON_AUTH_COOKIE_SECRET: ci-only-placeholder-secret-not-used-in-build
     strategy:
       fail-fast: false
       matrix:
