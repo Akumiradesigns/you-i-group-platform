@@ -33,7 +33,7 @@ export async function GET(request:NextRequest){
       return NextResponse.json({conversation:rows[0],messages},{headers:{"Cache-Control":"no-store"}});
     }
     const ids=s.businesses.map((b:any)=>String(b.id));
-    const rows=await s.db`SELECT c."id",c."subject",c."status",c."createdAt",c."updatedAt",b."name" AS "businessName",b."slug" AS "businessSlug",cu."name" AS "customerName",cu."email" AS "customerEmail",cu."phone" AS "customerPhone",last."body" AS "lastMessage",last."createdAt" AS "lastMessageAt"
+    const rows=await s.db`SELECT c."id",c."subject",c."status",c."createdAt",c."updatedAt",b."name" AS "businessName",b."slug" AS "businessSlug",cu."name" AS "customerName",cu."email" AS "customerEmail",cu."phone" AS "customerPhone",o."reference" AS "orderReference",last."body" AS "lastMessage",last."createdAt" AS "lastMessageAt"
       FROM public."Conversation" c JOIN public."Business" b ON b."id"=c."businessId" LEFT JOIN public."Customer" cu ON cu."id"=c."customerId"
       LEFT JOIN LATERAL (SELECT "body","createdAt" FROM public."ChatMessage" WHERE "conversationId"=c."id" ORDER BY "createdAt" DESC LIMIT 1) last ON true
       WHERE c."businessId"=ANY(${ids}::text[]) ORDER BY c."updatedAt" DESC LIMIT 100`;
