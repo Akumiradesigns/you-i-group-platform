@@ -124,12 +124,12 @@ export default function ManagementHomepage() {
       </section>
 
       <section className="ym-method">
-        <div className="ym-method-heading"><p className="ym-red-kicker">04 / WORKING WITH YOU</p><h2>What happens<br /><em>when we work together.</em></h2></div>
+        <div className="ym-method-heading"><p className="ym-red-kicker">04 / HOW WE WORK</p><h2>How we work<br /><em>with you.</em></h2></div>
         <div className="ym-method-list">
-          <article><span>01</span><div><h3>Tell us what you need</h3><p>We discuss your goals, whether you need talent representation, brand support, publicity, marketing or music management.</p></div></article>
-          <article><span>02</span><div><h3>Agree on the plan</h3><p>We identify the work required, the people responsible, the priorities and the next steps before work begins.</p></div></article>
-          <article><span>03</span><div><h3>We manage the work</h3><p>We coordinate the agreed activities, communicate with you and manage the partners or creative team involved.</p></div></article>
-          <article><span>04</span><div><h3>Review progress together</h3><p>We review what has been delivered, discuss the results and agree on any further work or next opportunity.</p></div></article>
+          <article><span>01</span><div><h3>Contact our team</h3><p>Tell us what you need help with: managing a talent career, building a brand, public relations, marketing, media or music.</p></div></article>
+          <article><span>02</span><div><h3>Tell us your goals</h3><p>We discuss what you want to achieve, what support you need and how our team can help.</p></div></article>
+          <article><span>03</span><div><h3>Agree on the work</h3><p>Before we begin, we explain the services, responsibilities, expected timeline and costs.</p></div></article>
+          <article><span>04</span><div><h3>We do the work and update you</h3><p>Our team carries out the agreed work, keeps you informed and discusses progress and next steps with you.</p></div></article>
         </div>
       </section>
 
