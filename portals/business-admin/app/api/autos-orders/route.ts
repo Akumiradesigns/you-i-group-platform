@@ -23,7 +23,7 @@ export async function GET(){
 }
 export async function PATCH(req:NextRequest){
  try{const c=await context();if("response" in c)return c.response;const b=await req.json(),id=typeof b.id==="string"?b.id:"",status=typeof b.status==="string"?b.status:"";
- if(!id||!statuses.includes(status))return NextResponse.json({error:"Choose a valid order and status."},{status:400});
+ if(!id||!statuses.includes(status))return NextResponse.json({error:"Choose a valid order and status."},{status:400});\n if(status==="PAID")return NextResponse.json({error:"Use the Verify bank transfers workspace to confirm payment."},{status:400});
  const before=await c.sql`SELECT "id","reference","status","customerName","customerEmail","totalKobo" FROM public."Order" WHERE "id"=${id} AND "businessId"=${c.businessId} LIMIT 1`;
  if(!before.length)return NextResponse.json({error:"Order not found."},{status:404});
  const previous=String(before[0].status);
