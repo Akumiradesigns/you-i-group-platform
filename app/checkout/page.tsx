@@ -22,6 +22,7 @@ export default function CheckoutPage() {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [paymentOptions, setPaymentOptions] = useState<PaymentOptions | null>(null);
   const [paymentMethod, setPaymentMethod] = useState("");
+  const [accountCopied, setAccountCopied] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -127,18 +128,44 @@ export default function CheckoutPage() {
     </header>
     <section style={{ maxWidth: 980, margin: "0 auto", padding: "clamp(36px,7vw,72px) 22px" }}>
       {confirmation ? <>
-        <p style={{ color: "#9a7845", letterSpacing: ".16em", fontSize: 11, fontWeight: 700 }}>ORDER RECEIVED</p>
-        <h1 style={{ font: "400 clamp(38px,6vw,58px)/1.08 Georgia,serif", margin: "12px 0 18px" }}>Thank you. We have your order.</h1>
-        <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(22px,4vw,34px)", maxWidth: 650 }}>
-          <p style={{ color: "#9a7845", fontSize: 11, letterSpacing: ".12em", fontWeight: 700 }}>ORDER REFERENCE</p>
-          <h2 style={{ font: "400 28px Georgia,serif", margin: "8px 0 18px" }}>{confirmation.reference}</h2>
-          <p><strong>{confirmation.business}</strong></p>
-          <p>Order total: <strong>{formatMoney(confirmation.totalKobo)}</strong></p>
-          <p>Status: <strong>Awaiting payment confirmation</strong></p>
-          {confirmation.paymentMethod === "bank-transfer" && paymentOptions?.bankTransfer.enabled ? <div style={{ marginTop: 18, padding: 18, background: "#f7f4ee", border: "1px solid #e6dfd4" }}><h3 style={{ marginTop: 0 }}>Bank transfer details</h3><p><strong>Bank:</strong> {paymentOptions.bankTransfer.bankName}</p><p><strong>Account name:</strong> {paymentOptions.bankTransfer.accountName}</p><p><strong>Account number:</strong> {paymentOptions.bankTransfer.accountNumber}</p><p style={{ color: "#68635b", lineHeight: 1.7, marginBottom: 0 }}>Use your order reference as the transfer narration. Your order remains awaiting payment confirmation until the business verifies the transfer. Do not send payment to any other account.</p></div> : <p style={{ color: "#68635b", lineHeight: 1.7 }}>The business will contact you to confirm payment and delivery arrangements. Any delivery charge will be confirmed before fulfilment.</p>}
-          <Link href="/customer" style={{ display: "inline-block", marginTop: 12, color: "#8a6938" }}>Track your order →</Link>
-          {account && <p><Link href="/customer/account" style={{ color: "#8a6938" }}>View your account and order history →</Link></p>}
-        </section>
+        <div style={{ maxWidth: 680, margin: "0 auto" }}>
+          <p style={{ color: "#9a7845", letterSpacing: ".16em", fontSize: 11, fontWeight: 700, margin: "0 0 12px" }}>ORDER CONFIRMED</p>
+          <h1 style={{ font: "400 clamp(34px,5.5vw,48px)/1.1 Georgia,serif", margin: "0 0 10px" }}>Thank you for your order.</h1>
+          <p style={{ color: "#68635b", lineHeight: 1.65, margin: "0 0 26px" }}>Your order has been received.</p>
+          {confirmation.paymentMethod === "bank-transfer" && paymentOptions?.bankTransfer.enabled ? <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(20px,4vw,30px)", boxShadow: "0 12px 34px rgba(40,32,20,.05)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
+              <h2 style={{ font: "400 25px Georgia,serif", margin: 0 }}>Complete your payment</h2>
+              <span style={{ display: "inline-flex", padding: "7px 11px", background: "#f4eee2", color: "#785d32", fontSize: 12, fontWeight: 600, borderRadius: 2 }}>Awaiting payment</span>
+            </div>
+            <p style={{ color: "#777064", fontSize: 10, letterSpacing: ".14em", fontWeight: 700, margin: "0 0 7px" }}>AMOUNT TO PAY</p>
+            <p style={{ font: "600 clamp(30px,5vw,38px)/1.15 Georgia,serif", margin: "0 0 24px", color: "#25231f" }}>{formatMoney(confirmation.totalKobo)}.00</p>
+            <div style={{ borderTop: "1px solid #e9e2d8", paddingTop: 20 }}>
+              <h3 style={{ font: "400 21px Georgia,serif", margin: "0 0 14px" }}>Bank transfer</h3>
+              <div style={{ background: "#f7f4ee", border: "1px solid #e6dfd4", padding: "18px clamp(15px,3vw,22px)", display: "grid", gap: 17 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 14, alignItems: "baseline" }}><span style={{ color: "#777064", fontSize: 13 }}>Bank</span><strong style={{ textAlign: "right" }}>{paymentOptions.bankTransfer.bankName}</strong></div>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 14, alignItems: "baseline" }}><span style={{ color: "#777064", fontSize: 13 }}>Account name</span><strong style={{ textAlign: "right", overflowWrap: "anywhere" }}>{paymentOptions.bankTransfer.accountName}</strong></div>
+                <div style={{ borderTop: "1px solid #e3dbcf", paddingTop: 15, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                  <div><p style={{ color: "#777064", fontSize: 10, letterSpacing: ".12em", margin: "0 0 6px", fontWeight: 700 }}>ACCOUNT NUMBER</p><p style={{ font: "600 25px/1.2 Georgia,serif", letterSpacing: ".06em", margin: 0 }}>{paymentOptions.bankTransfer.accountNumber}</p></div>
+                  <button type="button" onClick={() => { void navigator.clipboard?.writeText(paymentOptions.bankTransfer.accountNumber || ""); }} style={{ border: "1px solid #cfc5b7", background: "#fffdf9", color: "#292720", padding: "9px 14px", font: "600 12px inherit", cursor: "pointer" }}>Copy account number</button>
+                </div>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", paddingTop: 20, marginTop: 20, borderTop: "1px solid #e9e2d8" }}>
+              <span style={{ color: "#777064", fontSize: 13 }}>Order number</span>
+              <strong style={{ overflowWrap: "anywhere", textAlign: "right" }}>{confirmation.reference}</strong>
+            </div>
+            <p style={{ color: "#68635b", fontSize: 13, lineHeight: 1.6, margin: "18px 0 0" }}>Your order status will update once the business confirms receipt of payment.</p>
+          </section> : <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(20px,4vw,30px)" }}>
+            <h2 style={{ font: "400 24px Georgia,serif", margin: "0 0 16px" }}>Order summary</h2>
+            <p style={{ margin: "0 0 10px" }}><strong>{confirmation.business}</strong></p>
+            <p style={{ margin: "0 0 10px" }}>Order total: <strong>{formatMoney(confirmation.totalKobo)}</strong></p>
+            <p style={{ margin: 0, color: "#68635b" }}>The business will contact you to confirm payment and delivery arrangements.</p>
+          </section>}
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18, marginTop: 22 }}>
+            <Link href="/customer" style={{ display: "inline-flex", justifyContent: "center", padding: "13px 19px", background: "#292720", color: "#fff", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>Track your order</Link>
+            {account && <Link href="/customer/account" style={{ color: "#8a6938", textDecoration: "none", fontSize: 13, fontWeight: 600 }}>View account and order history</Link>}
+          </div>
+        </div>
       </> : <>
         <p style={{ color: "#9a7845", letterSpacing: ".16em", fontSize: 11, fontWeight: 700 }}>SECURE ORDER DETAILS</p>
         <h1 style={{ font: "400 clamp(38px,6vw,58px)/1.08 Georgia,serif", margin: "12px 0 12px" }}>Complete your order.</h1>
@@ -154,7 +181,7 @@ export default function CheckoutPage() {
                 <p style={{ margin: 0, fontSize: 13, color: "#68635b" }}>Guest checkout is available. <Link href="/customer/login" style={{ color: "#8a6938" }}>Sign in instead</Link></p>
               </>}
               <label style={labelStyle}>Delivery address<textarea required value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} rows={4} style={{ ...fieldStyle, resize: "vertical" }} placeholder="House number, street, area, city and state" autoComplete="street-address" /></label>
-              {paymentOptions?.bankTransfer.enabled && <section style={{ border: "1px solid #e6dfd4", padding: 16, background: "#f7f4ee" }}><h3 style={{ margin: "0 0 12px", font: "400 20px Georgia,serif" }}>Payment method</h3><label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}><input type="radio" name="paymentMethod" value="bank-transfer" checked={paymentMethod === "bank-transfer"} onChange={() => setPaymentMethod("bank-transfer")} /> Bank transfer</label><p style={{ color: "#68635b", fontSize: 12, lineHeight: 1.6, marginBottom: 0 }}>The business’s bank details and transfer instructions will appear after you place your order. Payment is only confirmed after the business verifies receipt.</p></section>}
+              {paymentOptions?.bankTransfer.enabled && <section style={{ border: "1px solid #e6dfd4", padding: 16, background: "#f7f4ee" }}><h3 style={{ margin: "0 0 12px", font: "400 20px Georgia,serif" }}>Payment method</h3><label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}><input type="radio" name="paymentMethod" value="bank-transfer" checked={paymentMethod === "bank-transfer"} onChange={() => setPaymentMethod("bank-transfer")} /> Bank transfer</label><p style={{ color: "#68635b", fontSize: 12, lineHeight: 1.6, marginBottom: 0 }}>The business’s bank account details will be displayed after you place your order. Payment confirmation is completed by the business.</p></section>}
 
               {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
               <button disabled={loading} style={{ padding: 16, border: 0, background: loading ? "#aaa49a" : "#292720", color: "#fff", cursor: loading ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
