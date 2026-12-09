@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import { neon } from "@neondatabase/serverless";
 import { auth } from "@/lib/auth/server";
+import { getBusinessAccess } from "@/lib/auth/business-access";
 import SignOutButton from "./sign-out-button";
 import AutosManagementWorkspace from "./autos-management-workspace";
 
 export const dynamic = "force-dynamic";
 const config: Record<string,{name:string;descriptor:string;stats:[string,keyof Stats][];modules:[string,string][]}> = {
+  creation:{name:"YOU & I CREATION",descriptor:"Interior Design · Interior Decoration · Space Planning · Renovation · 3D Visualisation",stats:[["Products","products"],["Orders","orders"],["Customers","customers"],["Enquiries","service_requests"]],modules:[["Product & Furniture Inventory","Furniture, curtains, lighting, decor, sculptures, wall panels and home appliances."],["Design & Decoration Projects","Interior design, decoration, space planning and renovation projects."],["Orders & Customers","Customer orders, contact details and fulfilment records."],["Media & Uploads","Manage product photography, project images and visual assets."],["Finance & Monthly Earnings","Income, expenses, credit balances and monthly financial records."]]},
   management:{name:"YOU & I MANAGEMENT",descriptor:"Talent · PR · Marketing · Branding · Digital Media",stats:[["Enquiries","service_requests"],["Clients","customers"],["Orders / payments","orders"],["Conversations","conversations"]],modules:[["Talent & Representation","Talent profiles, representation details and creator records."],["Clients & Brands","Brand accounts, contacts and relationship records."],["Bookings & Campaigns","Booking requests, campaign schedules and deliverables."],["Contracts & Payments","Agreement records, payment tracking and campaign settlements."]]},
   "sweep-feet":{name:"SWEEP FEET CLEANING SERVICES",descriptor:"Residential · Commercial · Deep Cleaning · Chair Washing · Fumigation",stats:[["Service enquiries","service_requests"],["Cleaning products","products"],["Orders","orders"],["Customers","customers"]],modules:[["Service Enquiries","Residential, commercial, deep-cleaning, chair-washing and fumigation requests."],["Cleaning Products","Product catalogue, pricing and stock overview."],["Orders & Customers","Customer orders, contact details and fulfilment records."],["Inspections & Scheduling","Site inspections, service dates and job progress."],["Cleaning Chemicals Stock","Manage chemical products and quantities."],["Cleaning Machines Stock","Manage machines and quantities."],["Cleaning Equipment Stock","Manage equipment and quantities."],["Money & Profit","Record client payments, business expenses and monthly profit."]]},
   autos:{name:"YOU & I AUTOS",descriptor:"Vehicle Sourcing · Vehicle Supply · Rental",stats:[["Vehicles","vehicles"],["Vehicle enquiries","service_requests"],["Sales / orders","orders"],["Customers","customers"]],modules:[["Vehicle Inventory","Vehicle listings, specifications, prices and availability."],["Vehicle Enquiries","Customer requests for sourcing, supply and rental."],["Sales & Orders","Sales records, customer orders and payment status."],["Customers","Customer enquiries and follow-up records."]]},
@@ -14,21 +16,22 @@ const config: Record<string,{name:string;descriptor:string;stats:[string,keyof S
 type Stats={service_requests:number;orders:number;customers:number;conversations:number;products:number;vehicles:number;project_updates:number};
 const zero:Stats={service_requests:0,orders:0,customers:0,conversations:0,products:0,vehicles:0,project_updates:0};
 export default async function DashboardPage({searchParams}:{searchParams:Promise<{business?:string}>}){
-  const {data:session}=await auth.getSession(); if(!session?.user) redirect("/auth/sign-in");
-  const email=session.user.email?.trim().toLowerCase()||"";
-  if(!email) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>Your sign-in account does not have an email address.</p></main>;
-  if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not configured");
-  const sql=neon(process.env.DATABASE_URL);
+  const accessResult=await getBusinessAccess();
+  if(!accessResult.ok){
+    if(accessResult.status===401) redirect("/auth/sign-in");
+    return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>{accessResult.error}</p><a href="/auth/sign-in">Sign in again</a></main>;
+  }
+  const email=accessResult.access.email;
+  const isGroupOwner=accessResult.access.isGroupAdmin;
   const params=await searchParams;
   const requestedSlug=typeof params.business==="string"?params.business.trim().toLowerCase():"";
-  const envGroupAdmins=(process.env.PORTAL_GROUP_ADMIN_EMAILS||"").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean);
-  const memberships=await sql`SELECT bm."role",b."slug",b."name" FROM public."BusinessMembership" bm JOIN public."User" u ON u."id"=bm."userId" JOIN public."Business" b ON b."id"=bm."businessId" WHERE lower(u."email")=${email} AND u."isActive"=true AND b."isActive"=true`;
-  const isGroupOwner=memberships.some(m=>String(m.role)==="GROUP_ADMIN")||envGroupAdmins.includes(email);
-  const businessSlugs=memberships.filter(m=>String(m.role)==="BUSINESS_ADMIN"||String(m.role)==="GROUP_ADMIN").map(m=>String(m.slug));
   const configuredSlug=(process.env.PORTAL_BUSINESS_SLUG||"").trim().toLowerCase();
-  const slug=isGroupOwner?(requestedSlug||configuredSlug||businessSlugs.find(s=>s==="autos")||businessSlugs[0]||""):(businessSlugs.includes(configuredSlug)?configuredSlug:businessSlugs.length===1?businessSlugs[0]:"");
-  if(!isGroupOwner&&!slug) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>This account has not been assigned to an active business workspace. Ask the Group Owner to check its business membership.</p></main>;
+  const businessSlugs=accessResult.access.businesses.map(item=>item.slug);
+  const slug=isGroupOwner?(requestedSlug||configuredSlug||""):(businessSlugs.length===1?businessSlugs[0]:"");
+  if(!isGroupOwner&&!slug) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Business workspace not selected</h1><p>This account does not have access to an assigned business workspace. Ask the Group Owner to check its business membership.</p></main>;
   if(!isGroupOwner&&requestedSlug&&requestedSlug!==slug) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>This account cannot open another business workspace.</p></main>;
+  if(isGroupOwner&&requestedSlug&&!businessSlugs.includes(requestedSlug)) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>The selected business is not active or has not been provisioned.</p><a href="/dashboard">Return to business selection</a></main>;
+  if(isGroupOwner&&!requestedSlug) return <main style={{maxWidth:900,margin:"10vh auto",padding:24}}><h1>YOU &amp; I GROUP — Business portals</h1><p>Select a business workspace.</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:14,marginTop:24}}>{accessResult.access.businesses.map(item=><a key={item.slug} href={`/dashboard?business=${item.slug}`} style={{display:"block",padding:20,border:"1px solid #e7e7e2",borderRadius:12,color:"inherit",textDecoration:"none"}}><strong>{item.name}</strong><p style={{color:"#686860",fontSize:13,lineHeight:1.5}}>Open private workspace →</p></a>)}</div><div style={{marginTop:24}}><SignOutButton/></div></main>;
   const business=config[slug];
   if(isGroupOwner&&!requestedSlug&&!business) return <main style={{maxWidth:900,margin:"10vh auto",padding:24}}><h1>YOU &amp; I GROUP — Business portals</h1><p>Select a business workspace.</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:14,marginTop:24}}>{Object.entries(config).map(([key,item])=><a key={key} href={`/dashboard?business=${key}`} style={{display:"block",padding:20,border:"1px solid #e7e7e2",borderRadius:12,color:"inherit",textDecoration:"none"}}><strong>{item.name}</strong><p style={{color:"#686860",fontSize:13,lineHeight:1.5}}>{item.descriptor}</p>Open workspace →</a>)}</div><div style={{marginTop:24}}><SignOutButton/></div></main>;
   if(!business) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Business workspace not selected</h1><p>This account does not have access to that workspace.</p><a href="/dashboard">Return to dashboard</a></main>;
