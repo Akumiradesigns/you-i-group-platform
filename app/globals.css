@@ -7445,3 +7445,25 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     line-height:1.6;
   }
 }
+
+
+/* Final iOS Safari treatment: the Creation hero is a silent background film,
+   never a user-operated media player. */
+.landing-hero.business-landing-creation video.creation-hero-video{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  filter:none !important;
+  pointer-events:none !important;
+  -webkit-appearance:none;
+}
+.landing-hero.business-landing-creation video.creation-hero-video::-webkit-media-controls,
+.landing-hero.business-landing-creation video.creation-hero-video::-webkit-media-controls-enclosure,
+.landing-hero.business-landing-creation video.creation-hero-video::-webkit-media-controls-panel,
+.landing-hero.business-landing-creation video.creation-hero-video::-webkit-media-controls-overlay-play-button,
+.landing-hero.business-landing-creation video.creation-hero-video::-webkit-media-controls-start-playback-button,
+.landing-hero.business-landing-creation video.creation-hero-video::-webkit-media-controls-play-button{
+  display:none !important;
+  opacity:0 !important;
+  -webkit-appearance:none !important;
+}
