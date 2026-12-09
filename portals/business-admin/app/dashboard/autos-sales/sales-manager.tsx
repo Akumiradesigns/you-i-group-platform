@@ -24,7 +24,9 @@ export default function AutosSalesManager({canManage}:{canManage:boolean}){
   <form onSubmit={createCustomer} style={{background:"#fff",border:"1px solid #e5e5e0",borderRadius:12,padding:16,display:"grid",gap:10}}>
    <h3 style={{margin:0}}>Add customer</h3>
    <label style={label}>Customer full name<input required style={field} value={newCustomer.fullName} onChange={e=>setNewCustomer({...newCustomer,fullName:e.target.value})}/></label>
-   <label style={label}>Phone number<input required style={field} value={newCustomer.phone} onChange={e=>setNewCustomer({...newCustomer,phone:e.target.value})}/></label>\n   <label style={label}>Email address (for sale and instalment updates)<input type="email" style={field} value={newCustomer.email} onChange={e=>setNewCustomer({...newCustomer,email:e.target.value})}/></label>\n   <label style={label}>Customer address<input required style={field} value={newCustomer.address} onChange={e=>setNewCustomer({...newCustomer,address:e.target.value})}/></label>
+   <label style={label}>Phone number<input required style={field} value={newCustomer.phone} onChange={e=>setNewCustomer({...newCustomer,phone:e.target.value})}/></label>
+   <label style={label}>Email address (for sale and instalment updates)<input type="email" style={field} value={newCustomer.email} onChange={e=>setNewCustomer({...newCustomer,email:e.target.value})}/></label>
+   <label style={label}>Customer address<input required style={field} value={newCustomer.address} onChange={e=>setNewCustomer({...newCustomer,address:e.target.value})}/></label>
    <button disabled={busy} style={primary}>Save customer</button>
   </form>
   <form onSubmit={createSale} style={{background:"#fff",border:"1px solid #e5e5e0",borderRadius:12,padding:16,display:"grid",gap:10}}>
