@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       where: {
         id: { in: productIds },
         isActive: true,
-        business: { isActive: true }
+        business: { is: { isActive: true } }
       },
       select: {
         id: true,
@@ -59,19 +59,21 @@ export async function POST(request: Request) {
         return { key: String(item.key), status: "UNAVAILABLE", availableStock: 0 };
       }
 
-      let availableStock = product.stock;
+      let itemStock = product.stock;
       if (product.variants.length > 0) {
         const variant = product.variants.find((entry) => entry.id === String(item.variantId || ""));
         if (!variant) return { key: String(item.key), status: "UNAVAILABLE", availableStock: 0 };
-        availableStock = variant.stock;
+        itemStock = variant.stock;
       } else if (item.variantId) {
         return { key: String(item.key), status: "UNAVAILABLE", availableStock: 0 };
       }
 
-      if (availableStock <= 0) {
+      if (itemStock <= 0 || product.stock <= 0) {
         return { key: String(item.key), status: "OUT_OF_STOCK", availableStock: 0 };
       }
-      if (Number(item.quantity) > availableStock || (requestedByProduct.get(product.id) || 0) > product.stock) {
+      const otherRequested = (requestedByProduct.get(product.id) || 0) - Number(item.quantity);
+      const availableStock = Math.max(0, Math.min(itemStock, product.stock - otherRequested));
+      if (Number(item.quantity) > availableStock) {
         return { key: String(item.key), status: "INSUFFICIENT_STOCK", availableStock };
       }
       return { key: String(item.key), status: "AVAILABLE", availableStock };
