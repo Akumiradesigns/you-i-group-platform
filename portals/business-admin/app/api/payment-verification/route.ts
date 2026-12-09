@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 async function context(slug: string) {
   const access = await getBusinessForSlug(slug);
   if (!access.ok) return { response: NextResponse.json({ error: access.error }, { status: access.status }) };
+  if (!access.access.isGroupAdmin && access.business.role !== "BUSINESS_ADMIN") return { response: NextResponse.json({ error: "Only a business administrator or Group Owner can manage payment settings and verify transfers." }, { status: 403 }) };
   if (!process.env.DATABASE_URL) return { response: NextResponse.json({ error: "Database is not configured." }, { status: 500 }) };
   return {
     sql: neon(process.env.DATABASE_URL),
