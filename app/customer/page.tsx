@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 type TrackingResult = {
@@ -13,6 +13,10 @@ type TrackingResult = {
   total?: string;
   serviceName?: string;
   updates?: { id: string; status: string; note: string | null; createdAt: string }[];
+  customerPhone?: string;
+  paymentMethod?: string | null;
+  paymentExpiresAt?: string | null;
+  paymentReportedAt?: string | null;
 };
 
 const statusLabel: Record<string, string> = {
@@ -41,6 +45,56 @@ export default function CustomerPortalPage() {
   const [result, setResult] = useState<TrackingResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [clockNow, setClockNow] = useState(Date.now());
+  const [paymentActionBusy, setPaymentActionBusy] = useState(false);
+  const [paymentActionError, setPaymentActionError] = useState("");
+
+  useEffect(() => {
+    if (!result || result.type !== "order" || result.status !== "PENDING_PAYMENT" || !result.paymentExpiresAt || result.paymentReportedAt) return;
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [result]);
+
+  const paymentSecondsRemaining = result?.paymentExpiresAt && !result.paymentReportedAt
+    ? Math.max(0, Math.ceil((new Date(result.paymentExpiresAt).getTime() - clockNow) / 1000))
+    : 0;
+  const formatCountdown = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+
+  async function reportPaymentMade() {
+    if (!result || result.type !== "order" || !result.customerPhone || paymentActionBusy) return;
+    setPaymentActionBusy(true); setPaymentActionError("");
+    try {
+      const response = await fetch("/api/orders/payment-reported", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: result.reference, customerPhone: result.customerPhone, action: "reported" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to report your payment.");
+      setResult(current => current ? { ...current, paymentReportedAt: new Date().toISOString() } : current);
+    } catch (err) {
+      setPaymentActionError(err instanceof Error ? err.message : "Unable to report your payment.");
+    } finally {
+      setPaymentActionBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!result || result.type !== "order" || result.status !== "PENDING_PAYMENT" || !result.paymentExpiresAt || result.paymentReportedAt || paymentSecondsRemaining > 0 || paymentActionBusy) return;
+    setPaymentActionBusy(true);
+    fetch("/api/orders/payment-reported", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reference: result.reference, customerPhone: result.customerPhone || phone, action: "expire" })
+    }).then(async response => {
+      if (response.status === 410) {
+        setResult(current => current ? { ...current, status: "CANCELLED" } : current);
+      } else if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setPaymentActionError(data.error || "Unable to refresh the payment deadline.");
+      }
+    }).catch(() => setPaymentActionError("Unable to refresh the payment deadline.")).finally(() => setPaymentActionBusy(false));
+  }, [result, paymentSecondsRemaining, paymentActionBusy, phone]);
 
   async function track(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,6 +146,15 @@ export default function CustomerPortalPage() {
             <p>Status: <strong>{statusLabel[result.status] || result.status.replaceAll("_", " ")}</strong></p>
             {result.serviceName && <p>Service: {result.serviceName}</p>}
             {result.total && <p>Total: ₦{(Number(result.total) / 100).toLocaleString("en-NG")}</p>}
+            {result.type === "order" && result.paymentMethod === "bank-transfer" && result.status === "PENDING_PAYMENT" && <div style={{ marginTop: 16, padding: 16, background: "#fffdf9", border: "1px solid #e6dfd4" }}>
+              {result.paymentReportedAt ? <p style={{ margin: 0, lineHeight: 1.6 }}>Your payment report has been received. The business will verify the transfer and update your order.</p> : paymentSecondsRemaining > 0 ? <>
+                <p style={{ margin: "0 0 6px", color: "#68635b", fontSize: 13 }}>Bank-transfer payment window</p>
+                <p style={{ margin: "0 0 12px", font: "500 28px Georgia,serif", color: paymentSecondsRemaining <= 300 ? "#a33b2d" : "#292720" }}>{formatCountdown(paymentSecondsRemaining)} remaining</p>
+                <button type="button" onClick={reportPaymentMade} disabled={paymentActionBusy} style={{ padding: "12px 16px", border: 0, background: paymentActionBusy ? "#aaa49a" : "#292720", color: "#fff", font: "inherit", cursor: paymentActionBusy ? "wait" : "pointer" }}>{paymentActionBusy ? "Sending…" : "I have made payment"}</button>
+              </> : <p style={{ margin: 0, color: "#a33b2d", lineHeight: 1.6 }}>The 30-minute payment window has expired. If you already transferred the money, contact the business directly.</p>}
+              {paymentActionError && <p role="alert" style={{ color: "#a33b2d", margin: "12px 0 0" }}>{paymentActionError}</p>}
+            </div>}
+
             <small style={{ color: "#68635b" }}>Last record date: {new Date(result.createdAt).toLocaleString("en-NG")}</small>
             {result.updates?.length ? <div style={{ marginTop: 18, borderTop: "1px solid #e6dfd4", paddingTop: 14 }}>
               <p style={{ color: "#9a7845", fontSize: 11, fontWeight: 700, letterSpacing: ".12em" }}>ORDER UPDATES</p>
