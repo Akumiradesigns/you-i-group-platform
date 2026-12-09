@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
+import { useWishlist } from "@/components/wishlist-provider";
 
 export type CategoryProduct = {
   id: string; sku: string; name: string; description: string; priceKobo: string; stock: number;
@@ -10,12 +11,11 @@ export type CategoryProduct = {
   variants: { id: string; sku: string; size: string | null; color: string | null; priceKobo: string; stock: number }[];
 };
 
-type SavedProduct = { key: string; businessSlug: string; businessName: string; productId: string; name: string; priceKobo: string; imageUrl: string | null };
-
 export default function CategoryListing({ businessName, businessSlug, products, categoryName }: {
   businessName: string; businessSlug: string; products: CategoryProduct[]; categoryName: string;
 }) {
   const { addItem, items } = useCart();
+  const { addItem: saveWishlistItem, hasItem } = useWishlist();
   const count = items.filter((item) => item.businessSlug === businessSlug).reduce((total, item) => total + item.quantity, 0);
   const [active, setActive] = useState<CategoryProduct | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
@@ -36,12 +36,12 @@ export default function CategoryListing({ businessName, businessSlug, products, 
   }
   function saveToWishlist(product: CategoryProduct) {
     const key = businessSlug + ":" + product.id;
-    const saved: SavedProduct = { key, businessSlug, businessName, productId: product.id, name: product.name, priceKobo: product.priceKobo, imageUrl: product.images[0]?.url ?? null };
-    try {
-      const current = JSON.parse(localStorage.getItem("you-i-group-wishlist-v1") || "[]") as SavedProduct[];
-      if (!current.some(item => item.key === key)) localStorage.setItem("you-i-group-wishlist-v1", JSON.stringify([...current, saved]));
-      setNotice(product.name + " saved to your wishlist.");
-    } catch { setNotice("We couldn't save this item. Please try again."); }
+    saveWishlistItem({
+      key, businessSlug, businessName, productId: product.id,
+      name: product.name, priceKobo: product.priceKobo,
+      imageUrl: product.images[0]?.url ?? null
+    });
+    setNotice(product.name + " saved to your wishlist.");
   }
 
   return (
@@ -82,7 +82,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
                 <button type="button" aria-label="Increase quantity" disabled={quantity >= stock} onClick={() => setQuantity((value) => Math.min(stock, value + 1))}>+</button>
               </div>
               <button className="creation-product-add" type="button" disabled={stock < 1 || needsChoice} onClick={() => { addItem({ businessSlug, businessName, itemType: "product", itemId: active.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: active.name, priceKobo: price, maxQuantity: stock, imageUrl: active.images[imageIndex]?.url ?? null, quantity }); setNotice(active.name + " added to your cart."); setActive(null); }}>Add to Cart</button>
-              <button className="creation-product-wishlist" type="button" onClick={() => saveToWishlist(active)}>♡ Save to Wishlist</button>
+              <button className="creation-product-wishlist" type="button" onClick={() => saveToWishlist(active)}>{hasItem(businessSlug + ":" + active.id) ? "♥ Saved to Wishlist" : "♡ Save to Wishlist"}</button>
             </div>
           </section>
         </div>
