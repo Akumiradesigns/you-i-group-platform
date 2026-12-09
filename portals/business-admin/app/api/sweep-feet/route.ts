@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
+import { sendCustomerEmail } from "@/lib/notifications/customer-email";
 
 export const runtime = "nodejs";
 type Body = Record<string, unknown>;
@@ -66,7 +67,9 @@ export async function POST(request:Request) {
       const customerName=str(b.customerName),customerPhone=str(b.customerPhone),serviceName=str(b.serviceName);
       if(!customerName||!customerPhone||!serviceName)throw new Error("Customer name, phone number and service are required.");
       const reference="SF-"+Date.now().toString(36).toUpperCase();
-      const rows=await sql`INSERT INTO public."ServiceRequest" ("id","businessId","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt","quotationKobo","quotationNotes") VALUES (${id},${businessId},${reference},${customerName},${customerPhone},${nullable(b.customerEmail)},${serviceName},${str(b.description)},${validStatus(str(b.status)||"ENQUIRY",serviceStatuses)},${dateValue(b.inspectionAt)},${b.quotationNaira?BigInt(nairaToKobo(b.quotationNaira)):null},${nullable(b.quotationNotes)}) RETURNING *`;
+      const customerEmail=nullable(b.customerEmail);
+      const rows=await sql`INSERT INTO public."ServiceRequest" ("id","businessId","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt","quotationKobo","quotationNotes") VALUES (${id},${businessId},${reference},${customerName},${customerPhone},${customerEmail},${serviceName},${str(b.description)},${validStatus(str(b.status)||"ENQUIRY",serviceStatuses)},${dateValue(b.inspectionAt)},${b.quotationNaira?BigInt(nairaToKobo(b.quotationNaira)):null},${nullable(b.quotationNotes)}) RETURNING *`;
+      if(customerEmail) await sendCustomerEmail({to:customerEmail,subject:"Sweep Feet — service request received",heading:"We have received your service request",message:`Hello ${customerName}, Sweep Feet Cleaning Services has recorded your request. Our team will contact you to coordinate the next step.`,details:[`Service: ${serviceName}`,`Reference: ${reference}`]});
       return NextResponse.json({record:rows[0]},{status:201});
     }
     if(resource==="products"){
