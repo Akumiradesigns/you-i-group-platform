@@ -127,7 +127,11 @@ export async function POST(request: NextRequest) {
       if (products.length !== new Set(items.map(item => item.productId)).size) throw new Error("CART_CHANGED");
 
       const requestedByProduct = new Map<string, number>();
-      for (const item of items) requestedByProduct.set(item.productId, (requestedByProduct.get(item.productId) || 0) + item.quantity);
+      const requestedByVariant = new Map<string, number>();
+      for (const item of items) {
+        requestedByProduct.set(item.productId, (requestedByProduct.get(item.productId) || 0) + item.quantity);
+        if (item.variantId) requestedByVariant.set(item.variantId, (requestedByVariant.get(item.variantId) || 0) + item.quantity);
+      }
       for (const product of products) {
         if ((requestedByProduct.get(product.id) || 0) > product.stock) throw new Error("INSUFFICIENT_AVAILABLE_STOCK");
       }
@@ -137,7 +141,7 @@ export async function POST(request: NextRequest) {
         const product = products.find(candidate => candidate.id === item.productId)!;
         const variant = item.variantId ? product.variants.find(candidate => candidate.id === item.variantId) : null;
         if (item.variantId && !variant) throw new Error("VARIANT_UNAVAILABLE");
-        if (variant && item.quantity > variant.stock) throw new Error("INSUFFICIENT_AVAILABLE_VARIANT_STOCK");
+        if (variant && (requestedByVariant.get(variant.id) || 0) > variant.stock) throw new Error("INSUFFICIENT_AVAILABLE_VARIANT_STOCK");
         if (!item.variantId && product.variants.length > 0) throw new Error("CHOOSE_VARIANT");
         const unitPriceKobo = variant ? variant.priceKobo : product.priceKobo;
         const lineTotalKobo = unitPriceKobo * BigInt(item.quantity);
