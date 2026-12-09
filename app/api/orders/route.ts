@@ -32,6 +32,8 @@ export async function POST(request: NextRequest) {
     const deliveryAddress = clean(body.deliveryAddress, 1000);
     const digits = phoneDigits(customerPhone);
     const requested = Array.isArray(body.orders) ? body.orders as RequestedBusiness[] : [];
+    const paymentMethod = clean(body.paymentMethod, 32);
+    if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
 
     if (!customerName || !customerPhone || !customerEmail || !deliveryAddress) {
       return NextResponse.json({ error: "Please provide your full name, email address, phone number and delivery address." }, { status: 400 });
@@ -50,7 +52,7 @@ export async function POST(request: NextRequest) {
       const seenBusinesses = new Set<string>();
       const results: Array<{
         reference: string; businessSlug: string; businessName: string;
-        whatsappNumber: string | null; totalKobo: string;
+        whatsappNumber: string | null; totalKobo: string; paymentMethod: string | null;
         items: Array<{ name: string; quantity: number; unitPriceKobo: string }>;
       }> = [];
 
@@ -67,6 +69,12 @@ export async function POST(request: NextRequest) {
           select: { id: true, slug: true, name: true, whatsappNumber: true }
         });
         if (!business) throw new Error("A business in your cart is no longer available.");
+        const paymentSettings = await tx.businessPaymentSettings.findUnique({ where: { businessId: business.id } });
+        const bankTransferReady = paymentSettings?.bankTransferEnabled === true &&
+          Boolean(paymentSettings.bankName?.trim() && paymentSettings.bankAccountName?.trim() && paymentSettings.bankAccountNumber?.trim());
+        if (paymentSettings?.bankTransferEnabled && !bankTransferReady) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
+        if (bankTransferReady && !paymentMethod) throw new Error("PAYMENT_METHOD_REQUIRED");
+        if (!bankTransferReady && paymentMethod) throw new Error("PAYMENT_METHOD_UNAVAILABLE");
 
         const orderLines: Array<{
           productId: string; productVariantId: string | null; productName: string; sku: string;
@@ -136,6 +144,7 @@ export async function POST(request: NextRequest) {
             customerPhone,
             deliveryAddress,
             status: "PENDING_PAYMENT",
+            paymentMethod: paymentMethod || null,
             currency: "NGN",
             subtotalKobo: subtotal,
             deliveryKobo: 0n,
@@ -187,6 +196,7 @@ export async function POST(request: NextRequest) {
           businessName: business.name,
           whatsappNumber: business.whatsappNumber,
           totalKobo: order.totalKobo.toString(),
+          paymentMethod: paymentMethod || null,
           items: orderLines.map((line) => ({
             name: line.productName, quantity: line.quantity,
             unitPriceKobo: line.unitPriceKobo.toString()
@@ -211,7 +221,7 @@ export async function POST(request: NextRequest) {
               from: "You & I Group <orders@notify.youandicreation.site>",
               to: [customerEmail],
               subject: `We received your ${order.businessName} order — ${order.reference}`,
-              html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#292720;max-width:600px;margin:auto"><h2>Thank you for your order, ${escapeHtml(customerName)}.</h2><p>Your order request has been received by <strong>${escapeHtml(order.businessName)}</strong>.</p><p><strong>Order reference:</strong> ${escapeHtml(order.reference)}<br><strong>Order total:</strong> ₦${(Number(order.totalKobo) / 100).toLocaleString("en-NG")}<br><strong>Current status:</strong> Awaiting payment instructions</p><h3>Items</h3><ul>${itemRows}</ul><p>The business will confirm availability, delivery and payment instructions. No payment has been collected through this order submission.</p><p><a href="${tracker}" style="display:inline-block;background:#292720;color:#fff;padding:12px 18px;text-decoration:none">Track your order</a></p><p>Thank you,<br>You &amp; I Group of Companies</p></div>`
+              html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#292720;max-width:600px;margin:auto"><h2>Thank you for your order, ${escapeHtml(customerName)}.</h2><p>Your order request has been received by <strong>${escapeHtml(order.businessName)}</strong>.</p><p><strong>Order reference:</strong> ${escapeHtml(order.reference)}<br><strong>Order total:</strong> ₦${(Number(order.totalKobo) / 100).toLocaleString("en-NG")}<br><strong>Current status:</strong> ${order.paymentMethod === "bank-transfer" ? "Awaiting bank-transfer verification" : "Awaiting payment instructions"}</p><h3>Items</h3><ul>${itemRows}</ul><p>The business will confirm availability, delivery and payment instructions. No payment has been collected through this order submission.</p><p><a href="${tracker}" style="display:inline-block;background:#292720;color:#fff;padding:12px 18px;text-decoration:none">Track your order</a></p><p>Thank you,<br>You &amp; I Group of Companies</p></div>`
             })
           });
           if (!response.ok) console.error("Customer order confirmation email was not accepted by Resend", response.status, await response.text());
@@ -222,7 +232,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({
-      message: "Your order request has been received. Each business will confirm availability and payment details.",
+      message: paymentMethod === "bank-transfer" ? "Your order has been received. Transfer the exact amount to the account shown at checkout; the business will verify receipt." : "Your order request has been received. Each business will confirm availability and payment details.",
       orders: created
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
