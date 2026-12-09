@@ -140,10 +140,20 @@ export async function POST(request: NextRequest) {
         )`;
       }
 
+      // Persist an order-received update for the customer account and
+      // guest order tracker. This is an in-app notification; no SMS/email
+      // provider is called from checkout.
+      await tx.$executeRaw`INSERT INTO public."OrderStatusUpdate"
+        ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
+        VALUES (${"osu_" + randomBytes(16).toString("hex")}, ${createdOrder.id},
+          'PENDING_PAYMENT', ${"Your order has been received by " + business.name + "."},
+          TRUE, NOW())`;
+
       const notificationPayload = {
         businessName: business.name,
         reference: createdOrder.reference,
         customerName,
+        customerEmail,
         customerPhone,
         deliveryAddress,
         totalKobo: subtotalKobo.toString(),
