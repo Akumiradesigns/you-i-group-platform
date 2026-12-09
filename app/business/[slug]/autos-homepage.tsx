@@ -163,6 +163,7 @@ export default function AutosHomepage() {
             <a href="#autos-service-page" onClick={() => setMenuOpen(false)}>Services</a>
             <a href="#buy-vehicle" onClick={() => setMenuOpen(false)}>Vehicles</a>
             <a href="#autos-contact" onClick={() => setMenuOpen(false)}>Contact</a>
+            <Link href="/business/autos/support" onClick={() => setMenuOpen(false)}>Customer Support</Link>
             <Link className="af-nav-group" href="/" onClick={() => setMenuOpen(false)}>You &amp; I Group Home ↗</Link>
           </nav>
         </div>
