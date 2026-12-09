@@ -124,12 +124,12 @@ export default function ManagementHomepage() {
       </section>
 
       <section className="ym-method">
-        <div className="ym-method-heading"><p className="ym-red-kicker">04 / HOW WE WORK</p><h2>Considered at every stage.<br /><em>Committed to the outcome.</em></h2></div>
+        <div className="ym-method-heading"><p className="ym-red-kicker">04 / WORKING WITH YOU</p><h2>What happens<br /><em>when we work together.</em></h2></div>
         <div className="ym-method-list">
-          <article><span>01</span><div><h3>Listen closely</h3><p>We understand the ambition, the people involved and what a meaningful result should look like.</p></div></article>
-          <article><span>02</span><div><h3>Define the direction</h3><p>We establish the positioning, priorities and strategy that give the work a clear point of view.</p></div></article>
-          <article><span>03</span><div><h3>Make it happen</h3><p>We bring the right talent, partners and creative execution together to move the plan forward.</p></div></article>
-          <article><span>04</span><div><h3>Build what lasts</h3><p>We learn from the work, strengthen what is working and keep the next opportunity in view.</p></div></article>
+          <article><span>01</span><div><h3>Tell us what you need</h3><p>We discuss your goals, whether you need talent representation, brand support, publicity, marketing or music management.</p></div></article>
+          <article><span>02</span><div><h3>Agree on the plan</h3><p>We identify the work required, the people responsible, the priorities and the next steps before work begins.</p></div></article>
+          <article><span>03</span><div><h3>We manage the work</h3><p>We coordinate the agreed activities, communicate with you and manage the partners or creative team involved.</p></div></article>
+          <article><span>04</span><div><h3>Review progress together</h3><p>We review what has been delivered, discuss the results and agree on any further work or next opportunity.</p></div></article>
         </div>
       </section>
 
