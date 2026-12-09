@@ -7048,3 +7048,179 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
   .structural-rebuild .sr-hero-copy{margin-top:18px !important}
   .structural-rebuild .sr-hero-intro{font-size:12px !important}
 }
+
+
+/* YOU & I MANAGEMENT — luxury editorial treatment for individual service pages only */
+.service-theme-management.editorial-service-detail{
+  --ym-ink:#10100f;
+  --ym-paper:#eeeae2;
+  --ym-muted:#aaa49a;
+  --ym-champagne:#c9a66b;
+  background:var(--ym-ink);
+  color:var(--ym-paper);
+}
+.service-theme-management .service-detail-header{
+  position:absolute;top:0;left:0;right:0;z-index:5;
+  height:104px;padding:0 clamp(22px,6vw,92px);
+  background:linear-gradient(180deg,rgba(8,8,8,.82),transparent);
+}
+.service-theme-management .service-detail-nav a{
+  color:#f5f0e7;font-size:9px;letter-spacing:.18em;font-weight:500;
+}
+.service-theme-management .service-detail-hero.editorial-service-hero{
+  min-height:min(840px,100svh);
+  padding:180px clamp(24px,10vw,155px) 110px;
+  background-position:center 38%;
+  border:0;
+}
+.service-theme-management .editorial-service-hero:before{
+  background:
+    linear-gradient(90deg,rgba(7,7,7,.88) 0%,rgba(7,7,7,.58) 42%,rgba(7,7,7,.08) 100%),
+    linear-gradient(0deg,rgba(7,7,7,.68),transparent 52%);
+}
+.service-theme-management .service-detail-hero-inner{max-width:850px}
+.service-theme-management .service-detail-hero .eyebrow{
+  color:var(--ym-champagne);font-size:9px;letter-spacing:.24em;margin-bottom:34px;
+}
+.service-theme-management .service-detail-hero .eyebrow span{background:var(--ym-champagne);width:46px}
+.service-theme-management .service-detail-kicker{
+  color:#d9c7a7;font-size:9px;letter-spacing:.24em;margin-bottom:20px;
+}
+.service-theme-management .service-detail-hero h1{
+  max-width:900px;font:400 clamp(58px,8.5vw,118px)/.88 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-.045em;margin:0 0 30px;
+}
+.service-theme-management .service-detail-lead{
+  max-width:540px;font-size:clamp(15px,1.35vw,18px);line-height:1.85;color:rgba(248,244,236,.88);
+}
+.service-theme-management .service-detail-actions{gap:30px}
+.service-theme-management .gold-button{
+  padding:17px 27px;background:#c9a66b;color:#15130f;border:1px solid #c9a66b;
+  border-radius:0;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+}
+.service-theme-management .service-text-link{
+  color:#f2eadc;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  border-bottom:1px solid rgba(242,234,220,.55);padding-bottom:8px;
+}
+.service-theme-management .editorial-service-content{
+  background:var(--ym-paper);color:#171614;
+  padding:0 clamp(22px,10vw,150px);
+}
+.service-theme-management .editorial-service-intro{
+  grid-template-columns:130px minmax(0,820px);
+  gap:clamp(30px,7vw,112px);
+  padding:clamp(88px,11vw,156px) 0;
+  border-bottom:1px solid #c8c0b4;
+}
+.service-theme-management .editorial-service-index{color:#9d7945}
+.service-theme-management .editorial-service-index span{
+  font:400 62px/.9 "Cormorant Garamond",Georgia,serif;color:#171614;
+}
+.service-theme-management .editorial-service-index small,
+.service-theme-management .editorial-service-kicker{
+  color:#9d7945;font-size:9px;letter-spacing:.2em;
+}
+.service-theme-management .editorial-service-intro h2,
+.service-theme-management .editorial-service-heading h2,
+.service-theme-management .editorial-service-process h2,
+.service-theme-management .editorial-service-cta h2{
+  font:400 clamp(40px,5.2vw,72px)/.98 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-.035em;color:#171614;margin:20px 0 24px;
+}
+.service-theme-management .editorial-service-intro>div:last-child>p:last-child{
+  max-width:740px;color:#555149;font-size:16px;line-height:1.95;
+}
+.service-theme-management .editorial-service-details{
+  padding:clamp(82px,10vw,140px) 0;border-bottom:1px solid #c8c0b4;
+}
+.service-theme-management .editorial-service-heading{max-width:760px;margin-bottom:56px}
+.service-theme-management .editorial-service-list{
+  grid-template-columns:1fr;border-top:1px solid #bdb5a8;
+}
+.service-theme-management .editorial-service-list article,
+.service-theme-management .editorial-service-list article:nth-child(odd){
+  min-height:92px;margin:0;padding:22px 8px 22px 0;
+  grid-template-columns:62px 1fr 30px;border-bottom:1px solid #bdb5a8;
+}
+.service-theme-management .editorial-service-list article span{
+  color:#9d7945;font-size:10px;letter-spacing:.16em;
+}
+.service-theme-management .editorial-service-list h3{
+  font:400 clamp(21px,2.3vw,29px)/1.2 "Cormorant Garamond",Georgia,serif;color:#211f1b;
+}
+.service-theme-management .editorial-service-list i{color:#9d7945;font-size:19px}
+.service-theme-management .editorial-service-process{
+  grid-template-columns:.9fr 1.1fr;gap:clamp(35px,8vw,125px);
+  padding:clamp(82px,10vw,140px) 0;border-bottom:1px solid #c8c0b4;
+}
+.service-theme-management .editorial-process-steps article{
+  grid-template-columns:54px 1fr;gap:20px;padding:0 0 25px;margin:0 0 25px;
+  border-bottom:1px solid #c8c0b4;
+}
+.service-theme-management .editorial-process-steps article span{color:#9d7945;font-size:10px}
+.service-theme-management .editorial-process-steps p{font-size:15px;line-height:1.85;color:#555149}
+.service-theme-management .editorial-service-cta{
+  padding:clamp(82px,10vw,136px) 0;align-items:flex-end;
+}
+.service-theme-management .editorial-service-cta>div{max-width:700px}
+.service-theme-management .editorial-service-cta>div>p:last-child{
+  color:#555149;font-size:15px;line-height:1.85;max-width:560px;
+}
+.service-theme-management .editorial-service-cta .gold-button{margin-bottom:8px}
+.service-theme-management .simple-footer{
+  background:#10100f;color:#c9a66b;padding:30px clamp(22px,10vw,150px);
+}
+.service-theme-management .simple-footer a,
+.service-theme-management .simple-footer span{color:#d5cbbb;font-size:9px;letter-spacing:.15em}
+@media(max-width:700px){
+  .service-theme-management .service-detail-header{height:78px;padding:0 20px}
+  .service-theme-management .service-detail-nav{gap:13px;flex-wrap:wrap}
+  .service-theme-management .service-detail-nav a{font-size:8px;letter-spacing:.1em}
+  .service-theme-management .service-detail-hero.editorial-service-hero{
+    min-height:780px;min-height:92svh;padding:150px 23px 88px;background-position:58% center;
+  }
+  .service-theme-management .editorial-service-hero:before{
+    background:linear-gradient(0deg,rgba(7,7,7,.78),rgba(7,7,7,.34) 58%,rgba(7,7,7,.26));
+  }
+  .service-theme-management .service-detail-hero .eyebrow{font-size:8px;letter-spacing:.17em;margin-bottom:24px}
+  .service-theme-management .service-detail-kicker{font-size:8px;letter-spacing:.16em}
+  .service-theme-management .service-detail-hero h1{
+    font-size:clamp(48px,13vw,68px);line-height:.92;letter-spacing:-.035em;margin-bottom:23px;
+  }
+  .service-theme-management .service-detail-lead{font-size:15px;line-height:1.75;max-width:350px}
+  .service-theme-management .service-detail-actions{align-items:flex-start;flex-direction:column;gap:20px}
+  .service-theme-management .gold-button{padding:16px 20px;font-size:8px}
+  .service-theme-management .editorial-service-content{padding:0 22px}
+  .service-theme-management .editorial-service-intro{
+    grid-template-columns:1fr;gap:24px;padding:76px 0 82px;
+  }
+  .service-theme-management .editorial-service-index{flex-direction:row;align-items:center;gap:14px}
+  .service-theme-management .editorial-service-index span{font-size:42px}
+  .service-theme-management .editorial-service-index small{font-size:8px}
+  .service-theme-management .editorial-service-intro h2,
+  .service-theme-management .editorial-service-heading h2,
+  .service-theme-management .editorial-service-process h2,
+  .service-theme-management .editorial-service-cta h2{
+    font-size:clamp(39px,10vw,52px);line-height:1;margin:16px 0 20px;
+  }
+  .service-theme-management .editorial-service-intro>div:last-child>p:last-child{
+    font-size:15px;line-height:1.85;
+  }
+  .service-theme-management .editorial-service-details{padding:76px 0 82px}
+  .service-theme-management .editorial-service-heading{margin-bottom:34px}
+  .service-theme-management .editorial-service-list article,
+  .service-theme-management .editorial-service-list article:nth-child(odd){
+    min-height:82px;grid-template-columns:38px 1fr 20px;gap:10px;padding:19px 0;
+  }
+  .service-theme-management .editorial-service-list h3{font-size:22px}
+  .service-theme-management .editorial-service-process{
+    grid-template-columns:1fr;gap:30px;padding:76px 0 82px;
+  }
+  .service-theme-management .editorial-process-steps article{grid-template-columns:38px 1fr;gap:13px;padding-bottom:20px;margin-bottom:20px}
+  .service-theme-management .editorial-process-steps p{font-size:14px;line-height:1.8}
+  .service-theme-management .editorial-service-cta{
+    align-items:flex-start;flex-direction:column;gap:24px;padding:76px 0 82px;
+  }
+  .service-theme-management .editorial-service-cta>div>p:last-child{font-size:14px;line-height:1.8}
+  .service-theme-management .simple-footer{padding:24px 20px;gap:15px;flex-wrap:wrap}
+}
