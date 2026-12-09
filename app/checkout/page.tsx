@@ -101,7 +101,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!scopeReady || confirmation || paymentResult || !businessSlug || visibleItems.length === 0) return;
     const normalizedEmail = email.trim().toLowerCase();
-    if (!name.trim() || !/^\\S+@\\S+\\.\\S+$/.test(normalizedEmail) || !phone.trim() || !deliveryAddress.trim()) return;
+    if (!name.trim() || !/^\\S+@\\S+\\.\\S+$/.test(normalizedEmail)) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       fetch("/api/checkout-drafts", {
