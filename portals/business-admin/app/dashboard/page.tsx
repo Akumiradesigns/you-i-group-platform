@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
 import { neon } from "@neondatabase/serverless";
-import { auth } from "@/lib/auth/server";
+import { getBusinessAccess } from "@/lib/auth/business-access";
 import SignOutButton from "./sign-out-button";
 
 export const dynamic = "force-dynamic";
 const config: Record<string,{name:string;descriptor:string;stats:[string,keyof Stats][];modules:[string,string][]}> = {
+  creation:{name:"YOU & I CREATION",descriptor:"Interior Design · Interior Decoration · Space Planning · Renovation · 3D Visualisation",stats:[["Products","products"],["Orders","orders"],["Customers","customers"],["Enquiries","service_requests"]],modules:[["Product & Furniture Inventory","Furniture, curtains, lighting, decor, sculptures, wall panels and home appliances."],["Design & Decoration Projects","Interior design, decoration, space planning and renovation projects."],["Orders & Customers","Customer orders, contact details and fulfilment records."],["Media & Uploads","Manage product photography, project images and visual assets."],["Finance & Monthly Earnings","Income, expenses, credit balances and monthly financial records."]]},
   management:{name:"YOU & I MANAGEMENT",descriptor:"Talent · PR · Marketing · Branding · Digital Media",stats:[["Enquiries","service_requests"],["Clients","customers"],["Orders / payments","orders"],["Conversations","conversations"]],modules:[["Talent & Representation","Talent profiles, representation details and creator records."],["Clients & Brands","Brand accounts, contacts and relationship records."],["Bookings & Campaigns","Booking requests, campaign schedules and deliverables."],["Contracts & Payments","Agreement records, payment tracking and campaign settlements."]]},
   "sweep-feet":{name:"SWEEP FEET CLEANING SERVICES",descriptor:"Residential · Commercial · Deep Cleaning · Chair Washing · Fumigation",stats:[["Service enquiries","service_requests"],["Cleaning products","products"],["Orders","orders"],["Customers","customers"]],modules:[["Service Enquiries","Residential, commercial, deep-cleaning, chair-washing and fumigation requests."],["Cleaning Products","Product catalogue, pricing and stock overview."],["Orders & Customers","Customer orders, contact details and fulfilment records."],["Inspections & Scheduling","Site inspections, service dates and job progress."],["Cleaning Chemicals Stock","Manage chemical products and quantities."],["Cleaning Machines Stock","Manage machines and quantities."],["Cleaning Equipment Stock","Manage equipment and quantities."],["Money & Profit","Record client payments, business expenses and monthly profit."]]},
   autos:{name:"YOU & I AUTOS",descriptor:"Vehicle Sourcing · Vehicle Supply · Rental",stats:[["Vehicles","vehicles"],["Vehicle enquiries","service_requests"],["Sales / orders","orders"],["Customers","customers"]],modules:[["Vehicle Inventory","Vehicle listings, specifications, prices and availability."],["Vehicle Enquiries","Customer requests for sourcing, supply and rental."],["Sales & Orders","Sales records, customer orders and payment status."],["Customers","Customer enquiries and follow-up records."]]},
@@ -12,14 +13,24 @@ const config: Record<string,{name:string;descriptor:string;stats:[string,keyof S
 };
 type Stats={service_requests:number;orders:number;customers:number;conversations:number;products:number;vehicles:number;project_updates:number};
 const zero:Stats={service_requests:0,orders:0,customers:0,conversations:0,products:0,vehicles:0,project_updates:0};
-export default async function DashboardPage(){
-  const {data:session}=await auth.getSession(); if(!session?.user) redirect("/auth/sign-in");
-  const email=session.user.email?.toLowerCase()||"";
-  const admins=(process.env.PORTAL_ADMIN_EMAILS||"").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean);
-  const groupAdmins=(process.env.PORTAL_GROUP_ADMIN_EMAILS||"").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean);
-  if(!admins.includes(email)&&!groupAdmins.includes(email)) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>This account has not been granted permission to this business portal.</p></main>;
-  const slug=process.env.PORTAL_BUSINESS_SLUG||""; const business=config[slug];
-  if(!business) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Portal configuration required</h1><p>Set PORTAL_BUSINESS_SLUG to management, sweep-feet, autos or structural.</p></main>;
+export default async function DashboardPage({searchParams}:{searchParams:Promise<{business?:string}>}){
+  const accessResult=await getBusinessAccess();
+  if(!accessResult.ok){
+    if(accessResult.status===401) redirect("/auth/sign-in");
+    return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>{accessResult.error}</p><a href="/auth/sign-in">Sign in again</a></main>;
+  }
+  const email=accessResult.access.email;
+  const isGroupOwner=accessResult.access.isGroupAdmin;
+  const params=await searchParams;
+  const requestedSlug=typeof params.business==="string"?params.business.trim().toLowerCase():"";
+  const businessSlugs=accessResult.access.businesses.map(item=>item.slug);
+  const slug=isGroupOwner?requestedSlug:(businessSlugs.length===1?businessSlugs[0]:"");
+  if(!isGroupOwner&&!slug) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Business workspace not selected</h1><p>This account does not have access to an assigned business workspace. Ask the Group Owner to check its business membership.</p></main>;
+  if(!isGroupOwner&&requestedSlug&&requestedSlug!==slug) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>This account cannot open another business workspace.</p></main>;
+  if(isGroupOwner&&requestedSlug&&!businessSlugs.includes(requestedSlug)) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Access not authorised</h1><p>The selected business is not active or has not been provisioned.</p><a href="/dashboard">Return to business selection</a></main>;
+  if(isGroupOwner&&!requestedSlug) return <main style={{maxWidth:900,margin:"10vh auto",padding:24}}><h1>YOU &amp; I GROUP — Business portals</h1><p>Select a business workspace.</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:14,marginTop:24}}>{accessResult.access.businesses.map(item=><a key={item.slug} href={`/dashboard?business=${item.slug}`} style={{display:"block",padding:20,border:"1px solid #e7e7e2",borderRadius:12,color:"inherit",textDecoration:"none"}}><strong>{item.name}</strong><p style={{color:"#686860",fontSize:13,lineHeight:1.5}}>Open private workspace →</p></a>)}</div><div style={{marginTop:24}}><SignOutButton/></div></main>;
+  const business=config[slug];
+  if(!business) return <main style={{maxWidth:680,margin:"10vh auto",padding:24}}><h1>Business workspace not selected</h1><p>This account does not have access to that workspace.</p><a href="/dashboard">Return to dashboard</a></main>;
   let stats=zero; let databaseError="";
   try { if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing."); const sql=neon(process.env.DATABASE_URL);
     const found=await sql`SELECT "id" FROM public."Business" WHERE "slug" = ${slug} AND "isActive" = true LIMIT 1`;
