@@ -284,6 +284,9 @@ export async function POST(request: NextRequest) {
     }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    const errorDetails = error && typeof error === "object"
+      ? [message, String((error as { meta?: { message?: unknown } }).meta?.message ?? ""), String((error as { meta?: { code?: unknown } }).meta?.code ?? "")].join(" ")
+      : message;
     const knownErrors: Record<string, string> = {
       BUSINESS_NOT_FOUND: "This business is not currently available.",
       PAYMENT_METHOD_REQUIRED: "Choose an available payment method to continue.",
@@ -298,7 +301,8 @@ export async function POST(request: NextRequest) {
       PRODUCT_OPTION_UNAVAILABLE: "A selected product option is no longer available.",
       VEHICLE_UNAVAILABLE: "One or more selected vehicles are no longer available. Please refresh the collection."
     };
-    if (knownErrors[message]) return NextResponse.json({ error: knownErrors[message] }, { status: 409 });
+    const knownError = Object.entries(knownErrors).find(([code]) => errorDetails.includes(code));
+    if (knownError) return NextResponse.json({ error: knownError[1] }, { status: 409 });
     console.error("Order submission failed", error);
     return NextResponse.json({ error: "We could not submit your order right now. Please try again." }, { status: 503 });
   }
