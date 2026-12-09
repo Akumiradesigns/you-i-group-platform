@@ -97,7 +97,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </header>
           <section className="ym-service-hero">
             <div className="ym-service-hero-copy">
-              <p className="ym-service-category">PEOPLE. BRANDS. CULTURE.</p>
+              <div className="ym-service-category-space" aria-hidden="true" />
               <h1>{serviceName}</h1>
               <p className="ym-service-lead">{details.intro}</p>
               <a className="ym-service-hero-link" href="#service-detail">EXPLORE THE SERVICE <span>↓</span></a>
