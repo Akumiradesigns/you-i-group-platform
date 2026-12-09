@@ -16,13 +16,18 @@ export default function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [loading, setLoading] = useState(false);\n  const [paymentLoading, setPaymentLoading] = useState(false);\n  const [paymentResult, setPaymentResult] = useState("");\n  const [paymentReference, setPaymentReference] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentResult, setPaymentResult] = useState("");
+  const [paymentReference, setPaymentReference] = useState("");
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setBusinessSlug(params.get("business") || "");\n    setPaymentResult(params.get("payment") || "");\n    setPaymentReference(params.get("reference") || "");
+    setBusinessSlug(params.get("business") || "");
+    setPaymentResult(params.get("payment") || "");
+    setPaymentReference(params.get("reference") || "");
     setScopeReady(true);
     fetch("/api/customer/me", { cache: "no-store" }).then(async response => {
       if (!response.ok) return null;
@@ -42,7 +47,22 @@ export default function CheckoutPage() {
   const totalKobo = useMemo(() => visibleItems.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)), [visibleItems]);
   const businessName = visibleItems[0]?.businessName || businessSlug.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
 
-  async function startPayment(reference: string, customerEmail: string) {\n    setPaymentLoading(true);\n    setError("");\n    try {\n      const response = await fetch("/api/payments/flutterwave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference, email: customerEmail }) });\n      const data = await response.json();\n      if (!response.ok || !data.checkoutUrl) throw new Error(data.error || "We could not open Flutterwave checkout.");\n      window.location.assign(data.checkoutUrl);\n    } catch (err) {\n      setError(err instanceof Error ? err.message : "We could not start payment.");\n    } finally {\n      setPaymentLoading(false);\n    }\n  }\n\n  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
+  async function startPayment(reference: string, customerEmail: string) {
+    setPaymentLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/payments/flutterwave", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reference, email: customerEmail }) });
+      const data = await response.json();
+      if (!response.ok || !data.checkoutUrl) throw new Error(data.error || "We could not open Flutterwave checkout.");
+      window.location.assign(data.checkoutUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We could not start payment.");
+    } finally {
+      setPaymentLoading(false);
+    }
+  }
+
+  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
     setError("");
@@ -82,7 +102,12 @@ export default function CheckoutPage() {
       <Link href="/cart" style={{ color: "inherit" }}>Return to cart</Link>
     </header>
     <section style={{ maxWidth: 980, margin: "0 auto", padding: "clamp(36px,7vw,72px) 22px" }}>
-      {paymentResult && <section role="status" style={{ maxWidth: 650, margin: "0 auto 24px", padding: 22, background: "#fffdf9", border: "1px solid #e6dfd4" }}>\n        <h2 style={{ font: "400 26px Georgia,serif", margin: "0 0 8px" }}>{paymentResult === "successful" ? "Payment successful" : paymentResult === "cancelled" ? "Payment was not completed" : paymentResult === "verification_pending" ? "Payment verification is pending" : "Payment could not be confirmed"}</h2>\n        {paymentReference && <p>Order reference: <strong>{paymentReference}</strong></p>}\n        <p style={{ color: "#68635b", lineHeight: 1.6 }}>{paymentResult === "successful" ? "Your payment has been verified. A payment confirmation email will be sent to you." : "Your order remains unpaid until Flutterwave confirms the transaction. You can return to your order or contact the business for help."}</p>\n      </section>}\n      {confirmation ? <>
+      {paymentResult && <section role="status" style={{ maxWidth: 650, margin: "0 auto 24px", padding: 22, background: "#fffdf9", border: "1px solid #e6dfd4" }}>
+        <h2 style={{ font: "400 26px Georgia,serif", margin: "0 0 8px" }}>{paymentResult === "successful" ? "Payment successful" : paymentResult === "cancelled" ? "Payment was not completed" : paymentResult === "verification_pending" ? "Payment verification is pending" : "Payment could not be confirmed"}</h2>
+        {paymentReference && <p>Order reference: <strong>{paymentReference}</strong></p>}
+        <p style={{ color: "#68635b", lineHeight: 1.6 }}>{paymentResult === "successful" ? "Your payment has been verified. A payment confirmation email will be sent to you." : "Your order remains unpaid until Flutterwave confirms the transaction. You can return to your order or contact the business for help."}</p>
+      </section>}
+      {confirmation ? <>
         <p style={{ color: "#9a7845", letterSpacing: ".16em", fontSize: 11, fontWeight: 700 }}>ORDER RECEIVED</p>
         <h1 style={{ font: "400 clamp(38px,6vw,58px)/1.08 Georgia,serif", margin: "12px 0 18px" }}>Thank you. We have your order.</h1>
         <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(22px,4vw,34px)", maxWidth: 650 }}>
@@ -91,7 +116,9 @@ export default function CheckoutPage() {
           <p><strong>{confirmation.business}</strong></p>
           <p>Order total: <strong>{formatMoney(confirmation.totalKobo)}</strong></p>
           <p>Status: <strong>Awaiting payment confirmation</strong></p>
-          <p style={{ color: "#68635b", lineHeight: 1.7 }}>Your order has been received. Complete payment securely with Flutterwave to confirm it as paid.</p>\n          {error && <p role="alert" style={{ color: "#a33b2d" }}>{error}</p>}\n          <button type="button" disabled={paymentLoading} onClick={() => startPayment(confirmation.reference, account?.email || email)} style={{ marginTop: 12, padding: 15, border: 0, background: "#292720", color: "#fff", cursor: paymentLoading ? "not-allowed" : "pointer", font: "inherit" }}>{paymentLoading ? "Opening secure payment…" : "Continue to payment"}</button>
+          <p style={{ color: "#68635b", lineHeight: 1.7 }}>Your order has been received. Complete payment securely with Flutterwave to confirm it as paid.</p>
+          {error && <p role="alert" style={{ color: "#a33b2d" }}>{error}</p>}
+          <button type="button" disabled={paymentLoading} onClick={() => startPayment(confirmation.reference, account?.email || email)} style={{ marginTop: 12, padding: 15, border: 0, background: "#292720", color: "#fff", cursor: paymentLoading ? "not-allowed" : "pointer", font: "inherit" }}>{paymentLoading ? "Opening secure payment…" : "Continue to payment"}</button>
           <Link href="/customer" style={{ display: "inline-block", marginTop: 12, color: "#8a6938" }}>Track your order →</Link>
           {account && <p><Link href="/customer/account" style={{ color: "#8a6938" }}>View your account and order history →</Link></p>}
         </section>
