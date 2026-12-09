@@ -211,7 +211,7 @@ export async function POST(request: NextRequest) {
         try {
           const itemRows = order.items.map((item) => `<li>${escapeHtml(item.name)} × ${item.quantity} — ₦${(Number(item.unitPriceKobo) / 100).toLocaleString("en-NG")}</li>`).join("");
           const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://you-i-group-platform-production.up.railway.app").replace(/\/$/, "");
-          const bankInstructions = order.paymentMethod === "bank-transfer" && order.bankTransfer ? `<div style="padding:16px;background:#f7f4ee;border:1px solid #e6dfd4;margin:18px 0"><h3>Bank transfer details</h3><p><strong>Bank:</strong> ${escapeHtml(order.bankTransfer.bankName)}</p><p><strong>Account name:</strong> ${escapeHtml(order.bankTransfer.accountName)}</p><p><strong>Account number:</strong> ${escapeHtml(order.bankTransfer.accountNumber)}</p><p>Use your order reference ${escapeHtml(order.reference)} as the transfer narration. Your order remains pending until the business verifies receipt.</p></div>` : "";
+          const bankInstructions = order.paymentMethod === "bank-transfer" && order.bankTransfer ? `<div style="padding:16px;background:#f7f4ee;border:1px solid #e6dfd4;margin:18px 0"><h3>Bank transfer details</h3><p><strong>Bank:</strong> ${escapeHtml(order.bankTransfer.bankName)}</p><p><strong>Account name:</strong> ${escapeHtml(order.bankTransfer.accountName)}</p><p><strong>Account number:</strong> ${escapeHtml(order.bankTransfer.accountNumber)}</p><p>Your order will remain pending until the business confirms receipt.</p></div>` : "";
           const tracker = `${baseUrl}/customer?reference=${encodeURIComponent(order.reference)}#track-order`;
           const response = await fetch("https://api.resend.com/emails", {
             method: "POST",
