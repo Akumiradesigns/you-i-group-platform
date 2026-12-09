@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
 
     const order = await prisma.order.findFirst({
       where: { reference, customerPhone, paymentMethod: "bank-transfer", status: "PENDING_PAYMENT" },
-      select: { id: true, paymentExpiresAt: true, paymentReportedAt: true, items: { select: { sku: true } } }
+      select: { id: true, businessId: true, reference: true, paymentExpiresAt: true, paymentReportedAt: true }
     });
 
     if (!order) {
@@ -39,18 +39,16 @@ export async function POST(request: NextRequest) {
           data: { status: "CANCELLED" }
         });
         if (changed.count) {
-          await tx.$executeRaw`INSERT INTO public."OrderStatusUpdate"
-            ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
-            VALUES (${randomUUID()}, ${order.id}, 'CANCELLED'::"OrderStatus",
-              'The 30-minute bank-transfer payment window expired without a customer payment report.', TRUE, NOW())`;
-          for (const item of order.items) {
-            if (item.sku?.startsWith("VEH-")) {
-              await tx.vehicle.updateMany({
-                where: { id: item.sku.slice(4), availability: "RESERVED" },
-                data: { availability: "AVAILABLE" }
-              });
+          await tx.auditLog.create({
+            data: {
+              id: randomUUID(),
+              businessId: order.businessId,
+              action: "BANK_TRANSFER_WINDOW_EXPIRED",
+              entityType: "Order",
+              entityId: order.id,
+              metadata: { reference: order.reference, note: "30-minute payment window expired without a customer payment report." }
             }
-          }
+          });
         }
       });
       return NextResponse.json({ error: "The 30-minute payment window has expired. This order is now closed. Please contact the business if you already transferred the money." }, { status: 410 });
@@ -71,10 +69,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The payment window has expired or this order has already been updated. Refresh your order status." }, { status: 409 });
     }
 
-    await prisma.$executeRaw`INSERT INTO public."OrderStatusUpdate"
-      ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
-      VALUES (${randomUUID()}, ${order.id}, 'PENDING_PAYMENT'::"OrderStatus",
-        'Customer marked that the bank transfer has been made. Awaiting business verification.', TRUE, NOW())`;
+    await prisma.auditLog.create({
+      data: {
+        id: randomUUID(),
+        businessId: order.businessId,
+        action: "CUSTOMER_REPORTED_BANK_TRANSFER",
+        entityType: "Order",
+        entityId: order.id,
+        metadata: { reference: order.reference, reportedAt: now.toISOString() }
+      }
+    });
 
     return NextResponse.json({
       success: true,
