@@ -28,6 +28,7 @@ export default function ManagementHomepage() {
           <a href="#ym-world">What We Do</a>
           <a href="#ym-point-of-view">Our Point of View</a>
           <a href="#ym-contact">Contact</a>
+          <Link href="/business/management/support">Customer Support</Link>
         </nav>
         <div className="ym-nav-actions">
           <a className="ym-nav-contact" href={contactHref} target="_blank" rel="noreferrer">LET'S TALK <span>↗</span></a>
