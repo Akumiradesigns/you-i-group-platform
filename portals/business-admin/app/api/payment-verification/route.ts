@@ -43,6 +43,30 @@ export async function GET(request: NextRequest) {
     if (!slug) return NextResponse.json({ error: "Choose a business workspace first." }, { status: 400 });
     const ctx = await context(slug);
     if ("response" in ctx) return ctx.response;
+    await ctx.sql`
+      WITH expired AS (
+        UPDATE public."Order"
+           SET "status" = 'CANCELLED', "updatedAt" = NOW()
+         WHERE "businessId" = ${ctx.businessId}
+           AND "paymentMethod" = 'bank-transfer'
+           AND "status" = 'PENDING_PAYMENT'
+           AND "paymentExpiresAt" IS NOT NULL
+           AND "paymentExpiresAt" <= NOW()
+           AND "paymentReportedAt" IS NULL
+         RETURNING "id", "reference"
+      ), status_updates AS (
+        INSERT INTO public."OrderStatusUpdate" ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
+        SELECT gen_random_uuid()::TEXT, expired."id", 'CANCELLED'::"OrderStatus",
+          'The 30-minute bank-transfer payment window expired without a customer payment report.', TRUE, NOW()
+        FROM expired
+        RETURNING "orderId"
+      )
+      INSERT INTO public."AuditLog" ("id", "businessId", "userId", "action", "entityType", "entityId", "metadata", "createdAt")
+      SELECT gen_random_uuid()::TEXT, ${ctx.businessId}, NULL, 'BANK_TRANSFER_WINDOW_EXPIRED',
+        'Order', expired."id", jsonb_build_object('reference', expired."reference"), NOW()
+      FROM expired
+      INNER JOIN status_updates ON status_updates."orderId" = expired."id"
+    `;
     const orders = await ctx.sql`SELECT o."id", o."reference", o."customerName", o."customerEmail", o."customerPhone", o."totalKobo"::text AS "totalKobo", o."currency", o."createdAt", o."paymentExpiresAt", o."paymentReportedAt", COALESCE(json_agg(json_build_object('name', i."productName", 'quantity', i."quantity", 'lineTotalKobo', i."lineTotalKobo"::text)) FILTER (WHERE i."id" IS NOT NULL), '[]'::json) AS items
       FROM public."Order" o
       LEFT JOIN public."OrderItem" i ON i."orderId" = o."id"
