@@ -33,7 +33,7 @@ export async function getBusinessAccess(): Promise<BusinessAccessResult> {
     .split(",")
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
-  const groupAdmins = configuredGroupAdmins.length ? configuredGroupAdmins : [bootstrapGroupOwnerEmail];
+  const groupAdmins = [...new Set([...configuredGroupAdmins, bootstrapGroupOwnerEmail])];
   const isGroupAdmin = groupAdmins.includes(email);
   const sql = neon(process.env.DATABASE_URL);
 
