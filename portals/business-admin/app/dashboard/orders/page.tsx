@@ -1,2 +1,6 @@
 import SweepFeetModulePage from "../sweep-feet-module-page";
-export default function Page(){return <SweepFeetModulePage section="orders"/>;}
+import AutosOrdersManager from "../autos-orders-manager";
+export default function Page(){
+ if(process.env.PORTAL_BUSINESS_SLUG==="autos")return <AutosOrdersManager/>;
+ return <SweepFeetModulePage section="orders"/>;
+}
