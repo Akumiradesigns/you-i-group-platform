@@ -97,7 +97,6 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </header>
           <section className="ym-service-hero">
             <div className="ym-service-hero-copy">
-              <p className="ym-service-overline">YOU &amp; I MANAGEMENT <span>/</span> {String(business.services.indexOf(serviceName) + 1).padStart(2, "0")} — 07</p>
               <p className="ym-service-category">PEOPLE. BRANDS. CULTURE.</p>
               <h1>{serviceName}</h1>
               <p className="ym-service-lead">{details.intro}</p>
