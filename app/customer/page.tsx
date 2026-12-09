@@ -73,7 +73,7 @@ export default function CustomerPortalPage() {
           <a href="#track-order" style={panel}><strong>Track My Orders</strong><p style={{ color: "#68635b", lineHeight: 1.5 }}>Check the latest status of an order or service request.</p><span>Track an order →</span></a>
           <Link href="/cart" style={panel}><strong>My Cart</strong><p style={{ color: "#68635b", lineHeight: 1.5 }}>{count} item(s) currently saved in your cart on this device.</p><span>View cart →</span></Link>
           <Link href="/wishlist" style={panel}><strong>My Wishlist</strong><p style={{ color: "#68635b", lineHeight: 1.5 }}>Keep products you love together for later.</p><span>View wishlist →</span></Link>
-          <div style={panel}><strong>My Account</strong><p style={{ color: "#68635b", lineHeight: 1.5 }}>Customer account sign-in and profile management will be added when secure customer accounts are enabled.</p><span style={{ color: "#9a7845" }}>Coming soon</span></div>
+          <Link href="/customer/account" style={panel}><strong>My Account</strong><p style={{ color: "#68635b", lineHeight: 1.5 }}>Sign in to your shared YOU &amp; I Group account or view your profile.</p><span>Open my account →</span></Link>
         </div>
         <section id="track-order" style={{ marginTop: 42, background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(22px, 4vw, 36px)" }}>
           <h2 style={{ fontFamily: "Georgia, serif", fontSize: 30, fontWeight: 400, margin: "0 0 8px" }}>Track an order or service request</h2>
