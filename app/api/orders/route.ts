@@ -126,11 +126,22 @@ export async function POST(request: NextRequest) {
       });
       if (products.length !== new Set(items.map(item => item.productId)).size) throw new Error("CART_CHANGED");
 
+      const requestedByProduct = new Map<string, number>();
+      const requestedByVariant = new Map<string, number>();
+      for (const item of items) {
+        requestedByProduct.set(item.productId, (requestedByProduct.get(item.productId) || 0) + item.quantity);
+        if (item.variantId) requestedByVariant.set(item.variantId, (requestedByVariant.get(item.variantId) || 0) + item.quantity);
+      }
+      for (const product of products) {
+        if ((requestedByProduct.get(product.id) || 0) > product.stock) throw new Error("INSUFFICIENT_AVAILABLE_STOCK");
+      }
+
       let subtotalKobo = BigInt(0);
       const orderItems = items.map(item => {
         const product = products.find(candidate => candidate.id === item.productId)!;
         const variant = item.variantId ? product.variants.find(candidate => candidate.id === item.variantId) : null;
         if (item.variantId && !variant) throw new Error("VARIANT_UNAVAILABLE");
+        if (variant && (requestedByVariant.get(variant.id) || 0) > variant.stock) throw new Error("INSUFFICIENT_AVAILABLE_VARIANT_STOCK");
         if (!item.variantId && product.variants.length > 0) throw new Error("CHOOSE_VARIANT");
         const unitPriceKobo = variant ? variant.priceKobo : product.priceKobo;
         const lineTotalKobo = unitPriceKobo * BigInt(item.quantity);
@@ -198,15 +209,10 @@ export async function POST(request: NextRequest) {
         }
       });
 
-      // Link each order line to its selected variant and reserve stock atomically.
-      // The reservation function checks both parent-product and variant availability.
+      // Keep the selected product option on each order line. Unpaid orders
+      // do not reserve or deduct stock; payment confirmation rechecks it.
       for (const line of orderItems) {
         await tx.$executeRaw`UPDATE public."OrderItem" SET "productVariantId" = ${line.productVariantId} WHERE "id" = ${line.id} AND "orderId" = ${createdOrder.id}`;
-        await tx.$queryRaw`SELECT 'reserved'::text AS "result"
-          FROM (SELECT public.reserve_order_item_stock(
-            ${business.id}, ${createdOrder.id}, ${line.id}, ${line.productId},
-            ${line.productVariantId}, ${line.quantity}
-          )) AS stock_reservation`;
       }
 
       // Persist an order-received update for the customer account and

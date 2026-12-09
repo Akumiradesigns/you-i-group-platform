@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 export default function CartPage() {
-  const { items, setQuantity, removeItem, clearCart, hydrated: cartHydrated } = useCart();
+  const { items, setQuantity, removeItem, clearCart, hydrated: cartHydrated, refreshAvailability } = useCart();
   const [businessSlug, setBusinessSlug] = useState<string | null>(null);
   const [scopeReady, setScopeReady] = useState(false);
 
@@ -33,6 +33,13 @@ export default function CartPage() {
     ? businessSlug.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")
     : "");
   const continueHref = businessSlug ? `/business/${businessSlug}` : "/";
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshAvailability(true);
+    }, 30000);
+    return () => window.clearInterval(interval);
+  }, [refreshAvailability]);
+
   const clearVisibleCart = () => {
     if (businessSlug) visibleItems.forEach((item) => removeItem(item.key));
     else clearCart();
@@ -68,6 +75,7 @@ export default function CartPage() {
                       <h3>{item.name}</h3>
                       {(item.sizeLabel || item.colorLabel) && <p className="cart-variant-label">{[item.sizeLabel, item.colorLabel].filter(Boolean).join(" · ")}</p>}
                       <p>₦{(Number(item.priceKobo) / 100).toLocaleString("en-NG")}</p>
+                      {item.itemType === "product" && item.availabilityStatus !== "AVAILABLE" && <p role="status" style={{ color: item.availabilityStatus === "OUT_OF_STOCK" || item.availabilityStatus === "UNAVAILABLE" ? "#a33b2d" : "#8a5a18", fontSize: 12, fontWeight: 700, margin: "6px 0" }}>{item.availabilityStatus === "OUT_OF_STOCK" ? "OUT OF STOCK" : item.availabilityStatus === "INSUFFICIENT_STOCK" ? `Only ${item.maxQuantity} available. Reduce quantity.` : item.availabilityStatus === "UNAVAILABLE" ? "NO LONGER AVAILABLE" : item.availabilityStatus === "CHECK_FAILED" ? "Could not refresh stock. Refresh this page." : "Checking availability…"}</p>}
                       <button type="button" className="cart-remove" onClick={() => removeItem(item.key)}>Remove</button>
                     </div>
                     <div className="cart-quantity">
@@ -78,10 +86,8 @@ export default function CartPage() {
                     <strong>₦{(Number(item.priceKobo) * item.quantity / 100).toLocaleString("en-NG")}</strong>
                   </article>
                 ))}
-                {groupItems.every((item) => item.itemType === "product") ? (
-                  <div style={{ display: "flex", justifyContent: "flex-end", padding: "18px 0 4px" }}>
-                    <Link href={`/checkout?business=${encodeURIComponent(slug)}`} className="gold-btn">Continue to checkout →</Link>
-                  </div>
+                {groupItems.some((item) => item.itemType === "product" && item.availabilityStatus !== "AVAILABLE") ? (
+                  <p role="alert" style={{ color: "#a33b2d", textAlign: "right", fontSize: 13 }}>Update or remove unavailable items before checkout.</p>
                 ) : (
                   <div style={{ display: "flex", justifyContent: "flex-end", padding: "18px 0 4px" }}>
                     <Link href={`/checkout?business=${encodeURIComponent(slug)}`} className="gold-btn">Continue to checkout →</Link>
