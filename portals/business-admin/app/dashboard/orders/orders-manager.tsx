@@ -8,7 +8,7 @@ type Order = {
   totalKobo: string; createdAt: string; updatedAt: string; reservedQuantity: number; businessSlug: string;
   businessName: string; items: { name: string; sku: string; quantity: number; unitPriceKobo: string; lineTotalKobo: string }[];
 };
-const statuses = ["PENDING_PAYMENT", "PAID", "PROCESSING", "DISPATCHED", "DELIVERED", "CANCELLED", "REFUND_PENDING", "REFUNDED"];
+const statuses = ["PENDING_PAYMENT", "PROCESSING", "DISPATCHED", "DELIVERED", "CANCELLED", "REFUND_PENDING", "REFUNDED"];
 const label = (value: string) => value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 const money = (value: string) => "₦" + (Number(value || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
