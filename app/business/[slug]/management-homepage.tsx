@@ -22,8 +22,7 @@ export default function ManagementHomepage() {
     <main className="ym-site">
       <header className="ym-nav">
         <Link href="/business/management" className="ym-brand" aria-label="You & I Management home">
-          <img src="/logos/management.svg" alt="You & I Management" />
-        </Link>
+          </Link>
         <nav className="ym-nav-links" aria-label="Main navigation">
           <a href="#ym-world">What We Do</a>
           <a href="#ym-point-of-view">Our Point of View</a>
@@ -58,7 +57,7 @@ export default function ManagementHomepage() {
             <a href="#ym-world" className="ym-discover">DISCOVER OUR WORLD <span>↘</span></a>
           </div>
         </div>
-        <div className="ym-hero-index"><span>01</span><span>STRATEGY WITH PRESENCE. EXECUTION WITH PURPOSE.</span><span>PORT HARCOURT · NIGERIA</span></div>
+        <div className="ym-hero-index"><span>01</span><span>STRATEGY WITH PRESENCE. EXECUTION WITH PURPOSE.</span><span>ASABA · DELTA STATE · NIGERIA</span></div>
         <a className="ym-sound-note" href="#ym-point-of-view">SCROLL TO EXPLORE <span>↓</span></a>
       </section>
 
