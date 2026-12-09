@@ -534,3 +534,72 @@
  .ym-discipline-meta{font-size:8px !important;letter-spacing:.1em !important}
  .ym-discipline-meta>span{font-size:9px !important}
 }
+
+
+/* Readability pass — Management mobile typography */
+@media(max-width:800px){
+  .ym-section-index,
+  .ym-red-kicker{
+    font-size:10px !important;
+    line-height:1.5 !important;
+    letter-spacing:.14em !important;
+  }
+  .ym-intro-layout h2{
+    font-size:clamp(43px,10.5vw,56px) !important;
+    line-height:1.02 !important;
+  }
+  .ym-intro-copy .ym-lead{
+    font-size:21px !important;
+    line-height:1.45 !important;
+  }
+  .ym-intro-copy p:not(.ym-lead){
+    font-size:16px !important;
+    line-height:1.8 !important;
+  }
+  .ym-intro-image span{
+    font-size:10px !important;
+    letter-spacing:.13em !important;
+  }
+  .ym-world-heading h2{
+    font-size:clamp(44px,10.8vw,58px) !important;
+    line-height:1.02 !important;
+  }
+  .ym-world-heading>p{
+    font-size:16px !important;
+    line-height:1.8 !important;
+  }
+  .ym-discipline-copy{
+    padding:30px 2px 40px !important;
+  }
+  .ym-discipline-meta,
+  .ym-discipline-meta>span{
+    font-size:10px !important;
+    line-height:1.6 !important;
+    letter-spacing:.1em !important;
+  }
+  .ym-discipline-copy h3{
+    font-size:clamp(37px,9.2vw,48px) !important;
+    line-height:1.04 !important;
+    margin:18px 0 14px !important;
+  }
+  .ym-discipline-copy p{
+    font-size:16px !important;
+    line-height:1.8 !important;
+  }
+  .ym-discipline-link{
+    font-size:10px !important;
+    line-height:1.5 !important;
+    margin-top:24px !important;
+    letter-spacing:.12em !important;
+  }
+  .ym-world-endnote{
+    font-size:9px !important;
+    line-height:1.6 !important;
+    letter-spacing:.12em !important;
+  }
+}
+@media(max-width:380px){
+  .ym-intro-layout h2{font-size:42px !important}
+  .ym-world-heading h2{font-size:42px !important}
+  .ym-discipline-copy h3{font-size:36px !important}
+}
