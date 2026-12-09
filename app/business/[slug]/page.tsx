@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 import StructuralServices from "./structural-services";
 import StructuralHomepage from "./structural-homepage";
 import ManagementHomepage from "./management-homepage";
+import BusinessMobileMenu from "./business-mobile-menu";
 
 export function generateStaticParams() {
   return businesses.map((business) => ({ slug: business.slug }));
@@ -85,20 +86,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           <a href="#enquiry">Contact</a>
           <Link href={`/business/${business.slug}/support`}>Customer Support</Link>
         </nav>
-        {business.slug !== "structural" && (
-          <details className="landing-mobile-menu">
-            <summary aria-label="Toggle navigation menu" role="button" tabIndex={0}><span className="landing-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></summary>
-            <nav className="landing-mobile-links" aria-label="Mobile navigation">
-              <a href="#business-home">Home</a>
-              <a href="#business-services">Services</a>
-              {business.mode === "commerce-and-services" && <a href="#business-products">Products</a>}
-              {business.slug === "creation" && <a href="#creation-project-gallery">Our Projects</a>}{business.slug === "sweep-feet" && <a href="#sweep-feet-job-gallery">Our Work</a>}
-              {business.mode === "vehicles" && <a href="#business-products">Buy a Vehicle</a>}
-              <a href="#enquiry">Contact</a>
-              <Link href={`/business/${business.slug}/support`}>Customer Support</Link>
-            </nav>
-          </details>
-        )}
+        {business.slug !== "structural" && <BusinessMobileMenu slug={business.slug} mode={business.mode} />}
         <Link href="/" className="landing-nav-group-home" aria-label="Return to You & I Group homepage"><span aria-hidden="true">←</span> GROUP HOME</Link>
       </header>
 
