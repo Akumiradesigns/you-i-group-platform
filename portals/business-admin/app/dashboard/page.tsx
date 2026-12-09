@@ -231,6 +231,11 @@ export default async function DashboardPage({
             <h2 style={{ margin: 0, fontSize: 25 }}>{labels[selected.slug] || selected.name}</h2>
             <p style={{ color: "#666", marginBottom: 0 }}>{descriptors[selected.slug] || "Business operations and administration"}</p>
           </section>
+          <section style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18, marginBottom: 20 }}>
+            <h3 style={{ fontSize: 18, margin: "0 0 7px" }}>Customer support</h3>
+            <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Read and respond to customer conversations for {labels[selected.slug] || selected.name}.</p>
+            <Link href="/dashboard/support" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open customer support</Link>
+          </section>
           <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(155px,1fr))", gap: 12 }}>
             {metricItems(activeStats || emptyStats, selected.slug).map(([label, value]) => <div key={label} style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 }}>
               <span style={{ color: "#777", fontSize: 13 }}>{label}</span><strong style={{ display: "block", fontSize: 25, marginTop: 6 }}>{value}</strong>
