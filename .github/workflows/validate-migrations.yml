@@ -49,6 +49,10 @@ jobs:
         run: npx --yes prisma@6.19.0 db push --accept-data-loss
       - name: Apply the stock policy migration
         run: psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f prisma/migrations/20261209230000_no_unpaid_stock_reservations/migration.sql
+      - name: Apply the bank-transfer payment window migration
+        run: psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f prisma/migrations/20261210010000_bank_transfer_payment_window/migration.sql
+      - name: Verify payment window columns
+        run: psql "$PSQL_URL" -v ON_ERROR_STOP=1 -c "SELECT \"paymentExpiresAt\", \"paymentReportedAt\" FROM public.\"Order\" LIMIT 0"
       - name: Verify payment-time stock deduction and rollback behavior
         run: |
           psql "$PSQL_URL" -v ON_ERROR_STOP=1 <<'SQL'
