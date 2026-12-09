@@ -96,7 +96,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!scopeReady || confirmation || !businessSlug || visibleItems.length === 0) return;
     const normalizedEmail = email.trim().toLowerCase();
-    if (!name.trim() || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) return;
+    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return;
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
