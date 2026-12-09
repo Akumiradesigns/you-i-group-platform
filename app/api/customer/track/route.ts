@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     // Reference + matching customer phone are both required; no customer records are listed or exposed.
     const orders = await prisma.order.findMany({
       where: { reference },
-      select: { id: true, reference: true, customerPhone: true, status: true, createdAt: true, totalKobo: true, business: { select: { name: true } } },
+      select: { id: true, reference: true, customerPhone: true, status: true, createdAt: true, totalKobo: true, paymentMethod: true, paymentExpiresAt: true, paymentReportedAt: true, business: { select: { name: true } } },
       take: 5
     });
     const order = orders.find(item => phoneKey(item.customerPhone) === digits);
@@ -32,6 +32,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         type: "order", reference: order.reference, status: order.status,
         createdAt: order.createdAt, total: order.totalKobo.toString(), business: order.business.name,
+        customerPhone: order.customerPhone, paymentMethod: order.paymentMethod,
+        paymentExpiresAt: order.paymentExpiresAt, paymentReportedAt: order.paymentReportedAt,
         updates: statusUpdates.map(update => ({ ...update, createdAt: update.createdAt.toISOString() }))
       }, { headers: { "Cache-Control": "no-store" } });
     }
