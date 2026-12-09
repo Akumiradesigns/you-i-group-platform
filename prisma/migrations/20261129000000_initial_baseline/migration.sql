@@ -71,6 +71,21 @@ CREATE TABLE "BusinessNotification" (
 );
 
 -- CreateTable
+CREATE TABLE "BusinessPaymentSettings" (
+    "id" TEXT NOT NULL,
+    "businessId" TEXT NOT NULL,
+    "bankTransferEnabled" BOOLEAN NOT NULL DEFAULT false,
+    "bankName" TEXT,
+    "bankAccountName" TEXT,
+    "bankAccountNumber" TEXT,
+    "flutterwaveEnabled" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "BusinessPaymentSettings_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "User" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
@@ -274,6 +289,7 @@ CREATE TABLE "Order" (
     "customerPhone" TEXT NOT NULL,
     "deliveryAddress" TEXT,
     "status" "OrderStatus" NOT NULL DEFAULT 'PENDING_PAYMENT',
+    "paymentMethod" TEXT,
     "currency" TEXT NOT NULL DEFAULT 'NGN',
     "subtotalKobo" BIGINT NOT NULL,
     "deliveryKobo" BIGINT NOT NULL DEFAULT 0,
@@ -791,6 +807,9 @@ CREATE INDEX "BusinessNotification_businessId_status_createdAt_idx" ON "Business
 CREATE INDEX "BusinessNotification_status_nextAttemptAt_idx" ON "BusinessNotification"("status", "nextAttemptAt");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "BusinessPaymentSettings_businessId_key" ON "BusinessPaymentSettings"("businessId");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
@@ -1065,6 +1084,9 @@ CREATE INDEX "ProjectSupplierReturnItem_purchaseOrderItemId_createdAt_idx" ON "P
 
 -- AddForeignKey
 ALTER TABLE "BusinessNotification" ADD CONSTRAINT "BusinessNotification_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "BusinessPaymentSettings" ADD CONSTRAINT "BusinessPaymentSettings_businessId_fkey" FOREIGN KEY ("businessId") REFERENCES "Business"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "BusinessMembership" ADD CONSTRAINT "BusinessMembership_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
