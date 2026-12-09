@@ -20,7 +20,8 @@ async function customerIdentity() {
 export async function GET() {
   try {
     const identity = await customerIdentity();
-    if (!identity?.customerId) return NextResponse.json({ conversations: [] }, { headers: { "Cache-Control": "no-store" } });
+    if (!identity) return NextResponse.json({ error: "Sign in to view saved conversations." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    if (!identity.customerId) return NextResponse.json({ conversations: [] }, { headers: { "Cache-Control": "no-store" } });
     const conversations = await prisma.conversation.findMany({
       where: { customerId: identity.customerId },
       orderBy: { updatedAt: "desc" },
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
     const conversation = await prisma.$transaction(async tx => {
       if (!customerId) {
         const existing = customerEmail ? await tx.customer.findFirst({ where: { email: customerEmail, phone: customerPhone }, select: { id: true } }) : null;
-        customerId = existing?.id ?? (await tx.customer.create({ data: { name: customerName, email: customerEmail || null, phone: customerPhone }, select: { id: true } })).id;
+        customerId = existing?.id ?? (await tx.customer.create({ data: { name: customerName, email: customerEmail || null, phone: customerPhone, ...(identity ? { accountId: identity.account.id } : {}) }, select: { id: true } })).id;
       }
       return tx.conversation.create({
         data: {
