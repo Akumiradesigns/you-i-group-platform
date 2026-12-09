@@ -26,7 +26,7 @@ export default function SupportInbox(){
  <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",borderTop:"1px solid #eee",paddingTop:12}}><label htmlFor="support-status" style={muted}>Status</label><select id="support-status" value={status} onChange={e=>{setStatus(e.target.value);void save("",e.target.value)}} style={field}>{statuses.map(s=><option key={s} value={s}>{pretty(s)}</option>)}</select></div>
  {selected.status!=="CLOSED"&&<form onSubmit={e=>{e.preventDefault();if(reply.trim())void save(reply.trim(),"")}} style={{display:"flex",gap:8,marginTop:12}}><textarea value={reply} onChange={e=>setReply(e.target.value)} maxLength={3000} rows={3} placeholder="Write a reply…" style={{...field,flex:1,minWidth:0,resize:"vertical"}}/><button disabled={busy||!reply.trim()} style={send}>{busy?"Sending…":"Send reply"}</button></form>}
  </>}</section></div>
- <style jsx>{\`@media(max-width:760px){.support-admin-grid{grid-template-columns:1fr!important}}\`}</style>
+ <style jsx>{`@media(max-width:760px){.support-admin-grid{grid-template-columns:1fr!important}}`}</style>
  </main>;
 }
 const panel:React.CSSProperties={background:"#fff",border:"1px solid #e8e5df",borderRadius:14,padding:16};
