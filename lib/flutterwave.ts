@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] ?? char));
+}
+
 export async function verifyAndRecordFlutterwavePayment(transactionId: string, expectedTxRef?: string) {
   const secret = process.env.FLW_SECRET_KEY;
   if (!secret) throw new Error("FLW_SECRET_KEY is not configured.");
@@ -34,8 +38,8 @@ export async function verifyAndRecordFlutterwavePayment(transactionId: string, e
   if (changed.count > 0 && payment.order.customerEmail && process.env.RESEND_API_KEY) {
     const order = payment.order;
     const naira = (kobo: bigint) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(kobo) / 100);
-    const rows = order.items.map(item => "<tr><td style='padding:10px 0'>" + item.productName.replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]!)) + " × " + item.quantity + "</td><td style='padding:10px 0;text-align:right'>" + naira(item.lineTotalKobo) + "</td></tr>").join("");
-    const html = "<div style='font-family:Arial,sans-serif;line-height:1.6'><h1>Payment successful</h1><p>Hello " + order.customerName + ",</p><p>We have successfully confirmed your payment for your order with " + order.business.name + ".</p><p><strong>Order reference:</strong> " + order.reference + "<br><strong>Payment status:</strong> Successful</p><table style='width:100%;border-collapse:collapse'>" + rows + "<tr><td style='padding:14px 0;font-weight:bold'>Total paid</td><td style='padding:14px 0;text-align:right;font-weight:bold'>" + naira(order.totalKobo) + "</td></tr></table><p>Keep your order reference to track updates. We will notify you when its status changes.</p><p>Regards,<br>You &amp; I Group</p></div>";
+    const rows = order.items.map(item => "<tr><td style='padding:10px 0'>" + escapeHtml(item.productName) + " × " + item.quantity + "</td><td style='padding:10px 0;text-align:right'>" + naira(item.lineTotalKobo) + "</td></tr>").join("");
+    const html = "<div style='font-family:Arial,sans-serif;line-height:1.6'><h1>Payment successful</h1><p>Hello " + escapeHtml(order.customerName) + ",</p><p>We have successfully confirmed your payment for your order with " + escapeHtml(order.business.name) + ".</p><p><strong>Order reference:</strong> " + order.reference + "<br><strong>Payment status:</strong> Successful</p><table style='width:100%;border-collapse:collapse'>" + rows + "<tr><td style='padding:14px 0;font-weight:bold'>Total paid</td><td style='padding:14px 0;text-align:right;font-weight:bold'>" + naira(order.totalKobo) + "</td></tr></table><p>Keep your order reference to track updates. We will notify you when its status changes.</p><p>Regards,<br>You &amp; I Group</p></div>";
     const mail = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" },
