@@ -76,6 +76,35 @@ export default function CheckoutPage() {
   const labelStyle: React.CSSProperties = { display: "grid", gap: 7, fontSize: 13, fontWeight: 600 };
   const formatMoney = (value: string) => "₦" + (Number(value) / 100).toLocaleString("en-NG", { maximumFractionDigits: 0 });
 
+  // Capture checkout contact details so a single reminder can be sent if the
+  // customer leaves before submitting the order. No order is created here.
+  useEffect(() => {
+    if (!scopeReady || confirmation || !businessSlug || visibleItems.length === 0) return;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!name.trim() || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) return;
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      fetch("/api/checkout-drafts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          businessSlug,
+          customerName: name.trim(),
+          customerEmail: normalizedEmail,
+          customerPhone: phone.trim(),
+          deliveryAddress: deliveryAddress.trim()
+        })
+      }).catch(() => undefined);
+    }, 1200);
+
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [scopeReady, confirmation, businessSlug, name, email, phone, deliveryAddress, visibleItems.length]);
+
   return <main style={{ minHeight: "100svh", background: "#f7f4ee", color: "#25231f" }}>
     <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px clamp(20px,5vw,72px)", borderBottom: "1px solid #e6dfd4" }}>
       <Link href="/" style={{ color: "inherit", textDecoration: "none", fontWeight: 700, letterSpacing: ".08em" }}>YOU &amp; I GROUP</Link>

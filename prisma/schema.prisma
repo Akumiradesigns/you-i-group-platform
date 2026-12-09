@@ -534,3 +534,21 @@ model ManagementPayment {
   @@index([businessId, status])
   @@index([businessId, bookingId])
 }
+
+
+model AbandonedCheckout {
+  id                  String   @id @default(cuid())
+  businessSlug        String
+  businessName        String
+  customerName        String
+  customerEmail       String
+  customerPhone       String
+  deliveryAddress     String   @db.Text
+  reminderAttemptedAt DateTime?
+  lastActivityAt      DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([businessSlug, customerEmail])
+  @@index([reminderAttemptedAt, lastActivityAt])
+}
