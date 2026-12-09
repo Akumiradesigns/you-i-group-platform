@@ -198,15 +198,10 @@ export async function POST(request: NextRequest) {
         }
       });
 
-      // Link each order line to its selected variant and reserve stock atomically.
-      // The reservation function checks both parent-product and variant availability.
+      // Keep the selected product option on each order line. Unpaid orders
+      // do not reserve or deduct stock; payment confirmation rechecks it.
       for (const line of orderItems) {
         await tx.$executeRaw`UPDATE public."OrderItem" SET "productVariantId" = ${line.productVariantId} WHERE "id" = ${line.id} AND "orderId" = ${createdOrder.id}`;
-        await tx.$queryRaw`SELECT 'reserved'::text AS "result"
-          FROM (SELECT public.reserve_order_item_stock(
-            ${business.id}, ${createdOrder.id}, ${line.id}, ${line.productId},
-            ${line.productVariantId}, ${line.quantity}
-          )) AS stock_reservation`;
       }
 
       // Persist an order-received update for the customer account and
