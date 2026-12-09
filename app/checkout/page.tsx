@@ -79,10 +79,6 @@ export default function CheckoutPage() {
       await refreshAvailability(true);
       return;
     }
-    if (paymentMethod === "bank-transfer" && secondsRemaining <= 0) {
-      setError("Your 30-minute checkout window has expired. Return to your cart and begin a new checkout.");
-      return;
-    }
     setLoading(true);
     setError("");
     try {
