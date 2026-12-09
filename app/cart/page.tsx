@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 
 export default function CartPage() {
-  const { items, setQuantity, removeItem, clearCart } = useCart();
+  const { items, setQuantity, removeItem, clearCart, hydrated: cartHydrated } = useCart();
   const [businessSlug, setBusinessSlug] = useState<string | null>(null);
   const [scopeReady, setScopeReady] = useState(false);
 
@@ -47,7 +47,7 @@ export default function CartPage() {
       <div className="cart-content">
         <p className="eyebrow dark"><span /> {businessSlug ? businessLabel.toUpperCase() + " SHOPPING CART" : "YOUR SHOPPING CART"}</p>
         <h1>{businessSlug ? businessLabel + " selected items." : "Your selected items."}</h1>
-        {!scopeReady ? (
+        {!scopeReady || !cartHydrated ? (
           <div className="cart-empty"><p>Loading your cart…</p></div>
         ) : visibleItems.length === 0 ? (
           <div className="cart-empty">
