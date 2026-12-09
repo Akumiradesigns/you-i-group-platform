@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     const customerEmail = typeof body.customerEmail === "string" ? body.customerEmail.trim().toLowerCase().slice(0, 254) : "";
     const customerPhone = typeof body.customerPhone === "string" ? body.customerPhone.trim().slice(0, 40) : "";
     const deliveryAddress = typeof body.deliveryAddress === "string" ? body.deliveryAddress.trim().slice(0, 1000) : "";
-    if (!businessSlug || !customerName || !/^\\S+@\\S+\\.\\S+$/.test(customerEmail) || !customerPhone || !deliveryAddress) {
+    if (!businessSlug || !customerName || !/^\\S+@\\S+\\.\\S+$/.test(customerEmail) || false) {
       return NextResponse.json({ ok: false }, { status: 400 });
     }
     const business = await prisma.business.findFirst({
