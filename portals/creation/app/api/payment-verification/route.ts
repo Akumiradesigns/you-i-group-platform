@@ -20,7 +20,7 @@ async function sendPaymentEmail(sql: any, orderId: string) {
   if (!process.env.RESEND_API_KEY) return;
   const rows = await sql`SELECT "reference", "customerName", "customerEmail", "totalKobo"::text AS "totalKobo" FROM public."Order" WHERE "id" = ${orderId} LIMIT 1`;
   const order = rows[0]; if (!order?.customerEmail) return;
-  const esc = (v: string) => v.replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch] || ch));
+  const esc = (v: string) => v.replace(/[&<>"']/g, ch => { const map: Record<string, string> = { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }; return map[ch] || ch; });
   const amount = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 }).format(Number(order.totalKobo) / 100);
   const reference = String(order.reference);
   const html = "<div style='font-family:Arial,sans-serif;color:#171717;max-width:600px;margin:auto;line-height:1.6'><h1>Payment confirmed</h1><p>Hello " + esc(String(order.customerName)) + ",</p><p>You &amp; I Creation has confirmed receipt of your bank transfer.</p><p><strong>Order reference:</strong> " + esc(reference) + "<br><strong>Amount:</strong> " + amount + "<br><strong>Status:</strong> Payment confirmed</p><p>Track your order at <a href='https://you-i-group-platform-production.up.railway.app/customer#track-order'>your order tracking page</a> using this reference and the phone number used when ordering.</p></div>";
