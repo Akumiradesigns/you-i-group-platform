@@ -63,14 +63,19 @@ BEGIN
        WHERE v."id" = SUBSTRING(v_item."sku" FROM 5)
          AND v."businessId" = p_business_id
          AND v."isActive" = TRUE
-         AND v."availability" IN ('AVAILABLE'::"VehicleAvailability", 'RESERVED'::"VehicleAvailability")
-         AND NOT EXISTS (
-           SELECT 1
-             FROM public."OrderItem" other_item
-             JOIN public."Order" other_order ON other_order."id" = other_item."orderId"
-            WHERE other_item."sku" = v_item."sku"
-              AND other_order."id" <> v_order."id"
-              AND other_order."status" = 'PENDING_PAYMENT'
+         AND (
+           v."availability" = 'AVAILABLE'::"VehicleAvailability"
+           OR (
+             v."availability" = 'RESERVED'::"VehicleAvailability"
+             AND NOT EXISTS (
+               SELECT 1
+                 FROM public."OrderItem" other_item
+                 JOIN public."Order" other_order ON other_order."id" = other_item."orderId"
+                WHERE other_item."sku" = v_item."sku"
+                  AND other_order."id" <> v_order."id"
+                  AND other_order."status" = 'PENDING_PAYMENT'
+             )
+           )
          );
 
       IF NOT FOUND THEN
