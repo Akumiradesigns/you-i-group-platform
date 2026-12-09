@@ -22,7 +22,7 @@ export async function PATCH(request:Request,{params}:{params:Promise<{id:string}
     SELECT v."id",v."stock" AS "oldStock",( ${quantity}-v."stock")::integer AS "delta"
     FROM public."ProductVariant" v JOIN public."Product" p ON p."id"=v."productId"
     WHERE v."id"=${String(item.id)} AND v."productId"=${id} AND p."businessId"=${access.business.id} AND v."isActive"=true
-    AND p."stock"+(${quantity}-v."stock") >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
+    AND p."stock"+(${quantity}-v."stock") >= 0
     FOR UPDATE OF v,p
    ), changed_variant AS (
     UPDATE public."ProductVariant" v SET "stock"=${quantity},"updatedAt"=NOW() FROM current_variant cv WHERE v."id"=cv."id" RETURNING v."id","productId"
@@ -34,7 +34,7 @@ export async function PATCH(request:Request,{params}:{params:Promise<{id:string}
     SELECT ${crypto.randomUUID()},${access.business.id},${id},cv."id",CASE WHEN current_variant."delta">=0 THEN 'ADJUSTMENT_INCREASE'::"InventoryMovementType" ELSE 'ADJUSTMENT_DECREASE'::"InventoryMovementType" END,current_variant."delta",'Creation stock adjustment','Stock adjusted by an authorised Creation administrator.',NOW(),NOW()
     FROM changed_variant cv CROSS JOIN current_variant JOIN changed_product cp ON cp."id"=cv."productId" WHERE current_variant."delta"<>0 RETURNING "id"
    ) SELECT cv."id" FROM changed_variant cv`;
-   if(!rows.length)return NextResponse.json({error:"Stock could not be changed because available stock is reserved or the record changed. Refresh and try again."},{status:409});
+   if(!rows.length)return NextResponse.json({error:"Stock could not be changed because the product option or record changed. Refresh and try again."},{status:409});
   }
   return NextResponse.json({ok:true});
  }catch(error){console.error("Creation stock update failed",error);return NextResponse.json({error:"Unable to update stock."},{status:500});}

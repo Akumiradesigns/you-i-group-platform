@@ -49,7 +49,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           INNER JOIN public."Product" p ON p."id" = v."productId"
           WHERE v."id" = ${String(variant.id)} AND v."productId" = ${id}
             AND p."businessId" = ${businessId} AND v."isActive" = true
-            AND p."stock" + (${quantity} - v."stock") >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
+            AND p."stock" + (${quantity} - v."stock") >= 0
           FOR UPDATE OF v, p
         ),
         changed_variant AS (

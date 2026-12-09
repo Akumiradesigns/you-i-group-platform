@@ -45,9 +45,44 @@ export async function PATCH(request: NextRequest) {
     const rows = await c.sql`SELECT "id" FROM public."Order" WHERE "id" = ${orderId} AND "businessId" = ${c.businessId} AND "paymentMethod" = 'bank-transfer' AND "status" = 'PENDING_PAYMENT' LIMIT 1`;
     if (!rows.length) return NextResponse.json({ error: "This order is not awaiting a bank-transfer confirmation." }, { status: 409 });
     const paymentId = "pay_" + randomUUID(), paymentReference = "BANK_TRANSFER_" + (bankReference ? bankReference.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60) + "_" : "") + randomUUID(), auditId = "audit_" + randomUUID();
-    const result = await c.sql`WITH updated AS (UPDATE public."Order" SET "status" = 'PAID', "updatedAt" = NOW() WHERE "id" = ${orderId} AND "businessId" = ${c.businessId} AND "paymentMethod" = 'bank-transfer' AND "status" = 'PENDING_PAYMENT' RETURNING "id", "reference", "totalKobo", "currency"), payment AS (INSERT INTO public."Payment" ("id", "orderId", "provider", "providerReference", "amountKobo", "currency", "status", "verifiedAt", "createdAt", "updatedAt") SELECT ${paymentId}, updated."id", 'BANK_TRANSFER', ${paymentReference}, updated."totalKobo", updated."currency", 'SUCCESSFUL', NOW(), NOW(), NOW() FROM updated RETURNING "id"), audit_log AS (INSERT INTO public."AuditLog" ("id", "businessId", "action", "entityType", "entityId", "metadata", "createdAt") SELECT ${auditId}, ${c.businessId}, 'BANK_TRANSFER_VERIFIED', 'Order', updated."id", jsonb_build_object('orderReference', updated."reference", 'bankReference', ${bankReference || null}, 'paymentId', ${paymentId}, 'adminEmail', ${c.adminEmail}), NOW() FROM updated RETURNING "id"), status_update AS (INSERT INTO public."OrderStatusUpdate" ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt") SELECT ${"osu_" + randomUUID()}, updated."id", 'PAID', ${"Payment received and verified by You & I Creation."}, TRUE, NOW() FROM updated RETURNING "id") SELECT updated."id", updated."reference", updated."totalKobo"::text AS "totalKobo" FROM updated INNER JOIN payment ON TRUE INNER JOIN audit_log ON TRUE INNER JOIN status_update ON TRUE`;
+    const result = await c.sql`WITH updated AS (
+      SELECT * FROM public.update_order_status_with_inventory(
+        ${c.businessId},
+        (SELECT "reference" FROM public."Order"
+         WHERE "id" = ${orderId} AND "businessId" = ${c.businessId}
+           AND "paymentMethod" = 'bank-transfer' AND "status" = 'PENDING_PAYMENT'
+         LIMIT 1),
+        'PAID'::"OrderStatus",
+        'Payment received and verified by You & I Creation.',
+        TRUE,
+        ${c.adminEmail}
+      )
+    ), order_row AS (
+      SELECT o."id", o."reference", o."totalKobo", o."currency"
+      FROM public."Order" o
+      INNER JOIN updated ON updated."reference" = o."reference"
+      WHERE o."businessId" = ${c.businessId}
+    ), payment AS (
+      INSERT INTO public."Payment" ("id", "orderId", "provider", "providerReference", "amountKobo", "currency", "status", "verifiedAt", "createdAt", "updatedAt")
+      SELECT ${paymentId}, order_row."id", 'BANK_TRANSFER', ${paymentReference}, order_row."totalKobo", order_row."currency", 'SUCCESSFUL', NOW(), NOW(), NOW()
+      FROM order_row RETURNING "id"
+    ), audit_log AS (
+      INSERT INTO public."AuditLog" ("id", "businessId", "action", "entityType", "entityId", "metadata", "createdAt")
+      SELECT ${auditId}, ${c.businessId}, 'BANK_TRANSFER_VERIFIED', 'Order', order_row."id",
+        jsonb_build_object('orderReference', order_row."reference", 'bankReference', ${bankReference || null}, 'paymentId', ${paymentId}, 'adminEmail', ${c.adminEmail}), NOW()
+      FROM order_row RETURNING "id"
+    )
+    SELECT order_row."id", order_row."reference", order_row."totalKobo"::text AS "totalKobo"
+    FROM order_row INNER JOIN payment ON TRUE INNER JOIN audit_log ON TRUE`
     if (!result.length) return NextResponse.json({ error: "The order was updated by another administrator. Refresh the list." }, { status: 409 });
     try { await sendPaymentEmail(c.sql, orderId); } catch (emailError) { console.error("Creation payment confirmation email failed", emailError); }
     return NextResponse.json({ success: true, message: "Transfer verified. The order is now marked as paid." });
-  } catch (error) { console.error("Creation transfer verification failed", error); return NextResponse.json({ error: "Unable to verify this transfer. No payment confirmation was recorded." }, { status: 500 }); }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    console.error("Creation transfer verification failed", error);
+    if (message.includes("INSUFFICIENT_STOCK") || message.includes("PRODUCT_OPTION_UNAVAILABLE") || message.includes("PRODUCT_UNAVAILABLE")) {
+      return NextResponse.json({ error: "Payment cannot be confirmed because one or more items are now out of stock. Contact the customer to resolve the order before recording payment." }, { status: 409 });
+    }
+    return NextResponse.json({ error: "Unable to verify this transfer. No payment confirmation was recorded." }, { status: 500 });
+  }
 }

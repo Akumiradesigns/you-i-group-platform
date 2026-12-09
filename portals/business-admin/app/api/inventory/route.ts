@@ -101,11 +101,7 @@ export async function POST(request: Request) {
           FROM public."Product" p
           WHERE p."id" = ${productId}
             AND p."businessId" = ${ctx.business.id}
-            AND p."stock" + ${delta} >= (
-              SELECT COALESCE(SUM(r."quantity"),0)
-              FROM public."InventoryReservation" r
-              WHERE r."productId"=p."id" AND r."status"='ACTIVE'
-            )
+            AND p."stock" + ${delta} >= 0
           FOR UPDATE
         ),
         locked_variant AS (
@@ -113,11 +109,7 @@ export async function POST(request: Request) {
           FROM public."ProductVariant" v
           INNER JOIN locked_product p ON p."id"=v."productId"
           WHERE v."id"=${variantId} AND v."productId"=${productId} AND v."isActive"=true
-            AND v."stock" + ${delta} >= (
-              SELECT COALESCE(SUM(r."quantity"),0)
-              FROM public."InventoryReservation" r
-              WHERE r."productVariantId"=v."id" AND r."status"='ACTIVE'
-            )
+            AND v."stock" + ${delta} >= 0
           FOR UPDATE OF v
         ),
         changed_variant AS (
@@ -144,7 +136,7 @@ export async function POST(request: Request) {
         )
         SELECT * FROM inserted
       `;
-      if (!rows.length) return NextResponse.json({ error: "The product size was not found, is inactive, or the change would reduce stock below quantities already reserved for customers." }, { status: 409 });
+      if (!rows.length) return NextResponse.json({ error: "The product size was not found, is inactive, or the change would make stock negative." }, { status: 409 });
       return NextResponse.json({ movement: rows[0] }, { status: 201 });
     }
 
@@ -154,7 +146,7 @@ export async function POST(request: Request) {
         SET "stock" = p."stock" + ${delta}, "updatedAt" = NOW()
         WHERE p."id" = ${productId}
           AND p."businessId" = ${ctx.business.id}
-          AND p."stock" + ${delta} >= (SELECT COALESCE(SUM(r."quantity"),0) FROM public."InventoryReservation" r WHERE r."productId"=p."id" AND r."status"='ACTIVE')
+          AND p."stock" + ${delta} >= 0
         RETURNING "id"
       ),
       inserted AS (
@@ -166,7 +158,7 @@ export async function POST(request: Request) {
       )
       SELECT * FROM inserted
     `;
-    if (!rows.length) return NextResponse.json({ error: "The product was not found or the change would reduce stock below quantities already reserved for customers." }, { status: 409 });
+    if (!rows.length) return NextResponse.json({ error: "The product was not found or the change would make stock negative." }, { status: 409 });
     return NextResponse.json({ movement: rows[0] }, { status: 201 });
   } catch (error) {
     console.error("Inventory movement save failed", error);

@@ -27,7 +27,6 @@ export async function GET() {
           o."status",o."currency",CAST(o."subtotalKobo" AS TEXT) AS "subtotalKobo",
           CAST(o."deliveryKobo" AS TEXT) AS "deliveryKobo",CAST(o."totalKobo" AS TEXT) AS "totalKobo",
           o."createdAt",o."updatedAt",
-          (SELECT COALESCE(SUM(r."quantity"),0)::integer FROM public."InventoryReservation" r WHERE r."orderId"=o."id" AND r."status"='ACTIVE') AS "reservedQuantity",
           oi."id" AS "itemId",oi."productName",oi."sku",
           oi."quantity",CAST(oi."unitPriceKobo" AS TEXT) AS "unitPriceKobo",
           CAST(oi."lineTotalKobo" AS TEXT) AS "lineTotalKobo"
@@ -46,7 +45,7 @@ export async function GET() {
           status: String(row.status), currency: String(row.currency),
           subtotalKobo: String(row.subtotalKobo), deliveryKobo: String(row.deliveryKobo),
           totalKobo: String(row.totalKobo), createdAt: String(row.createdAt),
-          updatedAt: String(row.updatedAt), reservedQuantity: Number(row.reservedQuantity || 0), businessId: business.id,
+          updatedAt: String(row.updatedAt), businessId: business.id,
           businessSlug: business.slug, businessName: business.name, items: []
         });
         if (row.itemId) byId.get(id).items.push({
@@ -137,8 +136,8 @@ export async function PATCH(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     console.error("Customer order update failed", error);
-    if (message.includes("INSUFFICIENT_STOCK") || message.includes("RESERVED_STOCK_INCONSISTENT")) {
-      return NextResponse.json({ error: "There is not enough stock to confirm this order. Update stock or contact the customer before confirming." }, { status: 409 });
+    if (message.includes("INSUFFICIENT_STOCK") || message.includes("PRODUCT_OPTION_UNAVAILABLE_OR_INSUFFICIENT_STOCK") || message.includes("PRODUCT_UNAVAILABLE")) {
+      return NextResponse.json({ error: "One or more items are now out of stock. Contact the customer and resolve the order before confirming payment." }, { status: 409 });
     }
     if (message.includes("PAYMENT_CONFIRMATION_REQUIRED")) {
       return NextResponse.json({ error: "Confirm the order as paid before moving it to processing or delivery." }, { status: 409 });
