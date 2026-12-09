@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
 
     const order = await prisma.order.findFirst({
       where: { reference, customerPhone, paymentMethod: "bank-transfer", status: "PENDING_PAYMENT" },
-      select: { id: true, businessId: true, reference: true, paymentExpiresAt: true, paymentReportedAt: true }
+      select: { id: true, businessId: true, reference: true, paymentExpiresAt: true, paymentReportedAt: true, items: { select: { sku: true } } }
     });
 
     if (!order) {
@@ -49,6 +49,18 @@ export async function POST(request: NextRequest) {
               metadata: { reference: order.reference, note: "30-minute payment window expired without a customer payment report." }
             }
           });
+          await tx.$executeRaw`INSERT INTO public."OrderStatusUpdate"
+            ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
+            VALUES (${randomUUID()}, ${order.id}, 'CANCELLED'::"OrderStatus",
+              'The 30-minute bank-transfer payment window expired without a customer payment report.', TRUE, NOW())`;
+          for (const item of order.items) {
+            if (item.sku?.startsWith("VEH-")) {
+              await tx.vehicle.updateMany({
+                where: { id: item.sku.slice(4), availability: "RESERVED" },
+                data: { availability: "AVAILABLE" }
+              });
+            }
+          }
         }
       });
       return NextResponse.json({ error: "The 30-minute payment window has expired. This order is now closed. Please contact the business if you already transferred the money." }, { status: 410 });
@@ -79,6 +91,10 @@ export async function POST(request: NextRequest) {
         metadata: { reference: order.reference, reportedAt: now.toISOString() }
       }
     });
+    await prisma.$executeRaw`INSERT INTO public."OrderStatusUpdate"
+      ("id", "orderId", "status", "note", "visibleToCustomer", "createdAt")
+      VALUES (${randomUUID()}, ${order.id}, 'PENDING_PAYMENT'::"OrderStatus",
+        'Customer marked that the bank transfer has been made. Awaiting business verification.', TRUE, NOW())`;
 
     return NextResponse.json({
       success: true,
