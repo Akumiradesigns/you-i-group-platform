@@ -62,6 +62,39 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Email provider is not configured." }, { status: 503 });
   }
 
+  // Safe manual delivery check: sends only to the owner's confirmed test inbox and never reads or changes checkout records.
+  if (request.nextUrl.searchParams.get("test") === "1") {
+    const testRecipient = "Miraclenwaele12@gmail.com";
+    const testHtml =
+      "<div style='font-family:Arial,sans-serif;line-height:1.7;color:#24231f;max-width:600px;margin:auto'>" +
+      "<h1 style='font-family:Georgia,serif;font-weight:400'>Your checkout reminder is ready</h1>" +
+      "<p>Hello,</p>" +
+      "<p>This is a test of the You &amp; I Group abandoned-checkout reminder email.</p>" +
+      "<p>Your email reminder system is able to send messages through the configured email service.</p>" +
+      "<p>Regards,<br>You &amp; I Group</p></div>";
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + process.env.RESEND_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: "You & I Group <orders@notify.youandicreation.site>",
+        to: [testRecipient],
+        subject: "You & I Group — abandoned checkout email test",
+        html: testHtml
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("Abandoned checkout test email was not accepted by Resend", response.status, result);
+      return NextResponse.json({ error: "Test email was not accepted by the email provider." }, { status: 502 });
+    }
+    return NextResponse.json({ test: true, recipient: testRecipient, accepted: true, emailId: result.id ?? null }, {
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
   const now = Date.now();
   const cutoff = new Date(now - 60 * 60 * 1000);
   const expiry = new Date(now - 48 * 60 * 60 * 1000);
