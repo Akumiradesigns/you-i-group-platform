@@ -11,6 +11,7 @@ import StructuralServices from "./structural-services";
 import StructuralHomepage from "./structural-homepage";
 import ManagementHomepage from "./management-homepage";
 import BusinessMobileMenu from "./business-mobile-menu";
+import CreationHeroVideo from "./creation-hero-video";
 
 export function generateStaticParams() {
   return businesses.map((business) => ({ slug: business.slug }));
@@ -100,11 +101,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
             <div className="management-hero-index"><span>YOU &amp; I MANAGEMENT</span><i /> INDEPENDENT THINKING. INTENTIONAL INFLUENCE.</div>
           </>
         )}
-        {business.slug === "creation" && (
-          <video className="creation-hero-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
-            <source src="/videos/creation-hero-video.mp4" type="video/mp4" />
-          </video>
-        )}
+        {business.slug === "creation" && <CreationHeroVideo />}
         <div className="landing-hero-copy">
           {business.slug !== "management" && <p className="landing-eyebrow">{business.slug === "creation" || business.slug === "sweep-feet" ? business.name : <>{business.name} <span>/</span> {business.accent}</>}</p>}
           {business.slug === "management" && <p className="management-hero-kicker">TALENT · BRANDING · CULTURE · MEDIA</p>}
