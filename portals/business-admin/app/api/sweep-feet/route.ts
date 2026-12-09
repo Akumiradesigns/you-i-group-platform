@@ -239,8 +239,11 @@ export async function PATCH(request:Request) {
     }
     if(resource==="orders"){
       const status=validStatus(str(b.status),orderStatuses);
+      const previous=await sql`SELECT "status","customerEmail","customerName","reference","totalKobo"::text AS "totalKobo" FROM public."Order" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`;
       const rows=await sql`UPDATE public."Order" SET "status"=${status},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","reference","status"`;
-      if(!rows.length)throw new Error("Order not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Order not found.");
+      if(previous[0]?.status!==status && previous[0]?.customerEmail) await sendCustomerEmail({to:String(previous[0].customerEmail),subject:"Sweep Feet — order status update",heading:status==="PAID"?"Your payment has been confirmed":"Your order status has been updated",message:`Hello ${String(previous[0].customerName||"there")}, Sweep Feet Cleaning Services has updated your product order.`,details:[`Order reference: ${String(previous[0].reference)}`,`Order total: ₦${(Number(previous[0].totalKobo)/100).toLocaleString("en-NG")}`,`Status: ${status.replaceAll("_"," ")}`]});
+      return NextResponse.json({record:rows[0]});
     }
     return NextResponse.json({error:"Unknown Sweep Feet record type."},{status:400});
   }catch(error){const message=error instanceof Error?error.message:"Unable to update record.";return NextResponse.json({error:message},{status:400});}
