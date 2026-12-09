@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
         await tx.$queryRaw`SELECT public.reserve_order_item_stock(
           ${business.id}, ${createdOrder.id}, ${line.id}, ${line.productId},
           ${line.productVariantId}, ${line.quantity}
-        )`;
+        )::text`;
       }
 
       // Persist an order-received update for the customer account and
