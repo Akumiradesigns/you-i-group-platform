@@ -15,7 +15,6 @@ export async function GET() {
     const customer = await prisma.customer.findUnique({
       where: { accountId: account.id },
       select: {
-        id: true,
         orders: {
           orderBy: { createdAt: "desc" },
           take: 50,
@@ -46,16 +45,29 @@ export async function GET() {
       }
     });
 
-    const orders = (customer?.orders ?? []).map(order => ({
-      ...order,
-      subtotalKobo: order.subtotalKobo.toString(),
-      deliveryKobo: order.deliveryKobo.toString(),
-      totalKobo: order.totalKobo.toString(),
-      items: order.items.map(item => ({
-        ...item,
-        unitPriceKobo: item.unitPriceKobo.toString(),
-        lineTotalKobo: item.lineTotalKobo.toString()
-      }))
+    const orders = await Promise.all((customer?.orders ?? []).map(async order => {
+      const statusUpdates = await prisma.$queryRaw<Array<{ id: string; status: string; note: string | null; createdAt: Date }>>`
+        SELECT "id", "status"::text AS "status", "note", "createdAt"
+        FROM public."OrderStatusUpdate"
+        WHERE "orderId" = ${order.id} AND "visibleToCustomer" = TRUE
+        ORDER BY "createdAt" DESC
+        LIMIT 10
+      `;
+      return {
+        ...order,
+        subtotalKobo: order.subtotalKobo.toString(),
+        deliveryKobo: order.deliveryKobo.toString(),
+        totalKobo: order.totalKobo.toString(),
+        statusUpdates: statusUpdates.map(update => ({
+          ...update,
+          createdAt: update.createdAt.toISOString()
+        })),
+        items: order.items.map(item => ({
+          ...item,
+          unitPriceKobo: item.unitPriceKobo.toString(),
+          lineTotalKobo: item.lineTotalKobo.toString()
+        }))
+      };
     }));
 
     return NextResponse.json({ orders }, { headers: { "Cache-Control": "no-store" } });
