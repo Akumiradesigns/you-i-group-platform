@@ -8,7 +8,7 @@ type Order = {
   totalKobo: string; createdAt: string; updatedAt: string; reservedQuantity: number; businessSlug: string;
   businessName: string; items: { name: string; sku: string; quantity: number; unitPriceKobo: string; lineTotalKobo: string }[];
 };
-const statuses = ["PENDING_PAYMENT", "PAID", "PROCESSING", "DISPATCHED", "DELIVERED", "CANCELLED", "REFUND_PENDING", "REFUNDED"];
+const statuses = ["PENDING_PAYMENT", "PROCESSING", "DISPATCHED", "DELIVERED", "CANCELLED", "REFUND_PENDING", "REFUNDED"];
 const label = (value: string) => value.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 const money = (value: string) => "₦" + (Number(value || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -80,7 +80,7 @@ export default function GroupOrdersManager() {
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", borderTop: "1px solid #eee", paddingTop: 14, marginTop: 14 }}>
             <span style={{ fontSize: 13 }}>Current status: <strong>{label(order.status)}</strong></span>{order.reservedQuantity > 0 && <span style={{ fontSize: 12, color: "#8a5a13" }}>Stock reserved: {order.reservedQuantity} unit(s)</span>}
             <select aria-label={`Status for ${order.reference}`} value={drafts[order.id] || order.status} onChange={(event) => setDrafts((current) => ({ ...current, [order.id]: event.target.value }))} style={{ padding: 10, border: "1px solid #ccc", borderRadius: 7, background: "#fff" }}>
-              {statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}
+              {order.status === "PAID" && <option value="PAID" disabled>Paid · verified</option>}{statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}
             </select>
             <button type="button" disabled={saving === order.id || (drafts[order.id] === order.status && !(notes[order.id] || "").trim())} onClick={() => update(order)} style={{ padding: "10px 14px", background: "#171717", color: "#fff", border: 0, borderRadius: 7, fontWeight: 700 }}>{saving === order.id ? "Saving…" : "Update order"}</button>          </div>
           <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
