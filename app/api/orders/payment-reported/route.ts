@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date();
-    const expired = !order.paymentExpiresAt || order.paymentExpiresAt.getTime() <= now.getTime();
+    const expired = !order.paymentExpiresAt || (!order.paymentReportedAt && order.paymentExpiresAt.getTime() <= now.getTime()) || Boolean(order.paymentReportedAt && order.paymentReportedAt.getTime() > order.paymentExpiresAt.getTime());
 
     if (expired) {
       await prisma.$transaction(async (tx) => {
