@@ -122,47 +122,8 @@ export default function ManagementHomepage() {
         </div>
       </section>
 
-      <section className="ym-house" id="ym-house">
-        <div className="ym-house-heading">
-          <p className="ym-red-kicker">03 / INSIDE THE MANAGEMENT HOUSE</p>
-          <h2>More than representation.<br /><em>We shape what comes next.</em></h2>
-          <p>We work where talent, business and culture meet. From managing an individual's career to building a brand's public identity, from shaping campaigns to developing music and creative talent, our work goes beyond visibility.</p>
-          <p>We bring strategy, relationships, creative direction and professional management together to turn potential into opportunities.</p>
-        </div>
-        <div className="ym-house-grid">
-          <article className="ym-house-feature">
-            <img src={serviceImage("management", "Talent Management and Representation")} alt="Talent and live performance management" loading="lazy" />
-            <div><span>THE PEOPLE</span><h3>Talent Management &amp; Representation</h3><p>We represent and manage talent, guide career decisions, identify opportunities and build relationships that help individuals develop professionally.</p></div>
-          </article>
-          <article>
-            <img src={serviceImage("management", "Brand Management")} alt="Brand identity and creative direction" loading="lazy" />
-            <div><span>THE BRANDS</span><h3>Brand Management</h3><p>We help businesses establish a clear identity, strengthen their market position and maintain a consistent presence.</p></div>
-          </article>
-          <article>
-            <img src={serviceImage("management", "Public Relations")} alt="Public relations and media engagement" loading="lazy" />
-            <div><span>THE PUBLIC VOICE</span><h3>Public Relations</h3><p>We manage public image, media relationships, publicity and communication to help clients build credibility and protect their reputation.</p></div>
-          </article>
-          <article>
-            <img src={serviceImage("management", "Marketing and Promotions")} alt="Marketing campaign and brand promotion" loading="lazy" />
-            <div><span>THE REACH</span><h3>Marketing &amp; Promotions</h3><p>We develop promotional activities that connect brands, products and people with the audiences they need to reach.</p></div>
-          </article>
-          <article>
-            <img src={serviceImage("management", "Digital Media")} alt="Digital media content production" loading="lazy" />
-            <div><span>THE DIGITAL PRESENCE</span><h3>Digital Media</h3><p>We shape digital content and online communication to keep brands and talent visible, relevant and connected.</p></div>
-          </article>
-          <article>
-            <img src={serviceImage("management", "Campaign Strategy")} alt="Campaign strategy and creative planning" loading="lazy" />
-            <div><span>THE BIG IDEA</span><h3>Campaign Strategy</h3><p>We develop campaign concepts, creative direction and coordinated promotional plans around specific objectives.</p></div>
-          </article>
-          <article className="ym-house-feature ym-house-feature-last">
-            <img src={serviceImage("management", "Record Label")} alt="Music recording and artist production" loading="lazy" />
-            <div><span>THE SOUND OF CULTURE</span><h3>Record Label</h3><p>We support music talent and recording projects through artist development, music promotion and industry opportunities.</p></div>
-          </article>
-        </div>
-      </section>
-
       <section className="ym-contact" id="ym-contact">
-        <div className="ym-contact-top"><span>05 / START A CONVERSATION</span><span>YOU &amp; I MANAGEMENT</span></div>
+        <div className="ym-contact-top"><span>04 / START A CONVERSATION</span><span>YOU &amp; I MANAGEMENT</span></div>
         <div className="ym-contact-main"><h2>Make your<br /><em>next move</em><br />mean something.</h2><div><p>Building a brand, developing talent or shaping a campaign? Let's talk about where you want to go — and what it will take to get there.</p><a href={contactHref} target="_blank" rel="noreferrer">TALK TO OUR TEAM <span>↗</span></a></div></div>
         <div className="ym-contact-bottom"><span>ASABA · DELTA STATE · NIGERIA</span><span>IDEAS WITH INFLUENCE.</span></div>
       </section>
