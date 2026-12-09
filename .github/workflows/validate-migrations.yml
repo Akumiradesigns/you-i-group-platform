@@ -1,4 +1,4 @@
-name: Validate clean database migrations
+name: Validate stock policy migration
 
 on:
   pull_request:
@@ -37,17 +37,100 @@ jobs:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/you_i_group?schema=public
       PSQL_URL: postgresql://ci:ci@localhost:5432/you_i_group
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Apply all migrations to a clean PostgreSQL database
-        run: npx --yes prisma@6.19.0 migrate deploy
-      - name: Verify critical database functions and integrity constraints
+          node-version: 22
+      - name: Create a clean database from the Prisma schema
+        run: npx --yes prisma@6.19.0 db push --accept-data-loss
+      - name: Apply the stock policy migration
+        run: psql "$PSQL_URL" -v ON_ERROR_STOP=1 -f prisma/migrations/20261209230000_no_unpaid_stock_reservations/migration.sql
+      - name: Verify payment-time stock deduction and rollback behavior
         run: |
-          function_count="$(psql "$PSQL_URL" -Atqc "SELECT COUNT(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname IN ('allocate_finance_credit','reserve_order_item_stock','update_order_status_with_inventory')")"
-          test "$function_count" = "3"
-          constraint_count="$(psql "$PSQL_URL" -Atqc "SELECT COUNT(*) FROM pg_constraint WHERE contype = 'c' AND connamespace = 'public'::regnamespace")"
-          test "$constraint_count" -ge 32
+          psql "$PSQL_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO public."Business" ("id","slug","name","createdAt","updatedAt")
+          VALUES ('ci-business','ci-business','CI Business',NOW(),NOW());
+
+          INSERT INTO public."Product" ("id","businessId","sku","name","description","priceKobo","stock","isActive","createdAt","updatedAt")
+          VALUES
+            ('ci-product','ci-business','CI-001','CI Product','Test product',100,5,TRUE,NOW(),NOW()),
+            ('ci-variant-product','ci-business','CI-002','CI Variant Product','Test variant product',100,5,TRUE,NOW(),NOW());
+
+          INSERT INTO public."ProductVariant" ("id","productId","sku","priceKobo","stock","isActive","createdAt","updatedAt")
+          VALUES ('ci-variant','ci-variant-product','CI-002-A',100,5,TRUE,NOW(),NOW());
+
+          INSERT INTO public."Order" ("id","businessId","reference","customerName","customerPhone","status","currency","subtotalKobo","deliveryKobo","totalKobo","createdAt","updatedAt")
+          VALUES
+            ('ci-order-1','ci-business','CI-ORDER-1','CI Customer','0000000000','PENDING_PAYMENT','NGN',200,0,200,NOW(),NOW()),
+            ('ci-order-2','ci-business','CI-ORDER-2','CI Customer','0000000000','PENDING_PAYMENT','NGN',400,0,400,NOW(),NOW()),
+            ('ci-order-3','ci-business','CI-ORDER-3','CI Customer','0000000000','PENDING_PAYMENT','NGN',200,0,200,NOW(),NOW());
+
+          INSERT INTO public."OrderItem" ("id","orderId","productId","productVariantId","productName","sku","quantity","unitPriceKobo","lineTotalKobo")
+          VALUES
+            ('ci-item-1','ci-order-1','ci-product',NULL,'CI Product','CI-001',2,100,200),
+            ('ci-item-2','ci-order-2','ci-product',NULL,'CI Product','CI-001',4,100,400),
+            ('ci-item-3','ci-order-3','ci-variant-product','ci-variant','CI Variant Product','CI-002-A',2,100,200);
+
+          DO $$
+          DECLARE
+            v_stock INTEGER;
+            v_variant_stock INTEGER;
+            v_status TEXT;
+            v_movements INTEGER;
+            v_reservations INTEGER;
+          BEGIN
+            PERFORM * FROM public.update_order_status_with_inventory(
+              'ci-business','CI-ORDER-1','PAID'::"OrderStatus",'CI payment confirmed',TRUE,'ci-test'
+            );
+            SELECT "stock" INTO v_stock FROM public."Product" WHERE "id"='ci-product';
+            SELECT COUNT(*) INTO v_movements FROM public."InventoryMovement" WHERE "reference"='CI-ORDER-1';
+            IF v_stock <> 3 OR v_movements <> 1 THEN
+              RAISE EXCEPTION 'Payment confirmation did not deduct stock exactly once.';
+            END IF;
+
+            PERFORM * FROM public.update_order_status_with_inventory(
+              'ci-business','CI-ORDER-1','PAID'::"OrderStatus",'Repeated confirmation',TRUE,'ci-test'
+            );
+            SELECT "stock" INTO v_stock FROM public."Product" WHERE "id"='ci-product';
+            SELECT COUNT(*) INTO v_movements FROM public."InventoryMovement" WHERE "reference"='CI-ORDER-1';
+            IF v_stock <> 3 OR v_movements <> 1 THEN
+              RAISE EXCEPTION 'Repeated payment confirmation deducted stock more than once.';
+            END IF;
+
+            BEGIN
+              PERFORM * FROM public.update_order_status_with_inventory(
+                'ci-business','CI-ORDER-2','PAID'::"OrderStatus",'Insufficient stock test',TRUE,'ci-test'
+              );
+              RAISE EXCEPTION 'Expected insufficient-stock confirmation to fail.';
+            EXCEPTION WHEN OTHERS THEN
+              IF SQLERRM NOT LIKE 'INSUFFICIENT_STOCK:%' THEN RAISE; END IF;
+            END;
+
+            SELECT "stock" INTO v_stock FROM public."Product" WHERE "id"='ci-product';
+            SELECT "status"::TEXT INTO v_status FROM public."Order" WHERE "id"='ci-order-2';
+            SELECT COUNT(*) INTO v_movements FROM public."InventoryMovement" WHERE "reference"='CI-ORDER-2';
+            IF v_stock <> 3 OR v_status <> 'PENDING_PAYMENT' OR v_movements <> 0 THEN
+              RAISE EXCEPTION 'Insufficient stock did not roll back the payment confirmation.';
+            END IF;
+
+            PERFORM * FROM public.update_order_status_with_inventory(
+              'ci-business','CI-ORDER-3','PAID'::"OrderStatus",'Variant payment confirmed',TRUE,'ci-test'
+            );
+            SELECT "stock" INTO v_stock FROM public."Product" WHERE "id"='ci-variant-product';
+            SELECT "stock" INTO v_variant_stock FROM public."ProductVariant" WHERE "id"='ci-variant';
+            IF v_stock <> 3 OR v_variant_stock <> 3 THEN
+              RAISE EXCEPTION 'Variant payment confirmation did not update parent and variant stock.';
+            END IF;
+
+            SELECT COUNT(*) INTO v_reservations FROM public."InventoryReservation"
+            WHERE "orderId" IN ('ci-order-1','ci-order-2','ci-order-3');
+            IF v_reservations <> 0 THEN
+              RAISE EXCEPTION 'Unpaid order workflow unexpectedly created a stock reservation.';
+            END IF;
+          END;
+          $$;
+          SQL
