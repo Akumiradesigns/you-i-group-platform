@@ -50,7 +50,7 @@ export async function POST(request:Request) {
     if (ctx.role==="STAFF" && !ctx.isGroupAdmin) return NextResponse.json({error:"Creation administrator access is required."},{status:403});
     const body=await request.json();
     const title=clean(body.title,160), serviceId=clean(body.serviceId,60), description=clean(body.description,1200), location=clean(body.location,160), customerEmail=clean(body.customerEmail,254).toLowerCase();
-    if(customerEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)) return NextResponse.json({error:"Enter a valid customer email address."},{status:400});
+    if(customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return NextResponse.json({error:"Enter a valid customer email address."},{status:400});
     if (!title || !services.includes(serviceId)) return NextResponse.json({error:"Enter a project title and choose its service."},{status:400});
     const id=randomUUID();
     const rows=await ctx.sql`INSERT INTO public."CreationProject" ("id","businessId","title","serviceId","description","location","customerEmail","createdAt","updatedAt")
