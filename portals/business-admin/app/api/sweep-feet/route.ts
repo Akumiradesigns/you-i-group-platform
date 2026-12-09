@@ -110,8 +110,12 @@ export async function PATCH(request:Request) {
     const b=await request.json() as Body;const resource=str(b.resource),id=str(b.id);if(!id)return NextResponse.json({error:"Record ID is required."},{status:400});
     const sql=ctx.sql,businessId=ctx.businessId;
     if(resource==="services"){
+      const previous=await sql`SELECT "status","customerEmail","customerName","serviceName","reference" FROM public."ServiceRequest" WHERE "id"=${id} AND "businessId"=${businessId} LIMIT 1`;
       const rows=await sql`UPDATE public."ServiceRequest" SET "customerName"=${str(b.customerName)},"customerPhone"=${str(b.customerPhone)},"customerEmail"=${nullable(b.customerEmail)},"serviceName"=${str(b.serviceName)},"description"=${str(b.description)},"status"=${validStatus(str(b.status),serviceStatuses)},"inspectionAt"=${dateValue(b.inspectionAt)},"quotationKobo"=${b.quotationNaira?BigInt(nairaToKobo(b.quotationNaira)):null},"quotationNotes"=${nullable(b.quotationNotes)},"updatedAt"=NOW() WHERE "id"=${id} AND "businessId"=${businessId} RETURNING "id","reference","customerName","customerPhone","customerEmail","serviceName","description","status","inspectionAt",CAST("quotationKobo" AS TEXT) AS "quotationKobo","quotationNotes","updatedAt"`;
-      if(!rows.length)throw new Error("Service enquiry not found.");return NextResponse.json({record:rows[0]});
+      if(!rows.length)throw new Error("Service enquiry not found.");
+      const recipient=nullable(b.customerEmail)||String(previous[0]?.customerEmail||"");
+      if(recipient && previous[0]?.status!==String(rows[0].status)) await sendCustomerEmail({to:recipient,subject:"Sweep Feet — service update",heading:"Your cleaning service request has been updated",message:`Hello ${String(rows[0].customerName)}, Sweep Feet has updated your service request.`,details:[`Service: ${String(rows[0].serviceName)}`,`Reference: ${String(rows[0].reference)}`,`Status: ${String(rows[0].status).replaceAll("_"," ")}`]});
+      return NextResponse.json({record:rows[0]});
     }
     if(resource==="products"){
       const sku=str(b.sku),name=str(b.name),categoryName=str(b.categoryName);if(!sku||!name)throw new Error("Product SKU and name are required.");
