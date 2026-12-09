@@ -72,7 +72,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
       if (r.ok) {
         const d = await r.json();
         setSignedIn(true);
-        setConversations(d.conversations || []);
+        setConversations((d.conversations || []).filter((item: Conversation) => !initialBusinessSlug || item.business.slug === initialBusinessSlug));
         return;
       }
     } catch {
@@ -90,8 +90,8 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         return null;
       }
     }));
-    setConversations(items.filter((item): item is Conversation => Boolean(item)).sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt)));
-  }, []);
+    setConversations(items.filter((item): item is Conversation => Boolean(item) && (!initialBusinessSlug || item.business.slug === initialBusinessSlug)).sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt)));
+  }, [initialBusinessSlug]);
 
   useEffect(() => {
     let active = true;
@@ -170,98 +170,53 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
   return (
     <main className="support">
       <style jsx>{`
-        .support{min-height:100vh;background:#101114;color:#f5f4f1;font-family:Arial,Helvetica,sans-serif}
-        .topbar{height:70px;background:#0b0c0e;border-bottom:1px solid #292b30;display:flex;align-items:center}
+        .support{min-height:100vh;background:#111214;color:#f5f4f1;font-family:Arial,Helvetica,sans-serif}
+        .topbar{height:70px;background:#090a0c;border-bottom:1px solid #292b30;display:flex;align-items:center}
         .topbarInner{width:min(1120px,100%);padding:0 28px;margin:auto;display:flex;align-items:center;justify-content:space-between}
         .brand{font-size:12px;font-weight:750;letter-spacing:3px;color:#f4f1e9}
-        .home{font-size:13px;color:#b7b7b9;text-decoration:none}.home:hover{color:#987b55}
-        .wrap{width:min(980px,100%);margin:0 auto;padding:44px 28px 64px}
-        .intro{margin-bottom:25px}.eyebrow{font-size:10px;letter-spacing:1.9px;text-transform:uppercase;color:#9a7a50;font-weight:700;margin:0 0 10px}
-        h1{font-size:clamp(30px,4vw,40px);line-height:1.15;letter-spacing:-1px;font-weight:560;color:#f4f1eb;margin:0 0 8px}
-        .introText{font-size:14px;line-height:1.65;color:#a6a7aa;margin:0}
-        .workspace{background:#17191d;border:1px solid #303238;border-radius:16px;overflow:hidden}
-        .workspaceHead{padding:23px 26px;border-bottom:1px solid #303238;display:flex;justify-content:space-between;align-items:center;gap:16px}
-        .workspaceHead h2{font-size:24px;font-family:Georgia,serif;font-weight:400;margin:0;color:#f1efeb}.sub{font-size:12px;color:#999da3;margin:5px 0 0;line-height:1.5}
-        .conversationList{padding:0 26px}.conversation{width:100%;border:0;border-bottom:1px solid #303238;background:transparent;padding:16px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;cursor:pointer;color:inherit}
-        .conversation:last-child{border-bottom:0}.conversation:hover strong{color:#987b55}.conversationCopy{min-width:0}.conversation strong{display:block;font-size:14px;font-weight:650;color:#f1efeb;margin-bottom:5px}.conversation small{display:block;font-size:11px;color:#999da3;line-height:1.5}.status{font-size:10px;color:#987b55;white-space:nowrap}
-        .startArea{padding:26px}.startTitle{font-size:22px;font-family:Georgia,serif;font-weight:400;color:#f1efeb;margin:0 0 5px}.startHint{font-size:12px;color:#a1a4aa;margin:0 0 19px;line-height:1.6}
-        .route{display:block;width:100%;max-width:340px;min-height:43px;border:1px solid #41444a;border-radius:8px;background:#222429;padding:10px 12px;font:inherit;font-size:13px;color:#f5f4f1;outline:none;margin-bottom:14px}
-        .route:focus,.composeInput:focus{border-color:#9aafbd;box-shadow:0 0 0 3px rgba(87,119,140,.1)}
-        .compose{display:flex;align-items:flex-end;gap:10px}.composeInput{width:100%;min-width:0;min-height:58px;max-height:180px;resize:vertical;border:1px solid #41444a;border-radius:8px;background:#222429;padding:13px 14px;font:inherit;font-size:13px;line-height:1.6;color:#f5f4f1;outline:none}
-        .send{min-height:46px;padding:0 19px;border:1px solid #c3a779;border-radius:8px;background:#c3a779;color:#171512;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}.send:hover{background:#d2b98f}.send:disabled{opacity:.45;cursor:not-allowed}
-        .empty{padding:26px 0 8px;font-size:13px;line-height:1.6;color:#87939c}
-        .chatHead{padding:20px 26px;border-bottom:1px solid #edf0f2;display:flex;justify-content:space-between;align-items:center;gap:16px}
-        .chatHead h2{font-size:16px;font-weight:650;margin:0;color:#243643}.chatHead p{font-size:11px;color:#8b969e;margin:5px 0 0}
-        .back{border:0;background:transparent;color:#8a704d;font-size:12px;font-weight:600;cursor:pointer;padding:7px 0}
-        .messages{display:flex;flex-direction:column;gap:13px;min-height:240px;max-height:52vh;overflow:auto;padding:23px 26px}
-        .bubble{max-width:min(78%,580px);padding:12px 14px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-        .mine{align-self:flex-end;background:#bda477;color:#171512;border-radius:10px 10px 2px 10px}.theirs{align-self:flex-start;background:#292c32;color:#f1f0ed;border-radius:10px 10px 10px 2px}
-        .meta{display:block;font-size:10px;opacity:.62;margin-top:6px}
-        .reply{display:flex;gap:10px;align-items:flex-end;padding:16px 26px 22px;border-top:1px solid #edf0f2}
-        .reply .composeInput{flex:1}.closed{padding:16px 26px;border-top:1px solid #edf0f2;font-size:12px;color:#7c8992}
-        .error{margin:0 0 15px;padding:12px 14px;background:#fff2f0;border:1px solid #f1d5d0;border-radius:5px;color:#963e34;font-size:12px;line-height:1.6}
-        .supportHub{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:28px 0 34px}.supportHub button{min-height:116px;padding:20px;background:#17191d;border:1px solid #303238;border-radius:14px;color:#f4f1eb;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer}.supportHub button b{font-size:17px;font-weight:600}.supportHub button span{font-size:12px;color:#a1a4aa;line-height:1.5}.supportHub .hubPrimary{grid-column:1/-1;min-height:88px;background:#c3a779;border-color:#c3a779;color:#171512}.supportHub .hubPrimary span{color:#30291e}.helpItem{padding:15px 0;border-bottom:1px solid #303238}.helpItem summary{list-style:none;cursor:pointer;display:grid;gap:7px}.helpItem summary::-webkit-details-marker{display:none}.helpItem small{color:#c3a779;font-size:10px;text-transform:uppercase;letter-spacing:1px}.helpItem b{font-size:14px;font-weight:600}.helpItem p{font-size:13px;line-height:1.7;color:#b6b7bb;margin:12px 0 0}.foot{font-size:11px;color:#858990;text-align:center;margin:18px 0 0}
-        @media(max-width:620px){.supportHub{gap:9px}.supportHub button{padding:15px;min-height:110px}.supportHub button b{font-size:14px}.topbar{height:62px}.topbarInner{padding:0 17px}.wrap{padding:32px 14px 42px}.workspaceHead{padding:19px 18px}.conversationList{padding:0 18px}.startArea{padding:21px 18px}.compose,.reply{gap:8px}.send{padding:0 14px}.chatHead{padding:18px}.messages{padding:19px 18px;min-height:210px}.reply{padding:14px 18px 18px}.bubble{max-width:88%}}
-        @media(max-width:390px){.compose,.reply{flex-direction:column;align-items:stretch}.send{width:100%;min-height:44px}.route{max-width:none}.workspaceHead{align-items:flex-start}}
-
-        .supportHub{display:grid;grid-template-columns:1fr;gap:12px;margin:24px 0 34px}
-        .hubPair{display:grid;grid-template-columns:1fr 1fr;background:#17191d;border:1px solid #303238;border-radius:15px;padding:0 18px}
-        .hubPair button{position:relative;min-height:86px;padding:16px 38px 16px 0;background:transparent;border:0;border-bottom:1px solid #303238;border-radius:0;color:#f5f4f1;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:6px;cursor:pointer}
-        .hubPair button+button{padding-left:18px;border-left:1px solid #303238}
-        .hubPair button:last-child{border-bottom:0}
-        .hubPair b{font-size:16px;font-weight:600}.hubPair span{font-size:12px;line-height:1.45;color:#a1a4aa}.hubPair i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;color:#9ca6b1;font-size:19px}
-        .supportHub .hubPrimary{grid-column:auto;min-height:76px;padding:0 20px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;background:#c3a779;color:#171512}
-        .hubPrimary b{font-size:17px;font-weight:600}.hubPrimary b span{margin-left:14px}
-        .hubSearch{background:#17191d;border:1px solid #303238;border-radius:15px;padding:14px 16px}
-        .hubSearchField{height:48px;border-radius:10px;background:#292c32;display:flex;align-items:center;padding:0 14px;gap:10px}
-        .hubSearchField input{width:100%;background:transparent;border:0;outline:0;color:#f5f4f1;font:inherit;font-size:14px}.hubSearchField input::placeholder{color:#a1a4aa}.hubSearchField span{font-size:24px;color:#9ca6b1}
-        .hubSuggestions{display:grid}.hubSuggestions button{background:transparent;border:0;border-bottom:1px solid #303238;color:#f1f0ed;padding:13px 0;text-align:left;display:flex;justify-content:space-between;gap:12px;font-size:13px;cursor:pointer}.hubSuggestions button:last-child{border:0}.hubSuggestions button span{color:#9ca6b1;font-size:22px;line-height:16px}
-        .hubArticles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-        .hubArticles button{background:#17191d;border:1px solid #303238;border-radius:14px;padding:18px;text-align:left;color:#f1f0ed;display:grid;gap:8px;cursor:pointer}
-        .hubArticles b{font-size:14px;font-weight:600}.hubArticles span{font-size:12px;line-height:1.55;color:#a1a4aa}
-        .supportHub .hubFeedback{grid-column:auto;min-height:46px;background:transparent;border:1px solid #303238;border-radius:10px;color:#c3a779;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:13px;cursor:pointer}
-        @media(max-width:480px){.hubPair{padding:0 13px}.hubPair button{min-height:83px}.hubPair button+button{padding-left:13px}.hubPair b{font-size:14px}.hubPair span{font-size:11px}.hubArticles{grid-template-columns:1fr}.hubArticles button{padding:15px}}
-
-        .hubPair{grid-template-columns:1fr;padding:0 18px}
-        .hubPair button{min-height:68px;padding:14px 34px 14px 0}
-        .hubPair button+button{padding-left:0;border-left:0;border-top:1px solid #303238}
-        .hubPair button:last-child{border-bottom:0}
-        .hubPair i{right:4px}
-        .mine{background:#f5f5f3;color:#111214;border-radius:18px 18px 3px 18px}
-        .theirs{background:#08090b;color:#f5f4f1;border:1px solid #303238;border-radius:18px 18px 18px 3px}
-        @media(max-width:480px){.hubPair{padding:0 15px}}
-
-        /* Mobile support hub: reset inherited card sizing on compact action rows. */
-        .supportHub .hubPrimary{
-          min-height:72px;height:auto;padding:0 20px;
-          display:flex;flex-direction:row;align-items:center;justify-content:space-between;
-          text-align:left;white-space:normal;
-        }
-        .supportHub .hubPrimary b{
-          display:flex;align-items:center;justify-content:space-between;
-          width:100%;font-size:16px;line-height:1.35;text-align:left;
-        }
-        .supportHub .hubPrimary b span{margin-left:14px;flex:none}
-        .hubSuggestions button{
-          min-height:0;height:auto;padding:13px 0;
-          display:flex;flex-direction:row;align-items:center;justify-content:space-between;
-          gap:12px;line-height:1.45;text-align:left;
-        }
-        .hubSuggestions button span{flex:none}
-        .hubArticles button{
-          min-height:0;height:auto;padding:17px 18px;
-          display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
-          gap:8px;line-height:1.45;
-        }
-        .hubArticles button b{line-height:1.35}
-        .hubArticles button span{line-height:1.55}
-        @media(max-width:480px){
-          .supportHub .hubPrimary{min-height:68px;padding:0 17px}
-          .supportHub .hubPrimary b{font-size:15px}
-          .hubSuggestions button{padding:12px 0}
-          .hubArticles button{padding:15px}
-        }
-      `}</style>
+        .home{font-size:13px;color:#d1d1d2;text-decoration:none}.home:hover{color:#c3a779}
+        .wrap{width:min(820px,100%);margin:0 auto;padding:40px 28px 58px}
+        .intro{margin-bottom:27px}.eyebrow{font-size:10px;letter-spacing:1.9px;text-transform:uppercase;color:#c3a779;font-weight:700;margin:0 0 10px}
+        h1{font-size:clamp(31px,5vw,42px);line-height:1.15;letter-spacing:-1.2px;font-weight:600;color:#f5f3ef;margin:0 0 10px}
+        .introText{font-size:15px;line-height:1.65;color:#a5a6aa;margin:0}
+        .workspace{background:#17191d;border:1px solid #303238;border-radius:17px;overflow:hidden}
+        .workspaceHead{padding:23px 25px;border-bottom:1px solid #303238;display:flex;justify-content:space-between;align-items:center;gap:16px}
+        .workspaceHead h2{font-size:25px;font-family:Georgia,serif;font-weight:400;margin:0;color:#f1efeb}.sub{font-size:13px;color:#999da3;margin:6px 0 0;line-height:1.5}
+        .conversationList{padding:0 25px}.conversation{width:100%;border:0;border-bottom:1px solid #303238;background:transparent;padding:17px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;cursor:pointer;color:inherit}
+        .conversation:last-child{border-bottom:0}.conversation:hover strong{color:#c3a779}.conversationCopy{min-width:0}.conversation strong{display:block;font-size:14px;font-weight:650;color:#f1efeb;margin-bottom:5px}.conversation small{display:block;font-size:12px;color:#999da3;line-height:1.5}.status{font-size:11px;color:#c3a779;white-space:nowrap}
+        .startArea{padding:25px}.startTitle{font-size:24px;font-family:Georgia,serif;font-weight:400;color:#f1efeb;margin:0 0 7px}.startHint{font-size:13px;color:#a1a4aa;margin:0 0 19px;line-height:1.6}
+        .route{display:block;width:100%;max-width:340px;min-height:45px;border:1px solid #41444a;border-radius:9px;background:#222429;padding:10px 13px;font:inherit;font-size:14px;color:#f5f4f1;outline:none;margin-bottom:14px}
+        .route:focus,.composeInput:focus{border-color:#c3a779;box-shadow:0 0 0 3px rgba(195,167,121,.12)}
+        .compose{display:flex;align-items:flex-end;gap:10px}.composeInput{width:100%;min-width:0;min-height:58px;max-height:180px;resize:vertical;border:1px solid #41444a;border-radius:10px;background:#222429;padding:14px;font:inherit;font-size:14px;line-height:1.6;color:#f5f4f1;outline:none}
+        .send{min-height:48px;padding:0 20px;border:1px solid #c3a779;border-radius:10px;background:#c3a779;color:#171512;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}.send:hover{background:#d2b98f}.send:disabled{opacity:.45;cursor:not-allowed}
+        .empty{padding:25px 0 8px;font-size:13px;line-height:1.6;color:#929da6}
+        .chatHead{padding:20px 25px;border-bottom:1px solid #303238;display:flex;justify-content:space-between;align-items:center;gap:16px}
+        .chatHead h2{font-size:16px;font-weight:650;margin:0;color:#f4f1eb}.chatHead p{font-size:12px;color:#9ca1a8;margin:5px 0 0}
+        .back{border:0;background:transparent;color:#c3a779;font-size:12px;font-weight:650;cursor:pointer;padding:7px 0}
+        .messages{display:flex;flex-direction:column;gap:15px;min-height:230px;max-height:55vh;overflow:auto;padding:24px 25px}
+        .bubble{max-width:min(80%,580px);padding:14px 17px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 8px #0002}
+        .mine{align-self:flex-end;background:#f4f4f2;color:#141517;border-radius:20px 20px 4px 20px}
+        .theirs{align-self:flex-start;background:#08090b;color:#f5f4f1;border:1px solid #303238;border-radius:20px 20px 20px 4px}
+        .meta{display:block;font-size:10px;opacity:.58;margin-top:7px}
+        .reply{display:flex;gap:10px;align-items:flex-end;padding:17px 25px 23px;border-top:1px solid #303238}
+        .reply .composeInput{flex:1}.closed{padding:16px 25px;border-top:1px solid #303238;font-size:12px;color:#9ca1a8}
+        .error{margin:0 0 15px;padding:12px 14px;background:#2a1716;border:1px solid #673a35;border-radius:8px;color:#f0b8ae;font-size:12px;line-height:1.6}
+        .supportHub{display:grid;grid-template-columns:1fr;gap:13px;margin:24px 0 34px}
+        .hubPair{display:grid;grid-template-columns:1fr;background:#17191d;border:1px solid #303238;border-radius:16px;padding:0 22px}
+        .hubPair button{position:relative;min-height:78px;padding:16px 42px 16px 0;background:transparent;border:0;border-bottom:1px solid #303238;border-radius:0;color:#f5f4f1;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:7px;cursor:pointer}
+        .hubPair button+button{padding-left:0;border-left:0}.hubPair button:last-child{border-bottom:0}
+        .hubPair b{font-size:17px;font-weight:600}.hubPair span{font-size:13px;line-height:1.45;color:#a1a4aa}.hubPair i{position:absolute;right:5px;top:50%;transform:translateY(-50%);font-style:normal;color:#a4adb7;font-size:22px}
+        .supportHub .hubPrimary{min-height:80px;padding:0 22px;border:1px solid #c3a779;border-radius:15px;display:flex;align-items:center;justify-content:space-between;background:#c3a779;color:#171512;text-align:left;cursor:pointer}
+        .hubPrimary b{font-size:17px;font-weight:650}.hubPrimary b span{margin-left:14px}
+        .hubSearch{background:#17191d;border:1px solid #303238;border-radius:16px;padding:15px 18px}
+        .hubSearchField{height:52px;border-radius:11px;background:#292c32;display:flex;align-items:center;padding:0 15px;gap:10px}
+        .hubSearchField input{width:100%;background:transparent;border:0;outline:0;color:#f5f4f1;font:inherit;font-size:14px}.hubSearchField input::placeholder{color:#a1a4aa}.hubSearchField span{font-size:24px;color:#a4adb7}
+        .hubSuggestions{display:grid}.hubSuggestions button{background:transparent;border:0;border-bottom:1px solid #303238;color:#f1f0ed;padding:15px 0;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;line-height:1.45;cursor:pointer}.hubSuggestions button:last-child{border:0}.hubSuggestions button span{color:#a4adb7;font-size:22px;line-height:18px}
+        .hubFeedback{width:100%;min-height:48px;background:transparent;border:1px solid #303238;border-radius:11px;color:#c3a779;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:13px;cursor:pointer}
+        .helpItem{padding:17px 0;border-bottom:1px solid #303238}.helpItem summary{list-style:none;cursor:pointer;display:grid;gap:7px}.helpItem summary::-webkit-details-marker{display:none}.helpItem small{color:#c3a779;font-size:10px;text-transform:uppercase;letter-spacing:1px}.helpItem b{font-size:14px;font-weight:600}.helpItem p{font-size:13px;line-height:1.7;color:#b6b7bb;margin:12px 0 0}.foot{font-size:11px;color:#858990;text-align:center;margin:22px 0 0;line-height:1.6}
+        @media(max-width:620px){.topbar{height:62px}.topbarInner{padding:0 17px}.wrap{padding:31px 16px 42px}.workspaceHead{padding:19px 18px}.conversationList{padding:0 18px}.startArea{padding:21px 18px}.compose,.reply{gap:8px}.send{padding:0 16px}.chatHead{padding:18px}.messages{padding:19px 18px;min-height:210px}.reply{padding:14px 18px 18px}.bubble{max-width:88%}.hubPair{padding:0 16px}.hubPair button{min-height:72px}.hubPair b{font-size:16px}.supportHub .hubPrimary{min-height:72px;padding:0 18px}.hubPrimary b{font-size:16px}.hubSearch{padding:13px 15px}}
+        @media(max-width:390px){.compose,.reply{flex-direction:column;align-items:stretch}.send{width:100%;min-height:46px}.route{max-width:none}.workspaceHead{align-items:flex-start}}
+`}</style>
 
       <header className="topbar"><div className="topbarInner"><span className="brand">{fixedBusiness ? currentBusiness?.name.toUpperCase() : "YOU & I GROUP"}</span><Link className="home" href={fixedBusiness ? `/business/${initialBusinessSlug}` : "/"}>← &nbsp;{fixedBusiness ? "Business Home" : "Group Home"}</Link></div></header>
       <div className="wrap">
@@ -269,19 +224,16 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         {error && <div className="error" role="alert">{error}</div>}
         {view === "home" && <div className="supportHub">
           <div className="hubPair">
-            <button onClick={() => { setView("messages"); setSelected(null); void loadConversations(); }}><b>Messages</b><span>Continue a previous conversation.</span><i>▤</i></button>
-            <button onClick={() => setView("help")}><b>Help</b><span>Browse answers and common questions.</span><i>?</i></button>
+            <button onClick={() => { setView("messages"); setSelected(null); void loadConversations(); }}><b>Messages</b><span>Continue a previous conversation.</span><i aria-hidden="true">▤</i></button>
+            <button onClick={() => setView("help")}><b>Help</b><span>Browse answers and common questions.</span><i aria-hidden="true">?</i></button>
           </div>
-          <button className="hubPrimary" onClick={() => { setSelected(null); setView("messages"); }}><b>Send us a message <span aria-hidden="true">➤</span></b></button>
+          <button className="hubPrimary" onClick={() => { setSelected(null); setView("messages"); }}><b>Send us a message</b><b aria-hidden="true">➤</b></button>
           <section className="hubSearch">
-            <label className="hubSearchField"><input aria-label="Search for help" placeholder="Search for help" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)} /><span>⌕</span></label>
+            <label className="hubSearchField"><input aria-label="Search for help" placeholder="Search for help" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)} /><span aria-hidden="true">⌕</span></label>
             <div className="hubSuggestions">
-              {helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).slice(0,4).map(item=><button key={item[1]} onClick={()=>setView("help")}>{item[1]} <span>›</span></button>)}
+              {helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).slice(0,4).map(item=><button key={item[1]} onClick={()=>setView("help")}>{item[1]} <span aria-hidden="true">›</span></button>)}
             </div>
           </section>
-          <div className="hubArticles">
-            {helpItems.slice(0,3).map((item,index)=><button key={item[1]} onClick={()=>setView("help")}><b>{item[1]}</b><span>{item[2]}</span></button>)}
-          </div>
           <button className="hubFeedback" onClick={()=>setView("feedback")}>Feedback &amp; suggestions <span>→</span></button>
         </div>}
         {view === "help" && <section className="workspace"><div className="startArea"><input className="route" style={{maxWidth:"100%"}} placeholder="Search for help…" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)}/>{helpItems.filter(x=>x.join(" ").toLowerCase().includes(helpSearch.toLowerCase())).map(x=><details className="helpItem" key={x[1]}><summary><small>{x[0]}</small><b>{x[1]}</b></summary><p>{x[2]}</p></details>)}<button className="send" onClick={()=>setView("messages")}>Still need help? Contact our team</button></div></section>}
