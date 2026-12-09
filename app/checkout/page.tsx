@@ -52,9 +52,12 @@ export default function CheckoutPage() {
     const key = `you-i-checkout-started:${businessSlug}`;
     const stored = window.localStorage.getItem(key);
     const parsed = stored ? Number(stored) : NaN;
-    const startedAt = Number.isFinite(parsed) && parsed > 0 && parsed <= Date.now() + 60_000 && Date.now() - parsed < 30 * 60 * 1000 ? parsed : Date.now();
-    if (startedAt !== parsed) window.localStorage.setItem(key, String(startedAt));
+    // The cart's "Continue to checkout" action is the only place that starts
+    // this window. Never create a new timer merely because this page mounted.
+    const startedAt = Number.isFinite(parsed) && parsed > 0 && parsed <= Date.now() + 60_000 ? parsed : null;
+    if (startedAt === null) window.localStorage.removeItem(key);
     setCheckoutStartedAt(startedAt);
+    setClockNow(Date.now());
   }, [businessSlug]);
 
   useEffect(() => {
@@ -256,12 +259,13 @@ export default function CheckoutPage() {
                 <p style={{ margin: 0, fontSize: 13, color: "#68635b" }}>Guest checkout is available. <Link href="/customer/login" style={{ color: "#8a6938" }}>Sign in instead</Link></p>
               </>}
               <label style={labelStyle}>Delivery address<textarea required value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} rows={4} style={{ ...fieldStyle, resize: "vertical" }} placeholder="House number, street, area, city and state" autoComplete="street-address" /></label>
-              {paymentOptions?.bankTransfer.enabled && paymentMethod === "bank-transfer" && <p style={{ margin: 0, padding: "12px 14px", background: "#f7f4ee", border: "1px solid #e6dfd4", color: "#68635b", fontSize: 13 }}>Bank-transfer payment window: <strong style={{ color: secondsRemaining <= 300 ? "#a33b2d" : "#292720" }}>{formatCountdown(secondsRemaining)}</strong> remaining from the time you entered checkout.</p>}
+              {paymentOptions?.bankTransfer.enabled && paymentMethod === "bank-transfer" && checkoutStartedAt !== null && <p style={{ margin: 0, padding: "12px 14px", background: "#f7f4ee", border: "1px solid #e6dfd4", color: "#68635b", fontSize: 13 }}>Bank-transfer payment window: <strong style={{ color: secondsRemaining <= 300 ? "#a33b2d" : "#292720" }}>{formatCountdown(secondsRemaining)}</strong> remaining from the time you entered checkout.</p>}
+              {paymentOptions?.bankTransfer.enabled && paymentMethod === "bank-transfer" && checkoutStartedAt === null && <p style={{ margin: 0, color: "#68635b", fontSize: 13 }}>Return to your cart and select Continue to checkout to start your 30-minute payment window.</p>}
               {paymentOptions?.bankTransfer.enabled && <section style={{ border: "1px solid #e6dfd4", padding: 16, background: "#f7f4ee" }}><h3 style={{ margin: "0 0 12px", font: "400 20px Georgia,serif" }}>Payment method</h3><label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14 }}><input type="radio" name="paymentMethod" value="bank-transfer" checked={paymentMethod === "bank-transfer"} onChange={() => setPaymentMethod("bank-transfer")} /> Bank transfer</label><p style={{ color: "#68635b", fontSize: 12, lineHeight: 1.6, marginBottom: 0 }}>The business’s bank account details will be displayed after you place your order. Payment confirmation is completed by the business.</p></section>}
 
               {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
               {hasUnavailableProducts && <p role="alert" style={{ color: "#a33b2d", lineHeight: 1.5, margin: 0 }}>Please return to your cart and update or remove unavailable items before placing the order.</p>}
-              <button disabled={loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && secondsRemaining <= 0)} style={{ padding: 16, border: 0, background: loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && secondsRemaining <= 0) ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && secondsRemaining <= 0) ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
+              <button disabled={loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && (checkoutStartedAt === null || secondsRemaining <= 0))} style={{ padding: 16, border: 0, background: loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && (checkoutStartedAt === null || secondsRemaining <= 0)) ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasUnavailableProducts || (paymentMethod === "bank-transfer" && (checkoutStartedAt === null || secondsRemaining <= 0)) ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
               <small style={{ color: "#777064", lineHeight: 1.5 }}>Placing this order does not charge your card. The business will confirm payment and delivery arrangements with you.</small>
             </form>
             <aside style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: 24, width: "100%", minWidth: 0, boxSizing: "border-box" }}>
