@@ -122,7 +122,7 @@ export default function CustomerPortalPage() {
   const panel: React.CSSProperties = { background: "#fffdf9", border: "1px solid #e6dfd4", padding: 24, color: "#292720", textDecoration: "none", display: "block" };
   return (
     <main style={{ minHeight: "100svh", background: "#f7f4ee", color: "#25231f" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px clamp(20px, 5vw, 72px)", borderBottom: "1px solid #e6dfd4" }}>
+      <header style={{ position: "relative", top: "auto", left: "auto", right: "auto", zIndex: 1, height: "auto", minHeight: 78, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14, padding: "18px clamp(20px, 5vw, 72px)", background: "#f7f4ee", color: "#25231f", borderBottom: "1px solid #e6dfd4", boxSizing: "border-box" }}>
         <Link href="/" style={{ color: "inherit", textDecoration: "none", fontWeight: 700, letterSpacing: ".08em" }}>YOU &amp; I GROUP</Link>
         <nav style={{ display: "flex", gap: 18, alignItems: "center" }}><Link href="/" style={{ color: "inherit" }}>Home</Link><Link href="/cart" style={{ color: "inherit" }}>Cart ({count})</Link></nav>
       </header>
