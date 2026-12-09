@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessAccess } from "@/lib/auth/business-access";
+import { sendCustomerEmail } from "@/lib/notifications/customer-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,30 +92,41 @@ export async function PATCH(request: Request) {
       )
     `;
     if (!rows.length) return NextResponse.json({ error: "Order not found in this business." }, { status: 404 });
-    if (status === "PAID" && previousStatus !== "PAID" && process.env.RESEND_API_KEY) {
+    if (status !== previousStatus && visibleToCustomer) {
       try {
         const orderRows = await ctx.sql`
           SELECT o."customerName",o."customerEmail",o."reference",CAST(o."totalKobo" AS TEXT) AS "totalKobo"
-          FROM public."Order" o WHERE o."businessId"=${business.id} AND o."reference"=${reference} LIMIT 1
+          FROM public."Order" o
+          WHERE o."businessId"=${business.id} AND o."reference"=${reference}
+          LIMIT 1
         `;
-        const customerEmail = String(orderRows[0]?.customerEmail || "").trim();
+        const order = orderRows[0];
+        const customerEmail = String(order?.customerEmail || "").trim();
         if (customerEmail) {
-          const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://you-i-group-platform-production.up.railway.app").replace(/\/$/, "");
-          const tracker = `${baseUrl}/customer?reference=${encodeURIComponent(reference)}#track-order`;
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-            body: JSON.stringify({
-              from: "You & I Group <orders@notify.youandicreation.site>",
-              to: [customerEmail],
-              subject: `Payment confirmed — ${business.name} order ${reference}`,
-              html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#292720;max-width:600px;margin:auto"><h2>Payment confirmed, ${escapeHtml(String(orderRows[0].customerName || "customer"))}.</h2><p>We have confirmed payment for your order with <strong>${escapeHtml(business.name)}</strong>.</p><p><strong>Order reference:</strong> ${escapeHtml(reference)}<br><strong>Amount:</strong> ₦${(Number(orderRows[0].totalKobo) / 100).toLocaleString("en-NG")}</p><p>Your order can now proceed to processing. Use the link below to follow its progress.</p><p><a href="${tracker}" style="display:inline-block;background:#292720;color:#fff;padding:12px 18px;text-decoration:none">Track your order</a></p><p>You &amp; I Group of Companies</p></div>`
-            })
+          const customerName = String(order.customerName || "customer");
+          const amount = "₦" + (Number(order.totalKobo || 0) / 100).toLocaleString("en-NG");
+          const tracker = "https://you-i-group-platform-production.up.railway.app/customer?reference=" + encodeURIComponent(reference) + "#track-order";
+          const paid = status === "PAID" && previousStatus !== "PAID";
+          await sendCustomerEmail({
+            to: customerEmail,
+            subject: paid
+              ? `Payment confirmed — ${business.name} order ${reference}`
+              : `Order update — ${business.name} order ${reference}`,
+            heading: paid ? "Payment confirmed" : "Your order status has changed",
+            message: paid
+              ? `Hello ${customerName}, we have confirmed payment for your order with ${business.name}. Your order can now proceed to processing.`
+              : `Hello ${customerName}, your order with ${business.name} has been updated. The latest status is ${status.replaceAll("_", " ").toLowerCase()}.`,
+            details: [
+              `Order reference: ${reference}`,
+              `Status: ${status.replaceAll("_", " ")}`,
+              ...(paid ? [`Amount: ${amount}`] : []),
+              ...(note ? [`Update from the business: ${note}`] : []),
+              `Track your order: ${tracker}`
+            ]
           });
-          if (!response.ok) console.error("Order payment confirmation email was not accepted by Resend", response.status, await response.text());
         }
       } catch (emailError) {
-        console.error("Order payment confirmation email failed", emailError);
+        console.error("Customer order status email failed", emailError);
       }
     }
     return NextResponse.json({
