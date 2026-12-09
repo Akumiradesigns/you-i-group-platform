@@ -1,0 +1,132 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useCart } from "@/components/cart-provider";
+
+type Account = { id: string; name: string; email: string; phone: string };
+type Confirmation = { reference: string; business: string; totalKobo: string; status: string };
+
+export default function CheckoutPage() {
+  const { items, removeItem } = useCart();
+  const [businessSlug, setBusinessSlug] = useState("");
+  const [account, setAccount] = useState<Account | null>(null);
+  const [scopeReady, setScopeReady] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setBusinessSlug(params.get("business") || "");
+    setScopeReady(true);
+    fetch("/api/customer/me", { cache: "no-store" }).then(async response => {
+      if (!response.ok) return null;
+      const data = await response.json();
+      return data.account as Account;
+    }).then(profile => {
+      if (profile) {
+        setAccount(profile);
+        setName(profile.name);
+        setEmail(profile.email);
+        setPhone(profile.phone);
+      }
+    }).catch(() => undefined);
+  }, []);
+
+  const visibleItems = useMemo(() => items.filter(item => item.businessSlug === businessSlug), [items, businessSlug]);
+  const totalKobo = useMemo(() => visibleItems.reduce((sum, item) => sum + BigInt(item.priceKobo) * BigInt(item.quantity), BigInt(0)), [visibleItems]);
+  const businessName = visibleItems[0]?.businessName || businessSlug.split("-").map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+  const hasVehicle = visibleItems.some(item => item.itemType === "vehicle");
+
+  async function submitOrder(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          businessSlug,
+          items: visibleItems.map(item => ({
+            itemType: item.itemType,
+            productId: item.itemId,
+            variantId: item.variantId || null,
+            quantity: item.quantity
+          })),
+          name, email, phone, deliveryAddress
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "We could not submit your order.");
+      setConfirmation(data as Confirmation);
+      visibleItems.forEach(item => removeItem(item.key));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We could not submit your order.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const fieldStyle: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: 14, border: "1px solid #cfc5b7", background: "#fff", color: "#292720", font: "inherit" };
+  const labelStyle: React.CSSProperties = { display: "grid", gap: 7, fontSize: 13, fontWeight: 600 };
+  const formatMoney = (value: string) => "₦" + (Number(value) / 100).toLocaleString("en-NG", { maximumFractionDigits: 0 });
+
+  return <main style={{ minHeight: "100svh", background: "#f7f4ee", color: "#25231f" }}>
+    <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px clamp(20px,5vw,72px)", borderBottom: "1px solid #e6dfd4" }}>
+      <Link href="/" style={{ color: "inherit", textDecoration: "none", fontWeight: 700, letterSpacing: ".08em" }}>YOU &amp; I GROUP</Link>
+      <Link href="/cart" style={{ color: "inherit" }}>Return to cart</Link>
+    </header>
+    <section style={{ maxWidth: 980, margin: "0 auto", padding: "clamp(36px,7vw,72px) 22px" }}>
+      {confirmation ? <>
+        <p style={{ color: "#9a7845", letterSpacing: ".16em", fontSize: 11, fontWeight: 700 }}>ORDER RECEIVED</p>
+        <h1 style={{ font: "400 clamp(38px,6vw,58px)/1.08 Georgia,serif", margin: "12px 0 18px" }}>Thank you. We have your order.</h1>
+        <section style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(22px,4vw,34px)", maxWidth: 650 }}>
+          <p style={{ color: "#9a7845", fontSize: 11, letterSpacing: ".12em", fontWeight: 700 }}>ORDER REFERENCE</p>
+          <h2 style={{ font: "400 28px Georgia,serif", margin: "8px 0 18px" }}>{confirmation.reference}</h2>
+          <p><strong>{confirmation.business}</strong></p>
+          <p>Order total: <strong>{formatMoney(confirmation.totalKobo)}</strong></p>
+          <p>Status: <strong>Awaiting payment confirmation</strong></p>
+          <p style={{ color: "#68635b", lineHeight: 1.7 }}>The business will contact you to confirm payment and delivery arrangements. Any delivery charge will be confirmed before fulfilment.</p>
+          <Link href="/customer" style={{ display: "inline-block", marginTop: 12, color: "#8a6938" }}>Track your order →</Link>
+          {account && <p><Link href="/customer/account" style={{ color: "#8a6938" }}>View your account and order history →</Link></p>}
+        </section>
+      </> : <>
+        <p style={{ color: "#9a7845", letterSpacing: ".16em", fontSize: 11, fontWeight: 700 }}>SECURE ORDER DETAILS</p>
+        <h1 style={{ font: "400 clamp(38px,6vw,58px)/1.08 Georgia,serif", margin: "12px 0 12px" }}>Complete your order.</h1>
+        <p style={{ color: "#68635b", lineHeight: 1.7, maxWidth: 650 }}>You can place an order with your shared account or continue as a guest. No online payment is collected at this stage.</p>
+        {!scopeReady ? <p>Loading checkout…</p> : !businessSlug || visibleItems.length === 0 ? <section style={{ background: "#fffdf9", padding: 24, border: "1px solid #e6dfd4" }}><p>Your selected items are not in this checkout.</p><Link href="/cart" style={{ color: "#8a6938" }}>Return to cart →</Link></section> : <>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.2fr) minmax(260px,.8fr)", gap: 22, alignItems: "start", marginTop: 28 }}>
+            <form onSubmit={submitOrder} style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(20px,4vw,30px)", display: "grid", gap: 17 }}>
+              <h2 style={{ font: "400 27px Georgia,serif", margin: 0 }}>Your details</h2>
+              {account ? <div style={{ padding: 16, background: "#f7f4ee", lineHeight: 1.7 }}><strong>{account.name}</strong><br />{account.email}<br />{account.phone}<p style={{ margin: "8px 0 0", fontSize: 13, color: "#68635b" }}>Your shared group account will be linked to this order.</p></div> : <>
+                <label style={labelStyle}>Full name<input required value={name} onChange={e => setName(e.target.value)} style={fieldStyle} autoComplete="name" /></label>
+                <label style={labelStyle}>Email address<input required type="email" value={email} onChange={e => setEmail(e.target.value)} style={fieldStyle} autoComplete="email" /></label>
+                <label style={labelStyle}>Phone number<input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} style={fieldStyle} autoComplete="tel" /></label>
+                <p style={{ margin: 0, fontSize: 13, color: "#68635b" }}>Guest checkout is available. <Link href="/customer/login" style={{ color: "#8a6938" }}>Sign in instead</Link></p>
+              </>}
+              <label style={labelStyle}>Delivery address<textarea required value={deliveryAddress} onChange={e => setDeliveryAddress(e.target.value)} rows={4} style={{ ...fieldStyle, resize: "vertical" }} placeholder="House number, street, area, city and state" autoComplete="street-address" /></label>
+              {hasVehicle && <p role="alert" style={{ color: "#a33b2d", lineHeight: 1.6 }}>Vehicle enquiries are arranged directly with YOU &amp; I Autos. Remove the vehicle from your cart to continue with product checkout.</p>}
+              {error && <p role="alert" style={{ color: "#a33b2d", margin: 0 }}>{error}</p>}
+              <button disabled={loading || hasVehicle} style={{ padding: 16, border: 0, background: loading || hasVehicle ? "#aaa49a" : "#292720", color: "#fff", cursor: loading || hasVehicle ? "not-allowed" : "pointer", font: "inherit" }}>{loading ? "Submitting order…" : "Place order"}</button>
+              <small style={{ color: "#777064", lineHeight: 1.5 }}>Placing this order does not charge your card. The business will confirm payment and delivery arrangements with you.</small>
+            </form>
+            <aside style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: 24 }}>
+              <p style={{ color: "#9a7845", fontSize: 11, letterSpacing: ".14em", fontWeight: 700 }}>{businessName.toUpperCase()}</p>
+              <h2 style={{ font: "400 25px Georgia,serif", margin: "8px 0 18px" }}>Order summary</h2>
+              {visibleItems.map(item => <div key={item.key} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid #eee8df", fontSize: 14 }}><span>{item.name} × {item.quantity}</span><strong>₦{(Number(item.priceKobo) * item.quantity / 100).toLocaleString("en-NG")}</strong></div>)}
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, paddingTop: 18 }}><span>Subtotal</span><strong>{formatMoney(totalKobo.toString())}</strong></div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 10, color: "#68635b", fontSize: 13 }}><span>Delivery</span><span>Confirmed by business</span></div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 18, paddingTop: 16, borderTop: "1px solid #dcd3c7", fontSize: 18 }}><strong>Order total</strong><strong>{formatMoney(totalKobo.toString())}</strong></div>
+            </aside>
+          </div>
+        </>}
+      </>}
+    </section>
+  </main>;
+}
