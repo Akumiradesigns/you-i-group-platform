@@ -19,12 +19,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const businessSlug = clean(body.businessSlug, 80);
     const paymentMethod = clean(body.paymentMethod, 32);
-    const checkoutStartedAtMs = Number(body.checkoutStartedAt);
-    const checkoutStartedAt = Number.isFinite(checkoutStartedAtMs) ? new Date(checkoutStartedAtMs) : null;
-    const paymentExpiresAt = checkoutStartedAt ? new Date(checkoutStartedAt.getTime() + 30 * 60 * 1000) : null;
-    if (paymentMethod === "bank-transfer" && (!checkoutStartedAt || checkoutStartedAt.getTime() > Date.now() + 60_000 || !paymentExpiresAt || paymentExpiresAt.getTime() <= Date.now())) {
-      return NextResponse.json({ error: "Your 30-minute checkout window has expired. Return to your cart and start checkout again." }, { status: 410 });
-    }
+    // Start the bank-transfer payment window only when Place order is submitted.
+    // Time spent entering checkout details does not consume the payment window.
+    const paymentExpiresAt = paymentMethod === "bank-transfer" ? new Date(Date.now() + 30 * 60 * 1000) : null;
     if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
     const deliveryAddress = clean(body.deliveryAddress, 1000);
     const requestedItems = Array.isArray(body.items) ? body.items : [];
