@@ -211,7 +211,7 @@ export async function POST(request: NextRequest) {
           }
         },
         select: {
-          id: true, reference: true, status: true, totalKobo: true, paymentExpiresAt: true,
+          id: true, reference: true, status: true, totalKobo: true, paymentExpiresAt: true, customerPhone: true,
           business: { select: { name: true } }
         }
       });
