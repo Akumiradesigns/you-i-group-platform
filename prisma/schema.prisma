@@ -379,6 +379,7 @@ model Conversation {
   orderId          String?
   serviceRequestId String?
   assignedToId     String?
+  guestAccessTokenHash String?          @unique
   status           ConversationStatus @default(OPEN)
   subject          String?
   business         Business           @relation(fields: [businessId], references: [id])
