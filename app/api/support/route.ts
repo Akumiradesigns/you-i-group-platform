@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     const rawGuestToken = identity ? null : randomBytes(32).toString("base64url");
     const conversation = await prisma.$transaction(async tx => {
       if (!customerId) {
-        const existing = customerEmail ? await tx.customer.findFirst({ where: { email: customerEmail, phone: customerPhone }, select: { id: true } }) : null;
+        const existing = !identity && customerEmail ? await tx.customer.findFirst({ where: { email: customerEmail, phone: customerPhone }, select: { id: true } }) : null;
         customerId = existing?.id ?? (await tx.customer.create({ data: { name: customerName, email: customerEmail || null, phone: customerPhone, ...(identity ? { accountId: identity.account.id } : {}) }, select: { id: true } })).id;
       }
       return tx.conversation.create({
