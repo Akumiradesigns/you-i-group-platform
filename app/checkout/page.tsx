@@ -73,7 +73,7 @@ export default function CheckoutPage() {
             variantId: item.variantId || null,
             quantity: item.quantity
           })),
-          name, email, phone, deliveryAddress
+          name, email, phone, deliveryAddress, paymentMethod
         })
       });
       const data = await response.json();
