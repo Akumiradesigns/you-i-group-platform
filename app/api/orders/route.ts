@@ -33,6 +33,12 @@ export async function POST(request: NextRequest) {
     const digits = phoneDigits(customerPhone);
     const requested = Array.isArray(body.orders) ? body.orders as RequestedBusiness[] : [];
     const paymentMethod = clean(body.paymentMethod, 32);
+    const checkoutStartedAtMs = Number(body.checkoutStartedAt);
+    const checkoutStartedAt = Number.isFinite(checkoutStartedAtMs) ? new Date(checkoutStartedAtMs) : null;
+    const paymentExpiresAt = checkoutStartedAt ? new Date(checkoutStartedAt.getTime() + 30 * 60 * 1000) : null;
+    if (paymentMethod === "bank-transfer" && (!checkoutStartedAt || checkoutStartedAt.getTime() > Date.now() + 60_000 || !paymentExpiresAt || paymentExpiresAt.getTime() <= Date.now())) {
+      return NextResponse.json({ error: "Your 30-minute checkout window has expired. Return to your cart and start checkout again." }, { status: 410 });
+    }
     if (paymentMethod && paymentMethod !== "bank-transfer") return NextResponse.json({ error: "That payment method is not available." }, { status: 400 });
 
     if (!customerName || !customerPhone || !customerEmail || !deliveryAddress) {
@@ -52,7 +58,7 @@ export async function POST(request: NextRequest) {
       const seenBusinesses = new Set<string>();
       const results: Array<{
         reference: string; businessSlug: string; businessName: string;
-        whatsappNumber: string | null; totalKobo: string; paymentMethod: string | null;
+        whatsappNumber: string | null; totalKobo: string; paymentMethod: string | null; paymentExpiresAt: string | null;
         bankTransfer: { bankName: string; accountName: string; accountNumber: string } | null;
         items: Array<{ name: string; quantity: number; unitPriceKobo: string }>;
       }> = [];
@@ -146,6 +152,7 @@ export async function POST(request: NextRequest) {
             deliveryAddress,
             status: "PENDING_PAYMENT",
             paymentMethod: paymentMethod || null,
+            paymentExpiresAt: paymentMethod === "bank-transfer" ? paymentExpiresAt : null,
             currency: "NGN",
             subtotalKobo: subtotal,
             deliveryKobo: 0n,
@@ -186,6 +193,7 @@ export async function POST(request: NextRequest) {
           whatsappNumber: business.whatsappNumber,
           totalKobo: order.totalKobo.toString(),
           paymentMethod: paymentMethod || null,
+          paymentExpiresAt: paymentMethod === "bank-transfer" ? paymentExpiresAt!.toISOString() : null,
           bankTransfer: bankTransferReady ? { bankName: paymentSettings!.bankName!, accountName: paymentSettings!.bankAccountName!, accountNumber: paymentSettings!.bankAccountNumber! } : null,
           items: orderLines.map((line) => ({
             name: line.productName, quantity: line.quantity,
@@ -203,7 +211,7 @@ export async function POST(request: NextRequest) {
         try {
           const itemRows = order.items.map((item) => `<li>${escapeHtml(item.name)} × ${item.quantity} — ₦${(Number(item.unitPriceKobo) / 100).toLocaleString("en-NG")}</li>`).join("");
           const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://you-i-group-platform-production.up.railway.app").replace(/\/$/, "");
-          const bankInstructions = order.paymentMethod === "bank-transfer" && order.bankTransfer ? `<div style="padding:16px;background:#f7f4ee;border:1px solid #e6dfd4;margin:18px 0"><h3>Bank transfer details</h3><p><strong>Bank:</strong> ${escapeHtml(order.bankTransfer.bankName)}</p><p><strong>Account name:</strong> ${escapeHtml(order.bankTransfer.accountName)}</p><p><strong>Account number:</strong> ${escapeHtml(order.bankTransfer.accountNumber)}</p><p>Use your order reference ${escapeHtml(order.reference)} as the transfer narration. Your order remains pending until the business verifies receipt.</p></div>` : "";
+          const bankInstructions = order.paymentMethod === "bank-transfer" && order.bankTransfer ? `<div style="padding:16px;background:#f7f4ee;border:1px solid #e6dfd4;margin:18px 0"><h3>Bank transfer details</h3><p><strong>Bank:</strong> ${escapeHtml(order.bankTransfer.bankName)}</p><p><strong>Account name:</strong> ${escapeHtml(order.bankTransfer.accountName)}</p><p><strong>Account number:</strong> ${escapeHtml(order.bankTransfer.accountNumber)}</p><p>Your order will remain pending until the business confirms receipt.</p></div>` : "";
           const tracker = `${baseUrl}/customer?reference=${encodeURIComponent(order.reference)}#track-order`;
           const response = await fetch("https://api.resend.com/emails", {
             method: "POST",

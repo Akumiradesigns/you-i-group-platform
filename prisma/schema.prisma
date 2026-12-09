@@ -403,6 +403,8 @@ model Order {
   deliveryAddress String?      @db.Text
   status          OrderStatus  @default(PENDING_PAYMENT)
   paymentMethod   String?
+  paymentExpiresAt DateTime?
+  paymentReportedAt DateTime?
   currency        String       @default("NGN")
   subtotalKobo    BigInt
   deliveryKobo    BigInt       @default(0)
