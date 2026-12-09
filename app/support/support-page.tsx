@@ -39,6 +39,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [view, setView] = useState<"home" | "messages" | "help" | "feedback">("home");
+  const [showConversationList, setShowConversationList] = useState(false);
   const [helpSearch, setHelpSearch] = useState("");
   const helpByBusiness: Record<string, string[][]> = {
     creation: [
@@ -246,6 +247,16 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         .zaraCompose button:disabled{opacity:.45}
         .zaraPreviousTitle{font-size:12px;color:#858990;padding:4px 2px}
         .zaraMessages{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:10px 16px 18px}
+        .zaraConversationList{flex:1;min-height:0;overflow:auto;padding:12px 18px;display:flex;flex-direction:column;gap:10px}
+        .zaraConversationItem{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:16px;border:1px solid #393d43;border-radius:18px;background:#191c20;color:#f4f5f6}
+        .zaraConversationItem>span:first-child{min-width:0;display:grid;gap:6px}
+        .zaraConversationItem strong{font-size:14px;font-weight:600}
+        .zaraConversationItem small{font-size:13px;color:#aeb3bb;line-height:1.4;overflow-wrap:anywhere}
+        .zaraConversationMeta{display:flex;align-items:center;gap:10px;color:#c3a779;font-size:11px;white-space:nowrap}
+        .zaraConversationMeta b{font-size:24px;font-weight:300}
+        .zaraNoConversations{padding:24px 8px;text-align:center;color:#9298a2;font-size:14px;line-height:1.5}
+        .zaraNewMessage{width:100%;border:0;border-radius:15px;padding:16px;background:#c3a779;color:#171512;font-size:15px;font-weight:650}
+        .zaraBackHome{width:100%;border:1px solid #41444b;border-radius:15px;padding:14px;background:transparent;color:#aeb5bf;font-size:14px}
         .zaraMessage{max-width:84%;padding:16px 19px;border-radius:25px;background:#292c31;color:#f4f5f6;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
         .zaraMessage.customer{align-self:flex-end;background:#f4f4f2;color:#141517;border-radius:25px 25px 5px 25px}
         .zaraMessage.staff{align-self:flex-start;background:#292c31;color:#f4f5f6}
@@ -289,10 +300,10 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         {error && <div className="error" role="alert">{error}</div>}
         {view === "home" && <div className="supportHub">
           <div className="hubPair">
-            <button onClick={() => { setView("messages"); setSelected(null); void loadConversations(); }}><b>Messages</b><span>Continue a previous conversation.</span><i aria-hidden="true">▰</i></button>
+            <button onClick={() => { setView("messages"); setSelected(null); setShowConversationList(true); void loadConversations(); }}><b>Messages</b><span>Continue a previous conversation.</span><i aria-hidden="true">▰</i></button>
             <button onClick={() => setView("help")}><b>Help</b><span>Browse answers and common questions.</span><i aria-hidden="true">?</i></button>
           </div>
-          <button className="hubPrimary" onClick={() => { setSelected(null); setView("messages"); }}><b>Send us a message</b><b aria-hidden="true">➤</b></button>
+          <button className="hubPrimary" onClick={() => { setSelected(null); setShowConversationList(false); setView("messages"); }}><b>Send us a message</b><b aria-hidden="true">➤</b></button>
           <section className="hubSearch">
             <label className="hubSearchField"><input aria-label="Search for help" placeholder="Search for help" value={helpSearch} onChange={e=>setHelpSearch(e.target.value)} /><span aria-hidden="true">⌕</span></label>
             <div className="hubSuggestions">
@@ -318,7 +329,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
               <div className="zaraChoices"><button type="button" onClick={()=>{setSelected(null);setView("messages");}}>All messages</button><button type="button" onClick={()=>{setSelected(null);setView("home");}}>Support home</button></div>
             </div>
           </div> : <div className="zaraPanel">
-            <div className="zaraHeader"><div className="zaraMark" aria-hidden="true">✿</div><div className="zaraIdentity"><strong>Zara</strong><span>The team can also help</span></div><button className="zaraClose" aria-label="Close chat" onClick={()=>setView("home")}>×</button></div>
+            {showConversationList ? <><div className="zaraHeader"><div className="zaraMark" aria-hidden="true">✿</div><div className="zaraIdentity"><strong>Messages</strong><span>Your previous conversations</span></div><button className="zaraClose" aria-label="Close messages" onClick={()=>setView("home")}>×</button></div><div className="zaraConversationList">{conversations.length ? conversations.map(item=><button className="zaraConversationItem" key={item.id} onClick={()=>void loadDetail(item.id)}><span><strong>{item.business.name}</strong><small>{item.messages?.[0]?.body || item.subject || "Customer support"}</small></span><span className="zaraConversationMeta">{status(item.status)}<b>›</b></span></button>) : <div className="zaraNoConversations">Your previous conversations will appear here.</div>}</div><div className="zaraBottom"><button className="zaraNewMessage" type="button" onClick={()=>{setShowConversationList(false);setMessage("");}}>Send us a new message</button><button className="zaraBackHome" type="button" onClick={()=>setView("home")}>Support home</button></div></> : <><div className="zaraHeader"><div className="zaraMark" aria-hidden="true">✿</div><div className="zaraIdentity"><strong>Zara</strong><span>The team can also help</span></div><button className="zaraClose" aria-label="Close chat" onClick={()=>setView("home")}>×</button></div>
             <div className="zaraAvailability">We're available 24/7 to support you.<br/>Our team is here around the clock, every day of the week, ready to assist with any questions or concerns you may have.</div>
             <div className="zaraBubble"><strong><span aria-hidden="true">✿</span> Zara</strong><p>Hi,<br/>What brings you here today?</p></div>
             
@@ -326,6 +337,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
               <div className="zaraChoices"><button type="button" onClick={()=>setMessage("I need help with an order or purchase.")}>Orders &amp; purchases</button><button type="button" onClick={()=>setMessage("I need help with a service or booking.")}>Services &amp; bookings</button></div>
               <form className="zaraCompose" onSubmit={start}>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)} aria-label="Choose a business">{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<textarea required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Type your message…" rows={2}/><button disabled={busy||!message.trim()}>{busy?"Sending…":"Send"}</button></form>
             </div>
+          </>}
           </div>}
         </section>}
         <p className="foot">For your security, never share passwords, one-time passcodes or full payment card details in support messages.</p>
