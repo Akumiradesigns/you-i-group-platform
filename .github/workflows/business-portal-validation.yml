@@ -1,0 +1,40 @@
+name: Business portal validation
+
+on:
+  pull_request:
+    paths:
+      - "portals/business-admin/**"
+      - ".github/workflows/business-portal-validation.yml"
+  push:
+    branches:
+      - unified-admin-enhancement
+      - business-payment-admin-integration-dec09
+    paths:
+      - "portals/business-admin/**"
+      - ".github/workflows/business-portal-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-business-admin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portals/business-admin
+    env:
+      NEON_AUTH_BASE_URL: https://auth-ci.example.invalid
+      NEON_AUTH_COOKIE_SECRET: ci-only-placeholder-secret-not-used-in-build
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check portal
+        run: npx tsc --noEmit
+      - name: Build portal
+        run: npm run build
