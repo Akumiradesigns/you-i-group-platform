@@ -21,6 +21,7 @@ const photos: Record<string, string> = {
   "management|brand-management": "https://static.wixstatic.com/media/f4d120_b99939a5042d449d9e5deb3361911ff7~mv2.jpg/v1/fill/w_1400,h_1050,al_c,q_90/104.jpg",
   "management|public-relations": "https://www.mpcvfx.com/app/uploads/2023/10/13509-second-tour-01-1.jpg",
   "management|marketing-and-promotions": "https://d3q27bh1u24u2o.cloudfront.net/news/Messi_MKR3GCL.png",
+  "management|marketing-promotions": "https://d3q27bh1u24u2o.cloudfront.net/news/Messi_MKR3GCL.png",
   "management|digital-media": "https://cliplay.co.il/images/services/video-production.jpg",
   "management|campaign-strategy": "https://images.squarespace-cdn.com/content/v1/6106f69ae9b0073c7ea8c9f0/966408c5-b0e8-4869-a808-0528a3a3ad5d/brand-brief-mood-board-commercial-photography-los-angeles.jpg",
   "management|record-label": "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=85",
