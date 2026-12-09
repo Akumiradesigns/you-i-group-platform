@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     const deliveryAddress = clean(body.deliveryAddress, 1000);
     const requestedItems = Array.isArray(body.items) ? body.items : [];
 
-    if (!businessSlug || !deliveryAddress || requestedItems.length < 1 || requestedItems.length > 30) {
+    if (!businessSlug || deliveryAddress.length < 10 || requestedItems.length < 1 || requestedItems.length > 30) {
       return NextResponse.json({ error: "Choose items and enter a delivery address to continue." }, { status: 400 });
     }
 
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Vehicles are handled as direct enquiries, not paid product checkout orders.
-    if (body.items.some((item: any) => item?.itemType === "vehicle")) {
+    if (requestedItems.some((item: any) => item?.itemType === "vehicle")) {
       return NextResponse.json({ error: "Vehicle enquiries are arranged directly with YOU & I Autos. Please remove vehicles from this checkout and contact Autos." }, { status: 400 });
     }
 
