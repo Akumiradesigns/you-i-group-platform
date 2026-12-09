@@ -87,10 +87,8 @@ export async function POST(request: NextRequest) {
             items: { create: lines.map(({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo }) => ({ id, productId, productName, sku, quantity, unitPriceKobo, lineTotalKobo })) } },
           select: { id: true, reference: true, status: true, totalKobo: true, paymentExpiresAt: true, customerPhone: true, business: { select: { name: true } } }
         });
-        for (const line of lines) {
-          const reserved = await tx.vehicle.updateMany({ where: { id: line.vehicleId, businessId: business.id, isActive: true, availability: "AVAILABLE" }, data: { availability: "RESERVED" } });
-          if (reserved.count !== 1) throw new Error("VEHICLE_UNAVAILABLE");
-        }
+        // Unpaid vehicle orders do not reserve or change vehicle availability.
+        // Availability is checked again when the business confirms payment.
         await tx.$executeRaw`INSERT INTO public."OrderStatusUpdate" ("id","orderId","status","note","visibleToCustomer","createdAt") VALUES (${"osu_" + randomBytes(16).toString("hex")}, ${created.id}, 'PENDING_PAYMENT', 'Your vehicle order has been received by YOU & I Autos.', TRUE, NOW())`;
         const payload = { businessName: business.name, reference, customerName, customerEmail, customerPhone, deliveryAddress, totalKobo: total.toString(), items: lines.map(line => ({ name: line.productName, sku: line.sku, quantity: 1, lineTotalKobo: line.lineTotalKobo.toString() })) };
         await tx.$executeRaw`INSERT INTO public."BusinessNotification" ("id","businessId","eventType","recipientNumber","payload","status","createdAt","updatedAt") VALUES (${"bn_" + randomBytes(16).toString("hex")}, ${business.id}, 'ORDER_CREATED', ${business.whatsappNumber}, ${JSON.stringify(payload)}::jsonb, 'PENDING_PROVIDER_SETUP', NOW(), NOW())`;
