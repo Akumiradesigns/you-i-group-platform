@@ -18,11 +18,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Enter your name, a valid email, phone number and a password of at least 10 characters." }, { status: 400 });
     }
     const passwordHash = await hashCustomerPassword(password);
-    const account = await prisma.$transaction(async tx => {
-      const created = await tx.customerAccount.create({ data: { name, email, phone, passwordHash }, select: { id: true, name: true, email: true, phone: true } });
-      await tx.customer.create({ data: { accountId: created.id, name, email, phone } });
-      return created;
+    // Keep these as individual database operations: the production Neon
+    // pooled connection can reject Prisma interactive transaction startup.
+    const account = await prisma.customerAccount.create({
+      data: { name, email, phone, passwordHash },
+      select: { id: true, name: true, email: true, phone: true }
     });
+    try {
+      await prisma.customer.create({ data: { accountId: account.id, name, email, phone } });
+    } catch (customerError) {
+      // Compensate if the linked customer contact cannot be created.
+      await prisma.customerAccount.delete({ where: { id: account.id } }).catch(() => undefined);
+      throw customerError;
+    }
     const session = createCustomerSession(account.id);
     const response = NextResponse.json({ account }, { status: 201, headers: { "Cache-Control": "no-store" } });
     response.cookies.set(customerSessionCookie, session.token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: session.maxAge });
