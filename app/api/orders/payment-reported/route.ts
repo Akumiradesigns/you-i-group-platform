@@ -28,9 +28,9 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date();
-    const expired = !order.paymentExpiresAt ||
-      (!order.paymentReportedAt && order.paymentExpiresAt.getTime() <= now.getTime()) ||
-      Boolean(order.paymentReportedAt && order.paymentReportedAt.getTime() > order.paymentExpiresAt!.getTime());
+    const expired = Boolean(order.paymentExpiresAt &&
+      ((!order.paymentReportedAt && order.paymentExpiresAt.getTime() <= now.getTime()) ||
+       (order.paymentReportedAt && order.paymentReportedAt.getTime() > order.paymentExpiresAt.getTime())));
 
     if (expired) {
       await prisma.$transaction(async (tx) => {
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
 
     const reported = await prisma.$transaction(async (tx) => {
       const updated = await tx.order.updateMany({
-        where: { id: order.id, status: "PENDING_PAYMENT", paymentReportedAt: null, paymentExpiresAt: { gt: now } },
+        where: { id: order.id, status: "PENDING_PAYMENT", paymentReportedAt: null, OR: [{ paymentExpiresAt: null }, { paymentExpiresAt: { gt: now } }] },
         data: { paymentReportedAt: now }
       });
       if (!updated.count) return false;
