@@ -51,8 +51,8 @@ export default function CheckoutPage() {
     const key = `you-i-checkout-started:${businessSlug}`;
     const stored = window.localStorage.getItem(key);
     const parsed = stored ? Number(stored) : NaN;
-    const startedAt = Number.isFinite(parsed) && parsed > 0 ? parsed : Date.now();
-    if (!Number.isFinite(parsed) || parsed <= 0) window.localStorage.setItem(key, String(startedAt));
+    const startedAt = Number.isFinite(parsed) && parsed > 0 && parsed <= Date.now() + 60_000 && Date.now() - parsed < 30 * 60 * 1000 ? parsed : Date.now();
+    if (startedAt !== parsed) window.localStorage.setItem(key, String(startedAt));
     setCheckoutStartedAt(startedAt);
   }, [businessSlug]);
 
