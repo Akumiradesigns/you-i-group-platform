@@ -423,6 +423,8 @@ model Order {
   @@unique([businessId, reference])
   @@index([businessId, status, createdAt])
   @@index([customerPhone, reference])
+  @@index([paymentExpiresAt])
+  @@index([paymentReportedAt])
 }
 
 model OrderStatusUpdate {
