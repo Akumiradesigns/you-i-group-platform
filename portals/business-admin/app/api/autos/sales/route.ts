@@ -2,6 +2,7 @@ import { NextRequest,NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
+import { sendCustomerEmail } from "@/lib/notifications/customer-email";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 async function context(){
  const access=await getBusinessForSlug("autos");
