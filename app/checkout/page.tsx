@@ -122,9 +122,9 @@ export default function CheckoutPage() {
   }, [scopeReady, confirmation, businessSlug, name, email, phone, deliveryAddress, visibleItems.length]);
 
   return <main style={{ minHeight: "100svh", background: "#f7f4ee", color: "#25231f" }}>
-    <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px clamp(20px,5vw,72px)", borderBottom: "1px solid #e6dfd4" }}>
-      <Link href="/" style={{ color: "inherit", textDecoration: "none", fontWeight: 700, letterSpacing: ".08em" }}>YOU &amp; I GROUP</Link>
-      <Link href="/cart" style={{ color: "inherit" }}>Return to cart</Link>
+    <header aria-label="Checkout navigation" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", columnGap: 20, rowGap: 12, padding: "18px clamp(18px,5vw,72px)", borderBottom: "1px solid #e6dfd4", boxSizing: "border-box", width: "100%" }}>
+      <Link href="/" style={{ color: "inherit", textDecoration: "none", fontSize: 14, fontWeight: 700, letterSpacing: ".09em", lineHeight: 1.3, whiteSpace: "nowrap" }}>YOU &amp; I GROUP</Link>
+      <Link href="/cart" style={{ color: "inherit", textDecoration: "none", fontSize: 13, lineHeight: 1.4, whiteSpace: "nowrap" }}>Return to cart</Link>
     </header>
     <section style={{ maxWidth: 980, margin: "0 auto", padding: "clamp(36px,7vw,72px) 22px" }}>
       {confirmation ? <>
@@ -167,9 +167,11 @@ export default function CheckoutPage() {
           </div>
         </div>
       </> : <>
-        <p style={{ color: "#9a7845", letterSpacing: ".16em", fontSize: 11, fontWeight: 700 }}>SECURE ORDER DETAILS</p>
-        <h1 style={{ font: "400 clamp(38px,6vw,58px)/1.08 Georgia,serif", margin: "12px 0 12px" }}>Complete your order.</h1>
-        <p style={{ color: "#68635b", lineHeight: 1.7, maxWidth: 650 }}>You can place an order with your shared account or continue as a guest. No online payment is collected at this stage.</p>
+        <div style={{ maxWidth: 650, marginBottom: 28 }}>
+          <p style={{ color: "#9a7845", letterSpacing: ".14em", fontSize: 10, fontWeight: 700, margin: "0 0 10px" }}>CHECKOUT</p>
+          <h1 style={{ font: "400 clamp(34px,6vw,52px)/1.08 Georgia,serif", margin: "0 0 10px" }}>Complete your order.</h1>
+          <p style={{ color: "#68635b", lineHeight: 1.65, maxWidth: 560, margin: 0 }}>Enter your details to place your order.</p>
+        </div>
         {!scopeReady ? <p>Loading checkout…</p> : !businessSlug || visibleItems.length === 0 ? <section style={{ background: "#fffdf9", padding: 24, border: "1px solid #e6dfd4" }}><p>Your selected items are not in this checkout.</p><Link href="/cart" style={{ color: "#8a6938" }}>Return to cart →</Link></section> : <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 22, alignItems: "start", marginTop: 28, width: "100%", minWidth: 0 }}>
             <form onSubmit={submitOrder} style={{ background: "#fffdf9", border: "1px solid #e6dfd4", padding: "clamp(20px,4vw,30px)", display: "grid", gap: 17, width: "100%", minWidth: 0, boxSizing: "border-box" }}>
