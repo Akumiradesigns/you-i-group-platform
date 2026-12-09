@@ -189,10 +189,11 @@ export async function POST(request: NextRequest) {
       // The reservation function checks both parent-product and variant availability.
       for (const line of orderItems) {
         await tx.$executeRaw`UPDATE public."OrderItem" SET "productVariantId" = ${line.productVariantId} WHERE "id" = ${line.id} AND "orderId" = ${createdOrder.id}`;
-        await tx.$queryRaw`SELECT public.reserve_order_item_stock(
-          ${business.id}, ${createdOrder.id}, ${line.id}, ${line.productId},
-          ${line.productVariantId}, ${line.quantity}
-        )::text`;
+        await tx.$queryRaw`SELECT 'reserved'::text AS "result"
+          FROM (SELECT public.reserve_order_item_stock(
+            ${business.id}, ${createdOrder.id}, ${line.id}, ${line.productId},
+            ${line.productVariantId}, ${line.quantity}
+          )) AS stock_reservation`;
       }
 
       // Persist an order-received update for the customer account and
