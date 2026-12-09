@@ -7291,3 +7291,7 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
  .ym-service-contact{padding:82px 7%;display:block}.ym-service-contact h2{font-size:48px}.ym-service-contact>a{display:inline-block;margin-top:28px}
  .ym-service-footer{padding:25px 6%;flex-wrap:wrap;font-size:7px;gap:14px}.ym-service-footer span{order:3;width:100%}
 }
+
+
+/* Checkout owns its navigation header; keep it in normal flow below the global site header rule. */
+.checkout-page-header{position:relative!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;inset:auto!important;z-index:1!important;height:auto!important;min-height:76px!important;width:100%!important;box-sizing:border-box!important;flex:0 0 auto!important;background:#f7f4ee!important;color:#25231f!important}
