@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
 
     const order = await prisma.order.findFirst({
       where: { reference, customerPhone, paymentMethod: "bank-transfer", status: "PENDING_PAYMENT" },
-      select: { id: true, paymentExpiresAt: true, paymentReportedAt: true }
+      select: { id: true, paymentExpiresAt: true, paymentReportedAt: true, items: { select: { sku: true } } }
     });
 
     if (!order) {
@@ -48,6 +48,14 @@ export async function POST(request: NextRequest) {
               visibleToCustomer: true
             }
           });
+          for (const item of order.items) {
+            if (item.sku?.startsWith("VEH-")) {
+              await tx.vehicle.updateMany({
+                where: { id: item.sku.slice(4), availability: "RESERVED" },
+                data: { availability: "AVAILABLE" }
+              });
+            }
+          }
         }
       });
       return NextResponse.json({ error: "The 30-minute payment window has expired. This order is now closed. Please contact the business if you already transferred the money." }, { status: 410 });
