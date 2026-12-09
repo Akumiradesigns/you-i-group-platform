@@ -90,7 +90,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
         return null;
       }
     }));
-    setConversations(items.filter((item): item is Conversation => Boolean(item) && (!initialBusinessSlug || item.business.slug === initialBusinessSlug)).sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt)));
+    setConversations(items.filter((item): item is Conversation => item !== null && (!initialBusinessSlug || item.business.slug === initialBusinessSlug)).sort((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt)));
   }, [initialBusinessSlug]);
 
   useEffect(() => {
