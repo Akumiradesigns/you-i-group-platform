@@ -652,14 +652,14 @@
  .ym-house-grid .ym-house-feature h3{font-size:clamp(37px,9vw,49px)}
 }
 
-/* Management hero — champagne-gold text colour only; preserve all sizing, layout and video styling */
+/* Management hero — black text colour only; preserve all sizing, layout and video styling */
 .ym-hero .ym-hero-content .ym-eyebrow,
 .ym-hero .ym-hero-content h1,
 .ym-hero .ym-hero-content h1 em,
 .ym-hero .ym-hero-bottom p,
 .ym-hero .ym-hero-bottom .ym-discover{
-  color:#D6B77A !important;
+  color:#000000 !important;
 }
 .ym-hero .ym-hero-bottom .ym-discover{
-  border-color:#D6B77A !important;
+  border-color:#000000 !important;
 }
