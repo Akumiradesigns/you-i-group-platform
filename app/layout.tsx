@@ -3,6 +3,7 @@ import "./globals.css";
 import "./management-luxury.css";
 import { CartProvider } from "@/components/cart-provider";
 import { WishlistProvider } from "@/components/wishlist-provider";
+import WebsiteAnalytics from "@/components/website-analytics";
 
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><CartProvider><WishlistProvider>{children}</WishlistProvider></CartProvider></body>
+      <body><CartProvider><WishlistProvider>{children}</WishlistProvider></CartProvider><WebsiteAnalytics /></body>
     </html>
   );
 }
