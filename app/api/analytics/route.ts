@@ -23,7 +23,15 @@ export async function POST(request: NextRequest) {
     if (!process.env.DATABASE_URL) return NextResponse.json({ ok: false }, { status: 503 });
 
     const sessionId = typeof body.sessionId === "string" && /^[a-zA-Z0-9_-]{12,80}$/.test(body.sessionId) ? body.sessionId : null;
-    const referrer = typeof body.referrer === "string" ? body.referrer.slice(0, 500) : null;
+    let referrer: string | null = null;
+    if (typeof body.referrer === "string") {
+      try {
+        const parsedReferrer = new URL(body.referrer);
+        referrer = `${parsedReferrer.origin}${parsedReferrer.pathname}`.slice(0, 500);
+      } catch {
+        referrer = null;
+      }
+    }
     const deviceType = ["mobile", "tablet", "desktop"].includes(body.deviceType) ? body.deviceType : "unknown";
     const metadata = body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
       ? JSON.stringify(body.metadata).slice(0, 1500)
