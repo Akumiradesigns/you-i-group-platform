@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { businesses, getBusiness } from "@/lib/businesses";
 import BusinessExperience from "./experience";
@@ -15,6 +16,35 @@ import CreationHeroVideo from "./creation-hero-video";
 
 export function generateStaticParams() {
   return businesses.map((business) => ({ slug: business.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const business = getBusiness(slug);
+  if (!business) return {};
+
+  const title = business.name;
+  const description = business.summary;
+  const canonical = `/business/${business.slug}`;
+
+  return {
+    title,
+    description,
+    keywords: [business.name, business.descriptor, ...business.services, "Nigeria"],
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: "website",
+      siteName: "YOU & I GROUP OF COMPANIES",
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function BusinessPage({ params }: { params: Promise<{ slug: string }> }) {
