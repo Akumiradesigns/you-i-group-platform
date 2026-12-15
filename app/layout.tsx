@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><CartProvider><WishlistProvider>{children}</WishlistProvider></CartProvider><WebsiteAnalytics /></body>
+      <body><CartProvider><WishlistProvider>{children}</WishlistProvider></CartProvider><WebsiteAnalytics /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({  "@context": "https://schema.org", "@type": "Organization",  name: "YOU & I GROUP OF COMPANIES",  url: process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app",  areaServed: { "@type": "Country", name: "Nigeria" },  subOrganization: ["creation", "management", "sweep-feet", "autos", "structural"].map((slug) => ({    "@type": "Organization",    name: slug === "sweep-feet" ? "SWEEP FEET CLEANING SERVICES" : `YOU & I ${slug.toUpperCase()}`,    url: `${process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app"}/business/${slug}`  }))}).replace(/</g, "\\u003c") }} /></body>
     </html>
   );
 }
