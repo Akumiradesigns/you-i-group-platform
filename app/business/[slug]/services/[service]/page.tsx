@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getBusiness, businesses } from "@/lib/businesses";
 import { getServiceContent, serviceSlug } from "@/lib/service-content";
@@ -12,6 +13,31 @@ export function generateStaticParams() {
     slug: business.slug,
     service: serviceSlug(service)
   })));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; service: string }>;
+}): Promise<Metadata> {
+  const { slug, service } = await params;
+  const business = getBusiness(slug);
+  const serviceName = business?.services.find((item) => serviceSlug(item) === service);
+  if (!business || !serviceName) return {};
+
+  const details = getServiceContent(business.slug, serviceName);
+  const title = `${serviceName} | ${business.name}`;
+  const description = details.intro || business.summary;
+  const canonical = `/business/${business.slug}/services/${service}`;
+
+  return {
+    title,
+    description,
+    keywords: [serviceName, business.name, business.descriptor, "Nigeria"],
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, type: "website", siteName: "YOU & I GROUP OF COMPANIES" },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string; service: string }> }) {
