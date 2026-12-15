@@ -7,6 +7,72 @@ import AutosManagementWorkspace from "./autos-management-workspace";
 
 export const dynamic = "force-dynamic";
 
+type WebStats = {
+  visitors: number;
+  pageViews: number;
+  whatsappClicks: number;
+  enquiryClicks: number;
+  productViews: number;
+  cartAdds: number;
+  checkoutStarts: number;
+  popularPages: Array<{ path: string; views: number }>;
+  devices: Array<{ device: string; visits: number }>;
+};
+
+const emptyWebStats: WebStats = {
+  visitors: 0, pageViews: 0, whatsappClicks: 0, enquiryClicks: 0,
+  productViews: 0, cartAdds: 0, checkoutStarts: 0, popularPages: [], devices: [],
+};
+
+async function loadWebStats(sql: any, businessId: string): Promise<WebStats> {
+  const [summaryRows, pageRows, deviceRows] = await Promise.all([
+    sql`
+      SELECT
+        COUNT(*) FILTER (WHERE "eventName" = 'page_view')::int AS "pageViews",
+        COUNT(DISTINCT "sessionId") FILTER (WHERE "eventName" = 'page_view')::int AS visitors,
+        COUNT(*) FILTER (WHERE "eventName" = 'whatsapp_click')::int AS "whatsappClicks",
+        COUNT(*) FILTER (WHERE "eventName" = 'enquiry_click')::int AS "enquiryClicks",
+        COUNT(*) FILTER (WHERE "eventName" = 'product_view')::int AS "productViews",
+        COUNT(*) FILTER (WHERE "eventName" = 'add_to_cart')::int AS "cartAdds",
+        COUNT(*) FILTER (WHERE "eventName" = 'checkout_started')::int AS "checkoutStarts"
+      FROM public."WebsiteEvent"
+      WHERE "businessId" = ${businessId}
+        AND "createdAt" >= NOW() - INTERVAL '30 days'
+    `,
+    sql`
+      SELECT "path", COUNT(*)::int AS views
+      FROM public."WebsiteEvent"
+      WHERE "businessId" = ${businessId}
+        AND "eventName" = 'page_view'
+        AND "createdAt" >= NOW() - INTERVAL '30 days'
+      GROUP BY "path"
+      ORDER BY views DESC
+      LIMIT 5
+    `,
+    sql`
+      SELECT COALESCE("deviceType", 'unknown') AS device, COUNT(*)::int AS visits
+      FROM public."WebsiteEvent"
+      WHERE "businessId" = ${businessId}
+        AND "eventName" = 'page_view'
+        AND "createdAt" >= NOW() - INTERVAL '30 days'
+      GROUP BY "deviceType"
+      ORDER BY visits DESC
+    `,
+  ]);
+  const row = summaryRows[0] || {};
+  return {
+    visitors: Number(row.visitors || 0),
+    pageViews: Number(row.pageViews || 0),
+    whatsappClicks: Number(row.whatsappClicks || 0),
+    enquiryClicks: Number(row.enquiryClicks || 0),
+    productViews: Number(row.productViews || 0),
+    cartAdds: Number(row.cartAdds || 0),
+    checkoutStarts: Number(row.checkoutStarts || 0),
+    popularPages: pageRows.map((item: any) => ({ path: String(item.path), views: Number(item.views || 0) })),
+    devices: deviceRows.map((item: any) => ({ device: String(item.device), visits: Number(item.visits || 0) })),
+  };
+}
+
 type Stats = {
   enquiries: number;
   orders: number;
@@ -136,6 +202,7 @@ export default async function DashboardPage({
   }
 
   let statsById = new Map<string, Stats>();
+  let webStatsById = new Map<string, WebStats>();
   let databaseError = "";
   try {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing.");
@@ -143,14 +210,26 @@ export default async function DashboardPage({
     const results = await Promise.all(access.businesses.map(async (business) => ({
       id: business.id,
       stats: await loadStats(sql, business.id),
+      webStats: await loadWebStats(sql, business.id),
     })));
     statsById = new Map(results.map((item) => [item.id, item.stats]));
+    webStatsById = new Map(results.map((item) => [item.id, item.webStats]));
   } catch (error) {
     console.error("Unified admin overview query failed", error);
     databaseError = "Business activity could not be loaded. The workspace list is available, but confirm the database connection and existing business tables.";
   }
 
   const activeStats = selected ? (statsById.get(selected.id) || emptyStats) : null;
+  const activeWebStats = selected ? (webStatsById.get(selected.id) || emptyWebStats) : null;
+  const webTotals = [...webStatsById.values()].reduce((total, current) => ({
+    visitors: total.visitors + current.visitors,
+    pageViews: total.pageViews + current.pageViews,
+    whatsappClicks: total.whatsappClicks + current.whatsappClicks,
+    enquiryClicks: total.enquiryClicks + current.enquiryClicks,
+    productViews: total.productViews + current.productViews,
+    cartAdds: total.cartAdds + current.cartAdds,
+    checkoutStarts: total.checkoutStarts + current.checkoutStarts,
+  }), { visitors: 0, pageViews: 0, whatsappClicks: 0, enquiryClicks: 0, productViews: 0, cartAdds: 0, checkoutStarts: 0 });
   const totals = [...statsById.values()].reduce((total, current) => {
     for (const key of Object.keys(emptyStats) as (keyof Stats)[]) total[key] += current[key];
     return total;
@@ -171,6 +250,20 @@ export default async function DashboardPage({
 
       {!selected ? (
         <>
+          <section style={{ marginBottom: 30, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+            <h2 style={{ fontSize: 20, margin: "0 0 6px" }}>Website analytics · Last 30 days</h2>
+            <p style={{ color: "#777", fontSize: 12, margin: "0 0 14px" }}>Combined activity across the business workspaces available to this Group Owner account.</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10 }}>
+              {[
+                ["Visitors", webTotals.visitors], ["Page views", webTotals.pageViews],
+                ["WhatsApp clicks", webTotals.whatsappClicks], ["Enquiry clicks", webTotals.enquiryClicks],
+                ["Product views", webTotals.productViews], ["Cart additions", webTotals.cartAdds],
+                ["Checkout starts", webTotals.checkoutStarts],
+              ].map(([label, value]) => <div key={label} style={{ background: "#f8f8f6", borderRadius: 9, padding: 13 }}>
+                <span style={{ color: "#777", fontSize: 12 }}>{label}</span><strong style={{ display: "block", fontSize: 23, marginTop: 5 }}>{value}</strong>
+              </div>)}
+            </div>
+          </section>
           <section style={{ marginBottom: 30 }}>
             <h2 style={{ fontSize: 20, marginBottom: 14 }}>Group overview</h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(155px,1fr))", gap: 12 }}>
@@ -240,6 +333,31 @@ export default async function DashboardPage({
             {metricItems(activeStats || emptyStats, selected.slug).map(([label, value]) => <div key={label} style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 }}>
               <span style={{ color: "#777", fontSize: 13 }}>{label}</span><strong style={{ display: "block", fontSize: 25, marginTop: 6 }}>{value}</strong>
             </div>)}
+          </section>
+
+          <section style={{ marginTop: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+            <h3 style={{ fontSize: 18, margin: "0 0 6px" }}>Website analytics · Last 30 days</h3>
+            <p style={{ color: "#777", fontSize: 12, margin: "0 0 14px" }}>Website activity for {labels[selected.slug] || selected.name}; these are first-party event counts recorded by this platform.</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(125px,1fr))", gap: 10 }}>
+              {[
+                ["Visitors", activeWebStats?.visitors || 0], ["Page views", activeWebStats?.pageViews || 0],
+                ["WhatsApp clicks", activeWebStats?.whatsappClicks || 0], ["Enquiry clicks", activeWebStats?.enquiryClicks || 0],
+                ["Product views", activeWebStats?.productViews || 0], ["Cart additions", activeWebStats?.cartAdds || 0],
+                ["Checkout starts", activeWebStats?.checkoutStarts || 0],
+              ].map(([label, value]) => <div key={label} style={{ background: "#f8f8f6", borderRadius: 9, padding: 13 }}>
+                <span style={{ color: "#777", fontSize: 12 }}>{label}</span><strong style={{ display: "block", fontSize: 22, marginTop: 5 }}>{value}</strong>
+              </div>)}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 22, marginTop: 20 }}>
+              <div>
+                <h4 style={{ fontSize: 13, margin: "0 0 10px" }}>Most viewed pages</h4>
+                {(activeWebStats?.popularPages || []).length ? activeWebStats!.popularPages.map((item) => <div key={item.path} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderBottom: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span style={{ overflowWrap: "anywhere" }}>{item.path}</span><strong>{item.views}</strong></div>) : <p style={{ color: "#888", fontSize: 12 }}>No page-view data recorded yet.</p>}
+              </div>
+              <div>
+                <h4 style={{ fontSize: 13, margin: "0 0 10px" }}>Device types</h4>
+                {(activeWebStats?.devices || []).length ? activeWebStats!.devices.map((item) => <div key={item.device} style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span>{item.device}</span><strong>{item.visits}</strong></div>) : <p style={{ color: "#888", fontSize: 12 }}>No device data recorded yet.</p>}
+              </div>
+            </div>
           </section>
 
           {selected.slug === "creation" && <section style={{ marginTop: 26 }}>
