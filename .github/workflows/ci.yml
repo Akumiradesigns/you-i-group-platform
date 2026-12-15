@@ -9,6 +9,8 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/you_i_group
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
