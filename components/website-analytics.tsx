@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const businessSlugs = new Set(["creation", "management", "sweep-feet", "autos", "structural"]);
-type EventName = "page_view" | "whatsapp_click" | "enquiry_click" | "product_view" | "add_to_cart" | "checkout_started";
+type EventName = "page_view" | "whatsapp_click" | "enquiry_click" | "product_view" | "add_to_cart" | "checkout_started" | "support_engagement";
 
 function businessForPath(pathname: string) {
   const slug = pathname.match(/^\/business\/([^/]+)/)?.[1] || "";
@@ -63,6 +63,10 @@ export default function WebsiteAnalytics() {
         return;
       }
       const requested = control?.getAttribute("data-analytics-event");
+      if (requested === "support_engagement" || /support|help centre|help center|live chat/.test((link || control || event.target).textContent?.toLowerCase() || "")) {
+        record("support_engagement", window.location.pathname);
+        return;
+      }
       const buttonText = (control || event.target.closest("button"))?.textContent?.toLowerCase() || "";
       if (requested === "enquiry_click" || /enquir|book (a )?(service|inspection)|request (a )?quote/.test(buttonText)) {
         record("enquiry_click", window.location.pathname);
