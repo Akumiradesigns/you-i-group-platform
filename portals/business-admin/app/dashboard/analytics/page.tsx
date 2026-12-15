@@ -17,7 +17,7 @@ type Report = {
 
 const number = (value: unknown) => Number(value || 0);
 const cardStyle = { background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 };
-const linkStyle = { display: "inline-block", padding: "9px 12px", border: "1px solid #ccc", borderRadius: 8, color: "#171717", textDecoration: "none", fontSize: 13 };
+const linkStyle = { display: "inline-block", padding: "9px 12px", border: "1px solid #ccc", borderRadius: 8, color: "#171717", textDecoration: "none", fontSize: 13 } as const;
 
 export default async function AnalyticsPage({ searchParams }: {
   searchParams: Promise<{ business?: string; range?: string }>;
