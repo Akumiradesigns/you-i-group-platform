@@ -112,8 +112,10 @@ export default async function AnalyticsPage({ searchParams }: {
   const totals = reports.reduce((sum, r) => ({
     visitors: sum.visitors + r.visitors, pageViews: sum.pageViews + r.pageViews,
     whatsapp: sum.whatsapp + r.whatsapp, orders: sum.orders + r.orders,
+    productViews: sum.productViews + r.productViews, cartAdds: sum.cartAdds + r.cartAdds,
+    checkoutStarts: sum.checkoutStarts + r.checkoutStarts, supportEngagement: sum.supportEngagement + r.supportEngagement,
     serviceRequests: sum.serviceRequests + r.serviceRequests
-  }), { visitors: 0, pageViews: 0, whatsapp: 0, orders: 0, serviceRequests: 0 });
+  }), { visitors: 0, pageViews: 0, whatsapp: 0, orders: 0, productViews: 0, cartAdds: 0, checkoutStarts: 0, supportEngagement: 0, serviceRequests: 0 });
 
   const metric = (label: string, value: number) => <div key={label} style={cardStyle}>
     <span style={{ color: "#777", fontSize: 13 }}>{label}</span>
@@ -144,8 +146,12 @@ export default async function AnalyticsPage({ searchParams }: {
       {metric("Visitors", totals.visitors)}
       {metric("Page views", totals.pageViews)}
       {metric("WhatsApp clicks", totals.whatsapp)}
+      {metric("Product views", totals.productViews)}
+      {metric("Add to cart", totals.cartAdds)}
+      {metric("Checkout starts", totals.checkoutStarts)}
       {metric("Orders", totals.orders)}
       {metric("Service enquiries", totals.serviceRequests)}
+      {metric("Support engagement", totals.supportEngagement)}
     </section>}
 
     <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 14 }}>
