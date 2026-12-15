@@ -8,10 +8,11 @@ export const dynamic = "force-dynamic";
 const ranges = [7, 30, 90] as const;
 type Report = {
   id: string; slug: string; name: string;
-  visitors: number; pageViews: number; whatsapp: number; enquiriesClicked: number;
+  visitors: number; pageViews: number; whatsapp: number; enquiriesClicked: number; supportEngagement: number;
   productViews: number; cartAdds: number; checkoutStarts: number;
   orders: number; completedOrders: number; serviceRequests: number;
   pages: Array<{ path: string; views: number }>;
+  sources: Array<{ source: string; visits: number }>;
   devices: Array<{ device: string; count: number }>;
 };
 
@@ -46,12 +47,13 @@ export default async function AnalyticsPage({ searchParams }: {
     try {
       const sql = neon(process.env.DATABASE_URL);
       reports = await Promise.all(businesses.map(async (business) => {
-        const [events, pages, devices, orders, enquiries] = await Promise.all([
+        const [events, pages, devices, sources, orders, enquiries] = await Promise.all([
           sql`SELECT
             COUNT(DISTINCT "sessionId") FILTER (WHERE "eventName" = 'page_view')::int AS visitors,
             COUNT(*) FILTER (WHERE "eventName" = 'page_view')::int AS "pageViews",
             COUNT(*) FILTER (WHERE "eventName" = 'whatsapp_click')::int AS whatsapp,
             COUNT(*) FILTER (WHERE "eventName" = 'enquiry_click')::int AS "enquiriesClicked",
+            COUNT(*) FILTER (WHERE "eventName" = 'support_engagement')::int AS "supportEngagement",
             COUNT(*) FILTER (WHERE "eventName" = 'product_view')::int AS "productViews",
             COUNT(*) FILTER (WHERE "eventName" = 'add_to_cart')::int AS "cartAdds",
             COUNT(*) FILTER (WHERE "eventName" = 'checkout_started')::int AS "checkoutStarts"
@@ -63,6 +65,11 @@ export default async function AnalyticsPage({ searchParams }: {
             FROM public."WebsiteEvent" WHERE "businessId" = ${business.id}
             AND "eventName" = 'page_view' AND "createdAt" >= ${since}
             GROUP BY "deviceType" ORDER BY count DESC`,
+          sql`SELECT COALESCE(NULLIF(split_part("referrer", '/', 3), ''), 'Direct / unknown') AS source,
+            COUNT(*)::int AS visits FROM public."WebsiteEvent"
+            WHERE "businessId" = ${business.id} AND "eventName" = 'page_view'
+            AND "createdAt" >= ${since}
+            GROUP BY source ORDER BY visits DESC LIMIT 8`,
           sql`SELECT COUNT(*)::int AS orders,
             COUNT(*) FILTER (WHERE "status" = 'DELIVERED')::int AS "completedOrders"
             FROM public."Order" WHERE "businessId" = ${business.id} AND "createdAt" >= ${since}`,
@@ -74,11 +81,12 @@ export default async function AnalyticsPage({ searchParams }: {
         return {
           id: business.id, slug: business.slug, name: business.name,
           visitors: number(e.visitors), pageViews: number(e.pageViews), whatsapp: number(e.whatsapp),
-          enquiriesClicked: number(e.enquiriesClicked), productViews: number(e.productViews),
+          enquiriesClicked: number(e.enquiriesClicked), supportEngagement: number(e.supportEngagement), productViews: number(e.productViews),
           cartAdds: number(e.cartAdds), checkoutStarts: number(e.checkoutStarts),
           orders: number(o.orders), completedOrders: number(o.completedOrders),
           serviceRequests: number(enquiries[0]?.total),
           pages: pages.map((item) => ({ path: String(item.path), views: number(item.views) })),
+          sources: sources.map((item) => ({ source: String(item.source), visits: number(item.visits) })),
           devices: devices.map((item) => ({ device: String(item.device), count: number(item.count) }))
         };
       }));
@@ -139,9 +147,12 @@ export default async function AnalyticsPage({ searchParams }: {
           {metric("Product views", r.productViews)}{metric("Add to cart", r.cartAdds)}
           {metric("Checkout starts", r.checkoutStarts)}{metric("Orders", r.orders)}
           {metric("Completed orders", r.completedOrders)}{metric("Service requests", r.serviceRequests)}
+          {metric("Support engagement", r.supportEngagement)}
         </div>
         <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}>Popular pages</h3>
         {r.pages.length ? r.pages.map((p) => <div key={p.path} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span style={{ overflowWrap: "anywhere" }}>{p.path}</span><strong>{p.views}</strong></div>) : <p style={{ color: "#777", fontSize: 12 }}>No page views recorded in this period.</p>}
+        <h3 style={{ fontSize: 14, margin: "16px 0 8px" }}>Traffic sources</h3>
+        {r.sources.length ? r.sources.map((s) => <div key={s.source} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span style={{ overflowWrap: "anywhere" }}>{s.source}</span><strong>{s.visits}</strong></div>) : <p style={{ color: "#777", fontSize: 12 }}>No referral data recorded in this period.</p>}
         <h3 style={{ fontSize: 14, margin: "16px 0 8px" }}>Devices</h3>
         {r.devices.length ? r.devices.map((d) => <div key={d.device} style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span>{d.device}</span><strong>{d.count}</strong></div>) : <p style={{ color: "#777", fontSize: 12 }}>No device data recorded in this period.</p>}
       </article>)}
