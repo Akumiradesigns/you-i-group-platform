@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - unified-admin-enhancement
+      - group-admin-analytics-clone
       - business-payment-admin-integration-dec09
     paths:
       - "portals/business-admin/**"
