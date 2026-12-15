@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { businesses } from "@/lib/businesses";
+import { serviceSlug } from "@/lib/service-content";
 import { prisma } from "@/lib/prisma";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app";
@@ -7,7 +8,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platfor
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   const servicePages = businesses.flatMap((business) => business.services.map((service) => ({
-    url: `${siteUrl}/business/${business.slug}/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+    url: `${siteUrl}/business/${business.slug}/services/${serviceSlug(service)}`,
     lastModified, changeFrequency: "monthly" as const, priority: 0.65
   })));
   let cataloguePages: MetadataRoute.Sitemap = [];
