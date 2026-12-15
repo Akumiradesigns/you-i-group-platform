@@ -86,17 +86,17 @@ export default function SignInPage() {
     finally { setBusy(false); }
   }
 
-  const submit = otpMode ? verify : resetMode ? reset : signIn;
+  const submit = otpMode ? verify : resetMode ? reset : sendMagicLink;
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:22}}><section style={{width:"100%",maxWidth:430,background:"#fff",padding:30,borderRadius:16,boxShadow:"0 12px 40px rgba(0,0,0,.06)"}}>
-    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Each business uses its own dedicated email and password. The Group Owner has separate access to all five business workspaces.</p>
+    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Use your provisioned admin email to receive a secure sign-in link. The Group Owner has access to all five business workspaces.</p>
     <form onSubmit={submit} style={{display:"grid",gap:14,marginTop:24}}>
       <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Business login email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field} readOnly={otpMode}/></label>
-      {!resetMode && !otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} style={field}/></label>}
+
       {otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Email verification code<input inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={e=>setOtp(e.target.value)} style={field} placeholder="Enter the 6-digit code"/></label>}
       {message && <p role="status" style={{color:"#18794e",fontSize:14}}>{message}</p>}{error && <p role="alert" style={{color:"#b42318",fontSize:14}}>{error}</p>}
-      <button disabled={busy} style={button}>{busy?(otpMode?"Verifying…":resetMode?"Sending…":"Signing in…"):(otpMode?"Verify email":resetMode?"Send password-reset email":"Sign in securely")}</button>
+      <button disabled={busy} style={button}>{busy?(otpMode?"Verifying…":resetMode?"Sending…":"Sending secure link…"):(otpMode?"Verify email":resetMode?"Send password-reset email":"Email me a secure sign-in link")}</button>
     </form>
-    {!resetMode && !otpMode && <button type="button" disabled={busy} onClick={()=>void sendMagicLink()} style={{display:"block",width:"100%",marginTop:12,padding:12,border:"1px solid #d5d5d5",borderRadius:8,background:"#fff",fontWeight:600,color:"#222"}}>Email me a secure sign-in link</button>}
+
     <button type="button" onClick={()=>{setResetMode(v=>!v);setOtpMode(false);setOtp("");setError("");setMessage("");}} style={{display:"block",margin:"16px auto 0",border:0,background:"transparent",textDecoration:"underline",fontSize:13,color:"#333"}}>{resetMode || otpMode?"Back to sign in":"Forgot password?"}</button>
     <p style={{color:"#777",fontSize:12,lineHeight:1.5,marginTop:20}}>Public registration is disabled. Only provisioned accounts with active group or business permissions can access the portal.</p>
   </section></main>;
