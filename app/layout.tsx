@@ -8,7 +8,7 @@ import { WishlistProvider } from "@/components/wishlist-provider";
 export const metadata: Metadata = {
   title: "YOU & I GROUP OF COMPANIES",
   description: "One group. Five specialist businesses. Explore our services, products and projects.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://youandicreation.site"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app"),
   openGraph: {
     title: "YOU & I GROUP OF COMPANIES",
     description: "One group. Five specialist businesses.",
