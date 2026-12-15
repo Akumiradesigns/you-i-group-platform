@@ -19,7 +19,10 @@ export default function SignInPage() {
   const [message,setMessage] = useState(""); const [error,setError] = useState("");
 
   async function startVerification(address: string) {
-    const sent = await authClient.emailOtp.sendVerificationOtp({ email: address, type: "email-verification" });
+    const sent = await authClient.emailOtp.sendVerificationOtp({
+      email: address,
+      type: "email-verification",
+    });
     if (sent.error) throw new Error(sent.error.message || "Unable to send a verification code.");
     setOtpMode(true);
     setMessage("A fresh 6-digit verification code has been sent. Enter the newest code below.");
@@ -32,7 +35,10 @@ export default function SignInPage() {
       const result = await authClient.signIn.email({ email: address, password });
       if (result.error) {
         const reason = result.error.message || "";
-        if (isVerificationError(reason)) { await startVerification(address); return; }
+        if (isVerificationError(reason)) {
+          await startVerification(address);
+          return;
+        }
         throw new Error(reason || "Sign-in failed. Check your details.");
       }
       router.replace("/dashboard"); router.refresh();
@@ -42,22 +48,6 @@ export default function SignInPage() {
         try { await startVerification(address); }
         catch(sendErr) { setError(sendErr instanceof Error ? sendErr.message : "Unable to send verification code."); }
       } else setError(reason);
-    } finally { setBusy(false); }
-  }
-
-  async function sendMagicLink() {
-    const address = email.trim();
-    if (!address) { setError("Enter your login email first."); return; }
-    setBusy(true); setError(""); setMessage("");
-    try {
-      const result = await authClient.signIn.magicLink({
-        email: address,
-        callbackURL: `${window.location.origin}/dashboard`,
-      });
-      if (result.error) throw new Error(result.error.message || "Unable to send a secure sign-in link.");
-      setMessage("If this email belongs to an existing account, a secure sign-in link has been sent. Check your inbox.");
-    } catch(err) {
-      setError(err instanceof Error ? err.message : "Unable to send a secure sign-in link.");
     } finally { setBusy(false); }
   }
 
@@ -86,18 +76,17 @@ export default function SignInPage() {
     finally { setBusy(false); }
   }
 
-  const submit = otpMode ? verify : resetMode ? reset : sendMagicLink;
+  const submit = otpMode ? verify : resetMode ? reset : signIn;
   return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:22}}><section style={{width:"100%",maxWidth:430,background:"#fff",padding:30,borderRadius:16,boxShadow:"0 12px 40px rgba(0,0,0,.06)"}}>
-    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Use your provisioned admin email to receive a secure sign-in link. The Group Owner has access to all five business workspaces.</p>
+    <p style={{fontSize:12,letterSpacing:2,color:"#777",fontWeight:700}}>PRIVATE ADMINISTRATION</p><h1 style={{fontSize:27,marginBottom:8}}>YOU &amp; I GROUP</h1><p style={{color:"#666",lineHeight:1.5}}>Use your existing Group Admin email and password. The Group Owner has access to all five business workspaces.</p>
     <form onSubmit={submit} style={{display:"grid",gap:14,marginTop:24}}>
-      <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Business login email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field} readOnly={otpMode}/></label>
-
+      <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Administrator email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} style={field} readOnly={otpMode}/></label>
+      {!resetMode && !otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} style={field}/></label>}
       {otpMode && <label style={{display:"grid",gap:7,fontSize:14,fontWeight:600}}>Email verification code<input inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={e=>setOtp(e.target.value)} style={field} placeholder="Enter the 6-digit code"/></label>}
       {message && <p role="status" style={{color:"#18794e",fontSize:14}}>{message}</p>}{error && <p role="alert" style={{color:"#b42318",fontSize:14}}>{error}</p>}
-      <button disabled={busy} style={button}>{busy?(otpMode?"Verifying…":resetMode?"Sending…":"Sending secure link…"):(otpMode?"Verify email":resetMode?"Send password-reset email":"Email me a secure sign-in link")}</button>
+      <button disabled={busy} style={button}>{busy?(otpMode?"Verifying…":resetMode?"Sending…":"Signing in…"):(otpMode?"Verify email":resetMode?"Send password-reset email":"Sign in securely")}</button>
     </form>
-
     <button type="button" onClick={()=>{setResetMode(v=>!v);setOtpMode(false);setOtp("");setError("");setMessage("");}} style={{display:"block",margin:"16px auto 0",border:0,background:"transparent",textDecoration:"underline",fontSize:13,color:"#333"}}>{resetMode || otpMode?"Back to sign in":"Forgot password?"}</button>
-    <p style={{color:"#777",fontSize:12,lineHeight:1.5,marginTop:20}}>Public registration is disabled. Only provisioned accounts with active group or business permissions can access the portal.</p>
+    <p style={{color:"#777",fontSize:12,lineHeight:1.5,marginTop:20}}>Public registration is disabled. Only provisioned accounts explicitly authorised for this business can access the portal.</p>
   </section></main>;
 }
