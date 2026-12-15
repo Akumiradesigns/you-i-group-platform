@@ -54,10 +54,13 @@ export async function POST(request: NextRequest) {
     const deviceType = ["mobile", "tablet", "desktop"].includes(body.deviceType)
       ? body.deviceType
       : "unknown";
-    const metadata =
+    const serializedMetadata =
       body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
-        ? JSON.stringify(body.metadata).slice(0, 1500)
+        ? JSON.stringify(body.metadata)
         : null;
+    const metadata = serializedMetadata && serializedMetadata.length <= 1500
+      ? serializedMetadata
+      : null;
 
     const sql = neon(process.env.DATABASE_URL);
     const businessRows = await sql`
