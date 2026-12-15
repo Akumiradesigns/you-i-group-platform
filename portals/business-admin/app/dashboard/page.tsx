@@ -169,6 +169,12 @@ export default async function DashboardPage({
 
       {databaseError && <p role="alert" style={{ color: "#8d251e", background: "#fff4f2", border: "1px solid #f0c9c4", padding: 14, borderRadius: 10 }}>{databaseError}</p>}
 
+      <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+        <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Website analytics</h2>
+        <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Review website visits, page views, WhatsApp clicks, product interest, cart activity and orders for the businesses you are authorised to access.</p>
+        <Link href={selected ? `/dashboard/analytics?business=${selected.slug}` : "/dashboard/analytics"} style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open website analytics</Link>
+      </section>
+
       {!selected ? (
         <>
           <section style={{ marginBottom: 30 }}>
