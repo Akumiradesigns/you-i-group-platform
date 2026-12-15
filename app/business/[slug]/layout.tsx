@@ -39,5 +39,15 @@ export async function generateMetadata({
 
 export default async function BusinessLayout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return <>{children}<BusinessSupportLink slug={slug} /></>;
+  const business = getBusiness(slug);
+  const structuredData = business ? {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: business.name,
+    description: business.summary,
+    url: `${siteUrl}/business/${business.slug}`,
+    areaServed: { "@type": "Country", name: "Nigeria" },
+    serviceType: business.services
+  } : null;
+  return <>{children}{structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />}<BusinessSupportLink slug={slug} /></>;
 }
