@@ -147,7 +147,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
           <p style={{ color: "#666", marginBottom: 0 }}>Business-scoped website activity · Last {range} days</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {ranges.map((days) => <Link key={days} href={`/dashboard/analytics?${selected ? `business=${selected.slug}&` : ""}range=${days}`} style={{ padding: "9px 12px", border: "1px solid #ccc", borderRadius: 8, color: "#171717", textDecoration: "none", background: days === range ? "#171717" : "#fff", fontSize: 13 }}>{days} days</Link>)}
+          {ranges.map((days) => <Link key={days} href={`/dashboard/analytics?${selected ? `business=${selected.slug}&` : ""}range=${days}`} style={{ padding: "9px 12px", border: "1px solid #ccc", borderRadius: 8, color: days === range ? "#fff" : "#171717", textDecoration: "none", background: days === range ? "#171717" : "#fff", fontSize: 13 }}>{days} days</Link>)}
         </div>
       </header>
 
