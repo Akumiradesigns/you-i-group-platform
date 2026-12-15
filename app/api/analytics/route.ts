@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 
 const allowedEvents = new Set([
   "page_view", "whatsapp_click", "enquiry_click",
-  "product_view", "add_to_cart", "checkout_started"
+  "product_view", "add_to_cart", "checkout_started", "support_engagement"
 ]);
 const allowedBusinesses = new Set(["creation", "management", "sweep-feet", "autos", "structural"]);
 
