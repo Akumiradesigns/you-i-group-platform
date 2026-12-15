@@ -80,6 +80,7 @@ model Business {
   managementPayments ManagementPayment[]
   paymentSettings BusinessPaymentSettings?
   websiteEvents WebsiteEvent[]
+  attachments   BusinessAttachment[]
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
 }
@@ -591,4 +592,26 @@ model WebsiteEvent {
   @@index([businessId, eventName, createdAt])
   @@index([businessId, path, createdAt])
   @@index([sessionId, createdAt])
+}
+
+
+model BusinessAttachment {
+  id               String   @id
+  businessId       String
+  uploadedByEmail  String
+  fileName         String
+  contentType      String
+  sizeBytes        BigInt
+  storageKey       String   @unique
+  category         String
+  relatedEntityType String?
+  relatedEntityId  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  isPublic         Boolean  @default(false)
+  filmTitle        String?
+  business         Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, category, createdAt])
+  @@index([businessId, relatedEntityType, relatedEntityId])
 }
