@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import MainMenuLink from "@/components/main-menu-link";
 import { notFound } from "next/navigation";
@@ -5,6 +6,20 @@ import { prisma } from "@/lib/prisma";
 import CategoryListing, { type CategoryProduct } from "./listing";
 
 export const dynamic = "force-dynamic";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; category: string }> }): Promise<Metadata> {
+  const { slug, category: categorySlug } = await params;
+  const business = await prisma.business.findUnique({ where: { slug, isActive: true }, select: { id: true, name: true } });
+  if (!business) return {};
+  const category = categorySlug === "all" ? { name: "All Products" } : await prisma.category.findFirst({ where: { businessId: business.id, slug: categorySlug }, select: { name: true } });
+  if (!category) return {};
+  const title = `${category.name} | ${business.name} | YOU & I GROUP OF COMPANIES`;
+  const description = `Explore ${category.name.toLowerCase()} from ${business.name}. Discover products and collections available in Nigeria.`;
+  const canonical = `${siteUrl}/business/${slug}/category/${categorySlug}`;
+  return { title, description, keywords: [category.name, business.name, "Nigeria", "products"], alternates: { canonical }, openGraph: { title, description, url: canonical, siteName: "YOU & I GROUP OF COMPANIES", type: "website" } };
+}
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string; category: string }> }) {
   const { slug, category: categorySlug } = await params;
