@@ -441,6 +441,11 @@ export default async function DashboardPage({
         </>
       )}
 
+      <section style={{ marginBottom: 24, background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 18 }}>
+        <h2 style={{ fontSize: 18, margin: "0 0 7px" }}>Website analytics &amp; Google SEO</h2>
+        <p style={{ color: "#666", fontSize: 13, lineHeight: 1.5, margin: "0 0 13px" }}>Review visitor activity, page views, WhatsApp engagement, enquiries, orders and search visibility for your authorised businesses.</p>
+        <Link href="/dashboard/analytics" style={{ display: "inline-block", background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open website analytics</Link>
+      </section>
       <footer style={{ marginTop: 34, borderTop: "1px solid #e5e5e0", paddingTop: 16, color: "#777", fontSize: 12 }}>
         Private administration · Business access is checked against your signed-in account and database membership.
       </footer>
