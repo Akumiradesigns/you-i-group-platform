@@ -12,7 +12,10 @@ export const metadata: Metadata = {
     title: "YOU & I GROUP OF COMPANIES",
     description: "One group. Five specialist businesses.",
     type: "website"
-  }
+  },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
