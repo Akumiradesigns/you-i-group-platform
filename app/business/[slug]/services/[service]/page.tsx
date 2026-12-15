@@ -45,12 +45,13 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   let publishedCreationMedia: { id: string; fileName: string; contentType: string; url: string }[] = [];
   if (isCreation) {
     try {
-      const mediaResponse = await fetch("https://you-i-group-admin-production.up.railway.app/api/public/creation-service-media?service=" + encodeURIComponent(service === "3d-visualization" ? "3d-visualisation" : serviceSlug(serviceName)), { cache: "no-store" });
+      const adminBaseUrl = (process.env.CLONE_ADMIN_BASE_URL || "https://you-i-group-admin-clone-preview.vercel.app").replace(/\/$/, "");
+      const mediaResponse = await fetch(adminBaseUrl + "/api/public/creation-service-media?service=" + encodeURIComponent(service === "3d-visualization" ? "3d-visualisation" : serviceSlug(serviceName)), { cache: "no-store" });
       if (mediaResponse.ok) {
         const mediaData = await mediaResponse.json();
         publishedCreationMedia = (mediaData.media || []).map((item: { id: string; fileName: string; contentType: string; url: string }) => ({
           ...item,
-          url: "https://you-i-group-admin-production.up.railway.app" + item.url
+          url: adminBaseUrl + item.url
         }));
       }
     } catch (error) {
