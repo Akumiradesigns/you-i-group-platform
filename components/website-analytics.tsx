@@ -62,6 +62,11 @@ export default function WebsiteAnalytics() {
         track("enquiry_click", window.location.pathname);
         return;
       }
+      const buttonText = (control || target.closest("button"))?.textContent?.toLowerCase() || "";
+      if (/add to cart|add to bag/.test(buttonText)) {
+        track("add_to_cart", window.location.pathname);
+        return;
+      }
       const requested = control?.getAttribute("data-analytics-event");
       if (requested === "enquiry_click" || requested === "product_view" || requested === "add_to_cart" || requested === "checkout_started") {
         track(requested, window.location.pathname);
