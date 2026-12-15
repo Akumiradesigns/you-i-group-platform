@@ -2,7 +2,7 @@ name: Platform checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, main-website-seo-analytics-clone]
   pull_request:
     branches: [main]
 
