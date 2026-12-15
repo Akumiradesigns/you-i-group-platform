@@ -49,7 +49,7 @@ export default function CategoryListing({ businessName, businessSlug, products, 
       <div className="creation-category-cartbar"><Link href={`/cart?business=${businessSlug}`}>View Cart <span>{count}</span> →</Link></div>
       <section className="creation-category-list" aria-label={categoryName + " products"}>
         {products.length === 0 ? <p className="creation-category-empty">There are no products in this collection yet. Please check back soon.</p> : products.map((product) => (
-          <button className="creation-category-product" key={product.id} type="button" onClick={() => openProduct(product)}>
+          <button className="creation-category-product" key={product.id} type="button" data-analytics-event="product_view" data-analytics-product-id={product.id} data-analytics-product-name={product.name} onClick={() => openProduct(product)}>
             <span className="creation-category-product-image">
               {product.images[0] ? <img src={product.images[0].url} alt={product.images[0].altText ?? product.name} /> : <span>Image coming soon</span>}
             </span>
