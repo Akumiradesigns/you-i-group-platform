@@ -45,13 +45,15 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   let publishedCreationMedia: { id: string; fileName: string; contentType: string; url: string }[] = [];
   if (isCreation) {
     try {
-      const adminBaseUrl = (process.env.CLONE_ADMIN_BASE_URL || "https://you-i-group-admin-clone-preview.vercel.app").replace(/\/$/, "");
-      const mediaResponse = await fetch(adminBaseUrl + "/api/public/creation-service-media?service=" + encodeURIComponent(service === "3d-visualization" ? "3d-visualisation" : serviceSlug(serviceName)), { cache: "no-store" });
+      // Keep using the existing, verified media service until the clone's media
+      // objects have been copied and verified in its own storage.
+      const mediaBaseUrl = "https://you-i-group-admin-production.up.railway.app";
+      const mediaResponse = await fetch(mediaBaseUrl + "/api/public/creation-service-media?service=" + encodeURIComponent(service === "3d-visualization" ? "3d-visualisation" : serviceSlug(serviceName)), { cache: "no-store" });
       if (mediaResponse.ok) {
         const mediaData = await mediaResponse.json();
         publishedCreationMedia = (mediaData.media || []).map((item: { id: string; fileName: string; contentType: string; url: string }) => ({
           ...item,
-          url: adminBaseUrl + item.url
+          url: mediaBaseUrl + item.url
         }));
       }
     } catch (error) {
