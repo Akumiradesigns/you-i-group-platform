@@ -68,6 +68,11 @@ export default function WebsiteAnalytics() {
         return;
       }
 
+      const buttonText = (control || target.closest("button"))?.textContent?.toLowerCase() || "";
+      if (/add to cart|add to bag/.test(buttonText)) {
+        sendEvent("add_to_cart", window.location.pathname);
+        return;
+      }
       const requestedEvent = control?.getAttribute("data-analytics-event");
       if (
         requestedEvent === "enquiry_click" ||
