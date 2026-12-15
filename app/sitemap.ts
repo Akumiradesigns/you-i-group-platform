@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { businesses } from "@/lib/businesses";
 import { serviceSlug } from "@/lib/service-content";
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://youandicreation.site").replace(/\/$/, "");
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app").replace(/\/$/, "");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const core: MetadataRoute.Sitemap = [
