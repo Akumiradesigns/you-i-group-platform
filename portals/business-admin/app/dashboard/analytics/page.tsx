@@ -72,12 +72,12 @@ export default async function AnalyticsPage({ searchParams }: {
             WHERE "businessId" = ${business.id} AND "eventName" = 'page_view'
             AND "createdAt" >= ${since}
             GROUP BY source ORDER BY visits DESC LIMIT 8`,
-          sql`SELECT COALESCE(p."name", e."path") AS name, COUNT(*)::int AS views
+          sql`SELECT COALESCE(p."name", e."metadata"->>'productName', e."path") AS name, COUNT(*)::int AS views
             FROM public."WebsiteEvent" e
-            LEFT JOIN public."Product" p ON e."path" LIKE '%' || p."id" || '%'
+            LEFT JOIN public."Product" p ON p."id" = e."metadata"->>'productId' AND p."businessId" = e."businessId"
             WHERE e."businessId" = ${business.id} AND e."eventName" = 'product_view'
             AND e."createdAt" >= ${since}
-            GROUP BY p."name", e."path" ORDER BY views DESC LIMIT 6`,
+            GROUP BY p."name", e."metadata"->>'productName', e."path" ORDER BY views DESC LIMIT 6`,
           sql`SELECT "serviceName" AS name, COUNT(*)::int AS enquiries
             FROM public."ServiceRequest" WHERE "businessId" = ${business.id}
             AND "createdAt" >= ${since} GROUP BY "serviceName" ORDER BY enquiries DESC LIMIT 6`,
