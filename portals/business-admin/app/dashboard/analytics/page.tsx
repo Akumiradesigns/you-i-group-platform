@@ -13,6 +13,8 @@ type Report = {
   orders: number; completedOrders: number; serviceRequests: number;
   pages: Array<{ path: string; views: number }>;
   sources: Array<{ source: string; visits: number }>;
+  popularProducts: Array<{ name: string; views: number }>;
+  popularServices: Array<{ name: string; enquiries: number }>;
   devices: Array<{ device: string; count: number }>;
 };
 
@@ -47,7 +49,7 @@ export default async function AnalyticsPage({ searchParams }: {
     try {
       const sql = neon(process.env.DATABASE_URL);
       reports = await Promise.all(businesses.map(async (business) => {
-        const [events, pages, devices, sources, orders, enquiries] = await Promise.all([
+        const [events, pages, devices, sources, popularProducts, popularServices, orders, enquiries] = await Promise.all([
           sql`SELECT
             COUNT(DISTINCT "sessionId") FILTER (WHERE "eventName" = 'page_view')::int AS visitors,
             COUNT(*) FILTER (WHERE "eventName" = 'page_view')::int AS "pageViews",
@@ -70,6 +72,15 @@ export default async function AnalyticsPage({ searchParams }: {
             WHERE "businessId" = ${business.id} AND "eventName" = 'page_view'
             AND "createdAt" >= ${since}
             GROUP BY source ORDER BY visits DESC LIMIT 8`,
+          sql`SELECT COALESCE(p."name", e."path") AS name, COUNT(*)::int AS views
+            FROM public."WebsiteEvent" e
+            LEFT JOIN public."Product" p ON e."path" LIKE '%' || p."id" || '%'
+            WHERE e."businessId" = ${business.id} AND e."eventName" = 'product_view'
+            AND e."createdAt" >= ${since}
+            GROUP BY p."name", e."path" ORDER BY views DESC LIMIT 6`,
+          sql`SELECT "serviceName" AS name, COUNT(*)::int AS enquiries
+            FROM public."ServiceRequest" WHERE "businessId" = ${business.id}
+            AND "createdAt" >= ${since} GROUP BY "serviceName" ORDER BY enquiries DESC LIMIT 6`,
           sql`SELECT COUNT(*)::int AS orders,
             COUNT(*) FILTER (WHERE "status" = 'DELIVERED')::int AS "completedOrders"
             FROM public."Order" WHERE "businessId" = ${business.id} AND "createdAt" >= ${since}`,
@@ -87,6 +98,8 @@ export default async function AnalyticsPage({ searchParams }: {
           serviceRequests: number(enquiries[0]?.total),
           pages: pages.map((item) => ({ path: String(item.path), views: number(item.views) })),
           sources: sources.map((item) => ({ source: String(item.source), visits: number(item.visits) })),
+          popularProducts: popularProducts.map((item) => ({ name: String(item.name), views: number(item.views) })),
+          popularServices: popularServices.map((item) => ({ name: String(item.name), enquiries: number(item.enquiries) })),
           devices: devices.map((item) => ({ device: String(item.device), count: number(item.count) }))
         };
       }));
@@ -149,6 +162,10 @@ export default async function AnalyticsPage({ searchParams }: {
           {metric("Completed orders", r.completedOrders)}{metric("Service requests", r.serviceRequests)}
           {metric("Support engagement", r.supportEngagement)}
         </div>
+        <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}>Popular products</h3>
+        {r.popularProducts.length ? r.popularProducts.map((p) => <div key={p.name} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span>{p.name}</span><strong>{p.views}</strong></div>) : <p style={{ color: "#777", fontSize: 12 }}>No product views recorded in this period.</p>}
+        <h3 style={{ fontSize: 14, margin: "16px 0 8px" }}>Popular services</h3>
+        {r.popularServices.length ? r.popularServices.map((s) => <div key={s.name} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span>{s.name}</span><strong>{s.enquiries}</strong></div>) : <p style={{ color: "#777", fontSize: 12 }}>No service enquiries recorded in this period.</p>}
         <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}>Popular pages</h3>
         {r.pages.length ? r.pages.map((p) => <div key={p.path} style={{ display: "flex", justifyContent: "space-between", gap: 12, borderTop: "1px solid #eee", padding: "8px 0", fontSize: 12 }}><span style={{ overflowWrap: "anywhere" }}>{p.path}</span><strong>{p.views}</strong></div>) : <p style={{ color: "#777", fontSize: 12 }}>No page views recorded in this period.</p>}
         <h3 style={{ fontSize: 14, margin: "16px 0 8px" }}>Traffic sources</h3>
