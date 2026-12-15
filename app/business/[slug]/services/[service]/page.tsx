@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getBusiness, businesses } from "@/lib/businesses";
@@ -6,6 +7,19 @@ import { serviceImage } from "@/lib/service-images";
 import MainMenuLink from "@/components/main-menu-link";
 
 export const dynamic = "force-dynamic";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; service: string }> }): Promise<Metadata> {
+  const { slug, service } = await params;
+  const business = getBusiness(slug);
+  const serviceName = business?.services.find((item) => serviceSlug(item) === service);
+  if (!business || !serviceName) return {};
+  const title = `${serviceName} | ${business.name} | YOU & I GROUP OF COMPANIES`;
+  const description = `${serviceName} from ${business.name}. ${business.summary} Serving customers in Nigeria.`;
+  const canonical = `${siteUrl}/business/${slug}/services/${service}`;
+  return { title, description, keywords: [serviceName, business.name, "Nigeria", ...business.services], alternates: { canonical }, openGraph: { title, description, url: canonical, siteName: "YOU & I GROUP OF COMPANIES", type: "website" }, twitter: { card: "summary_large_image", title, description } };
+}
 
 export function generateStaticParams() {
   return businesses.flatMap((business) => business.services.map((service) => ({
