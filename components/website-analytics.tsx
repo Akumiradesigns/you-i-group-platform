@@ -55,6 +55,7 @@ export default function WebsiteAnalytics() {
   useEffect(() => {
     if (!pathname) return;
     sendEvent("page_view", pathname);
+    if (/\\/(products?|vehicles?)\\/[^/]+/.test(pathname)) sendEvent("product_view", pathname);
 
     const handleClick = (event: MouseEvent) => {
       const target = event.target;
