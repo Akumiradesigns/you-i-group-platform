@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "YOU & I GROUP OF COMPANIES",
   description: "One group. Five specialist businesses. Explore our services, products and projects.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://you-i-group-platform-production.up.railway.app"),
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   openGraph: {
     title: "YOU & I GROUP OF COMPANIES",
     description: "One group. Five specialist businesses.",
