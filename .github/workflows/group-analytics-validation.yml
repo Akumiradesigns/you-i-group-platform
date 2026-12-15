@@ -1,0 +1,64 @@
+name: Group analytics and SEO validation
+
+on:
+  push:
+    branches:
+      - group-owner-analytics-seo-development
+  pull_request:
+    branches:
+      - group-owner-analytics-seo-development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-platform:
+    name: Public platform build and typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+      - name: Generate Prisma client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+      - name: Typecheck public platform
+        run: npm run typecheck
+      - name: Build public platform
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+          NEXT_PUBLIC_SITE_URL: https://example.invalid
+
+  business-admin:
+    name: Business admin build and typecheck
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portals/business-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Typecheck business admin
+        run: npx tsc --noEmit
+        env:
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+          NEON_AUTH_BASE_URL: https://example.invalid
+          NEON_AUTH_COOKIE_SECRET: validation-only-secret-at-least-32-characters
+      - name: Build business admin
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+          NEON_AUTH_BASE_URL: https://example.invalid
+          NEON_AUTH_COOKIE_SECRET: validation-only-secret-at-least-32-characters
