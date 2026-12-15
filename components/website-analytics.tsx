@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+
+const businessSlugs = new Set(["creation", "management", "sweep-feet", "autos", "structural"]);
+type EventName = "page_view" | "whatsapp_click" | "enquiry_click" | "product_view" | "add_to_cart" | "checkout_started";
+
+function businessForPath(pathname: string) {
+  const slug = pathname.match(/^\/business\/([^/]+)/)?.[1] || "";
+  return businessSlugs.has(slug) ? slug : null;
+}
+
+function sessionId() {
+  try {
+    const key = "yi_analytics_session";
+    let value = sessionStorage.getItem(key);
+    if (!value) {
+      value = crypto.randomUUID().replace(/-/g, "");
+      sessionStorage.setItem(key, value);
+    }
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+function record(eventName: EventName, pathname: string) {
+  const businessSlug = businessForPath(pathname);
+  if (!businessSlug) return;
+  const width = window.innerWidth;
+  const deviceType = width < 640 ? "mobile" : width < 1024 ? "tablet" : "desktop";
+  void fetch("/api/analytics", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      businessSlug,
+      eventName,
+      path: pathname,
+      sessionId: sessionId(),
+      referrer: document.referrer || null,
+      deviceType
+    }),
+    keepalive: true
+  }).catch(() => undefined);
+}
+
+export default function WebsiteAnalytics() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!pathname) return;
+    record("page_view", pathname);
+    if (/\/(products?|vehicles?)\/[^/]+/.test(pathname)) record("product_view", pathname);
+
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest("a");
+      const control = event.target.closest("[data-analytics-event]");
+      const href = link?.getAttribute("href") || "";
+      if (/wa\.me|api\.whatsapp\.com/i.test(href)) {
+        record("whatsapp_click", window.location.pathname);
+        return;
+      }
+      const requested = control?.getAttribute("data-analytics-event");
+      const buttonText = (control || event.target.closest("button"))?.textContent?.toLowerCase() || "";
+      if (requested === "enquiry_click" || /enquir|book (a )?(service|inspection)|request (a )?quote/.test(buttonText)) {
+        record("enquiry_click", window.location.pathname);
+      } else if (requested === "checkout_started" || /proceed to checkout|checkout/.test(buttonText)) {
+        record("checkout_started", window.location.pathname);
+      } else if (requested === "add_to_cart" || /add to cart|add to bag/.test(buttonText)) {
+        record("add_to_cart", window.location.pathname);
+      }
+    };
+
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [pathname]);
+
+  return null;
+}
