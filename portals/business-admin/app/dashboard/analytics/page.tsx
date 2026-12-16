@@ -111,11 +111,14 @@ export default async function AnalyticsPage({ searchParams }: {
 
   const totals = reports.reduce((sum, r) => ({
     visitors: sum.visitors + r.visitors, pageViews: sum.pageViews + r.pageViews,
-    whatsapp: sum.whatsapp + r.whatsapp, orders: sum.orders + r.orders,
+    whatsapp: sum.whatsapp + r.whatsapp, enquiriesClicked: sum.enquiriesClicked + r.enquiriesClicked,
     productViews: sum.productViews + r.productViews, cartAdds: sum.cartAdds + r.cartAdds,
-    checkoutStarts: sum.checkoutStarts + r.checkoutStarts, supportEngagement: sum.supportEngagement + r.supportEngagement,
+    checkoutStarts: sum.checkoutStarts + r.checkoutStarts, orders: sum.orders + r.orders,
+    completedOrders: sum.completedOrders + r.completedOrders,
+    supportEngagement: sum.supportEngagement + r.supportEngagement,
     serviceRequests: sum.serviceRequests + r.serviceRequests
-  }), { visitors: 0, pageViews: 0, whatsapp: 0, orders: 0, productViews: 0, cartAdds: 0, checkoutStarts: 0, supportEngagement: 0, serviceRequests: 0 });
+  }), { visitors: 0, pageViews: 0, whatsapp: 0, enquiriesClicked: 0, productViews: 0, cartAdds: 0,
+    checkoutStarts: 0, orders: 0, completedOrders: 0, supportEngagement: 0, serviceRequests: 0 });
 
   const metric = (label: string, value: number) => <div key={label} style={cardStyle}>
     <span style={{ color: "#777", fontSize: 13 }}>{label}</span>
@@ -146,11 +149,13 @@ export default async function AnalyticsPage({ searchParams }: {
       {metric("Visitors", totals.visitors)}
       {metric("Page views", totals.pageViews)}
       {metric("WhatsApp clicks", totals.whatsapp)}
+      {metric("Enquiry clicks", totals.enquiriesClicked)}
       {metric("Product views", totals.productViews)}
       {metric("Add to cart", totals.cartAdds)}
       {metric("Checkout starts", totals.checkoutStarts)}
       {metric("Orders", totals.orders)}
-      {metric("Service enquiries", totals.serviceRequests)}
+      {metric("Completed orders", totals.completedOrders)}
+      {metric("Service requests", totals.serviceRequests)}
       {metric("Support engagement", totals.supportEngagement)}
     </section>}
 
