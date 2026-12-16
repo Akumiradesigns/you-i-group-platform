@@ -1,4 +1,5 @@
-import { neon } from "@neondatabase/serverless";
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -38,17 +39,25 @@ export async function POST(request: NextRequest) {
     const metadata = body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
       ? JSON.stringify(body.metadata).slice(0, 1500) : null;
 
-    const sql = neon(process.env.DATABASE_URL);
-    const businesses = await sql`SELECT "id" FROM public."Business" WHERE "slug" = ${businessSlug} AND "isActive" = true LIMIT 1`;
-    if (!businesses.length) return NextResponse.json({ ok: false }, { status: 404 });
+    const business = await prisma.business.findFirst({
+      where: { slug: businessSlug, isActive: true },
+      select: { id: true }
+    });
+    if (!business) return NextResponse.json({ ok: false }, { status: 404 });
 
-    await sql`
-      INSERT INTO public."WebsiteEvent"
-        ("id", "businessId", "sessionId", "eventName", "path", "referrer", "deviceType", "metadata")
-      VALUES
-        (${randomUUID()}, ${businesses[0].id}, ${sessionId}, ${eventName}, ${path},
-         ${referrer}, ${deviceType}, ${metadata}::jsonb)
-    `;
+    await prisma.websiteEvent.create({
+      data: {
+        id: randomUUID(),
+        businessId: business.id,
+        sessionId,
+        eventName,
+        path,
+        referrer,
+        deviceType,
+        // Invalid JSON (e.g. truncated at 1500 chars) throws and yields 400, as the old ::jsonb cast did.
+        metadata: metadata === null ? Prisma.DbNull : (JSON.parse(metadata) as Prisma.InputJsonValue)
+      }
+    });
     return NextResponse.json({ ok: true }, { status: 202 });
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
