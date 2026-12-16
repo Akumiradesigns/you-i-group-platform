@@ -1,0 +1,29 @@
+name: Generate Supabase baseline migration
+
+on:
+  push:
+    branches: [supabase-baseline-build]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install project dependencies
+        run: npm install --package-lock=false
+      - name: Generate baseline SQL from Prisma schema
+        run: npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script > baseline.sql
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/you_i_group
+      - name: Upload generated SQL
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-prisma-baseline
+          path: baseline.sql
+          if-no-files-found: error
