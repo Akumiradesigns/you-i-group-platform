@@ -342,7 +342,7 @@ export default function SupportPage({ initialBusinessSlug }: { initialBusinessSl
             
             <div className="zaraBottom">
               <div className="zaraChoices"><button type="button" onClick={()=>setMessage("I need help with an order or purchase.")}>Orders &amp; purchases</button><button type="button" onClick={()=>setMessage("I need help with a service or booking.")}>Services &amp; bookings</button></div>
-              <form className="zaraCompose" onSubmit={start}>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)} aria-label="Choose a business">{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<textarea required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Type your message…" rows={2}/><button disabled={busy||!message.trim()}>{busy?"Sending…":"Send"}</button></form>
+              <form className="zaraCompose" onSubmit={start}>{!fixedBusiness && <select className="route" value={businessSlug} onChange={e=>setBusinessSlug(e.target.value)} aria-label="Choose a business">{businesses.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select>}<textarea required value={message} onChange={e=>setMessage(e.target.value)} placeholder="Type your message…" rows={2}/><button data-analytics-event="support_engagement" data-analytics-business={businessSlug} disabled={busy||!message.trim()}>{busy?"Sending…":"Send"}</button></form>
             </div>
           </>}
           </div>}
