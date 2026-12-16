@@ -15,7 +15,7 @@ type Row = {
   outstandingCredit: string;
 };
 
-const money = (kobo: string | number) =>
+const money = (kobo: string | number | bigint) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 2 })
     .format(Number(kobo || 0) / 100);
 
