@@ -64,8 +64,11 @@ export default function WebsiteAnalytics() {
       const link = event.target.closest("a");
       const control = event.target.closest("[data-analytics-event]");
       const href = link?.getAttribute("href") || "";
-      if (/wa\.me|api\.whatsapp\.com/i.test(href)) {
+      const interactionText = ((link || control || event.target.closest("button") || event.target).textContent || "").toLowerCase();
+      const isEnquiryAction = /enquir|book (a )?(service|inspection|cleaning)|request (a )?quote|discuss|contact (the )?(team|our team)|speak with (our )?team|talk to (our )?team|start a conversation/.test(interactionText);
+      if (/wa\\.me|api\\.whatsapp\\.com/i.test(href)) {
         record("whatsapp_click", window.location.pathname);
+        if (isEnquiryAction) record("enquiry_click", window.location.pathname);
         return;
       }
       const requested = control?.getAttribute("data-analytics-event");
@@ -81,8 +84,8 @@ export default function WebsiteAnalytics() {
         });
         return;
       }
-      const buttonText = (control || event.target.closest("button"))?.textContent?.toLowerCase() || "";
-      if (requested === "enquiry_click" || /enquir|book (a )?(service|inspection)|request (a )?quote/.test(buttonText)) {
+      const buttonText = ((link || control || event.target.closest("button") || event.target).textContent || "").toLowerCase();
+      if (requested === "enquiry_click" || isEnquiryAction || /enquir|book (a )?(service|inspection|cleaning)|request (a )?quote/.test(buttonText)) {
         record("enquiry_click", window.location.pathname);
       } else if (requested === "checkout_started" || /proceed to checkout|checkout/.test(buttonText)) {
         record("checkout_started", window.location.pathname);
