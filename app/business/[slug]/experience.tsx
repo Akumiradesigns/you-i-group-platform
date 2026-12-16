@@ -215,7 +215,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                           const firstImage = product.images[0];
                           return (
                             <article className="creation-rail-card" key={product.id}>
-                              <button className="catalog-card-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
+                              <button className="catalog-card-open" type="button" data-analytics-event="product_view" data-analytics-product-id={product.id} data-analytics-product-name={product.name} onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
                                 <span className="creation-rail-image">
                                   {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
                                 </span>
@@ -266,7 +266,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                           const firstImage = product.images[0];
                           return (
                             <article className="creation-rail-card" key={product.id}>
-                              <button className="creation-product-image-open" type="button" onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
+                              <button className="creation-product-image-open" type="button" data-analytics-event="product_view" data-analytics-product-id={product.id} data-analytics-product-name={product.name} onClick={() => setActiveProduct(product)} aria-label={"View " + product.name}>
                                 <span className="creation-rail-image">
                                   {firstImage ? <img src={firstImage.url} alt={firstImage.altText ?? product.name} loading="lazy" decoding="async" /> : <span className="catalog-no-image">Image coming soon</span>}
                                 </span>
@@ -384,9 +384,9 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                           <span>{detailQuantity}</span>
                           <button type="button" aria-label="Increase quantity" disabled={detailQuantity >= currentStock} onClick={() => setDetailQuantity((value) => Math.min(currentStock, value + 1))}>＋</button>
                         </div>
-                        <button className="cart-add-button" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null, quantity: detailQuantity }); setAddedMessage(activeProduct.name + " added to your cart."); setActiveProduct(null); }}>Add to Cart</button>
+                        <button className="cart-add-button" type="button" data-analytics-event="add_to_cart" data-analytics-product-id={activeProduct.id} data-analytics-product-name={activeProduct.name} disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null, quantity: detailQuantity }); setAddedMessage(activeProduct.name + " added to your cart."); setActiveProduct(null); }}>Add to Cart</button>
                       </div>
-                      <button className="product-buy-now" type="button" disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null, quantity: detailQuantity }); setActiveProduct(null); router.push("/cart"); }}>Buy Now</button>
+                      <button className="product-buy-now" type="button" data-analytics-event="add_to_cart" data-analytics-product-id={activeProduct.id} data-analytics-product-name={activeProduct.name} disabled={currentStock < 1 || needsChoice} onClick={() => { addItem({ businessSlug: slug, businessName, itemType: "product", itemId: activeProduct.id, variantId: selectedVariant?.id ?? null, sizeLabel: selectedVariant?.size ?? null, colorLabel: selectedVariant?.color ?? null, name: activeProduct.name, priceKobo: currentPrice, maxQuantity: currentStock, imageUrl: selectedImage?.url ?? null, quantity: detailQuantity }); setActiveProduct(null); router.push("/cart"); }}>Buy Now</button>
                       <button className={`product-save-button ${savedProductIds.includes(activeProduct.id) ? "saved" : ""}`} type="button" onClick={() => setSavedProductIds((current) => current.includes(activeProduct.id) ? current.filter((id) => id !== activeProduct.id) : [...current, activeProduct.id])}>{savedProductIds.includes(activeProduct.id) ? "♥ SAVED" : "♡ SAVE"}</button>
                     </div>
                   </div>
@@ -395,7 +395,7 @@ export default function BusinessExperience({ slug, businessName, mode, services,
                       <div className="product-pair-heading"><strong>PAIR WITH</strong><span>COMPLETE YOUR CLEANING KIT</span></div>
                       <div className="product-pair-rail">
                         {pairedProducts.map((product) => (
-                          <button className="product-pair-card" type="button" key={product.id} onClick={() => setActiveProduct(product)}>
+                          <button className="product-pair-card" type="button" key={product.id} data-analytics-event="product_view" data-analytics-product-id={product.id} data-analytics-product-name={product.name} onClick={() => setActiveProduct(product)}>
                             <span className="product-pair-image">{product.images[0] ? <img src={product.images[0].url} alt={product.images[0].altText ?? product.name} loading="lazy" /> : <span>Image coming soon</span>}</span>
                             <strong>{product.name}</strong>
                             <b>₦{(Number(product.priceKobo) / 100).toLocaleString("en-NG")}</b>
