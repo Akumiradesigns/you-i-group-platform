@@ -159,6 +159,7 @@ model Vehicle {
   exteriorColor String?
   availability VehicleAvailability @default(AVAILABLE)
   isActive    Boolean             @default(true)
+  isSpecialOffer Boolean          @default(false)
   business    Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
   images      VehicleImage[]
   createdAt   DateTime            @default(now())
@@ -175,6 +176,7 @@ model VehicleImage {
   url       String
   altText   String?
   sortOrder Int     @default(0)
+  mediaType String?
   vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 }
 

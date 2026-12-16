@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { neon } from "@neondatabase/serverless";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -8,36 +8,32 @@ export async function GET() {
     if (!process.env.DATABASE_URL) {
       return NextResponse.json({ error: "Vehicle offers are temporarily unavailable." }, { status: 503 });
     }
-    const sql = neon(process.env.DATABASE_URL);
-    const rows = await sql`
-      SELECT v."id", v."make", v."model", v."year" AS model_year, v."trim",
-             v."vehicleType" AS vehicle_type, v."mileageKm" AS mileage_km,
-             LOWER(v."condition"::text) AS condition, (v."priceKobo"::numeric / 100)::text AS price_ngn,
-             v."transmission", v."fuelType" AS fuel_type,
-             LOWER(v."availability"::text) AS availability,
-             v."isActive" AS is_active, v."isSpecialOffer" AS is_special_offer,
-             COALESCE((
-               SELECT json_agg(json_build_object('url', i."url", 'mediaType', i."mediaType") ORDER BY i."sortOrder")
-               FROM public."VehicleImage" i WHERE i."vehicleId" = v."id"
-             ), '[]'::json) AS images
-      FROM public."Vehicle" v
-      JOIN public."Business" b ON b."id" = v."businessId"
-      WHERE b."slug" = 'autos'
-        AND b."isActive" = true
-        AND v."isActive" = true
-        AND v."availability" = 'AVAILABLE'::public."VehicleAvailability"
-        AND v."isSpecialOffer" = true
-      ORDER BY v."updatedAt" DESC
-    `;
+    const rows = await prisma.vehicle.findMany({
+      where: {
+        business: { slug: "autos", isActive: true },
+        isActive: true,
+        availability: "AVAILABLE",
+        isSpecialOffer: true
+      },
+      select: {
+        id: true, make: true, model: true, year: true, trim: true,
+        vehicleType: true, mileageKm: true, condition: true, priceKobo: true,
+        transmission: true, fuelType: true, availability: true,
+        isActive: true, isSpecialOffer: true,
+        images: { select: { url: true, mediaType: true }, orderBy: { sortOrder: "asc" } }
+      },
+      orderBy: { updatedAt: "desc" }
+    });
     return NextResponse.json({
-      vehicles: rows.map((v: any) => ({
-        id: String(v.id), make: v.make, model: v.model, model_year: Number(v.model_year),
-        trim: v.trim, vehicle_type: v.vehicle_type,
-        mileage_km: v.mileage_km === null ? null : Number(v.mileage_km),
-        condition: v.condition, price_ngn: Number(v.price_ngn),
-        transmission: v.transmission, fuel_type: v.fuel_type,
-        availability: v.availability, is_active: v.is_active,
-        is_special_offer: v.is_special_offer, images: Array.isArray(v.images) ? v.images : []
+      vehicles: rows.map((v) => ({
+        id: String(v.id), make: v.make, model: v.model, model_year: Number(v.year),
+        trim: v.trim, vehicle_type: v.vehicleType,
+        mileage_km: v.mileageKm === null ? null : Number(v.mileageKm),
+        condition: v.condition.toLowerCase(), price_ngn: Number(v.priceKobo) / 100,
+        transmission: v.transmission, fuel_type: v.fuelType,
+        availability: v.availability.toLowerCase(), is_active: v.isActive,
+        is_special_offer: v.isSpecialOffer,
+        images: v.images.map((i) => ({ url: i.url, mediaType: i.mediaType }))
       }))
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

@@ -93,6 +93,7 @@ CREATE TABLE "Vehicle" (
     "exteriorColor" TEXT,
     "availability" "VehicleAvailability" NOT NULL DEFAULT 'AVAILABLE',
     "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "isSpecialOffer" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -106,6 +107,7 @@ CREATE TABLE "VehicleImage" (
     "url" TEXT NOT NULL,
     "altText" TEXT,
     "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "mediaType" TEXT,
 
     CONSTRAINT "VehicleImage_pkey" PRIMARY KEY ("id")
 );
