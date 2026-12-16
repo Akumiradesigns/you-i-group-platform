@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const vehicleName = `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
   const title = `${vehicleName} | YOU & I AUTOS`;
-  const description = (vehicle.description?.trim() || `${vehicleName} available through YOU & I AUTOS. Explore vehicle details and contact our team about availability and sourcing in Nigeria.`).replace(/\\s+/g, " ").slice(0, 160);
+  const description = (vehicle.description?.trim() || `${vehicleName} available through YOU & I AUTOS. Explore vehicle details and contact our team about availability and sourcing in Nigeria.`).replace(/\s+/g, " ").slice(0, 160);
   const canonical = `${siteUrl}/business/autos/vehicles/${id}`;
   const image = vehicle.images[0]?.url;
 
