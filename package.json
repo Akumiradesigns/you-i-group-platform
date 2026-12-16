@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "if [ \"$VERCEL_ENV\" = \"preview\" ] && [ -n \"$DATABASE_URL\" ]; then prisma db push; fi && prisma generate && next build",
+    "build": "prisma generate && next build",
     "start": "prisma migrate deploy && next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
@@ -28,7 +28,6 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.7.2",
-    "prisma": "6.19.0",
     "tsx": "4.19.2",
     "wrangler": "4.169.1"
   },
