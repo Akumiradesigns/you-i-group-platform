@@ -6,8 +6,10 @@ import { usePathname } from "next/navigation";
 const businessSlugs = new Set(["creation", "management", "sweep-feet", "autos", "structural"]);
 type EventName = "page_view" | "whatsapp_click" | "enquiry_click" | "product_view" | "add_to_cart" | "checkout_started" | "support_engagement";
 
-function businessForPath(pathname: string) {
-  const slug = pathname.match(/^\/business\/([^/]+)/)?.[1] || "";
+function businessForPath(pathname: string, search = "") {
+  const pathSlug = pathname.match(/^\/business\/([^/]+)/)?.[1] || "";
+  const querySlug = new URLSearchParams(search).get("business") || "";
+  const slug = pathSlug || querySlug;
   return businessSlugs.has(slug) ? slug : null;
 }
 
@@ -26,7 +28,7 @@ function sessionId() {
 }
 
 function record(eventName: EventName, pathname: string, metadata?: Record<string, string>) {
-  const businessSlug = businessForPath(pathname);
+  const businessSlug = businessForPath(pathname, window.location.search);
   if (!businessSlug) return;
   const width = window.innerWidth;
   const deviceType = width < 640 ? "mobile" : width < 1024 ? "tablet" : "desktop";
@@ -52,6 +54,7 @@ export default function WebsiteAnalytics() {
   useEffect(() => {
     if (!pathname) return;
     record("page_view", pathname);
+    if (pathname === "/checkout") record("checkout_started", pathname);
     if (/\/(products?|vehicles?)\/[^/]+/.test(pathname)) record("product_view", pathname);
 
     const onClick = (event: MouseEvent) => {
