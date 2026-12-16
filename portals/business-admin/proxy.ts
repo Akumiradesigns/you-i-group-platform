@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const publicPath = path.startsWith("/auth/") || path === "/api/health/db" ||
     path.startsWith("/api/public/product-media/") || path.startsWith("/api/public/creation-projects") ||
-    path.startsWith("/api/public/creation-project-media/") || path.startsWith("/api/public/sweep-feet-gallery") ||
+    path.startsWith("/api/public/creation-project-media/") || path.startsWith("/api/public/creation-service-media") || path.startsWith("/api/public/sweep-feet-gallery") ||
     path.startsWith("/api/public/sweep-feet-job-media/") || path.startsWith("/api/public/autos-gallery") ||
     path.startsWith("/api/public/autos-film-collection") || path.startsWith("/api/public/autos-vehicle-media/") ||
     path.startsWith("/api/sweep-feet/image");
