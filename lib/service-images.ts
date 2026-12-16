@@ -38,7 +38,7 @@ const photos: Record<string, string> = {
   "structural|building-and-construction": "/structural/building-construction.jpg",
   "structural|project-management": "/structural/project-management.jpg",
   "structural|property-development": "/structural/property-development.jpg",
-  "structural|site-assessment-and-consultation": "/structural/site-plan.jpg"
+  "structural|site-assessment-and-consultation": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1000&q=85"
 };
 
 export function serviceImage(businessSlug: string, serviceName: string) {
