@@ -27,8 +27,10 @@ function sessionId() {
   }
 }
 
-function record(eventName: EventName, pathname: string, metadata?: Record<string, string>) {
-  const businessSlug = businessForPath(pathname, window.location.search);
+function record(eventName: EventName, pathname: string, metadata?: Record<string, string>, businessSlugOverride?: string) {
+  const businessSlug = businessSlugOverride && businessSlugs.has(businessSlugOverride)
+    ? businessSlugOverride
+    : businessForPath(pathname, window.location.search);
   if (!businessSlug) return;
   const width = window.innerWidth;
   const deviceType = width < 640 ? "mobile" : width < 1024 ? "tablet" : "desktop";
@@ -67,8 +69,9 @@ export default function WebsiteAnalytics() {
         return;
       }
       const requested = control?.getAttribute("data-analytics-event");
+      const analyticsBusiness = control?.getAttribute("data-analytics-business") || undefined;
       if (requested === "support_engagement" || /support|help centre|help center|live chat/.test((link || control || event.target).textContent?.toLowerCase() || "")) {
-        record("support_engagement", window.location.pathname);
+        record("support_engagement", window.location.pathname, undefined, analyticsBusiness);
         return;
       }
       if (requested === "product_view") {
