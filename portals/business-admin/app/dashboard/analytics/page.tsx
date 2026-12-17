@@ -131,25 +131,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
   }), { visitors: 0, pageViews: 0, whatsappClicks: 0, enquiries: 0, orders: 0, completedOrders: 0 });
 
   const metric = (label: string, value: number) => (
-          devices: deviceRows.map((row) => ({ device: String(row.device || "unknown"), visits: Number(row.visits) })),
-        };
-      }));
-    } catch (cause) {
-      console.error("Website analytics query failed", cause);
-      error = 'Website analytics are not available yet. Apply the "20261215130000_website_analytics" database migration, then new visits will begin appearing here.';
-    }
-  }
-
-  const totals = reports.reduce((sum, report) => ({
-    visitors: sum.visitors + report.visitors,
-    pageViews: sum.pageViews + report.pageViews,
-    whatsappClicks: sum.whatsappClicks + report.whatsappClicks,
-    enquiries: sum.enquiries + report.enquiries,
-    orders: sum.orders + report.orders,
-    completedOrders: sum.completedOrders + report.completedOrders,
-  }), { visitors: 0, pageViews: 0, whatsappClicks: 0, enquiries: 0, orders: 0, completedOrders: 0 });
-
-  const metric = (label: string, value: number) => (
     <div key={label} style={{ background: "#fff", border: "1px solid #e7e7e2", borderRadius: 12, padding: 16 }}>
       <span style={{ color: "#777", fontSize: 13 }}>{label}</span>
       <strong style={{ display: "block", fontSize: 26, marginTop: 6 }}>{value.toLocaleString()}</strong>
