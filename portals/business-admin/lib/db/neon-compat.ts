@@ -13,5 +13,5 @@ export function neon(connectionString: string) {
     prepare: false,
     connect_timeout: 10,
     idle_timeout: 20,
-  });
+  }) as any;
 }
