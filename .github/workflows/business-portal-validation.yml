@@ -30,6 +30,8 @@ jobs:
     env:
       NEON_AUTH_BASE_URL: https://auth-ci.example.invalid
       NEON_AUTH_COOKIE_SECRET: ci-only-placeholder-secret-not-used-in-build
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
     defaults:
       run:
         working-directory: ${{ matrix.portal }}
