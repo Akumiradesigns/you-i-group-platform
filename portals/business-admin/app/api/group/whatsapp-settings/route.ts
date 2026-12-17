@@ -34,7 +34,7 @@ export async function GET() {
     if ("response" in ctx) return ctx.response;
     const rows = await ctx.sql`SELECT "id","slug","name","whatsappNumber" FROM public."Business" WHERE "isActive"=true ORDER BY "name" ASC`;
     return NextResponse.json({
-      businesses: rows.map((row) => ({
+      businesses: rows.map((row: Record<string, unknown>) => ({
         id: String(row.id), slug: String(row.slug), name: String(row.name),
         whatsappNumber: row.whatsappNumber ? String(row.whatsappNumber) : "",
         connectionStatus: "NOT_CONNECTED",

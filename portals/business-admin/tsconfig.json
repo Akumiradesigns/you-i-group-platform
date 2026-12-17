@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@neondatabase/serverless": [
+        "./lib/db/neon-compat.ts"
       ]
     }
   },

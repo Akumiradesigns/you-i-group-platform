@@ -101,6 +101,7 @@ model Business {
   financeCreditAllocations FinanceCreditAllocation[]
   inventoryMovements InventoryMovement[]
   businessNotifications BusinessNotification[]
+  websiteEvents      WebsiteEvent[]
   inventoryReservations InventoryReservation[]
   attachments       BusinessAttachment[]
   createdAt       DateTime             @default(now())
@@ -1014,4 +1015,23 @@ model ProjectSupplierReturnItem {
 
   @@index([supplierReturnId])
   @@index([purchaseOrderItemId, createdAt])
+}
+
+
+model WebsiteEvent {
+  id         String   @id @default(cuid())
+  businessId String
+  sessionId  String?
+  eventName  String
+  path       String
+  referrer   String?
+  deviceType String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+  @@index([businessId, eventName, createdAt])
+  @@index([businessId, path, createdAt])
+  @@index([sessionId, createdAt])
 }

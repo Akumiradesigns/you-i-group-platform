@@ -1,5 +1,12 @@
 "use client";
 
-import { createAuthClient } from "@neondatabase/auth/next";
+import { createBrowserClient } from "@supabase/ssr";
+
+export function createAuthClient() {
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+  );
+}
 
 export const authClient = createAuthClient();
