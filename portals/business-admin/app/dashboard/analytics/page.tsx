@@ -111,8 +111,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
           orders: Number(orders.orders || 0),
           completedOrders: Number(orders.completedOrders || 0),
           enquiries: Number(enquiries.enquiries || 0),
-          popularPages: pageRows.map((row) => ({ path: String(row.path), views: Number(row.views) })),
-          devices: deviceRows.map((row) => ({ device: String(row.device || "unknown"), visits: Number(row.visits) })),
+          popularPages: pageRows.map((row: Record<string, unknown>) => ({ path: String(row.path), views: Number(row.views) })),
+          devices: deviceRows.map((row: Record<string, unknown>) => ({ device: String(row.device || "unknown"), visits: Number(row.visits) })),
         };
       }));
     } catch (cause) {
