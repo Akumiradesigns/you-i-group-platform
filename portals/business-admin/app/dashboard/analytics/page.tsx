@@ -111,7 +111,26 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
           orders: Number(orders.orders || 0),
           completedOrders: Number(orders.completedOrders || 0),
           enquiries: Number(enquiries.enquiries || 0),
-          popularPages: pageRows.map((row) => ({ path: String(row.path), views: Number(row.views) })),
+          popularPages: pageRows.map((row: Record<string, unknown>) => ({ path: String(row.path), views: Number(row.views) })),
+          devices: deviceRows.map((row: Record<string, unknown>) => ({ device: String(row.device || "unknown"), visits: Number(row.visits) })),
+        };
+      }));
+    } catch (cause) {
+      console.error("Website analytics query failed", cause);
+      error = 'Website analytics are not available yet. Apply the "20261215130000_website_analytics" database migration, then new visits will begin appearing here.';
+    }
+  }
+
+  const totals = reports.reduce((sum, report) => ({
+    visitors: sum.visitors + report.visitors,
+    pageViews: sum.pageViews + report.pageViews,
+    whatsappClicks: sum.whatsappClicks + report.whatsappClicks,
+    enquiries: sum.enquiries + report.enquiries,
+    orders: sum.orders + report.orders,
+    completedOrders: sum.completedOrders + report.completedOrders,
+  }), { visitors: 0, pageViews: 0, whatsappClicks: 0, enquiries: 0, orders: 0, completedOrders: 0 });
+
+  const metric = (label: string, value: number) => (
           devices: deviceRows.map((row) => ({ device: String(row.device || "unknown"), visits: Number(row.visits) })),
         };
       }));
