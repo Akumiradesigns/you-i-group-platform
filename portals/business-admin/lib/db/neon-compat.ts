@@ -9,7 +9,7 @@ export function neon(connectionString: string) {
   if (!connectionString) throw new Error("DATABASE_URL is not configured");
   return postgres(connectionString, {
     ssl: "require",
-    max: 1,
+    max: 10,
     prepare: false,
     connect_timeout: 10,
     idle_timeout: 20,
