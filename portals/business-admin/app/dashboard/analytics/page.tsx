@@ -96,11 +96,11 @@ export default async function AnalyticsPage({ searchParams }: {
           cartAdds: number(e.cartAdds), checkoutStarts: number(e.checkoutStarts),
           orders: number(o.orders), completedOrders: number(o.completedOrders),
           serviceRequests: number(enquiries[0]?.total),
-          pages: pages.map((item) => ({ path: String(item.path), views: number(item.views) })),
-          sources: sources.map((item) => ({ source: String(item.source), visits: number(item.visits) })),
-          popularProducts: popularProducts.map((item) => ({ name: String(item.name), views: number(item.views) })),
-          popularServices: popularServices.map((item) => ({ name: String(item.name), enquiries: number(item.enquiries) })),
-          devices: devices.map((item) => ({ device: String(item.device), count: number(item.count) }))
+          pages: pages.map((item: Record<string, unknown>) => ({ path: String(item.path), views: number(item.views) })),
+          sources: sources.map((item: Record<string, unknown>) => ({ source: String(item.source), visits: number(item.visits) })),
+          popularProducts: popularProducts.map((item: Record<string, unknown>) => ({ name: String(item.name), views: number(item.views) })),
+          popularServices: popularServices.map((item: Record<string, unknown>) => ({ name: String(item.name), enquiries: number(item.enquiries) })),
+          devices: devices.map((item: Record<string, unknown>) => ({ device: String(item.device), count: number(item.count) }))
         };
       }));
     } catch (cause) {
