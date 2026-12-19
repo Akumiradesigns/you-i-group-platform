@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { neon } from "@neondatabase/serverless";
+import { neon } from "@/lib/db/neon-compat";
 import SignOutButton from "./sign-out-button";
 import { getBusinessAccess } from "@/lib/auth/business-access";
 import AutosManagementWorkspace from "./autos-management-workspace";
@@ -207,7 +207,8 @@ export default async function DashboardPage({
   try {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing.");
     const sql = neon(process.env.DATABASE_URL);
-    const results = await Promise.all(access.businesses.map(async (business) => ({
+    const businessesToLoad = selected ? [selected] : access.businesses;
+    const results = await Promise.all(businessesToLoad.map(async (business) => ({
       id: business.id,
       stats: await loadStats(sql, business.id),
       webStats: await loadWebStats(sql, business.id),
