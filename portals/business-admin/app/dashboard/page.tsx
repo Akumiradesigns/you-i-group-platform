@@ -263,6 +263,7 @@ export default async function DashboardPage({
                 <span style={{ color: "#777", fontSize: 12 }}>{label}</span><strong style={{ display: "block", fontSize: 23, marginTop: 5 }}>{value}</strong>
               </div>)}
             </div>
+            <Link href="/dashboard/analytics" style={{ display: "inline-block", marginTop: 14, background: "#171717", color: "#fff", padding: "10px 14px", borderRadius: 8, textDecoration: "none", fontSize: 13, fontWeight: 700 }}>Open website analytics</Link>
           </section>
           <section style={{ marginBottom: 30 }}>
             <h2 style={{ fontSize: 20, marginBottom: 14 }}>Group overview</h2>
