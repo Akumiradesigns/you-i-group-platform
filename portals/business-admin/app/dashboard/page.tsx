@@ -73,6 +73,34 @@ async function loadWebStats(sql: any, businessId: string): Promise<WebStats> {
   };
 }
 
+async function loadGroupWebStats(sql: any, businessIds: string[]): Promise<WebStats> {
+  const rows = await sql`
+    SELECT
+      COUNT(*) FILTER (WHERE "eventName" = 'page_view')::int AS "pageViews",
+      COUNT(DISTINCT "sessionId") FILTER (WHERE "eventName" = 'page_view')::int AS visitors,
+      COUNT(*) FILTER (WHERE "eventName" = 'whatsapp_click')::int AS "whatsappClicks",
+      COUNT(*) FILTER (WHERE "eventName" = 'enquiry_click')::int AS "enquiryClicks",
+      COUNT(*) FILTER (WHERE "eventName" = 'product_view')::int AS "productViews",
+      COUNT(*) FILTER (WHERE "eventName" = 'add_to_cart')::int AS "cartAdds",
+      COUNT(*) FILTER (WHERE "eventName" = 'checkout_started')::int AS "checkoutStarts"
+    FROM public."WebsiteEvent"
+    WHERE "businessId" = ANY(${sql.array(businessIds)})
+      AND "createdAt" >= NOW() - INTERVAL '30 days'
+  `;
+  const row = rows[0] || {};
+  return {
+    visitors: Number(row.visitors || 0),
+    pageViews: Number(row.pageViews || 0),
+    whatsappClicks: Number(row.whatsappClicks || 0),
+    enquiryClicks: Number(row.enquiryClicks || 0),
+    productViews: Number(row.productViews || 0),
+    cartAdds: Number(row.cartAdds || 0),
+    checkoutStarts: Number(row.checkoutStarts || 0),
+    popularPages: [],
+    devices: [],
+  };
+}
+
 type Stats = {
   enquiries: number;
   orders: number;
@@ -207,13 +235,22 @@ export default async function DashboardPage({
   try {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is missing.");
     const sql = neon(process.env.DATABASE_URL);
-    const results = await Promise.all(access.businesses.map(async (business) => ({
-      id: business.id,
-      stats: await loadStats(sql, business.id),
-      webStats: await loadWebStats(sql, business.id),
-    })));
-    statsById = new Map(results.map((item) => [item.id, item.stats]));
-    webStatsById = new Map(results.map((item) => [item.id, item.webStats]));
+    // Load only the selected workspace when one is open. The group overview
+    // needs totals across all businesses, but its web totals can be aggregated
+    // in one query rather than three queries per business.
+    const businessesToLoad = selected ? [selected] : access.businesses;
+    const businessIds = businessesToLoad.map((business) => business.id);
+    const [statsResults, overviewWebStats] = await Promise.all([
+      Promise.all(businessesToLoad.map(async (business) => ({
+        id: business.id,
+        stats: await loadStats(sql, business.id),
+      }))),
+      selected
+        ? loadWebStats(sql, selected.id)
+        : loadGroupWebStats(sql, businessIds),
+    ]);
+    statsById = new Map(statsResults.map((item) => [item.id, item.stats]));
+    webStatsById = new Map([[selected?.id || "__group__", overviewWebStats]]);
   } catch (error) {
     console.error("Unified admin overview query failed", error);
     databaseError = "Business activity could not be loaded. The workspace list is available, but confirm the database connection and existing business tables.";
