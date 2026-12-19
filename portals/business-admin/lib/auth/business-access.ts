@@ -24,7 +24,7 @@ export async function getBusinessAccess(): Promise<BusinessAccessResult> {
   const sql = neon(process.env.DATABASE_URL);
   if (isGroupAdmin) {
     const rows = await sql`SELECT "id", "slug", "name" FROM public."Business" WHERE "isActive" = true ORDER BY "name" ASC`;
-    return { ok: true, access: { email, isGroupAdmin: true, businesses: rows.map(row => ({
+    return { ok: true, access: { email, isGroupAdmin: true, businesses: rows.map((row: { id: unknown; slug: unknown; name: unknown; role?: unknown }) => ({
       id: String(row.id), slug: String(row.slug), name: String(row.name), role: "GROUP_ADMIN" as const
     })) } };
   }
@@ -38,7 +38,7 @@ export async function getBusinessAccess(): Promise<BusinessAccessResult> {
   `;
   if (!rows.length) return { ok: false, status: 403, error: "This account has not been assigned access to a business." };
   if (rows.length !== 1) return { ok: false, status: 403, error: "This login must be assigned to exactly one business. Contact the Group Owner." };
-  return { ok: true, access: { email, isGroupAdmin: false, businesses: rows.map(row => ({
+  return { ok: true, access: { email, isGroupAdmin: false, businesses: rows.map((row: { id: unknown; slug: unknown; name: unknown; role?: unknown }) => ({
     id: String(row.id), slug: String(row.slug), name: String(row.name), role: String(row.role) as "BUSINESS_ADMIN" | "STAFF"
   })) } };
 }
