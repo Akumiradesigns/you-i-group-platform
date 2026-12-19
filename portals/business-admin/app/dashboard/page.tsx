@@ -84,7 +84,7 @@ async function loadGroupWebStats(sql: any, businessIds: string[]): Promise<WebSt
       COUNT(*) FILTER (WHERE "eventName" = 'add_to_cart')::int AS "cartAdds",
       COUNT(*) FILTER (WHERE "eventName" = 'checkout_started')::int AS "checkoutStarts"
     FROM public."WebsiteEvent"
-    WHERE "businessId" = ANY(${businessIds})
+    WHERE "businessId" = ANY(${sql.array(businessIds)})
       AND "createdAt" >= NOW() - INTERVAL '30 days'
   `;
   const row = rows[0] || {};
