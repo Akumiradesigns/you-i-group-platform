@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { neon } from "@neondatabase/serverless";
+import { neon } from "@/lib/db/neon-compat";
 import { getBusinessForSlug } from "@/lib/auth/business-access";
 
 export const dynamic = "force-dynamic";

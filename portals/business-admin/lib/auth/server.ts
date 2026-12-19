@@ -1,6 +1,26 @@
-import { createNeonAuth } from "@neondatabase/auth/next/server";
-const baseUrl = process.env.NEON_AUTH_BASE_URL;
-const cookieSecret = process.env.NEON_AUTH_COOKIE_SECRET;
-if (!baseUrl) throw new Error("NEON_AUTH_BASE_URL is not configured");
-if (!cookieSecret || cookieSecret.length < 32) throw new Error("NEON_AUTH_COOKIE_SECRET must contain at least 32 characters");
-export const auth = createNeonAuth({ baseUrl, cookies: { secret: cookieSecret } });
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+
+export async function createAuthServerClient() {
+  const cookieStore = await cookies();
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            );
+          } catch {
+            // Server Components cannot write cookies; proxy.ts refreshes sessions.
+          }
+        },
+      },
+    }
+  );
+}

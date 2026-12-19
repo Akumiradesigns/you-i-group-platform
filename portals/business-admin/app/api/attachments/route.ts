@@ -130,7 +130,7 @@ export async function GET(request: Request) {
       const url = await getSignedUrl(ctx.bucket.client, new GetObjectCommand({ Bucket: ctx.bucket.bucket, Key: String(rows[0].storageKey) }), { expiresIn: 300 });
       return NextResponse.json({ attachment: { ...rows[0], downloadUrl: url } });
     }
-    return NextResponse.json({ attachments: rows.map(({ storageKey, ...row }) => row) });
+    return NextResponse.json({ attachments: rows.map((attachment: Record<string, unknown>) => { const { storageKey: _storageKey, ...row } = attachment; return row; }) });
   } catch (error) {
     console.error("Shared attachment list/download failed", error);
     return NextResponse.json({ error: "Unable to load this file." }, { status: 500 });
