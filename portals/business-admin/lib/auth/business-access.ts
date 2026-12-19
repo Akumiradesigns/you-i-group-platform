@@ -1,4 +1,4 @@
-import postgres from "postgres";
+import { neon } from "@/lib/db/neon-compat";
 import { createAuthServerClient } from "@/lib/auth/server";
 
 export type BusinessAccess = {
@@ -21,28 +21,26 @@ export async function getBusinessAccess(): Promise<BusinessAccessResult> {
 
   const configured = (process.env.PORTAL_GROUP_ADMIN_EMAILS || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
   const isGroupAdmin = (configured.length ? configured : [bootstrapGroupOwnerEmail]).includes(email);
-  const sql = postgres(process.env.DATABASE_URL, { max: 1, prepare: false });
-  try {
-    if (isGroupAdmin) {
-      const rows = await sql`SELECT "id", "slug", "name" FROM public."Business" WHERE "isActive" = true ORDER BY "name" ASC`;
-      return { ok: true, access: { email, isGroupAdmin: true, businesses: rows.map(row => ({
-        id: String(row.id), slug: String(row.slug), name: String(row.name), role: "GROUP_ADMIN" as const
-      })) } };
-    }
-    const rows = await sql`
-      SELECT b."id", b."slug", b."name", m."role"
-      FROM public."User" u
-      INNER JOIN public."BusinessMembership" m ON m."userId" = u."id"
-      INNER JOIN public."Business" b ON b."id" = m."businessId"
-      WHERE LOWER(u."email") = ${email} AND u."isActive" = true AND b."isActive" = true
-      ORDER BY b."name" ASC
-    `;
-    if (!rows.length) return { ok: false, status: 403, error: "This account has not been assigned access to a business." };
-    if (rows.length !== 1) return { ok: false, status: 403, error: "This login must be assigned to exactly one business. Contact the Group Owner." };
-    return { ok: true, access: { email, isGroupAdmin: false, businesses: rows.map(row => ({
-      id: String(row.id), slug: String(row.slug), name: String(row.name), role: String(row.role) as "BUSINESS_ADMIN" | "STAFF"
+  const sql = neon(process.env.DATABASE_URL);
+  if (isGroupAdmin) {
+    const rows = await sql`SELECT "id", "slug", "name" FROM public."Business" WHERE "isActive" = true ORDER BY "name" ASC`;
+    return { ok: true, access: { email, isGroupAdmin: true, businesses: rows.map(row => ({
+      id: String(row.id), slug: String(row.slug), name: String(row.name), role: "GROUP_ADMIN" as const
     })) } };
-  } finally { await sql.end({ timeout: 5 }); }
+  }
+  const rows = await sql`
+    SELECT b."id", b."slug", b."name", m."role"
+    FROM public."User" u
+    INNER JOIN public."BusinessMembership" m ON m."userId" = u."id"
+    INNER JOIN public."Business" b ON b."id" = m."businessId"
+    WHERE LOWER(u."email") = ${email} AND u."isActive" = true AND b."isActive" = true
+    ORDER BY b."name" ASC
+  `;
+  if (!rows.length) return { ok: false, status: 403, error: "This account has not been assigned access to a business." };
+  if (rows.length !== 1) return { ok: false, status: 403, error: "This login must be assigned to exactly one business. Contact the Group Owner." };
+  return { ok: true, access: { email, isGroupAdmin: false, businesses: rows.map(row => ({
+    id: String(row.id), slug: String(row.slug), name: String(row.name), role: String(row.role) as "BUSINESS_ADMIN" | "STAFF"
+  })) } };
 }
 export async function getBusinessForSlug(slug: string) {
   const result = await getBusinessAccess();

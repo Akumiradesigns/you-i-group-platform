@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { neon } from "@neondatabase/serverless";
+import { neon } from "@/lib/db/neon-compat";
 import SignOutButton from "./sign-out-button";
 import { getBusinessAccess } from "@/lib/auth/business-access";
 import AutosManagementWorkspace from "./autos-management-workspace";
