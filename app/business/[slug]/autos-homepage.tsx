@@ -1256,8 +1256,18 @@ export default function AutosHomepage() {
             min-height:732px!important;
             padding-bottom:0!important;
             margin-bottom:0!important;
-            background:transparent!important;
+            background-color:#090b0e!important;
+            background-image:url("/autos-media/mercedes-hero-fire.PNG")!important;
+            background-position:center center!important;
+            background-size:cover!important;
+            background-repeat:no-repeat!important;
             box-shadow:none!important;
+          }
+          /* The hero itself now owns the Mercedes image on tablet. This prevents
+             the slide image box from ending early and exposing the dark fallback. */
+          .autos-fresh .af-slide-picture-first,
+          .autos-fresh .af-slide-image-first{
+            display:none!important;
           }
           .autos-fresh .af-slides{
             top:0!important;
