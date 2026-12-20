@@ -1229,51 +1229,28 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-prev{left:-19px}
           .autos-fresh .af-catalogue-next{right:-19px}
         }
-        /* Restore the original shared/mobile hero cascade. Tablet overrides follow separately. */
-        .autos-fresh .af-hero,
-        .autos-fresh .af-slides,
-        .autos-fresh .af-slide{
-          background:transparent!important;
-        }
-        .autos-fresh .af-slide-image-first,
-        .autos-fresh .af-slide-image-second{
-          inset:0!important;
-          width:100%!important;
-          height:100%!important;
-          max-width:none!important;
-          max-height:none!important;
-          object-fit:fill!important;
-          object-position:center center!important;
-          background:transparent!important;
-        }
-        .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
-        
-        /* Tablet only: keep the original Mercedes image element as the photo layer.
-           Cover preserves the vehicle's proportions; the image itself fills the hero
-           behind the two cards, rather than stretching a CSS background or exposing black. */
+        /* Tablet hero rebuilt independently: one undistorted image layer,
+           with both white market cards sitting inside the same image frame. */
         @media(min-width:721px) and (max-width:1024px){
           .autos-fresh .af-hero{
-            height:calc(min(760px,calc(100svh - 168px)) + 152px)!important;
-            min-height:732px!important;
-            padding-bottom:0!important;
+            height:min(820px,calc(100svh - 92px))!important;
+            min-height:650px!important;
             margin-bottom:0!important;
+            padding-bottom:0!important;
+            overflow:visible!important;
             background:#090b0e!important;
-            box-shadow:none!important;
           }
           .autos-fresh .af-slides{
-            top:0!important;
-            right:0!important;
-            bottom:0!important;
-            left:0!important;
+            position:absolute!important;
+            inset:0!important;
             overflow:hidden!important;
             background:transparent!important;
           }
           .autos-fresh .af-slide{
-            top:0!important;
-            right:0!important;
-            bottom:0!important;
-            left:0!important;
-            padding:138px clamp(40px,9vw,138px) 145px!important;
+            position:absolute!important;
+            inset:0!important;
+            padding:138px clamp(28px,6vw,70px) 190px!important;
+            overflow:hidden!important;
             background:transparent!important;
           }
           .autos-fresh .af-slide-picture-first{
@@ -1284,7 +1261,8 @@ export default function AutosHomepage() {
             height:100%!important;
             z-index:0!important;
           }
-          .autos-fresh .af-slide-image-first{
+          .autos-fresh .af-slide-image-first,
+          .autos-fresh .af-slide-image-second{
             position:absolute!important;
             inset:0!important;
             display:block!important;
@@ -1297,29 +1275,30 @@ export default function AutosHomepage() {
             background:transparent!important;
           }
           .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
-          .autos-fresh .af-slide-image-second{
-            position:absolute!important;
-            inset:0!important;
-            display:block!important;
-            width:100%!important;
-            height:100%!important;
-            max-width:none!important;
-            max-height:none!important;
-            object-fit:cover!important;
-            object-position:center 62%!important;
-            background:transparent!important;
-          }
           .autos-fresh .af-market-panels{
+            left:50%!important;
+            right:auto!important;
             bottom:0!important;
-            margin-bottom:0!important;
-            background:transparent!important;
+            top:auto!important;
+            width:min(1040px,calc(100% - 64px))!important;
+            margin:0!important;
+            grid-template-columns:1fr 1fr!important;
+            border-radius:4px!important;
+            background:#fff!important;
+            box-shadow:0 12px 28px #00000012!important;
           }
           .autos-fresh .af-market-card{
-            background:rgba(255,255,255,.52)!important;
-            backdrop-filter:blur(1px);
+            min-height:144px!important;
+            padding:20px 24px!important;
+            background:#fff!important;
+            backdrop-filter:none!important;
+          }
+          .autos-fresh .af-market-card+.af-market-card{
+            border-top:0!important;
+            border-left:1px solid #e9e9e9!important;
           }
         }
-        /* Preserve the exact pre-existing mobile hero/card layout. */
+        /* Keep the already-approved mobile presentation unchanged. */
         @media(max-width:720px){
           .autos-fresh .af-hero{
             padding-bottom:0!important;
@@ -1328,15 +1307,12 @@ export default function AutosHomepage() {
           }
           .autos-fresh .af-slides,
           .autos-fresh .af-slide{background:transparent!important}
+          .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
           .autos-fresh .af-market-panels{
             bottom:-148px!important;
             margin-bottom:0!important;
           }
-          .autos-fresh .af-slide-image-first{
-            object-fit:contain!important;
-            object-position:center center!important;
-            background:transparent!important;
-          }
+          .autos-fresh .af-slide-image-first,
           .autos-fresh .af-slide-image-second{
             object-fit:contain!important;
             object-position:center center!important;
