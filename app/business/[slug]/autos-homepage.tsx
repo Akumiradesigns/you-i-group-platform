@@ -306,7 +306,7 @@ export default function AutosHomepage() {
           { title: "Consign", image: "/autos-media/consign.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/consign" }
         ].map((item) => (
           <a className="ae-pathway-card" href={item.href} key={item.title} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined}>
-            <img src={item.image} alt={item.alt} style={item.title === "Consign" ? { objectFit: "contain", objectPosition: "center", transform: "none" } : undefined} />
+            <img src={item.image} alt={item.alt} className={item.title === "Consign" ? "ae-consign-image" : undefined} />
             <span>{item.title}</span>
           </a>
         ))}
@@ -1311,6 +1311,7 @@ export default function AutosHomepage() {
           .autos-fresh .af-footer-links a { font-size:13px!important; }
         }
         @media (min-width:721px) and (max-width:1366px) and (hover:none) and (pointer:coarse) and (orientation:portrait) {
+          .autos-fresh .ae-pathway-card img.ae-consign-image { object-fit:contain!important; object-position:center!important; transform:none!important; }
           .autos-fresh .af-hero { height:clamp(760px,92svh,900px)!important; min-height:760px!important; }
           .autos-fresh .af-slide { padding:135px 6vw 220px!important; align-items:flex-start!important; }
           .autos-fresh .af-copy { max-width:70vw!important; margin-top:7vh!important; }
