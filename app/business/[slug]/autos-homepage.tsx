@@ -1229,74 +1229,107 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-prev{left:-19px}
           .autos-fresh .af-catalogue-next{right:-19px}
         }
-        /* Tablet hero rebuilt independently: one undistorted image layer,
-           with both white market cards sitting inside the same image frame. */
-        @media(min-width:721px) and (max-width:1024px){
-          .autos-fresh .af-hero{
-            height:min(820px,calc(100svh - 92px))!important;
-            min-height:650px!important;
-            margin-bottom:0!important;
-            padding-bottom:0!important;
-            overflow:visible!important;
-            background:#090b0e!important;
+        /* Dedicated tablet system: independently compose portrait and landscape.
+           All rules are tablet-scoped; mobile and desktop styles remain untouched. */
+        @media (min-width:721px) and (max-width:1024px) {
+          .autos-fresh { overflow-x:hidden!important; }
+          .autos-fresh .af-top {
+            position:fixed!important; height:82px!important; padding:0 30px!important;
+            display:flex!important; align-items:center!important; gap:20px!important;
           }
-          .autos-fresh .af-slides{
-            position:absolute!important;
-            inset:0!important;
-            overflow:hidden!important;
-            background:transparent!important;
+          .autos-fresh .af-wordmark-main { font-size:26px!important; }
+          .autos-fresh .af-wordmark-sub { font-size:7px!important; letter-spacing:2px!important; }
+          .autos-fresh .af-nav { gap:clamp(12px,1.8vw,20px)!important; font-size:10px!important; letter-spacing:1px!important; }
+          .autos-fresh .af-group-home { padding:9px 10px!important; margin:0!important; font-size:9px!important; letter-spacing:.8px!important; }
+          .autos-fresh .af-hero {
+            position:relative!important; height:clamp(700px,calc(100svh - 82px),850px)!important;
+            min-height:700px!important; margin:0 0 0!important; padding:0!important;
+            overflow:visible!important; isolation:isolate!important; background:#090b0e!important;
           }
-          .autos-fresh .af-slide{
-            position:absolute!important;
-            inset:0!important;
-            padding:138px clamp(28px,6vw,70px) 190px!important;
-            overflow:hidden!important;
-            background:transparent!important;
+          .autos-fresh .af-slides { position:absolute!important; inset:0!important; overflow:hidden!important; background:#090b0e!important; }
+          .autos-fresh .af-slide {
+            position:absolute!important; inset:0!important; display:flex!important; align-items:center!important;
+            padding:125px 7vw 205px!important; overflow:hidden!important; background:transparent!important;
           }
-          .autos-fresh .af-slide-picture-first{
-            position:absolute!important;
-            inset:0!important;
-            display:block!important;
-            width:100%!important;
-            height:100%!important;
-            z-index:0!important;
+          .autos-fresh .af-slide-picture,
+          .autos-fresh .af-slide-picture-first {
+            position:absolute!important; inset:0!important; display:block!important;
+            width:100%!important; height:100%!important; overflow:hidden!important; z-index:0!important;
           }
+          .autos-fresh .af-slide-image,
           .autos-fresh .af-slide-image-first,
-          .autos-fresh .af-slide-image-second{
-            position:absolute!important;
-            inset:0!important;
-            display:block!important;
-            width:100%!important;
-            height:100%!important;
-            max-width:none!important;
-            max-height:none!important;
-            object-fit:cover!important;
-            object-position:center 48%!important;
-            background:transparent!important;
+          .autos-fresh .af-slide-image-second {
+            position:absolute!important; inset:0!important; display:block!important;
+            width:100%!important; height:100%!important; max-width:none!important; max-height:none!important;
+            object-fit:cover!important; object-position:center 48%!important; background:transparent!important;
           }
-          .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
-          .autos-fresh .af-market-panels{
-            left:50%!important;
-            right:auto!important;
-            bottom:0!important;
-            top:auto!important;
-            width:min(1040px,calc(100% - 64px))!important;
-            margin:0!important;
-            grid-template-columns:1fr 1fr!important;
-            border-radius:4px!important;
-            background:#fff!important;
-            box-shadow:0 12px 28px #00000012!important;
+          .autos-fresh .af-slide-shade { position:absolute!important; inset:0!important; z-index:1!important; }
+          .autos-fresh .af-copy { z-index:2!important; max-width:58vw!important; }
+          .autos-fresh .af-eyebrow { font-size:9px!important; letter-spacing:2px!important; margin-bottom:18px!important; }
+          .autos-fresh .af-copy h1 { font-size:clamp(48px,6vw,68px)!important; line-height:1.04!important; margin-bottom:18px!important; }
+          .autos-fresh .af-description { max-width:430px!important; font-size:14px!important; line-height:1.65!important; margin-bottom:24px!important; }
+          .autos-fresh .af-primary,.autos-fresh .af-secondary { min-height:46px!important; padding:0 17px!important; gap:16px!important; font-size:10px!important; }
+          .autos-fresh .af-indicators { left:7vw!important; bottom:190px!important; z-index:5!important; }
+          .autos-fresh .af-market-panels {
+            position:absolute!important; z-index:8!important; left:50%!important; right:auto!important;
+            top:auto!important; bottom:0!important; transform:translateX(-50%)!important;
+            width:calc(100% - 9vw)!important; max-width:1040px!important;
+            display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+            border-radius:3px!important; overflow:hidden!important; background:#fff!important;
+            box-shadow:0 12px 34px #0002!important; margin:0!important;
           }
-          .autos-fresh .af-market-card{
-            min-height:144px!important;
-            padding:20px 24px!important;
-            background:#fff!important;
-            backdrop-filter:none!important;
+          .autos-fresh .af-market-card {
+            min-width:0!important; min-height:150px!important; padding:20px 22px!important;
+            display:flex!important; align-items:center!important; justify-content:center!important;
+            background:#fff!important; backdrop-filter:none!important;
           }
-          .autos-fresh .af-market-card+.af-market-card{
-            border-top:0!important;
-            border-left:1px solid #e9e9e9!important;
-          }
+          .autos-fresh .af-market-card+.af-market-card { border-top:0!important; border-left:1px solid #e7e7e7!important; }
+          .autos-fresh .af-market-text { gap:9px!important; width:100%!important; }
+          .autos-fresh .af-market-card small { font-size:9px!important; letter-spacing:1.4px!important; }
+          .autos-fresh .af-market-card strong { font-size:clamp(16px,1.7vw,20px)!important; line-height:1.3!important; }
+          .autos-fresh .af-market-action { min-width:0!important; min-height:36px!important; padding:8px 11px!important; font-size:10px!important; }
+          .autos-fresh .af-catalogue { padding:68px 5vw 60px!important; }
+          .autos-fresh .af-model-heading { margin:0 0 48px!important; }
+          .autos-fresh .af-model-heading h2 { font-size:clamp(34px,4vw,46px)!important; }
+          .autos-fresh .af-catalogue-carousel { gap:22px!important; padding:0 5vw 12px!important; }
+          .autos-fresh .af-catalogue-slide { flex:0 0 min(82vw,900px)!important; }
+          .autos-fresh .af-catalogue-image { aspect-ratio:1.55!important; }
+          .autos-fresh .af-catalogue-details { padding:30px 12px 0!important; }
+          .autos-fresh .af-catalogue-details h3 { font-size:23px!important; }
+          .autos-fresh .af-video { height:clamp(390px,52vw,540px)!important; }
+          .autos-fresh .ae-image-panel { height:clamp(520px,66vw,700px)!important; min-height:520px!important; }
+          .autos-fresh .ae-panel-copy { left:6vw!important; bottom:7vw!important; max-width:48vw!important; }
+          .autos-fresh .ae-panel-copy h2 { font-size:clamp(38px,4.5vw,54px)!important; }
+          .autos-fresh .ae-financing { height:clamp(500px,60vw,650px)!important; min-height:500px!important; }
+          .autos-fresh .ae-financing-copy { left:6vw!important; bottom:6vw!important; max-width:48vw!important; }
+          .autos-fresh .ae-pathways { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:12px!important; padding:16px 2vw!important; }
+          .autos-fresh .ae-pathway-card { height:clamp(250px,34vw,360px)!important; }
+          .autos-fresh .ae-offers { height:clamp(500px,62vw,650px)!important; min-height:500px!important; }
+          .autos-fresh .af-footer { padding:54px 5vw 22px!important; }
+          .autos-fresh .af-footer-main { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)!important; gap:34px!important; }
+          .autos-fresh .af-footer-directory { gap:22px!important; }
+          .autos-fresh .af-footer-links a { font-size:13px!important; }
+        }
+        @media (min-width:721px) and (max-width:1024px) and (orientation:portrait) {
+          .autos-fresh .af-hero { height:clamp(760px,92svh,900px)!important; min-height:760px!important; }
+          .autos-fresh .af-slide { padding:135px 6vw 220px!important; align-items:flex-start!important; }
+          .autos-fresh .af-copy { max-width:70vw!important; margin-top:7vh!important; }
+          .autos-fresh .af-copy h1 { font-size:clamp(48px,7.2vw,66px)!important; }
+          .autos-fresh .af-market-panels { width:calc(100% - 7vw)!important; }
+          .autos-fresh .af-market-card { min-height:164px!important; padding:18px!important; }
+          .autos-fresh .af-catalogue-slide { flex-basis:88vw!important; }
+          .autos-fresh .ae-pathways { grid-template-columns:1fr 1fr!important; }
+          .autos-fresh .ae-pathway-card:last-child { grid-column:1 / -1!important; height:300px!important; }
+        }
+        @media (min-width:721px) and (max-width:1024px) and (orientation:landscape) {
+          .autos-fresh .af-hero { height:clamp(650px,calc(100svh - 82px),760px)!important; min-height:650px!important; }
+          .autos-fresh .af-slide { padding:112px 6vw 190px!important; }
+          .autos-fresh .af-copy { max-width:52vw!important; }
+          .autos-fresh .af-copy h1 { font-size:clamp(44px,5vw,60px)!important; }
+          .autos-fresh .af-market-panels { width:calc(100% - 8vw)!important; }
+          .autos-fresh .af-market-card { min-height:132px!important; padding:16px 20px!important; }
+          .autos-fresh .af-catalogue-slide { flex-basis:78vw!important; }
+          .autos-fresh .ae-pathways { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
         }
         /* Keep the already-approved mobile presentation unchanged. */
         @media(max-width:720px){
