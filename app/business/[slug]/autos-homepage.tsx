@@ -1275,7 +1275,11 @@ export default function AutosHomepage() {
             bottom:0!important;
             left:0!important;
             overflow:hidden!important;
-            background:transparent!important;
+            background-color:transparent!important;
+            background-image:url("/autos-media/mercedes-hero-fire.PNG")!important;
+            background-position:center center!important;
+            background-size:100% 100%!important;
+            background-repeat:no-repeat!important;
           }
           .autos-fresh .af-slide{
             top:0!important;
