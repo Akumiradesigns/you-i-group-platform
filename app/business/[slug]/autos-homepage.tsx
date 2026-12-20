@@ -1226,23 +1226,42 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-prev{left:-19px}
           .autos-fresh .af-catalogue-next{right:-19px}
         }
-        /* Desktop Autos hero: preserve full supplied photographs and eliminate the dark cutoff above the market cards. */
-        @media(min-width:721px){
-          .autos-fresh .af-hero,
+        /* Autos hero: show each supplied photo edge-to-edge without letterboxing,
+           and keep the overlapping white market cards flush with the hero on every screen. */
+        .autos-fresh .af-hero,
+        .autos-fresh .af-slides,
+        .autos-fresh .af-slide{
+          background:transparent!important;
+        }
+        .autos-fresh .af-slide-image-first,
+        .autos-fresh .af-slide-image-second{
+          inset:0!important;
+          width:100%!important;
+          height:100%!important;
+          max-width:none!important;
+          max-height:none!important;
+          object-fit:fill!important;
+          object-position:center center!important;
+          background:transparent!important;
+        }
+        .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
+        @media(max-width:1024px){
+          .autos-fresh .af-hero{
+            padding-bottom:0!important;
+            margin-bottom:148px!important;
+            background:#fff!important;
+          }
           .autos-fresh .af-slides,
-          .autos-fresh .af-slide{background:#080b10!important}
+          .autos-fresh .af-slide{background:transparent!important}
+          .autos-fresh .af-market-panels{
+            bottom:-148px!important;
+            margin-bottom:0!important;
+          }
           .autos-fresh .af-slide-image-first,
           .autos-fresh .af-slide-image-second{
-            inset:0!important;
-            width:100%!important;
-            height:100%!important;
-            max-width:none!important;
-            max-height:none!important;
-            object-fit:contain!important;
-            object-position:center center!important;
-            background:#080b10!important;
+            object-fit:fill!important;
+            background:transparent!important;
           }
-          .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
         }
 
         /* Autos header refinement: align desktop navigation and give the mobile menu a clean, deliberate control and dropdown. */
