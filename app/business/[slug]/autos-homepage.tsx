@@ -1299,8 +1299,8 @@ export default function AutosHomepage() {
             background:transparent!important;
           }
           .autos-fresh .af-market-card{
-            background:rgba(255,255,255,.84)!important;
-            backdrop-filter:blur(2px);
+            background:rgba(255,255,255,.52)!important;
+            backdrop-filter:blur(1px);
           }
         }
         /* Preserve the exact pre-existing mobile hero/card layout. */
