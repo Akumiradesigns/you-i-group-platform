@@ -27,7 +27,7 @@ const slides = [
     eyebrow: "YOU & I AUTOS  •  VEHICLE SOURCING, SUPPLY & RENTAL",
     title: <>Find the right car.<br /><em>Make your next move.</em></>,
     copy: "Vehicle sourcing, supply and rental services, alongside a carefully presented vehicle marketplace.",
-    image: `${MEDIA_BASE}mercedes-hero-blue-original.PNG`,
+    image: `${MEDIA_BASE}mercedes-benz.jpg.PNG`,
     primary: "Explore Services",
     primaryHref: "#autos-service-page",
     secondary: "Browse Vehicles",
@@ -173,7 +173,6 @@ export default function AutosHomepage() {
             <article className={`${index === slide ? "af-slide active" : "af-slide"}${index === 0 ? " af-slide-first" : ""}`} key={`${item.eyebrow}-${index}`} aria-hidden={index !== slide}>
 {index === 1 ? (
   <picture className="af-slide-picture">
-    <source media="(max-width: 720px)" srcSet={`${MEDIA_BASE}mercedes-hero-blue-portrait.webp`} />
     <img className="af-slide-image af-slide-image-second" src={item.image} alt="Mercedes-Benz in a blue-lit showroom" loading="eager" fetchPriority="high" decoding="sync" />
   </picture>
 ) : (
