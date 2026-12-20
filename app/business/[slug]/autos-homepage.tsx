@@ -1252,6 +1252,8 @@ export default function AutosHomepage() {
            The image keeps its natural proportions; cover crops excess edges instead of stretching. */
         @media(min-width:721px) and (max-width:1024px){
           .autos-fresh .af-hero{
+            height:min(760px,calc(100svh - 168px))!important;
+            min-height:580px!important;
             padding-bottom:0!important;
             margin-bottom:152px!important;
             background:#090b0e!important;
