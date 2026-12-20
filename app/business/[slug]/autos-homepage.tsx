@@ -1248,15 +1248,15 @@ export default function AutosHomepage() {
         }
         .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
         
-        /* Tablet hero: one continuous image layer behind the overlapping market cards.
-           The image keeps its natural proportions; cover crops excess edges instead of stretching. */
+        /* Tablet hero: carry the Mercedes photograph continuously behind the banner.
+           Keep the photo visible through the banner cards; no black fallback panels. */
         @media(min-width:721px) and (max-width:1024px){
           .autos-fresh .af-hero{
             height:min(760px,calc(100svh - 168px))!important;
             min-height:580px!important;
             padding-bottom:0!important;
             margin-bottom:152px!important;
-            background:#090b0e!important;
+            background:transparent!important;
             box-shadow:none!important;
           }
           .autos-fresh .af-slides{
@@ -1265,7 +1265,7 @@ export default function AutosHomepage() {
             bottom:-152px!important;
             left:0!important;
             overflow:hidden!important;
-            background:#090b0e!important;
+            background:transparent!important;
           }
           .autos-fresh .af-slide{
             top:0!important;
@@ -1273,7 +1273,7 @@ export default function AutosHomepage() {
             bottom:0!important;
             left:0!important;
             padding:138px clamp(40px,9vw,138px) 145px!important;
-            background:#090b0e!important;
+            background:transparent!important;
           }
           .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
           .autos-fresh .af-slide-image-first,
@@ -1289,18 +1289,18 @@ export default function AutosHomepage() {
             max-width:none!important;
             max-height:none!important;
             object-fit:cover!important;
-            background:#090b0e!important;
+            background:transparent!important;
           }
-          .autos-fresh .af-slide-image-first{
-            object-position:center 48%!important;
-          }
-          .autos-fresh .af-slide-image-second{
-            object-position:center 62%!important;
-            background:#080b10!important;
-          }
+          .autos-fresh .af-slide-image-first{object-position:center 48%!important}
+          .autos-fresh .af-slide-image-second{object-position:center 62%!important}
           .autos-fresh .af-market-panels{
             bottom:-152px!important;
             margin-bottom:0!important;
+            background:#fff url('/autos-media/mercedes-hero-fire.PNG') center 58%/cover no-repeat!important;
+          }
+          .autos-fresh .af-market-card{
+            background:rgba(255,255,255,.84)!important;
+            backdrop-filter:blur(2px);
           }
         }
         /* Preserve the exact pre-existing mobile hero/card layout. */
