@@ -305,7 +305,7 @@ export default function AutosHomepage() {
           { title: "Shop by model", image: "/autos-media/shop-by-model.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/vehicles/brands?browse=all" },
           { title: "Consign", image: "/autos-media/consign.png.PNG", alt: "Vehicle from the You & I Autos collection", href: "/business/autos/consign" }
         ].map((item) => (
-          <a className="ae-pathway-card" href={item.href} key={item.title} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined}>
+          <a className={item.title === "Consign" ? "ae-pathway-card ae-pathway-card-consign" : "ae-pathway-card"} href={item.href} key={item.title} target={item.href.startsWith("https://") ? "_blank" : undefined} rel={item.href.startsWith("https://") ? "noreferrer" : undefined}>
             <img src={item.image} alt={item.alt} className={item.title === "Consign" ? "ae-consign-image" : undefined} />
             <span>{item.title}</span>
           </a>
@@ -1311,10 +1311,52 @@ export default function AutosHomepage() {
           .autos-fresh .af-footer-links a { font-size:13px!important; }
         }
         @media (min-width:721px) and (max-width:1366px) and (hover:none) and (pointer:coarse) and (orientation:portrait) {
-          .autos-fresh .ae-pathways { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:10px!important; }
-          .autos-fresh .ae-pathway-card { height:clamp(250px,34vw,320px)!important; }
-          .autos-fresh .ae-pathway-card:last-child { grid-column:auto!important; height:clamp(250px,34vw,320px)!important; }
-          .autos-fresh .ae-pathway-card img.ae-consign-image { object-fit:cover!important; object-position:center!important; transform:none!important; }
+          .autos-fresh .ae-pathways {
+            grid-template-columns:repeat(2,minmax(0,1fr))!important;
+            gap:12px!important;
+            padding:16px 2vw!important;
+          }
+          .autos-fresh .ae-pathway-card { height:clamp(220px,30vw,280px)!important; }
+          .autos-fresh .ae-pathway-card:last-child {
+            grid-column:1 / -1!important;
+            height:clamp(230px,31vw,300px)!important;
+          }
+          .autos-fresh .ae-pathway-card-consign {
+            display:grid!important;
+            grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important;
+            align-items:stretch!important;
+            background:#111!important;
+          }
+          .autos-fresh .ae-pathway-card-consign:after { display:none!important; }
+          .autos-fresh .ae-pathway-card-consign img.ae-consign-image {
+            display:block!important;
+            grid-column:1!important;
+            grid-row:1!important;
+            width:100%!important;
+            height:100%!important;
+            min-width:0!important;
+            object-fit:cover!important;
+            object-position:center!important;
+            transform:none!important;
+          }
+          .autos-fresh .ae-pathway-card-consign span {
+            position:relative!important;
+            z-index:1!important;
+            grid-column:2!important;
+            grid-row:1!important;
+            align-self:center!important;
+            width:auto!important;
+            left:auto!important;
+            bottom:auto!important;
+            padding:24px clamp(18px,3vw,42px)!important;
+            transform:none!important;
+            text-align:left!important;
+            font-family:Georgia,"Times New Roman",serif!important;
+            font-size:clamp(24px,3.3vw,40px)!important;
+            line-height:1.15!important;
+            letter-spacing:.02em!important;
+            color:#fff!important;
+          }
           .autos-fresh .af-hero { height:clamp(760px,92svh,900px)!important; min-height:760px!important; }
           .autos-fresh .af-slide { padding:135px 6vw 220px!important; align-items:flex-start!important; }
           .autos-fresh .af-copy { max-width:70vw!important; margin-top:7vh!important; }
