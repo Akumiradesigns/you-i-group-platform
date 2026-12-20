@@ -1226,26 +1226,8 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-prev{left:-19px}
           .autos-fresh .af-catalogue-next{right:-19px}
         }
-        /* Autos hero: show each supplied photo edge-to-edge without letterboxing,
-           and keep the overlapping white market cards flush with the hero on every screen. */
-        .autos-fresh .af-hero,
-        .autos-fresh .af-slides,
-        .autos-fresh .af-slide{
-          background:transparent!important;
-        }
-        .autos-fresh .af-slide-image-first,
-        .autos-fresh .af-slide-image-second{
-          inset:0!important;
-          width:100%!important;
-          height:100%!important;
-          max-width:none!important;
-          max-height:none!important;
-          object-fit:fill!important;
-          object-position:center center!important;
-          background:transparent!important;
-        }
-        .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
-        /* Tablet-only hero/card positioning. Mobile keeps its existing values below. */
+        /* Tablet hero: one continuous image layer behind the overlapping market cards.
+           The image keeps its natural proportions; cover crops excess edges instead of stretching. */
         @media(min-width:721px) and (max-width:1024px){
           .autos-fresh .af-hero{
             padding-bottom:0!important;
@@ -1254,21 +1236,41 @@ export default function AutosHomepage() {
             box-shadow:none!important;
           }
           .autos-fresh .af-slides{
-            inset:0 0 -148px!important;
+            top:0!important;
+            right:0!important;
+            bottom:-148px!important;
+            left:0!important;
             overflow:hidden!important;
             background:#090b0e!important;
           }
-          .autos-fresh .af-slide{background:#090b0e!important}
-          .autos-fresh .af-market-panels{
-            bottom:-148px!important;
-            margin-bottom:0!important;
+          .autos-fresh .af-slide{
+            top:0!important;
+            right:0!important;
+            bottom:0!important;
+            left:0!important;
+            padding:138px clamp(40px,9vw,138px) 145px!important;
+            background:#090b0e!important;
           }
+          .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
           .autos-fresh .af-slide-image-first,
           .autos-fresh .af-slide-image-second{
+            position:absolute!important;
+            top:0!important;
+            right:0!important;
+            bottom:0!important;
+            left:0!important;
+            display:block!important;
+            width:100%!important;
             height:100%!important;
+            max-width:none!important;
+            max-height:none!important;
             object-fit:cover!important;
             object-position:center center!important;
             background:#090b0e!important;
+          }
+          .autos-fresh .af-market-panels{
+            bottom:-148px!important;
+            margin-bottom:0!important;
           }
         }
         /* Preserve the exact pre-existing mobile hero/card layout. */
