@@ -1226,6 +1226,25 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-prev{left:-19px}
           .autos-fresh .af-catalogue-next{right:-19px}
         }
+        /* Desktop Autos hero: preserve full supplied photographs and eliminate the dark cutoff above the market cards. */
+        @media(min-width:721px){
+          .autos-fresh .af-hero,
+          .autos-fresh .af-slides,
+          .autos-fresh .af-slide{background:#080b10!important}
+          .autos-fresh .af-slide-image-first,
+          .autos-fresh .af-slide-image-second{
+            inset:0!important;
+            width:100%!important;
+            height:100%!important;
+            max-width:none!important;
+            max-height:none!important;
+            object-fit:contain!important;
+            object-position:center center!important;
+            background:#080b10!important;
+          }
+          .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
+        }
+
 `}</style>
     </main>
   );
