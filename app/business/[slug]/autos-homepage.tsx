@@ -1248,26 +1248,17 @@ export default function AutosHomepage() {
         }
         .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
         
-        /* Tablet hero: carry the Mercedes photograph continuously behind the banner.
-           Keep the photo visible through the banner cards; no black fallback panels. */
+        /* Tablet only: keep the original Mercedes image element as the photo layer.
+           Cover preserves the vehicle's proportions; the image itself fills the hero
+           behind the two cards, rather than stretching a CSS background or exposing black. */
         @media(min-width:721px) and (max-width:1024px){
           .autos-fresh .af-hero{
             height:calc(min(760px,calc(100svh - 168px)) + 152px)!important;
             min-height:732px!important;
             padding-bottom:0!important;
             margin-bottom:0!important;
-            background-color:#090b0e!important;
-            background-image:url("/autos-media/mercedes-hero-fire.PNG")!important;
-            background-position:center center!important;
-            background-size:cover!important;
-            background-repeat:no-repeat!important;
+            background:#090b0e!important;
             box-shadow:none!important;
-          }
-          /* The hero itself now owns the Mercedes image on tablet. This prevents
-             the slide image box from ending early and exposing the dark fallback. */
-          .autos-fresh .af-slide-picture-first,
-          .autos-fresh .af-slide-image-first{
-            display:none!important;
           }
           .autos-fresh .af-slides{
             top:0!important;
@@ -1275,11 +1266,7 @@ export default function AutosHomepage() {
             bottom:0!important;
             left:0!important;
             overflow:hidden!important;
-            background-color:transparent!important;
-            background-image:url("/autos-media/mercedes-hero-fire.PNG")!important;
-            background-position:center center!important;
-            background-size:100% 100%!important;
-            background-repeat:no-repeat!important;
+            background:transparent!important;
           }
           .autos-fresh .af-slide{
             top:0!important;
@@ -1289,24 +1276,39 @@ export default function AutosHomepage() {
             padding:138px clamp(40px,9vw,138px) 145px!important;
             background:transparent!important;
           }
-          .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
-          .autos-fresh .af-slide-image-first,
-          .autos-fresh .af-slide-image-second{
+          .autos-fresh .af-slide-picture-first{
             position:absolute!important;
-            top:0!important;
-            right:0!important;
-            bottom:0!important;
-            left:0!important;
+            inset:0!important;
+            display:block!important;
+            width:100%!important;
+            height:100%!important;
+            z-index:0!important;
+          }
+          .autos-fresh .af-slide-image-first{
+            position:absolute!important;
+            inset:0!important;
             display:block!important;
             width:100%!important;
             height:100%!important;
             max-width:none!important;
             max-height:none!important;
             object-fit:cover!important;
+            object-position:center 48%!important;
             background:transparent!important;
           }
-          .autos-fresh .af-slide-image-first{object-position:center 48%!important}
-          .autos-fresh .af-slide-image-second{object-position:center 62%!important}
+          .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
+          .autos-fresh .af-slide-image-second{
+            position:absolute!important;
+            inset:0!important;
+            display:block!important;
+            width:100%!important;
+            height:100%!important;
+            max-width:none!important;
+            max-height:none!important;
+            object-fit:cover!important;
+            object-position:center 62%!important;
+            background:transparent!important;
+          }
           .autos-fresh .af-market-panels{
             bottom:0!important;
             margin-bottom:0!important;
@@ -1315,12 +1317,6 @@ export default function AutosHomepage() {
           .autos-fresh .af-market-card{
             background:rgba(255,255,255,.52)!important;
             backdrop-filter:blur(1px);
-          }
-          /* Keep the first Mercedes slide image hidden: the hero background is
-             the continuous photo layer behind both cards on tablet. */
-          .autos-fresh .af-slide-picture-first,
-          .autos-fresh .af-slide-image-first{
-            display:none!important;
           }
         }
         /* Preserve the exact pre-existing mobile hero/card layout. */
