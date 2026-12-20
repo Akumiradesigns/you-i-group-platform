@@ -493,6 +493,21 @@ export default function AutosHomepage() {
         .af-footer-bottom a{color:#555a61;text-align:center}
         .af-footer-bottom button{width:44px;height:44px;border:1px solid #c9c5bd;border-radius:50%;background:#fff;color:#a91624;font-size:23px;cursor:pointer;transition:all .2s ease}
         .af-footer-bottom button:hover{background:#a91624;border-color:#a91624;color:#fff}
+
+        @media(min-width:721px){
+          .af-hero{height:min(900px,calc(100svh - 92px));min-height:680px;margin-bottom:108px;overflow:visible}
+          .af-slides{inset:0;overflow:hidden}
+          .af-slide{padding:138px clamp(40px,9vw,138px) 145px}
+          .af-slide-image{object-fit:cover;object-position:center center}
+          .af-slide-image-first{object-fit:cover;object-position:center 48%;background:#090b0e}
+          .af-slide-shade{background:linear-gradient(90deg,rgba(5,7,10,.84) 0%,rgba(5,7,10,.55) 45%,rgba(5,7,10,.10) 100%)}
+          .af-copy{max-width:720px}
+          .af-copy h1{font-size:clamp(58px,6.2vw,88px);line-height:1.02}
+          .af-market-panels{width:min(1040px,calc(100% - 96px));grid-template-columns:1fr 1fr;bottom:-108px;border-radius:4px}
+          .af-market-card{min-height:152px;padding:22px 28px}
+          .af-market-card+.af-market-card{border-top:0;border-left:1px solid #e9e9e9}
+          .af-market-card strong{max-width:390px;font-size:clamp(18px,1.6vw,22px)}
+        }
         @media(max-width:720px){
           .af-hero{height:min(820px,90svh);min-height:700px;margin-bottom:148px}
           .af-top{height:76px;padding:0 20px}
