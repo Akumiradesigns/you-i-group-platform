@@ -1335,8 +1335,9 @@ export default function AutosHomepage() {
             width:100%!important;
             height:100%!important;
             min-width:0!important;
-            object-fit:cover!important;
+            object-fit:contain!important;
             object-position:center!important;
+            background:#111!important;
             transform:none!important;
           }
           .autos-fresh .ae-pathway-card-consign span {
