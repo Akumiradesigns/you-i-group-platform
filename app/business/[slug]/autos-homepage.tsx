@@ -1226,12 +1226,12 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-prev{left:-19px}
           .autos-fresh .af-catalogue-next{right:-19px}
         }
-        /* Autos hero: show each supplied photo edge-to-edge without letterboxing,
-           and keep the overlapping white market cards flush with the hero on every screen. */
+        /* Autos hero: preserve the supplied car photos' proportions and extend
+           the actual hero image behind the overlapping market cards on tablet/mobile. */
         .autos-fresh .af-hero,
         .autos-fresh .af-slides,
         .autos-fresh .af-slide{
-          background:transparent!important;
+          background:#090b0e!important;
         }
         .autos-fresh .af-slide-image-first,
         .autos-fresh .af-slide-image-second{
@@ -1240,27 +1240,35 @@ export default function AutosHomepage() {
           height:100%!important;
           max-width:none!important;
           max-height:none!important;
-          object-fit:fill!important;
+          object-fit:cover!important;
           object-position:center center!important;
-          background:transparent!important;
+          background:#090b0e!important;
         }
         .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
         @media(max-width:1024px){
           .autos-fresh .af-hero{
             padding-bottom:0!important;
             margin-bottom:148px!important;
-            background:#fff!important;
+            background:#090b0e!important;
           }
-          .autos-fresh .af-slides,
-          .autos-fresh .af-slide{background:transparent!important}
+          .autos-fresh .af-slides{
+            inset:0 0 -148px!important;
+            overflow:visible!important;
+            background:#090b0e!important;
+          }
+          .autos-fresh .af-slide{
+            bottom:-148px!important;
+            background:#090b0e!important;
+          }
           .autos-fresh .af-market-panels{
             bottom:-148px!important;
             margin-bottom:0!important;
           }
           .autos-fresh .af-slide-image-first,
           .autos-fresh .af-slide-image-second{
-            object-fit:fill!important;
-            background:transparent!important;
+            object-fit:cover!important;
+            object-position:center center!important;
+            background:#090b0e!important;
           }
         }
 
