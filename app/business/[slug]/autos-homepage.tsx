@@ -1311,7 +1311,10 @@ export default function AutosHomepage() {
           .autos-fresh .af-footer-links a { font-size:13px!important; }
         }
         @media (min-width:721px) and (max-width:1366px) and (hover:none) and (pointer:coarse) and (orientation:portrait) {
-          .autos-fresh .ae-pathway-card img.ae-consign-image { object-fit:contain!important; object-position:center!important; transform:none!important; }
+          .autos-fresh .ae-pathways { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:10px!important; }
+          .autos-fresh .ae-pathway-card { height:clamp(250px,34vw,320px)!important; }
+          .autos-fresh .ae-pathway-card:last-child { grid-column:auto!important; height:clamp(250px,34vw,320px)!important; }
+          .autos-fresh .ae-pathway-card img.ae-consign-image { object-fit:cover!important; object-position:center!important; transform:none!important; }
           .autos-fresh .af-hero { height:clamp(760px,92svh,900px)!important; min-height:760px!important; }
           .autos-fresh .af-slide { padding:135px 6vw 220px!important; align-items:flex-start!important; }
           .autos-fresh .af-copy { max-width:70vw!important; margin-top:7vh!important; }
