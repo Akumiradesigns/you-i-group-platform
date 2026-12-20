@@ -1250,19 +1250,24 @@ export default function AutosHomepage() {
           .autos-fresh .af-hero{
             padding-bottom:0!important;
             margin-bottom:148px!important;
-            background:#fff!important;
-            box-shadow:0 148px 0 #fff!important;
+            background:#090b0e!important;
+            box-shadow:none!important;
           }
-          .autos-fresh .af-slides,
-          .autos-fresh .af-slide{background:transparent!important}
+          .autos-fresh .af-slides{
+            inset:0 0 -148px!important;
+            overflow:hidden!important;
+            background:#090b0e!important;
+          }
+          .autos-fresh .af-slide{background:#090b0e!important}
           .autos-fresh .af-market-panels{
             bottom:-148px!important;
             margin-bottom:0!important;
           }
           .autos-fresh .af-slide-image-first,
           .autos-fresh .af-slide-image-second{
+            height:calc(100% + 148px)!important;
             object-fit:cover!important;
-            background:transparent!important;
+            background:#090b0e!important;
           }
         }
         /* Preserve the exact pre-existing mobile hero/card layout. */
