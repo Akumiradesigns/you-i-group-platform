@@ -1300,7 +1300,7 @@ export default function AutosHomepage() {
           .autos-fresh .af-hero{
             padding-bottom:0!important;
             margin-bottom:148px!important;
-            background:#fff!important;
+            background:#0b0c0e!important;
           }
           .autos-fresh .af-slides,
           .autos-fresh .af-slide{background:transparent!important}
