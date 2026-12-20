@@ -17,7 +17,7 @@ const slides = [
     eyebrow: "YOU & I AUTOS  •  DRIVE YOUR DREAM WITH CONFIDENCE",
     title: <>Drive your dream.<br /><em>With confidence.</em></>,
     copy: "Find the vehicle that moves you. We make sourcing, buying and renting easier.",
-    image: `${MEDIA_BASE}mercedes-hero-fire-portrait.PNG`,
+    image: `${MEDIA_BASE}mercedes-hero-fire.PNG`,
     primary: "Book A Test Drive",
     primaryHref: "https://wa.me/2349162534308?text=Hello%20You%20%26%20I%20Autos%2C%20I%20would%20like%20to%20book%20a%20test%20drive.",
     secondary: "Explore Vehicles",
