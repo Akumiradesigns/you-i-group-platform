@@ -1265,8 +1265,9 @@ export default function AutosHomepage() {
           }
           .autos-fresh .af-slide-image-first,
           .autos-fresh .af-slide-image-second{
-            height:calc(100% + 148px)!important;
+            height:100%!important;
             object-fit:cover!important;
+            object-position:center center!important;
             background:#090b0e!important;
           }
         }
