@@ -1296,7 +1296,7 @@ export default function AutosHomepage() {
           .autos-fresh .af-market-panels{
             bottom:-152px!important;
             margin-bottom:0!important;
-            background:#fff url('/autos-media/mercedes-hero-fire.PNG') center 58%/cover no-repeat!important;
+            background:#fff!important;
           }
           .autos-fresh .af-market-card{
             background:rgba(255,255,255,.84)!important;
