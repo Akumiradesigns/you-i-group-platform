@@ -1245,6 +1245,36 @@ export default function AutosHomepage() {
           .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
         }
 
+        /* Autos header refinement: align desktop navigation and give the mobile menu a clean, deliberate control and dropdown. */
+        .autos-fresh .af-top{gap:clamp(14px,2vw,30px)}
+        .autos-fresh .af-wordmark{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;line-height:1}
+        .autos-fresh .af-wordmark-main{font-family:Georgia,"Times New Roman",serif;font-size:clamp(23px,2vw,29px);letter-spacing:2px;color:#fff}
+        .autos-fresh .af-wordmark-main i{color:#c9a65c;font-style:normal}
+        .autos-fresh .af-wordmark-sub{font-size:8px;letter-spacing:2.5px;font-weight:700;color:#d8d8d8}
+        .autos-fresh .af-nav{gap:clamp(16px,2.1vw,30px);white-space:nowrap}
+        .autos-fresh .af-nav a{transition:color .2s ease,opacity .2s ease}
+        .autos-fresh .af-nav a:hover{color:#e2c17b!important;opacity:1}
+        @media(min-width:721px){
+          .autos-fresh .af-wordmark{order:1}
+          .autos-fresh .af-nav{order:2;margin-left:auto}
+          .autos-fresh .af-group-home{order:3;margin-left:0;margin-right:0;flex:0 0 auto}
+          .autos-fresh .af-menu{display:none!important}
+          .autos-fresh .af-nav-group{padding:9px 12px}
+        }
+        @media(max-width:720px){
+          .autos-fresh .af-top{gap:10px}
+          .autos-fresh .af-wordmark{min-width:0}
+          .autos-fresh .af-wordmark-main{font-size:24px;letter-spacing:1.7px}
+          .autos-fresh .af-wordmark-sub{font-size:7px;letter-spacing:1.8px}
+          .autos-fresh .af-group-home{margin-left:auto;margin-right:0;min-height:38px;display:inline-flex;align-items:center}
+          .autos-fresh .af-menu{width:42px;height:42px;flex:0 0 42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;border:1px solid #c9a65c88;border-radius:2px;background:#ffffff08;cursor:pointer}
+          .autos-fresh .af-menu span{width:19px;height:1.5px;margin:0;background:#f5f1e8;transition:transform .2s ease,opacity .2s ease}
+          .autos-fresh .af-nav{top:76px;left:12px;right:12px;padding:12px 18px;gap:0;border:1px solid #c9a65c55;border-top:2px solid #c9a65c;background:rgba(10,12,15,.98);box-shadow:0 18px 38px #0009;backdrop-filter:blur(14px);z-index:120}
+          .autos-fresh .af-nav a{width:100%;padding:15px 2px;border-bottom:1px solid #ffffff18;font-size:11px;letter-spacing:1.4px}
+          .autos-fresh .af-nav a:last-child{border-bottom:0}
+          .autos-fresh .af-nav .af-nav-group{width:100%;margin-top:10px;padding:13px 12px;border:1px solid #c9a65c88;color:#f2d99f!important}
+        }
+
 `}</style>
     </main>
   );
