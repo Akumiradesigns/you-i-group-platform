@@ -153,7 +153,8 @@ export default function AutosHomepage() {
   );
 
   return (
-    <>\n    <main className="autos-fresh">
+    <>
+    <main className="autos-fresh">
       <section className="af-hero" id="autos-home">
         <div className="af-top">
           <Link className="af-wordmark" href="/business/autos" aria-label="You & I Autos home"><span className="af-wordmark-main">YOU <i>&amp;</i> I</span><span className="af-wordmark-sub">AUTOS <b>•</b> LUXURY MOTORS</span></Link>
@@ -1385,5 +1386,8 @@ export default function AutosHomepage() {
         }
 
 `}</style>
-    </main>\n    <TabletAutosHomepage vehicles={vehicles} loading={loading} />\n    </>\n  );
+    </main>
+    <TabletAutosHomepage vehicles={vehicles} loading={loading} />
+    </>
+  );
 }
