@@ -1253,14 +1253,14 @@ export default function AutosHomepage() {
         @media(min-width:721px) and (max-width:1024px){
           .autos-fresh .af-hero{
             padding-bottom:0!important;
-            margin-bottom:148px!important;
+            margin-bottom:152px!important;
             background:#090b0e!important;
             box-shadow:none!important;
           }
           .autos-fresh .af-slides{
             top:0!important;
             right:0!important;
-            bottom:-148px!important;
+            bottom:-152px!important;
             left:0!important;
             overflow:hidden!important;
             background:#090b0e!important;
@@ -1287,11 +1287,17 @@ export default function AutosHomepage() {
             max-width:none!important;
             max-height:none!important;
             object-fit:cover!important;
-            object-position:center center!important;
             background:#090b0e!important;
           }
+          .autos-fresh .af-slide-image-first{
+            object-position:center 48%!important;
+          }
+          .autos-fresh .af-slide-image-second{
+            object-position:center 62%!important;
+            background:#080b10!important;
+          }
           .autos-fresh .af-market-panels{
-            bottom:-148px!important;
+            bottom:-152px!important;
             margin-bottom:0!important;
           }
         }
