@@ -171,7 +171,10 @@ export default function AutosHomepage() {
         <div className="af-slides">
           {slides.map((item, index) => (
             <article className={`${index === slide ? "af-slide active" : "af-slide"}${index === 0 ? " af-slide-first" : ""}`} key={item.eyebrow} aria-hidden={index !== slide}>
-<img className={index === 0 ? "af-slide-image af-slide-image-first" : "af-slide-image af-slide-image-second"} src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "Luxury vehicle in a blue-lit showroom"} />
+<picture className={index === 0 ? "af-slide-picture af-slide-picture-first" : "af-slide-picture"}>
+                {index === 0 && <source media="(max-width: 720px)" srcSet={`${MEDIA_BASE}mercedes-hero-fire-portrait.PNG`} />}
+                <img className={index === 0 ? "af-slide-image af-slide-image-first" : "af-slide-image af-slide-image-second"} src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "Luxury vehicle in a blue-lit showroom"} />
+              </picture>
               {index === 0 ? (
                 <>
                   <div className="af-slide-shade" />
@@ -1305,9 +1308,14 @@ export default function AutosHomepage() {
             bottom:-148px!important;
             margin-bottom:0!important;
           }
-          .autos-fresh .af-slide-image-first,
+          .autos-fresh .af-slide-image-first{
+            object-fit:contain!important;
+            object-position:center center!important;
+            background:transparent!important;
+          }
           .autos-fresh .af-slide-image-second{
-            object-fit:fill!important;
+            object-fit:contain!important;
+            object-position:center center!important;
             background:transparent!important;
           }
         }
