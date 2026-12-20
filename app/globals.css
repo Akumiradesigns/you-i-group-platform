@@ -7535,3 +7535,73 @@ main#home > footer .copyright{font-size:12px;line-height:1.5}
     max-width: 100%;
   }
 }
+
+
+/* Sweep Feet desktop homepage: restore a full-scale hero and a deliberate Our Work gallery.
+   Rules are desktop-only so the existing mobile composition is retained. */
+@media (min-width: 761px){
+  .business-landing-sweep-feet .landing-hero{
+    min-height:clamp(620px,calc(100svh - 88px),820px);
+    padding:clamp(76px,8vw,118px) clamp(40px,8vw,120px);
+    align-items:center;
+  }
+  .business-landing-sweep-feet .landing-hero:before{
+    background:linear-gradient(90deg,rgba(5,29,34,.86) 0%,rgba(5,29,34,.64) 44%,rgba(5,29,34,.16) 100%),var(--landing-image) center/cover no-repeat;
+  }
+  .business-landing-sweep-feet .landing-hero-copy{max-width:760px}
+  .business-landing-sweep-feet .landing-hero h1{font-size:clamp(58px,6.3vw,88px);line-height:1.02;max-width:760px}
+  .business-landing-sweep-feet .landing-hero-copy>p:not(.landing-eyebrow){max-width:580px;font-size:17px;line-height:1.75}
+  .business-landing-sweep-feet .sweep-feet-job-gallery{
+    margin:0;
+    padding:76px clamp(40px,7vw,104px) 88px;
+    background:#f4f3ef;
+    color:#17191a;
+    border-top:1px solid #d9dfdc;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-gallery-heading{
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);
+    align-items:end;
+    gap:42px;
+    margin:0 0 42px;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .landing-eyebrow{
+    color:#176b5b;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.18em;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery h2{
+    margin:12px 0 0;
+    color:#14201e;
+    font:400 clamp(42px,5.2vw,68px)/1.02 Georgia,serif;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-gallery-intro{
+    max-width:440px;
+    color:#59635f;
+    font:15px/1.8 Arial,sans-serif;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:34px;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-media{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-media-item{
+    min-width:0;
+    aspect-ratio:4/3;
+    overflow:hidden;
+    background:#e1e7e3;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-media-item img,
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-media-item video{
+    display:block;width:100%;height:100%;object-fit:cover;
+  }
+  .business-landing-sweep-feet .sweep-feet-job-gallery .creation-project-caption{
+    padding:15px 0;border-bottom:1px solid #cbd3cf;
+  }
+}
