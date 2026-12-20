@@ -1252,17 +1252,17 @@ export default function AutosHomepage() {
            Keep the photo visible through the banner cards; no black fallback panels. */
         @media(min-width:721px) and (max-width:1024px){
           .autos-fresh .af-hero{
-            height:min(760px,calc(100svh - 168px))!important;
-            min-height:580px!important;
+            height:calc(min(760px,calc(100svh - 168px)) + 152px)!important;
+            min-height:732px!important;
             padding-bottom:0!important;
-            margin-bottom:152px!important;
+            margin-bottom:0!important;
             background:transparent!important;
             box-shadow:none!important;
           }
           .autos-fresh .af-slides{
             top:0!important;
             right:0!important;
-            bottom:-152px!important;
+            bottom:0!important;
             left:0!important;
             overflow:hidden!important;
             background:transparent!important;
@@ -1294,7 +1294,7 @@ export default function AutosHomepage() {
           .autos-fresh .af-slide-image-first{object-position:center 48%!important}
           .autos-fresh .af-slide-image-second{object-position:center 62%!important}
           .autos-fresh .af-market-panels{
-            bottom:-152px!important;
+            bottom:0!important;
             margin-bottom:0!important;
             background:transparent!important;
           }
