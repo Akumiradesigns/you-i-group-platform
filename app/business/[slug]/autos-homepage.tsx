@@ -1245,7 +1245,27 @@ export default function AutosHomepage() {
           background:transparent!important;
         }
         .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
-        @media(max-width:1024px){
+        /* Tablet-only hero/card positioning. Mobile keeps its existing values below. */
+        @media(min-width:721px) and (max-width:1024px){
+          .autos-fresh .af-hero{
+            padding-bottom:0!important;
+            margin-bottom:148px!important;
+            background:#fff!important;
+          }
+          .autos-fresh .af-slides,
+          .autos-fresh .af-slide{background:transparent!important}
+          .autos-fresh .af-market-panels{
+            bottom:-148px!important;
+            margin-bottom:0!important;
+          }
+          .autos-fresh .af-slide-image-first,
+          .autos-fresh .af-slide-image-second{
+            object-fit:fill!important;
+            background:transparent!important;
+          }
+        }
+        /* Preserve the exact pre-existing mobile hero/card layout. */
+        @media(max-width:720px){
           .autos-fresh .af-hero{
             padding-bottom:0!important;
             margin-bottom:148px!important;
