@@ -1251,6 +1251,7 @@ export default function AutosHomepage() {
             padding-bottom:0!important;
             margin-bottom:148px!important;
             background:#fff!important;
+            box-shadow:0 148px 0 #fff!important;
           }
           .autos-fresh .af-slides,
           .autos-fresh .af-slide{background:transparent!important}
