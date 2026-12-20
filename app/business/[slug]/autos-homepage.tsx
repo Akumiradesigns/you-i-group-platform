@@ -1260,7 +1260,7 @@ export default function AutosHomepage() {
           }
           .autos-fresh .af-slide-image-first,
           .autos-fresh .af-slide-image-second{
-            object-fit:fill!important;
+            object-fit:cover!important;
             background:transparent!important;
           }
         }
