@@ -663,3 +663,38 @@
 .ym-hero .ym-hero-bottom .ym-discover{
   border-color:#FFFFFF !important;
 }
+
+
+/* Management desktop homepage correction: use the uploaded film as a full-bleed hero,
+   with a balanced editorial text column. Mobile rules above remain authoritative. */
+@media (min-width: 761px){
+  .ym-site{width:100%;max-width:none}
+  .ym-nav{height:88px;padding-inline:clamp(28px,6vw,96px)}
+  .ym-hero{
+    min-height: min(900px, calc(100svh - 88px));
+    height: min(900px, calc(100svh - 88px));
+    padding:0 clamp(28px,8vw,124px);
+    grid-template-columns:minmax(0,1fr);
+    align-items:center;
+  }
+  .ym-hero-film{
+    inset:0;
+    right:auto;
+    top:auto;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center 42%;
+    opacity:1;
+    filter:brightness(.64) saturate(.82);
+  }
+  .ym-hero-veil{
+    background:linear-gradient(90deg,rgba(8,8,8,.88) 0%,rgba(8,8,8,.66) 43%,rgba(8,8,8,.20) 100%),linear-gradient(0deg,rgba(8,8,8,.62),transparent 42%,rgba(0,0,0,.12));
+  }
+  .ym-hero-topline{left:clamp(28px,8vw,124px);top:122px}
+  .ym-hero-content{grid-column:1;max-width:880px;padding-top:54px}
+  .ym-hero h1{max-width:880px;font-size:clamp(72px,8vw,116px);line-height:.9}
+  .ym-hero-bottom{max-width:690px;align-items:center;gap:44px}
+  .ym-hero-bottom p{max-width:390px}
+  .ym-hero-index{left:clamp(28px,8vw,124px);right:clamp(28px,8vw,124px)}
+}
