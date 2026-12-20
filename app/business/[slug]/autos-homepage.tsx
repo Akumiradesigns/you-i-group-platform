@@ -170,8 +170,15 @@ export default function AutosHomepage() {
 
         <div className="af-slides">
           {slides.map((item, index) => (
-            <article className={`${index === slide ? "af-slide active" : "af-slide"}${index === 0 ? " af-slide-first" : ""}`} key={item.eyebrow} aria-hidden={index !== slide}>
-<img className={index === 0 ? "af-slide-image af-slide-image-first" : "af-slide-image af-slide-image-second"} src={item.image} alt={index === 0 ? "Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" : "Luxury vehicle in a blue-lit showroom"} loading="eager" fetchPriority="high" decoding="sync" />
+            <article className={`${index === slide ? "af-slide active" : "af-slide"}${index === 0 ? " af-slide-first" : ""}`} key={`${item.eyebrow}-${index}`} aria-hidden={index !== slide}>
+{index === 1 ? (
+  <picture className="af-slide-picture">
+    <source media="(max-width: 720px)" srcSet={`${MEDIA_BASE}mercedes-hero-blue-portrait.webp`} />
+    <img className="af-slide-image af-slide-image-second" src={item.image} alt="Mercedes-Benz in a blue-lit showroom" loading="eager" fetchPriority="high" decoding="sync" />
+  </picture>
+) : (
+  <img className="af-slide-image af-slide-image-first" src={item.image} alt="Mercedes-Benz luxury sports car against a dramatic fire-lit backdrop" loading="eager" fetchPriority="high" decoding="sync" />
+)}
               {index === 0 ? (
                 <>
                   <div className="af-slide-shade" />
@@ -357,6 +364,8 @@ export default function AutosHomepage() {
         .af-slides{position:absolute;inset:0}
         .af-slide{position:absolute;inset:0;display:flex;align-items:center;padding:120px clamp(24px,10vw,150px) 115px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
         .af-slide-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}.af-slide-image-first{object-fit:contain;object-position:center center;background:#050505}
+        .af-slide-picture{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:0}
+        .af-slide-picture .af-slide-image-second{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:center center}
         .af-slide-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(5,7,10,.88) 0%,rgba(5,7,10,.56) 43%,rgba(5,7,10,.08) 100%)}
         .af-slide.active{opacity:1;visibility:visible;animation:af-slide-in .9s cubic-bezier(.2,.7,.2,1) both}
         .af-copy{position:relative;z-index:2}
