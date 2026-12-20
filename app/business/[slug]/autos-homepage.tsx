@@ -1312,6 +1312,12 @@ export default function AutosHomepage() {
             background:rgba(255,255,255,.52)!important;
             backdrop-filter:blur(1px);
           }
+          /* Keep the first Mercedes slide image hidden: the hero background is
+             the continuous photo layer behind both cards on tablet. */
+          .autos-fresh .af-slide-picture-first,
+          .autos-fresh .af-slide-image-first{
+            display:none!important;
+          }
         }
         /* Preserve the exact pre-existing mobile hero/card layout. */
         @media(max-width:720px){
