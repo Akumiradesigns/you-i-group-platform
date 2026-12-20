@@ -1226,6 +1226,25 @@ export default function AutosHomepage() {
           .autos-fresh .af-catalogue-prev{left:-19px}
           .autos-fresh .af-catalogue-next{right:-19px}
         }
+        /* Restore the original shared/mobile hero cascade. Tablet overrides follow separately. */
+        .autos-fresh .af-hero,
+        .autos-fresh .af-slides,
+        .autos-fresh .af-slide{
+          background:transparent!important;
+        }
+        .autos-fresh .af-slide-image-first,
+        .autos-fresh .af-slide-image-second{
+          inset:0!important;
+          width:100%!important;
+          height:100%!important;
+          max-width:none!important;
+          max-height:none!important;
+          object-fit:fill!important;
+          object-position:center center!important;
+          background:transparent!important;
+        }
+        .autos-fresh .af-slide:has(.af-slide-image-second){padding:0!important}
+        
         /* Tablet hero: one continuous image layer behind the overlapping market cards.
            The image keeps its natural proportions; cover crops excess edges instead of stretching. */
         @media(min-width:721px) and (max-width:1024px){
